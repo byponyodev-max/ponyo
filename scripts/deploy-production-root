@@ -6,6 +6,7 @@ readonly site_url=https://byponyo.com/
 readonly api_health_url=https://api.byponyo.com/v1/health
 readonly compose_file="$repo/docker-compose.prod.yml"
 readonly env_file="$repo/backend/.env.prod"
+deployment_started=false
 
 fail() {
 	printf 'Production deploy failed: %s\n' "$1" >&2
@@ -39,11 +40,67 @@ fi
 git_as_ubuntu merge --ff-only "$deploy_sha"
 
 compose=(/usr/bin/docker compose --env-file "$env_file" -f "$compose_file")
-"${compose[@]}" up -d --build
+
+rollback() {
+	local attempt
+	printf 'Attempting application rollback to %s.\n' "$previous_sha" >&2
+	if ! git_as_ubuntu reset --hard "$previous_sha"; then
+		printf 'Automatic rollback failed while restoring the previous checkout.\n' >&2
+		return 1
+	fi
+	if ! "${compose[@]}" up -d --build; then
+		printf 'Automatic rollback failed while rebuilding the previous application.\n' >&2
+		return 1
+	fi
+	if ! git_as_ubuntu diff --quiet "$previous_sha" "$deploy_sha" -- Caddyfile; then
+		if ! "${compose[@]}" exec -T caddy caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile \
+			|| ! "${compose[@]}" exec -T caddy caddy reload --config /etc/caddy/Caddyfile --adapter caddyfile; then
+			printf 'Previous application was rebuilt, but Caddy did not validate/reload during rollback.\n' >&2
+			return 1
+		fi
+	fi
+	for ((attempt = 1; attempt <= 12; attempt++)); do
+		if /usr/bin/curl --fail --silent --output /dev/null --connect-timeout 5 --max-time 5 "$site_url" \
+			&& /usr/bin/curl --fail --silent --output /dev/null --connect-timeout 5 --max-time 5 "$api_health_url"; then
+			printf 'Automatic rollback restored %s and passed HTTP health checks.\n' "$previous_sha" >&2
+			return 0
+		fi
+		if ((attempt < 12)); then
+			sleep 5
+		fi
+	done
+	printf 'Previous application was rebuilt, but rollback health checks failed.\n' >&2
+	return 1
+}
+
+fail_after_deploy() {
+	local reason="$1"
+	printf 'Production deploy failed: %s\n' "$reason" >&2
+	if [[ "$deployment_started" == true ]]; then
+		if rollback; then
+			exit 1
+		fi
+		printf 'URGENT: automatic rollback did not restore a healthy production service; inspect Lightsail immediately.\n' >&2
+		exit 2
+	fi
+	exit 1
+}
+
+deployment_started=true
+if ! git_as_ubuntu merge --ff-only "$deploy_sha"; then
+	fail_after_deploy "could not fast-forward the production checkout"
+fi
+
+if ! "${compose[@]}" up -d --build; then
+	"${compose[@]}" ps >&2 || true
+	fail_after_deploy "Compose build or startup failed"
+fi
 
 if ! git_as_ubuntu diff --quiet "$previous_sha" "$deploy_sha" -- Caddyfile; then
-	"${compose[@]}" exec -T caddy caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
-	"${compose[@]}" exec -T caddy caddy reload --config /etc/caddy/Caddyfile --adapter caddyfile
+	if ! "${compose[@]}" exec -T caddy caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile \
+		|| ! "${compose[@]}" exec -T caddy caddy reload --config /etc/caddy/Caddyfile --adapter caddyfile; then
+		fail_after_deploy "Caddy validation or reload failed"
+	fi
 fi
 
 for ((attempt = 1; attempt <= 30; attempt++)); do
@@ -57,5 +114,5 @@ for ((attempt = 1; attempt <= 30; attempt++)); do
 	fi
 done
 
-"${compose[@]}" ps
-fail "public health checks did not pass within ten minutes; investigate before retrying"
+"${compose[@]}" ps >&2 || true
+fail_after_deploy "public health checks did not pass within ten minutes"

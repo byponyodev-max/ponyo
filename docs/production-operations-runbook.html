@@ -101,12 +101,12 @@
       <h1>Ponyo Production Operations Runbook</h1>
       <p class="subtitle">A practical guide to admin access, safe releases, and post-deployment checks.</p>
       <div class="meta">
-        <span><b>Verified:</b> 27 November 2026</span>
+        <span><b>Verified:</b> 29 November 2026</span>
         <span><b>Production:</b> Lightsail Tokyo · Docker Compose</span>
         <span><b>Audience:</b> authorized Ponyo operators</span>
       </div>
       <div class="status">
-        <strong>Production is live.</strong> The storefront and API passed HTTP 200 smoke checks. Supabase Tokyo hosts the production database. Releases are manual; payment processing and scheduled-backup/restore readiness remain unverified.
+        <strong>Production is live.</strong> The storefront and API passed HTTP 200 smoke checks. GitHub Actions tests and automatically deploys non-migration changes from <code>main</code>. Supabase Tokyo hosts the production database and displays daily backups; isolated restore readiness remains unverified.
       </div>
     </header>
 
@@ -116,10 +116,10 @@
         <strong>Protect credentials and customer data.</strong> Never put passwords, tokens, private keys, `.env.prod` contents, or customer data in this document, chat, or shared command output. Keep this runbook only in an access-controlled repository or Drive folder.
       </div>
       <div class="pill-row">
-        <div class="pill"><b>Manual deployment</b>GitHub Actions runs checks but does not deploy to Lightsail.</div>
+        <div class="pill"><b>Automatic app deployment</b>GitHub Actions deploys non-migration changes after checks pass; database migrations remain manual.</div>
         <div class="pill"><b>Production database</b>Supabase Tokyo. Do not migrate or change production data without an approved plan and a validated backup.</div>
         <div class="pill"><b>Payments disabled</b>Stripe and checkout remain off. Do not accept real payments or enable checkout before approval and testing.</div>
-        <div class="pill"><b>Recovery not verified</b>A manual database dump was validated; scheduled backups and a restore drill are not verified.</div>
+        <div class="pill"><b>Recovery not verified</b>Supabase daily database backups and a Storage copy exist, but an isolated restore drill is not verified.</div>
       </div>
       <p>Production runs on Lightsail instance <code>ponyo-prod-tokyo</code> at <code>13.112.48.83</code>. The root domain and its <code>admin</code>, <code>suppliers</code>, and <code>api</code> subdomains point to this address. <code>www.byponyo.com</code> redirects to <code>https://byponyo.com/</code>. Caddy serves HTTPS.</p>
       <p>Before the next release, confirm the repository's <code>Caddyfile</code> contains the same <code>www</code> redirect already applied on the server, so a later deployment does not lose it.</p>
@@ -157,20 +157,14 @@ sudo docker compose --env-file backend/.env.prod -f docker-compose.prod.yml run 
       <h3>Before a release</h3>
       <ol>
         <li>Make the change locally, run relevant tests, and request review under the team's process.</li>
-        <li>After approval, commit and push to GitHub branch <code>main</code>. A push alone does <b>not</b> change production.</li>
+        <li>After approval, commit and push to GitHub branch <code>main</code>. Passing non-migration changes deploy automatically after CI.</li>
         <li>Review database migrations, configuration changes, and DNS/provider changes separately.</li>
-        <li>SSH to Lightsail and inspect the server repository before pulling:</li>
+        <li>Monitor the <b>Production deployment</b> workflow in GitHub Actions; confirm frontend/backend checks and deployment succeed.</li>
       </ol>
-      <pre><code>cd ~/ponyo
-git status --short --branch</code></pre>
-      <p>If there are local changes, understand them before pulling or overwriting anything. This is especially important for <code>Caddyfile</code>: the <code>www</code> redirect was applied directly on the server and must also be retained in the repository.</p>
+      <p>If deployment fails, check whether the updated deploy helper completed its automatic application rollback. Until the helper update is installed, rollback remains a manual recovery step. Do not retry blindly.</p>
 
-      <h3>Routine release without a database migration</h3>
-      <p>Only after the server branch is clean and the approved changes are available on GitHub <code>main</code>:</p>
-      <pre><code>git pull --ff-only origin main
-sudo docker compose --env-file backend/.env.prod -f docker-compose.prod.yml up -d --build
-sudo docker compose --env-file backend/.env.prod -f docker-compose.prod.yml ps</code></pre>
-      <div class="callout"><strong>Never use</strong> <code>docker compose down -v</code>, delete volumes, or run <code>git reset --hard</code> as deployment steps.</div>
+      <h3>Manual recovery if automatic deployment is unavailable</h3>
+      <p>Only use the SSH/Compose release steps after the operations owner confirms no workflow deployment is running and the server checkout is clean. Never use <code>docker compose down -v</code> or delete volumes. The restricted root helper uses a verified previous commit for automatic application rollback; do not run <code>git reset --hard</code> manually.</p>
 
       <h3>Release includes an Alembic migration</h3>
       <p>Do not use the routine release steps by themselves. Before migrating:</p>
@@ -209,14 +203,14 @@ curl -sS -o /dev/null -w 'WWW HTTP %{http_code} -> %{redirect_url}\n' https://ww
       <p>Review logs if a check fails. Share only redacted excerpts:</p>
       <pre><code>sudo docker compose --env-file backend/.env.prod -f docker-compose.prod.yml logs --tail=80 api frontend caddy</code></pre>
       <p>Never share `.env.prod`, passwords, session tokens, customer addresses, or raw logs in chat or public tickets. Record the released commit, check results, and non-sensitive errors.</p>
-      <div class="callout"><strong>If a check fails, stop further changes.</strong> Do not rerun migrations, delete volumes, or attempt a restore until the backup and impact are confirmed.</div>
+      <div class="callout"><strong>If a check fails, stop further changes.</strong> After the updated helper is installed, it attempts to roll back the app to the prior commit. Do not rerun migrations, delete volumes, or attempt a restore until the backup and impact are confirmed.</div>
     </section>
 
     <section class="section" aria-labelledby="followups">
       <h2 id="followups">Open operational items</h2>
       <ul>
-        <li><b>Backups:</b> confirm the owner, schedule, and location of automatic Supabase Tokyo backups. Run an isolated restore drill and record its date, duration, and result. Until then, recovery is unverified.</li>
-        <li><b>Staging and releases:</b> there is no permanent staging environment or automatic deployment. Consider establishing staging and an approval/rollback procedure before routine releases.</li>
+        <li><b>Backups:</b> Supabase displays daily database backups and Storage has a versioned Lightsail copy; install the scheduled object verification monitor and run isolated database/Storage restore drills. Until then, recovery is unverified.</li>
+        <li><b>Staging and releases:</b> there is no permanent staging environment. Non-migration app releases deploy automatically after CI; database migrations remain manual.</li>
         <li><b>Payments:</b> keep Stripe disabled until credentials, webhooks, refunds, reconciliation, tax/shipping, and business approval have been tested.</li>
         <li><b>Email and user journeys:</b> verify production email delivery and customer/admin/supplier flows on the live domains. A healthy HTTP status does not prove every business flow is ready.</li>
         <li><b>Blueprint:</b> update vendor costs, access owners, renewal dates, backup/restore policy, and release approvers in the <a href="./site-blueprint.html">site blueprint</a>.</li>

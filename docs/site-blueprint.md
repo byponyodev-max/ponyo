@@ -1,13 +1,13 @@
 # Ponyo site blueprint
 
-> **One-page version with all diagrams:** [site-blueprint.html](./site-blueprint.html) (updated 27 November 2026).
+> **One-page version with all diagrams:** [site-blueprint.html](./site-blueprint.html) (updated 29 November 2026).
 
-**Snapshot:** 27 November 2026 · **Status:** storefront and API are live on AWS Lightsail Tokyo; site/API HTTPS and the `www` redirect were smoke-tested.
+**Snapshot:** 29 November 2026 · **Status:** storefront and API are live on AWS Lightsail Tokyo; site/API HTTPS and the `www` redirect were smoke-tested.
 
-**Production update:** Releases are manual Docker Compose deployments; no automatic deploy or persistent staging environment is documented. The production database is Supabase Tokyo. Stripe remains off. A manual database dump was validated, but scheduled backups and a restore test are not verified. See the [production operations runbook](./production-operations-runbook.md).
+**Production update:** GitHub Actions now tests and automatically deploys non-migration changes from `main`. Migration releases remain manual. Rollback and Storage-backup monitor updates are prepared but still require a commit and one-time Lightsail helper installation. Supabase shows daily database backups; an isolated restore drill is still outstanding. Stripe remains off. See the [production operations runbook](./production-operations-runbook.md).
 
 **Drive:** This file is ready to copy to the shared Drive. Drive folder/link and document owner are TBC; this workspace has no Drive connection.
-**Scope:** Repository-verified architecture plus production checks reported on 27 November. Vendor costs, renewal dates, backup policy, and restore readiness still require confirmation.
+**Scope:** Repository-verified architecture plus production checks reported through 29 November. Vendor costs, renewal dates, and restore readiness still require confirmation.
 
 ## 1. How the site fits together
 
@@ -48,7 +48,7 @@ The storefront, backend API and portals are custom Ponyo code in one repository.
 | Images | Product assets in `public/` and Supabase Storage buckets | Product and private maker-application images use Supabase Storage; confirm production retention and backup coverage. S3 + CloudFront remains only in the unapplied AWS plan. |
 | Analytics | First-party Admin analytics | Calculated from Ponyo database records; no external analytics product is configured in the repo. |
 | Translations | next-intl UI translations; LibreTranslate on Lightsail | App-owned UI strings and self-hosted product text translation in production. |
-| CI | GitHub Actions backend workflow | Runs backend tests and offline PostgreSQL migration SQL generation; no production deployment workflow is present in the repo. |
+| CI and deployment | GitHub Actions backend/frontend checks and production deployment workflow | Changes to `main` run checks and automatically deploy non-migration application changes; database migrations remain manual. Rollback and Storage-backup monitor updates still need to be merged and installed on Lightsail. |
 
 ## 3. Outside services, cost, and renewal
 
@@ -66,7 +66,7 @@ No vendor invoices, account billing pages, or renewal dates are stored in the re
 | Image storage/CDN | Repository assets and Supabase Storage are used; no CDN confirmed. | TBC from Supabase billing | TBC from Supabase account |
 | Supabase database and storage | Production database is Supabase Tokyo; storage holds product and private application photos. | TBC from Supabase account | TBC from Supabase account |
 | LibreTranslate | Self-hosted in the production Compose stack. | Included in AWS compute; exact cost TBC | Monthly AWS billing |
-| GitHub Actions | Backend CI workflow exists; organization billing/usage plan is not in repo. | TBC | TBC |
+| GitHub Actions | Backend/frontend CI and automatic production deployment run from `main`; rollback and scheduled Storage-backup monitor changes are prepared but still need to be merged and installed on Lightsail. Organization billing/usage plan is not in repo. | TBC | TBC |
 | Cloudflare Quick Tunnel | Temporary local-preview tunnel only; not production hosting. | Account/plan cost TBC | Not a production renewal |
 
 ## 4. Page inventory
@@ -106,18 +106,18 @@ Production server records are stored in the Supabase Tokyo PostgreSQL database. 
 
 ## 6. Backups and restore
 
-- **Production database:** One manual pre-migration dump was validated; scheduled backups depend on the Supabase plan and have not been verified.
-- **Uploaded photos:** Supabase Storage backup/retention and restore behavior are not verified; confirm coverage and test retrieval independently from the PostgreSQL backup.
+- **Production database:** Supabase displays daily physical backups. One manual pre-migration dump was also validated; no isolated database restore drill is recorded.
+- **Uploaded photos:** Supabase Storage files are copied daily to the versioned Lightsail bucket by a systemd timer. A GitHub Actions monitor checks the timer/service result and verifies both source buckets against the copied objects; this does not prove a successful restore.
 - **Restore test:** No restore drill is recorded as completed. Automated retention is not proof of a tested restore.
 - **Operational follow-up:** confirm the production backup policy, RPO/RTO and access; run a restore into an isolated environment and record date, recovery point, duration, and result.
 
 ## 7. How a change reaches the site
 
-- **Code:** changes are made in GitHub. GitHub Actions runs backend checks but does not deploy. An authorized operator connects to Lightsail by SSH, pulls the reviewed commit and rebuilds/restarts Docker Compose.
+- **Code:** changes pushed to `main` run backend/frontend CI; passing non-migration changes deploy automatically to Lightsail over a restricted SSH command. Health checks run after deployment. Automatic rollback is prepared in the updated helper but is not active on Lightsail until the helper update is installed. Database migration files are excluded from automatic deployment and require the approved manual procedure.
 - **Local preview:** `docker compose up --build -d` builds/runs the local stack. The optional Cloudflare Quick Tunnel is temporary and is not a staging environment.
 - **Test copy:** no separate, persistent staging site/database is documented. Treat this as **not confirmed / not available until verified**, not as a safe production-like test environment.
 - **Production publish authority:** authorized GitHub contributors and Lightsail access can release code; the named release owner is TBC. Admin-role users can publish/unpublish products separately.
-- **Release checklist:** review the change, run available checks, verify migrations against the intended database, then deploy using the [production operations runbook](./production-operations-runbook.md). There is no permanent staging copy.
+- **Release checklist:** review the change and run available checks. For database migrations, use the approved manual procedure in the [production operations runbook](./production-operations-runbook.md). There is no permanent staging copy.
 
 ## 8. How a product is added today
 

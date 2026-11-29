@@ -10,7 +10,7 @@
 - The transactional email queue currently has no pending or failed records.
 - The private Supabase bucket `maker-application-photos` is reachable. A temporary JPEG upload, signed private preview (HTTP 200), and cleanup succeeded.
 - Storefront, admin, and maker-facing native dropdowns were replaced with the Ponyo custom picker. Supplier Portal currently has no native HTML `<select>` controls.
-- Production is live on AWS Lightsail Tokyo using Docker Compose; storefront/API HTTPS and the `www` redirect were smoke-tested on 27 November 2026. Deployments are manual: GitHub Actions runs checks but does not deploy. A persistent staging environment and tested restore process are still outstanding; see the [production operations runbook](./production-operations-runbook.md).
+- Production is live on AWS Lightsail Tokyo using Docker Compose; storefront/API HTTPS and the `www` redirect were smoke-tested on 29 November 2026. GitHub Actions tests and automatically deploys non-migration changes from `main`; database migrations remain manual. Automatic rollback and Storage-backup monitoring are prepared but require a commit and one-time Lightsail helper installation. A persistent staging environment and tested restore process are still outstanding; see the [production operations runbook](./production-operations-runbook.md).
 
 ## First decision: what does “subscription” mean?
 
@@ -74,7 +74,7 @@ If paid recurring billing is wanted, decide the benefit, price, billing interval
 
 | Area | Current evidence | Release gate |
 | --- | --- | --- |
-| Hosting/deployment | Production is live on Lightsail Tokyo with manual Compose releases; no automatic deployment or persistent staging environment is documented. | Confirm deployment owner and budget; establish staging, a reviewed release/rollback procedure, and keep production DNS/TLS healthy. |
+| Hosting/deployment | Production is live on Lightsail Tokyo; automatic deploy after CI is active. No persistent staging environment is documented; rollback helper update is pending installation. | Confirm deployment owner and budget; establish staging and finish rollback-helper installation; keep production DNS/TLS healthy. |
 | Email | SMTP/IMAP logins passed locally; no test message was sent; production domain/delivery are unverified. | Controlled staging delivery and DNS authentication verified. |
 | Payments | Stripe integration exists, but storefront commerce is disabled; sandbox E2E is still required. | Business policy, test flow, webhook delivery, refunds, and reconciliation signed off. |
 | Paid recurring subscriptions | No customer subscription lifecycle found; newsletter subscriptions are separate. | Do not sell recurring plans until requirements, billing implementation, lifecycle tests, and disclosures are complete. |

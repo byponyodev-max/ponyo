@@ -1,0 +1,43 @@
+name: Storage backup monitor
+
+on:
+  schedule:
+    - cron: "30 19 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ponyo-storage-backup-monitor
+  cancel-in-progress: false
+
+jobs:
+  verify-backup:
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 30
+    steps:
+      - name: Configure pinned SSH access
+        env:
+          DEPLOY_KEY: ${{ secrets.LIGHTSAIL_DEPLOY_KEY }}
+          KNOWN_HOSTS: ${{ vars.LIGHTSAIL_KNOWN_HOSTS }}
+        run: |
+          test -n "$DEPLOY_KEY" || { echo "Missing LIGHTSAIL_DEPLOY_KEY"; exit 1; }
+          test -n "$KNOWN_HOSTS" || { echo "Missing LIGHTSAIL_KNOWN_HOSTS"; exit 1; }
+          install -m 700 -d "$HOME/.ssh"
+          printf '%s\n' "$DEPLOY_KEY" > "$HOME/.ssh/ponyo_deploy"
+          printf '%s\n' "$KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
+          chmod 600 "$HOME/.ssh/ponyo_deploy" "$HOME/.ssh/known_hosts"
+      - name: Verify scheduled Storage backup and object copies
+        env:
+          DEPLOY_HOST: ${{ vars.LIGHTSAIL_HOST }}
+          DEPLOY_USER: ${{ vars.LIGHTSAIL_DEPLOY_USER }}
+        run: |
+          test -n "$DEPLOY_HOST" || { echo "Missing LIGHTSAIL_HOST"; exit 1; }
+          test -n "$DEPLOY_USER" || { echo "Missing LIGHTSAIL_DEPLOY_USER"; exit 1; }
+          ssh -i "$HOME/.ssh/ponyo_deploy" \
+            -o BatchMode=yes \
+            -o IdentitiesOnly=yes \
+            -o StrictHostKeyChecking=yes \
+            "$DEPLOY_USER@$DEPLOY_HOST" backup-status

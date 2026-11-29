@@ -231,12 +231,12 @@
       <h1>Ponyo Site Blueprint</h1>
       <p>One page on how the site is built, hosted and run. Update it whenever a service, page, data store, backup or release step changes.</p>
       <div class="doc-meta">
-        <span><b>Snapshot:</b> 27 November 2026</span>
+        <span><b>Snapshot:</b> 29 November 2026</span>
         <span><b>Site:</b> byponyo.com</span>
         <span><b>Maintained by:</b> Nena</span>
-        <span><b>Sources:</b> code repository and production checks reported 27 November 2026</span>
+        <span><b>Sources:</b> code repository and production checks reported through 29 November 2026</span>
       </div>
-      <p class="answer"><b>Production status · 27 November 2026:</b> The storefront and API are live on AWS Lightsail Tokyo via Docker Compose; HTTPS and the <code>www</code> redirect were smoke-tested. Supabase Tokyo is the production database. Releases are manual; no automatic deployment or persistent staging environment is documented. Stripe remains off. A manual database dump was validated, but scheduled backups and a restore test are not verified. See the <a href="./production-operations-runbook.md">production operations runbook</a>.</p>
+      <p class="answer"><b>Production status · 29 November 2026:</b> The storefront and API are live on AWS Lightsail Tokyo via Docker Compose; HTTPS and the <code>www</code> redirect were smoke-tested. GitHub Actions tests and automatically deploys non-migration changes from <code>main</code>; database migrations remain manual. Supabase shows daily database backups, and an isolated restore drill is still outstanding. Rollback and Storage-backup monitoring updates are prepared but require a commit and one-time Lightsail helper installation. Stripe remains off. See the <a href="./production-operations-runbook.md">production operations runbook</a>.</p>
     </header>
 
     <section class="today" aria-labelledby="today">
@@ -271,7 +271,7 @@
         </div>
         <svg viewBox="0 0 1200 860" role="img" aria-labelledby="title0 desc0" xmlns="http://www.w3.org/2000/svg">
           <title id="title0">Ponyo site blueprint overview</title>
-          <desc id="desc0">Visitors, Ponyo admins and suppliers use custom Next.js pages served from AWS Lightsail Tokyo. The pages call a FastAPI backend on the same Compose host. The backend connects to the production Supabase Tokyo PostgreSQL database, image storage, configured email services, disabled Stripe integration, built-in analytics, Redis and LibreTranslate. Hostinger manages domain DNS. GitHub Actions runs backend checks; production releases are manual.</desc>
+          <desc id="desc0">Visitors, Ponyo admins and suppliers use custom Next.js pages served from AWS Lightsail Tokyo. The pages call a FastAPI backend on the same Compose host. The backend connects to the production Supabase Tokyo PostgreSQL database, image storage, configured email services, disabled Stripe integration, built-in analytics, Redis and LibreTranslate. Hostinger manages domain DNS. GitHub Actions runs frontend/backend checks and automatically deploys non-migration application changes from main; database migrations remain manual.</desc>
           <defs>
             <marker id="arrow0" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0 0 9 4.5 0 9Z" fill="#356a9a"/></marker>
             <style>
@@ -422,7 +422,7 @@
             <tr><td>Forms</td><td>Built in (contact, newsletter, reservation, maker application)</td><td><span class="chip c-live">Working</span> in the current build</td><td>No separate fee</td><td>None</td></tr>
             <tr><td>Analytics</td><td>Built in (Admin Portal reports)</td><td><span class="chip c-live">Working</span> in the current build</td><td>No separate fee</td><td>None</td></tr>
             <tr><td>Image storage</td><td>Repository files and Supabase Storage</td><td><span class="chip c-setup">Configured</span> production retention/backup coverage TBC</td><td><span class="chip c-tbc">TBC</span> from Supabase billing</td><td><span class="chip c-tbc">TBC</span></td></tr>
-            <tr><td>Code and automated tests</td><td>GitHub and GitHub Actions</td><td><span class="chip c-live">Active</span></td><td><span class="chip c-tbc">TBC</span></td><td><span class="chip c-tbc">TBC</span></td></tr>
+            <tr><td>Code and automated tests</td><td>GitHub and GitHub Actions</td><td><span class="chip c-live">Active</span> CI and non-migration production deploy from main</td><td><span class="chip c-tbc">TBC</span></td><td><span class="chip c-tbc">TBC</span></td></tr>
             <tr><td>Translation</td><td>LibreTranslate, self-hosted on Lightsail</td><td><span class="chip c-live">Running</span></td><td>Included in AWS compute; exact cost TBC</td><td>Monthly AWS bill</td></tr>
           </tbody>
         </table>
@@ -508,9 +508,9 @@
           <p><b>Code changes (design, features, fixes)</b></p>
           <ol>
             <li>Developer changes the code and tests it on the local copy.</li>
-            <li>Code is pushed to GitHub; back-end tests run automatically.</li>
-            <li>GitHub Actions runs checks; it does not publish to production.</li>
-            <li>An authorized operator connects to Lightsail by SSH, pulls the reviewed commit, and rebuilds/restarts the Docker Compose services.</li>
+            <li>Code is pushed to GitHub; frontend and backend checks run automatically.</li>
+            <li>Passing non-migration application changes deploy automatically to Lightsail over a restricted SSH command.</li>
+            <li>Health checks run after deployment. Database migrations remain manual; rollback and Storage-backup monitoring updates require a one-time helper installation on Lightsail.</li>
           </ol>
         </div>
         <div>

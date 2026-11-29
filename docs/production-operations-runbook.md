@@ -2,21 +2,23 @@
 
 Panduan ini menjelaskan pekerjaan rutin setelah Ponyo live: membuat akses admin, merilis perubahan kode, dan memeriksa layanan. Simpan hanya di repositori privat/Drive yang aksesnya dibatasi. **Jangan tulis password, token, private key, isi `.env.prod`, atau data pelanggan di dokumen, chat, maupun output yang dibagikan.**
 
-**Terakhir diverifikasi:** 27 November 2026  
+**Terakhir diperbarui:** 29 November 2026
 **Produksi:** Lightsail Tokyo, instance `ponyo-prod-tokyo`, static IP `13.112.48.83`; frontend/API berjalan dengan Docker Compose. DNS `byponyo.com`, `admin`, `suppliers`, dan `api` mengarah ke IP tersebut. `www.byponyo.com` mengalihkan ke `https://byponyo.com/`. Situs dan API menjawab HTTP 200 saat smoke test.
 
 ## Status dan batas penting
 
-- Workflow deploy otomatis tersedia di repositori, tetapi belum aktif sampai akun `ponyo-deploy`, key SSH terbatas, host-key pinning, dan variabel/secret GitHub disiapkan. Sebelum itu, deploy tetap dilakukan manual melalui SSH.
+- Workflow deploy otomatis berjalan dari branch `main` setelah frontend dan backend CI lulus. Production memakai akun `ponyo-deploy` dengan SSH forced command; migration database sengaja tidak dijalankan otomatis.
 - Database produksi adalah Supabase Tokyo. Jangan menjalankan migrasi atau mengubah data produksi tanpa backup tervalidasi dan persetujuan pemilik operasional.
 - Stripe/pembayaran masih nonaktif. Jangan menerima pembayaran sungguhan atau mengaktifkan checkout sebelum konfigurasi dan alur pembayaran disetujui serta diuji.
-- Ada backup database manual pra-migrasi yang tervalidasi. Backup terjadwal dan uji pemulihan belum dibuktikan; jangan menganggap pemulihan siap.
+- Supabase menampilkan backup database harian dan backup Storage disalin ke Lightsail oleh systemd timer. Uji pemulihan database maupun Storage ke lingkungan terisolasi belum dilakukan; jangan anggap restore sudah siap.
 - Caddy di server sudah dikonfigurasi agar `www` redirect ke domain utama. Perubahan Caddyfile lokal di repositori perlu dipastikan sudah disinkronkan sebelum deploy berikutnya.
 - Supplier Portal menerima draft produk baru dari supplier; Admin meninjau dan menyetujui draft sebelum produk dipublikasikan secara terpisah. Aplikasi maker sendiri tidak membuat listing produk.
 
 ## Menyiapkan deploy otomatis GitHub Actions
 
-Workflow [deploy-production.yml](../.github/workflows/deploy-production.yml) menjalankan kedua workflow pemeriksaan, lalu mengirim commit `main` yang sama ke server. Workflow hanya berjalan untuk perubahan runtime, menolak deploy otomatis jika file di `backend/migrations/` berubah, dan menggunakan SSH key dengan forced command. Deploy memakai `docker compose up -d --build`; tidak menjalankan migrasi database. Rollback otomatis belum disediakan.
+Workflow [deploy-production.yml](../.github/workflows/deploy-production.yml) menjalankan kedua workflow pemeriksaan, lalu mengirim commit `main` yang sama ke server. Workflow hanya berjalan untuk perubahan runtime, menolak deploy otomatis jika file di `backend/migrations/` berubah, dan menggunakan SSH key dengan forced command. Deploy memakai `docker compose up -d --build`; tidak menjalankan migrasi database. Helper rollback baru aktif setelah versi terbaru dipasang di Lightsail menggunakan langkah provisioning di bawah.
+
+Workflow [storage-backup-monitor.yml](../.github/workflows/storage-backup-monitor.yml) disiapkan untuk berjalan setiap hari pukul 19:30 UTC setelah timer backup sekitar 18:30 UTC. Ia memastikan timer aktif, service backup sukses hari ini, dan objek di kedua bucket sumber dapat diverifikasi terhadap salinan Lightsail. Workflow baru berfungsi setelah helper status dipasang di Lightsail. Kegagalan membuat workflow merah; aktifkan notifikasi kegagalan Actions pada akun/repo yang bertanggung jawab. Monitoring ini tidak menggantikan uji restore.
 
 Jalankan provisioning satu kali dari sesi SSH Lightsail sebagai `ubuntu`:
 
@@ -54,7 +56,7 @@ Jalankan provisioning satu kali dari sesi SSH Lightsail sebagai `ubuntu`:
    Jangan masukkan akun ini ke grup `docker` atau beri akses shell/command lain. Helper root hanya menerima SHA commit `main` yang maju secara fast-forward, dan menolak perubahan migration.
 
 4. Verifikasi fingerprint host SSH dari server, lalu pin host key yang sama ke GitHub; jangan mengandalkan `ssh-keyscan` yang dijalankan oleh workflow.
-5. Buat GitHub Environment bernama `production`, batasi deployment branch ke `main`, lalu tambahkan:
+5. Buat GitHub Environment bernama `production`, batasi **Deployment branches and tags** ke branch `main`, lalu tambahkan:
    - Environment secret `LIGHTSAIL_DEPLOY_KEY`: isi private key. Jangan tempel ke chat atau commit.
    - Environment variable `LIGHTSAIL_HOST`: hostname/IP publik Lightsail.
    - Environment variable `LIGHTSAIL_DEPLOY_USER`: `ponyo-deploy`.
@@ -63,6 +65,20 @@ Jalankan provisioning satu kali dari sesi SSH Lightsail sebagai `ubuntu`:
 6. Uji batas SSH tanpa melakukan deploy: dari komputer tepercaya jalankan `ssh -i ~/.ssh/ponyo-actions-deploy ponyo-deploy@LIGHTSAIL_HOST ping`. Saat `LIGHTSAIL_DEPLOY_ENABLED` belum `true`, workflow hanya menjalankan CI dan tidak deploy. Setelah diaktifkan, cek halaman dan API publik serta status container sesudah deploy pertama.
 
 Jika provisioning gagal atau key/host key perlu diganti, hentikan sebelum mengaktifkan workflow. Jangan menaruh private key atau `.env.prod` di output Actions.
+
+Setelah helper rollback dan monitor Storage di-merge ke `main`, perbarui helper di Lightsail dari checkout bersih:
+
+```bash
+cd ~/ponyo
+git pull --ff-only origin main
+sudo -n install -o root -g root -m 0755 scripts/deploy-production-ssh /usr/local/sbin/ponyo-deploy-ssh
+sudo -n install -o root -g root -m 0755 scripts/deploy-production-root /usr/local/sbin/ponyo-deploy-root
+sudo -n install -o root -g root -m 0755 scripts/backup-status-root /usr/local/sbin/ponyo-backup-status-root
+sudo -n install -o root -g root -m 0440 scripts/ponyo-deploy.sudoers /etc/sudoers.d/ponyo-deploy
+sudo -n visudo -c -f /etc/sudoers.d/ponyo-deploy
+```
+
+Uji status Storage lewat forced command SSH `backup-status`; jangan menunggu workflow harian pertama sebagai satu-satunya validasi.
 
 ## 1. Membuat akun admin
 
@@ -103,9 +119,9 @@ Berikan akses hanya kepada orang yang berwenang. Akun customer dan supplier tida
 ### Sebelum rilis
 
 1. Buat perubahan di repositori lokal, jalankan tes yang relevan, lalu minta review sesuai proses tim.
-2. Commit dan push ke branch `main` setelah disetujui. Push saja **tidak** mengubah produksi.
+2. Commit dan push ke branch `main` setelah disetujui. Setelah CI lulus, perubahan aplikasi non-migrasi akan dideploy otomatis; perubahan `backend/migrations/` tidak.
 3. Pastikan migrasi database, perubahan konfigurasi, dan perubahan DNS/provider sudah ditinjau terpisah.
-4. Buka SSH Lightsail dan periksa keadaan repositori:
+4. Pantau workflow **Production deployment** di GitHub Actions. Pastikan frontend/backend checks dan job deploy berhasil. Jika deploy gagal, jangan ulangi secara membabi buta; periksa status rollback dan health check.
 
 ```bash
 cd ~/ponyo
@@ -114,9 +130,9 @@ git status --short --branch
 
 Jika ada perubahan lokal, jangan pull atau menimpanya sebelum memahami perbedaannya. Ini penting untuk `Caddyfile`: pengalihan `www` sudah diterapkan langsung di server, dan perubahan yang sama perlu disimpan di repositori agar tidak hilang pada rilis berikutnya.
 
-### Rilis rutin tanpa migrasi database
+### Pemulihan manual bila workflow deploy tidak tersedia
 
-Setelah branch bersih dan perubahan sudah ada di GitHub `main`:
+Gunakan hanya setelah pemilik operasional memutuskan jalur manual, memastikan tidak ada workflow deploy yang berjalan, dan checkout server bersih:
 
 ```bash
 git pull --ff-only origin main
@@ -179,12 +195,12 @@ sudo docker compose --env-file backend/.env.prod -f docker-compose.prod.yml logs
 
 Jangan mengirim `.env.prod`, password, token sesi, alamat pelanggan, atau log mentah ke chat/tiket publik. Catat commit yang dirilis, hasil pemeriksaan, dan error non-sensitif.
 
-Jika pemeriksaan gagal, hentikan perubahan lanjutan. Jangan menjalankan migrasi ulang, menghapus volume, atau mencoba restore sebelum backup dan dampaknya dipastikan.
+Jika deploy gagal, helper mencoba rollback aplikasi ke commit sebelumnya. Jika workflow melaporkan rollback gagal atau health check tetap merah, hentikan perubahan lanjutan dan periksa layanan melalui prosedur insiden. Jangan menjalankan migrasi ulang, menghapus volume, atau mencoba restore sebelum backup dan dampaknya dipastikan. `git reset --hard` hanya digunakan oleh helper root terbatas untuk rollback ke SHA yang sudah diverifikasi; jangan menjalankannya manual sebagai langkah deploy.
 
 ## 4. Catatan operasi yang perlu ditindaklanjuti
 
-- **Backup:** konfirmasi pemilik, jadwal dan lokasi backup otomatis untuk Supabase Tokyo; lakukan uji restore terisolasi dan catat tanggal, durasi, serta hasil. Sampai itu selesai, proses pemulihan belum terverifikasi.
-- **Staging dan rilis:** belum ada staging permanen atau deploy otomatis. Pertimbangkan menyiapkan staging dan prosedur approval/rollback sebelum rilis rutin.
+- **Backup:** Supabase menampilkan backup database harian; Storage memiliki salinan Lightsail dan pemeriksaan harian via GitHub Actions. Lakukan uji restore database dan Storage secara terisolasi serta catat tanggal, durasi, dan hasil. Sampai itu selesai, proses pemulihan belum terverifikasi.
+- **Staging dan rilis:** belum ada staging permanen. Deploy aplikasi otomatis setelah CI; migrasi database tetap perlu approval dan prosedur rilis manual.
 - **Pembayaran:** Stripe tetap nonaktif sampai kredensial, webhook, refund, rekonsiliasi, pajak/pengiriman, dan persetujuan bisnis selesai diuji.
 - **Email dan alur pengguna:** verifikasi pengiriman email produksi serta alur customer/admin/supplier di domain live; jangan menyamakan status HTTP sehat dengan semua alur bisnis siap.
 - **Blueprint:** perbarui biaya layanan, pemilik akses, tanggal renewal, kebijakan backup/restore, dan siapa yang menyetujui rilis di [site blueprint](./site-blueprint.md).

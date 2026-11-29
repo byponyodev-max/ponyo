@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+readonly service=ponyo-storage-backup.service
+readonly timer=ponyo-storage-backup.timer
+readonly today="$(/usr/bin/date -u +%F)"
+
+if ! /usr/bin/systemctl is-enabled --quiet "$timer" \
+	|| ! /usr/bin/systemctl is-active --quiet "$timer"; then
+	printf 'Storage backup alert: the scheduled backup timer is not enabled and active.\n' >&2
+	exit 1
+fi
+
+result="$(/usr/bin/systemctl show "$service" --property=Result --value)"
+started_at="$(/usr/bin/systemctl show "$service" --property=ExecMainStartTimestamp --value)"
+if [[ "$result" != "success" || -z "$started_at" || "$(/usr/bin/date -u -d "$started_at" +%F)" != "$today" ]]; then
+	printf 'Storage backup alert: no successful backup service run was recorded today (UTC).\n' >&2
+	exit 1
+fi
+
+if ! /usr/bin/sudo -n -H -u ubuntu /usr/bin/rclone check \
+	ponyo-supabase:maker-application-photos \
+	ponyo-lightsail:ponyo-storage-backup/supabase/maker-application-photos \
+	--one-way >/dev/null 2>&1; then
+	printf 'Storage backup alert: maker-application-photos did not verify against its backup copy.\n' >&2
+	exit 1
+fi
+
+if ! /usr/bin/sudo -n -H -u ubuntu /usr/bin/rclone check \
+	ponyo-supabase:ponyo-product-images \
+	ponyo-lightsail:ponyo-storage-backup/supabase/ponyo-product-images \
+	--one-way >/dev/null 2>&1; then
+	printf 'Storage backup alert: ponyo-product-images did not verify against its backup copy.\n' >&2
+	exit 1
+fi
+
+printf 'Storage backup timer is active; today backup completed successfully and both bucket copies verified.\n'

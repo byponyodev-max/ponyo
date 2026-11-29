@@ -9,7 +9,6 @@ on:
       - "backend/**"
       - "tests/**"
       - "public/**"
-      - "scripts/**"
       - "package.json"
       - "package-lock.json"
       - "tsconfig.json"
@@ -17,7 +16,6 @@ on:
       - "Dockerfile"
       - "docker-compose.prod.yml"
       - "Caddyfile"
-      - ".github/workflows/**"
 
 permissions:
   contents: read

@@ -1,1 +1,2 @@
 ponyo-deploy ALL=(root) NOPASSWD: /usr/local/sbin/ponyo-deploy-root *
+ponyo-deploy ALL=(root) NOPASSWD: /usr/local/sbin/ponyo-backup-status-root
