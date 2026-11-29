@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+request="${SSH_ORIGINAL_COMMAND:-}"
+
+if [[ "$request" == "ping" ]]; then
+	printf '%s\n' "Ponyo deployment SSH is ready."
+	exit 0
+fi
+
+if [[ ! "$request" =~ ^deploy\ ([0-9a-f]{40})$ ]]; then
+	printf '%s\n' "Only 'ping' or 'deploy <commit-sha>' is allowed." >&2
+	exit 64
+fi
+
+exec /usr/bin/sudo -n /usr/local/sbin/ponyo-deploy-root "${BASH_REMATCH[1]}"

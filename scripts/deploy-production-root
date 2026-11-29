@@ -1,0 +1,61 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+readonly repo=/home/ubuntu/ponyo
+readonly site_url=https://byponyo.com/
+readonly api_health_url=https://api.byponyo.com/v1/health
+readonly compose_file="$repo/docker-compose.prod.yml"
+readonly env_file="$repo/backend/.env.prod"
+
+fail() {
+	printf 'Production deploy failed: %s\n' "$1" >&2
+	exit 1
+}
+
+if [[ $# -ne 1 || ! "$1" =~ ^[0-9a-f]{40}$ ]]; then
+	fail "invalid commit SHA"
+fi
+readonly deploy_sha="$1"
+
+git_as_ubuntu() {
+	/usr/bin/sudo -n -u ubuntu /usr/bin/git -C "$repo" "$@"
+}
+
+[[ -d "$repo/.git" ]] || fail "production checkout not found"
+[[ -f "$env_file" ]] || fail "production environment file not found"
+[[ "$(git_as_ubuntu rev-parse --show-toplevel)" == "$repo" ]] || fail "unexpected repository path"
+[[ "$(git_as_ubuntu branch --show-current)" == "main" ]] || fail "production checkout is not on main"
+[[ -z "$(git_as_ubuntu status --porcelain)" ]] || fail "production checkout has local changes"
+
+previous_sha="$(git_as_ubuntu rev-parse HEAD)"
+git_as_ubuntu fetch origin
+git_as_ubuntu merge-base --is-ancestor "$deploy_sha" origin/main || fail "commit is not on origin/main"
+git_as_ubuntu merge-base --is-ancestor HEAD "$deploy_sha" || fail "refusing a non-fast-forward deployment"
+
+if ! git_as_ubuntu diff --quiet HEAD "$deploy_sha" -- backend/migrations; then
+	fail "database migration changes require the approved manual release procedure"
+fi
+
+git_as_ubuntu merge --ff-only "$deploy_sha"
+
+compose=(/usr/bin/docker compose --env-file "$env_file" -f "$compose_file")
+"${compose[@]}" up -d --build
+
+if ! git_as_ubuntu diff --quiet "$previous_sha" "$deploy_sha" -- Caddyfile; then
+	"${compose[@]}" exec -T caddy caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
+	"${compose[@]}" exec -T caddy caddy reload --config /etc/caddy/Caddyfile --adapter caddyfile
+fi
+
+for ((attempt = 1; attempt <= 30; attempt++)); do
+	if /usr/bin/curl --fail --silent --output /dev/null --connect-timeout 5 --max-time 5 "$site_url" \
+		&& /usr/bin/curl --fail --silent --output /dev/null --connect-timeout 5 --max-time 5 "$api_health_url"; then
+		printf 'Production commit %s is live and passed HTTP health checks.\n' "$deploy_sha"
+		exit 0
+	fi
+	if ((attempt < 30)); then
+		sleep 10
+	fi
+done
+
+"${compose[@]}" ps
+fail "public health checks did not pass within ten minutes; investigate before retrying"

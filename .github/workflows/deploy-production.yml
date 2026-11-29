@@ -1,0 +1,103 @@
+name: Production deployment
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "src/**"
+      - "backend/**"
+      - "tests/**"
+      - "public/**"
+      - "scripts/**"
+      - "package.json"
+      - "package-lock.json"
+      - "tsconfig.json"
+      - "next.config.ts"
+      - "Dockerfile"
+      - "docker-compose.prod.yml"
+      - "Caddyfile"
+      - ".github/workflows/**"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ponyo-production-deploy
+  cancel-in-progress: false
+
+jobs:
+  backend-checks:
+    uses: ./.github/workflows/backend.yml
+
+  frontend-checks:
+    uses: ./.github/workflows/frontend.yml
+
+  migration-guard:
+    runs-on: ubuntu-latest
+    outputs:
+      migrations_changed: ${{ steps.check.outputs.changed }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: check
+        name: Detect database migration changes
+        env:
+          BEFORE_SHA: ${{ github.event.before }}
+          DEPLOY_SHA: ${{ github.sha }}
+        run: |
+          if [[ ! "$BEFORE_SHA" =~ ^[0-9a-f]{40}$ || "$BEFORE_SHA" =~ ^0{40}$ ]]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            echo "Automatic deployment skipped: unable to verify the push base commit." >> "$GITHUB_STEP_SUMMARY"
+          elif git diff --quiet "$BEFORE_SHA" "$DEPLOY_SHA" -- backend/migrations; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            echo "Automatic deployment skipped because this push changes backend database migrations. Follow the approved manual migration procedure in the production runbook." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+  deploy:
+    needs:
+      - backend-checks
+      - frontend-checks
+      - migration-guard
+    if: needs.migration-guard.outputs.migrations_changed == 'false' && vars.LIGHTSAIL_DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 30
+    steps:
+      - name: Configure pinned SSH access
+        env:
+          DEPLOY_KEY: ${{ secrets.LIGHTSAIL_DEPLOY_KEY }}
+          KNOWN_HOSTS: ${{ vars.LIGHTSAIL_KNOWN_HOSTS }}
+        run: |
+          test -n "$DEPLOY_KEY" || { echo "Missing LIGHTSAIL_DEPLOY_KEY"; exit 1; }
+          test -n "$KNOWN_HOSTS" || { echo "Missing LIGHTSAIL_KNOWN_HOSTS"; exit 1; }
+          install -m 700 -d "$HOME/.ssh"
+          printf '%s\n' "$DEPLOY_KEY" > "$HOME/.ssh/ponyo_deploy"
+          printf '%s\n' "$KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
+          chmod 600 "$HOME/.ssh/ponyo_deploy" "$HOME/.ssh/known_hosts"
+      - name: Verify restricted deploy account
+        env:
+          DEPLOY_HOST: ${{ vars.LIGHTSAIL_HOST }}
+          DEPLOY_USER: ${{ vars.LIGHTSAIL_DEPLOY_USER }}
+        run: |
+          test -n "$DEPLOY_HOST" || { echo "Missing LIGHTSAIL_HOST"; exit 1; }
+          test -n "$DEPLOY_USER" || { echo "Missing LIGHTSAIL_DEPLOY_USER"; exit 1; }
+          ssh -i "$HOME/.ssh/ponyo_deploy" \
+            -o BatchMode=yes \
+            -o IdentitiesOnly=yes \
+            -o StrictHostKeyChecking=yes \
+            "$DEPLOY_USER@$DEPLOY_HOST" ping
+      - name: Deploy tested commit
+        env:
+          DEPLOY_HOST: ${{ vars.LIGHTSAIL_HOST }}
+          DEPLOY_USER: ${{ vars.LIGHTSAIL_DEPLOY_USER }}
+          DEPLOY_SHA: ${{ github.sha }}
+        run: |
+          ssh -i "$HOME/.ssh/ponyo_deploy" \
+            -o BatchMode=yes \
+            -o IdentitiesOnly=yes \
+            -o StrictHostKeyChecking=yes \
+            "$DEPLOY_USER@$DEPLOY_HOST" "deploy $DEPLOY_SHA"

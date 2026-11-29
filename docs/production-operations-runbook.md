@@ -7,12 +7,62 @@ Panduan ini menjelaskan pekerjaan rutin setelah Ponyo live: membuat akses admin,
 
 ## Status dan batas penting
 
-- Deploy saat ini dilakukan **manual melalui SSH**. GitHub Actions menjalankan pemeriksaan/tes, tetapi tidak otomatis merilis ke Lightsail.
+- Workflow deploy otomatis tersedia di repositori, tetapi belum aktif sampai akun `ponyo-deploy`, key SSH terbatas, host-key pinning, dan variabel/secret GitHub disiapkan. Sebelum itu, deploy tetap dilakukan manual melalui SSH.
 - Database produksi adalah Supabase Tokyo. Jangan menjalankan migrasi atau mengubah data produksi tanpa backup tervalidasi dan persetujuan pemilik operasional.
 - Stripe/pembayaran masih nonaktif. Jangan menerima pembayaran sungguhan atau mengaktifkan checkout sebelum konfigurasi dan alur pembayaran disetujui serta diuji.
 - Ada backup database manual pra-migrasi yang tervalidasi. Backup terjadwal dan uji pemulihan belum dibuktikan; jangan menganggap pemulihan siap.
 - Caddy di server sudah dikonfigurasi agar `www` redirect ke domain utama. Perubahan Caddyfile lokal di repositori perlu dipastikan sudah disinkronkan sebelum deploy berikutnya.
 - Supplier Portal menerima draft produk baru dari supplier; Admin meninjau dan menyetujui draft sebelum produk dipublikasikan secara terpisah. Aplikasi maker sendiri tidak membuat listing produk.
+
+## Menyiapkan deploy otomatis GitHub Actions
+
+Workflow [deploy-production.yml](../.github/workflows/deploy-production.yml) menjalankan kedua workflow pemeriksaan, lalu mengirim commit `main` yang sama ke server. Workflow hanya berjalan untuk perubahan runtime, menolak deploy otomatis jika file di `backend/migrations/` berubah, dan menggunakan SSH key dengan forced command. Deploy memakai `docker compose up -d --build`; tidak menjalankan migrasi database. Rollback otomatis belum disediakan.
+
+Jalankan provisioning satu kali dari sesi SSH Lightsail sebagai `ubuntu`:
+
+1. Buat akun terpisah tanpa password login dan tanpa keanggotaan grup `docker`:
+
+   ```bash
+   sudo -n useradd --create-home --shell /bin/bash ponyo-deploy
+   sudo -n passwd --lock ponyo-deploy
+   sudo -n install -d -o ponyo-deploy -g ponyo-deploy -m 700 /home/ponyo-deploy/.ssh
+   ```
+
+2. Pasang helper deploy dan aturan sudo yang ketat dari checkout bersih:
+
+   ```bash
+   cd ~/ponyo
+   sudo -n install -o root -g root -m 0755 scripts/deploy-production-ssh /usr/local/sbin/ponyo-deploy-ssh
+   sudo -n install -o root -g root -m 0755 scripts/deploy-production-root /usr/local/sbin/ponyo-deploy-root
+   sudo -n install -o root -g root -m 0440 scripts/ponyo-deploy.sudoers /etc/sudoers.d/ponyo-deploy
+   sudo -n visudo -c -f /etc/sudoers.d/ponyo-deploy
+   ```
+
+3. Tambahkan public key yang dibuat di komputer tepercaya ke `/home/ponyo-deploy/.ssh/authorized_keys`. Bungkus public key satu baris tersebut dengan opsi berikut; jangan gunakan private key di server:
+
+   ```text
+   command="/usr/local/sbin/ponyo-deploy-ssh",restrict ssh-ed25519 PUBLIC_KEY_MATERIAL ponyo-github-actions-deploy
+   ```
+
+   Lalu pastikan permission:
+
+   ```bash
+   sudo -n chown ponyo-deploy:ponyo-deploy /home/ponyo-deploy/.ssh/authorized_keys
+   sudo -n chmod 600 /home/ponyo-deploy/.ssh/authorized_keys
+   ```
+
+   Jangan masukkan akun ini ke grup `docker` atau beri akses shell/command lain. Helper root hanya menerima SHA commit `main` yang maju secara fast-forward, dan menolak perubahan migration.
+
+4. Verifikasi fingerprint host SSH dari server, lalu pin host key yang sama ke GitHub; jangan mengandalkan `ssh-keyscan` yang dijalankan oleh workflow.
+5. Buat GitHub Environment bernama `production`, batasi deployment branch ke `main`, lalu tambahkan:
+   - Environment secret `LIGHTSAIL_DEPLOY_KEY`: isi private key. Jangan tempel ke chat atau commit.
+   - Environment variable `LIGHTSAIL_HOST`: hostname/IP publik Lightsail.
+   - Environment variable `LIGHTSAIL_DEPLOY_USER`: `ponyo-deploy`.
+   - Environment variable `LIGHTSAIL_KNOWN_HOSTS`: baris known-host yang telah diverifikasi.
+   - Environment variable `LIGHTSAIL_DEPLOY_ENABLED`: biarkan belum diset sampai provisioning selesai; set ke `true` hanya setelah tes `ping` berhasil.
+6. Uji batas SSH tanpa melakukan deploy: dari komputer tepercaya jalankan `ssh -i ~/.ssh/ponyo-actions-deploy ponyo-deploy@LIGHTSAIL_HOST ping`. Saat `LIGHTSAIL_DEPLOY_ENABLED` belum `true`, workflow hanya menjalankan CI dan tidak deploy. Setelah diaktifkan, cek halaman dan API publik serta status container sesudah deploy pertama.
+
+Jika provisioning gagal atau key/host key perlu diganti, hentikan sebelum mengaktifkan workflow. Jangan menaruh private key atau `.env.prod` di output Actions.
 
 ## 1. Membuat akun admin
 
