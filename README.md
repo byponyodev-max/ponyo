@@ -4,7 +4,7 @@ A responsive Next.js storefront and FastAPI backend in one repository. The provi
 
 ## Run locally
 
-- Node.js 22.13+ (`.nvmrc` pins 22.13.0)
+- Node.js 24+ (`.nvmrc` pins 24.16.0)
 - npm
 
 Run the full local stack (optimized Next.js storefront, FastAPI API, PostgreSQL, and Redis) from the repository root with `docker compose up --build -d`. Open http://localhost:3000 on the development computer; the API docs are at http://localhost:8000/docs. Compose also starts a Cloudflare Quick Tunnel; get its temporary public HTTPS URL with `docker compose logs tunnel` and open that URL on your phone. Do not use `localhost` on the phone: it points to the phone itself. The storefront proxies API calls through the same origin. Rebuild the frontend after changing frontend source with `docker compose up --build -d frontend`. The tunnel URL changes when the tunnel is recreated and publicly exposes this local preview; stop it with `docker compose stop tunnel` when finished. The API container runs migrations and seeds the development catalog on startup. Stop the stack with `docker compose down`; this keeps database data in its named volume. Use `docker compose down -v` only when you also want to delete that local data.
