@@ -2,9 +2,16 @@ import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 
 const isDevelopment = process.env.NODE_ENV === "development";
-const useQuickTunnel = isDevelopment && Boolean(process.env.PONYO_DEV_TUNNEL_ORIGIN);
 const allowCloudflareQuickTunnel = process.env.PONYO_ALLOW_CLOUDFLARE_QUICK_TUNNEL === "true";
 const useLocalPreviewProxy = process.env.PONYO_LOCAL_PREVIEW === "true";
+const devTunnelOrigins = isDevelopment
+	? [
+			...(process.env.PONYO_DEV_TUNNEL_ORIGIN
+				? [new URL(process.env.PONYO_DEV_TUNNEL_ORIGIN).hostname]
+				: []),
+			...(allowCloudflareQuickTunnel ? ["*.trycloudflare.com"] : []),
+		]
+	: [];
 
 const nextConfig: NextConfig = {
 	devIndicators: false,
@@ -13,12 +20,10 @@ const nextConfig: NextConfig = {
 		qualities: [75, 90],
 	},
 	// Keep the temporary mobile-preview dev cache separate from the local production build.
-	...(useQuickTunnel ? { distDir: ".next-mobile-preview" } : {}),
-	...(useQuickTunnel
+	...(devTunnelOrigins.length > 0
 		? {
-				allowedDevOrigins: [
-					new URL(process.env.PONYO_DEV_TUNNEL_ORIGIN!).hostname,
-				],
+				distDir: ".next-mobile-preview",
+				allowedDevOrigins: devTunnelOrigins,
 			}
 		: {}),
 	...(allowCloudflareQuickTunnel

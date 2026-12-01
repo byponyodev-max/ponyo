@@ -4,6 +4,10 @@ import { test } from "node:test";
 
 const dockerfile = readFileSync(new URL("../Dockerfile", import.meta.url), "utf8");
 const compose = readFileSync(new URL("../docker-compose.yml", import.meta.url), "utf8");
+const previewScript = readFileSync(
+	new URL("../scripts/preview-cloudflare.sh", import.meta.url),
+	"utf8",
+);
 const productionCompose = readFileSync(
 	new URL("../docker-compose.prod.yml", import.meta.url),
 	"utf8",
@@ -25,6 +29,25 @@ test("local Compose explicitly enables its preview-only proxy and tunnel", () =>
 	assert.match(compose, /PONYO_LOCAL_PREVIEW: "true"/);
 	assert.match(compose, /PONYO_DEV_API_PROXY: "true"/);
 	assert.match(compose, /PONYO_ALLOW_CLOUDFLARE_QUICK_TUNNEL: "true"/);
+});
+
+test("Cloudflare dev preview syncs source without exposing local environment files", () => {
+	assert.match(compose, /frontend-preview:\s*\n\s+profiles:\s*\n\s+- cloudflare-preview/);
+	assert.match(compose, /target: development/);
+	assert.match(compose, /NEXT_PUBLIC_PONYO_API_BASE_URL: \/ponyo-api/);
+	assert.match(compose, /PONYO_ALLOW_CLOUDFLARE_QUICK_TUNNEL: "true"/);
+	assert.match(compose, /PONYO_API_SERVER_BASE_URL: http:\/\/api:8000/);
+	assert.match(compose, /path: \.\s*\n\s+target: \/app\s*\n\s+ignore:\s*\n\s+- \.git\/\s*\n\s+- \.env\*/);
+	assert.match(compose, /cloudflare-preview:\s*\n\s+profiles:\s*\n\s+- cloudflare-preview/);
+	assert.match(compose, /http:\/\/frontend-preview:3000/);
+	assert.match(compose, /SSL_CERT_FILE: \/etc\/ssl\/certs\/ca-certificates\.crt/);
+	assert.match(
+		compose,
+		/\/etc\/ssl\/certs\/ca-certificates\.crt:\/etc\/ssl\/certs\/ca-certificates\.crt:ro/,
+	);
+	assert.match(previewScript, /docker compose --profile cloudflare-preview up --watch/);
+	assert.match(previewScript, /https:\/\/\[\[:alnum:/);
+	assert.match(previewScript, /\[Ff\]ailed\|\[Ee\]rror\|\[Ee\]xited/);
 });
 
 test("production Compose keeps app services private and disables preview features", () => {

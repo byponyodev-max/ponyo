@@ -108,5 +108,63 @@ services:
     depends_on:
       - frontend
 
+  frontend-preview:
+    profiles:
+      - cloudflare-preview
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: development
+    environment:
+      NODE_ENV: development
+      NEXT_TELEMETRY_DISABLED: "1"
+      NEXT_PUBLIC_PONYO_API_BASE_URL: /ponyo-api
+      PONYO_DEV_API_PROXY: "true"
+      PONYO_DEV_API_PROXY_TARGET: http://api:8000
+      PONYO_API_SERVER_BASE_URL: http://api:8000
+      PONYO_ALLOW_CLOUDFLARE_QUICK_TUNNEL: "true"
+    ports:
+      - "3001:3000"
+    depends_on:
+      api:
+        condition: service_healthy
+    develop:
+      watch:
+        - action: sync
+          path: .
+          target: /app
+          ignore:
+            - .git/
+            - .env*
+            - backend/
+            - docs/
+            - infra/
+            - tests/
+            - supabase/
+            - node_modules/
+            - .next/
+            - .next-mobile-preview/
+            - .local/
+            - .github/
+            - package.json
+            - package-lock.json
+        - action: rebuild
+          path: package.json
+        - action: rebuild
+          path: package-lock.json
+
+  cloudflare-preview:
+    profiles:
+      - cloudflare-preview
+    image: cloudflare/cloudflared:latest
+    command: ["tunnel", "--no-autoupdate", "--url", "http://frontend-preview:3000"]
+    environment:
+      SSL_CERT_FILE: /etc/ssl/certs/ca-certificates.crt
+    volumes:
+      - /etc/ssl/certs/ca-certificates.crt:/etc/ssl/certs/ca-certificates.crt:ro
+    restart: unless-stopped
+    depends_on:
+      - frontend-preview
+
 volumes:
   ponyo-postgres:
