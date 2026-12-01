@@ -5,7 +5,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { CookieConsentBanner } from "@/components/layout/cookie-consent-banner";
 import { LocalizationProvider } from "@/components/layout/localization-provider";
 import { CustomerSessionProvider } from "@/components/layout/customer-session-provider";
-import { currencies, getDeliveryLocalization, languages, resolveDeliveryCountry } from "@/lib/localization-options";
+import { currencies, getRegionLocalization, languages, resolveRegionCountry } from "@/lib/localization-options";
 import "./globals.css";
 import "./ponyo-foundation.css";
 import "./storefront.css";
@@ -42,16 +42,19 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   const [cookieStore, requestHeaders] = await Promise.all([cookies(), headers()]);
   const isAdminPortal = requestHeaders.get("x-ponyo-admin-portal") === "1";
   const savedLanguage = cookieStore.get(isAdminPortal ? "ponyo-admin-language" : "ponyo-language")?.value;
-  const initialCountry = resolveDeliveryCountry(cookieStore.get("ponyo-country")?.value, [
+  const savedCountry = cookieStore.get("ponyo-country")?.value;
+  const detectedCountries = [
     requestHeaders.get("cf-ipcountry"),
     requestHeaders.get("x-vercel-ip-country"),
-  ]);
-  const countryLocalization = getDeliveryLocalization(initialCountry);
+  ];
+  const regionCountry = resolveRegionCountry(savedCountry, detectedCountries, requestHeaders.get("accept-language"));
+  const initialCountry = regionCountry ?? "JP";
+  const regionLocalization = getRegionLocalization(regionCountry);
   const savedCurrency = cookieStore.get("ponyo-currency")?.value;
   const initialLanguage = languages.some((language) => language.code === savedLanguage)
     ? savedLanguage!
-    : isAdminPortal ? "en" : countryLocalization.language;
-  const initialCurrency = currencies.some((currency) => currency.code === savedCurrency) ? savedCurrency! : countryLocalization.currency;
+    : isAdminPortal ? "en" : regionLocalization.language;
+  const initialCurrency = currencies.some((currency) => currency.code === savedCurrency) ? savedCurrency! : regionLocalization.currency;
   const initialDeliveryNoticeDismissed = cookieStore.get("ponyo-delivery-notice-dismissed")?.value === "1";
   const savedCookieConsent = cookieStore.get("ponyo-cookie-consent")?.value;
   const initialCookieConsent = savedCookieConsent === "all" || savedCookieConsent === "necessary" || savedCookieConsent === "custom" ? savedCookieConsent : null;

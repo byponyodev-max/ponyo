@@ -4,7 +4,7 @@ import type { Product } from "@/types/product";
 import { ProductCard } from "@/components/product/product-card";
 import Link from "next/link";
 import { useLocalization } from "@/components/layout/localization-provider";
-import { sortProductsByDelivery } from "@/lib/product-shipping";
+import { isProductUnavailableForCountry, sortProductsByDelivery } from "@/lib/product-shipping";
 
 type ProductGridProps = {
   products: Product[];
@@ -15,6 +15,7 @@ type ProductGridProps = {
   promoOffset?: number;
   promoCount?: number;
   preserveOrder?: boolean;
+  separateUnavailable?: boolean;
   className?: string;
 };
 
@@ -25,22 +26,35 @@ const collectionPromos = [
   { key: "request", href: "/pages/contact", titleKey: "fill.request_title", bodyKey: "fill.request_body", actionKey: "fill.request_cta", title: "Can't find it?", body: "Tell us the plush you're hunting for and we'll look for it.", action: "Request a plush" },
 ];
 
-export function ProductGrid({ products, rail = false, compact = false, fillSlots = false, fillColumns = [2, 3, 4, 5], promoOffset = 0, promoCount = collectionPromos.length, preserveOrder = false, className = "" }: ProductGridProps) {
+export function ProductGrid({ products, rail = false, compact = false, fillSlots = false, fillColumns = [2, 3, 4, 5], promoOffset = 0, promoCount = collectionPromos.length, preserveOrder = false, separateUnavailable = false, className = "" }: ProductGridProps) {
   const { country, t } = useLocalization();
   if (products.length === 0 && !fillSlots) {
     return <p className="empty-state">{t("static.empty.products", "There are no products to show right now. Please check back soon.")}</p>;
   }
 
-  const fillCounts = products.length === 0
-    ? [4, 4, 4, 4]
-    : fillColumns.map((columns) => (columns - products.length % columns) % columns);
-  const fillCount = fillSlots ? Math.min(promoCount, collectionPromos.length, Math.max(...fillCounts)) : 0;
-  const orderedPromos = [...collectionPromos.slice(promoOffset), ...collectionPromos.slice(0, promoOffset)];
   const sortedProducts = preserveOrder ? products : sortProductsByDelivery(products, country);
+  const availableProducts = separateUnavailable
+    ? sortedProducts.filter((product) => !isProductUnavailableForCountry(product, country))
+    : sortedProducts;
+  const unavailableProducts = separateUnavailable
+    ? sortedProducts.filter((product) => isProductUnavailableForCountry(product, country))
+    : [];
+  const promoProductCount = separateUnavailable && products.length > 0
+    ? availableProducts.length
+    : products.length;
+  const fillCounts = promoProductCount === 0
+    ? [4, 4, 4, 4]
+    : fillColumns.map((columns) => (columns - promoProductCount % columns) % columns);
+  const shouldFillPromos = fillSlots && (
+    !separateUnavailable || availableProducts.length > 0 || products.length === 0
+  );
+  const fillCount = shouldFillPromos ? Math.min(promoCount, collectionPromos.length, Math.max(...fillCounts)) : 0;
+  const orderedPromos = [...collectionPromos.slice(promoOffset), ...collectionPromos.slice(0, promoOffset)];
+  const unavailableHeading = t("product.status.unavailable", "Currently unavailable");
 
   return (
     <div className={`product-grid${rail ? " marketplace-rail" : ""}${className ? ` ${className}` : ""}`}>
-      {sortedProducts.map((product) => (
+      {availableProducts.map((product) => (
         <ProductCard key={product.id} product={product} compact={compact} />
       ))}
       {orderedPromos.slice(0, fillCount).map((promo, index) => (
@@ -62,6 +76,14 @@ export function ProductGrid({ products, rail = false, compact = false, fillSlots
           <svg className="catalog-promo-mark" viewBox="0 0 64 64" aria-hidden="true"><path d="M12 28C12 15 20 6 32 6C44 6 52 15 52 28C52 33 48 36 44 36H20C16 36 12 33 12 28Z" fill="currentColor"/><path d="M19 38c0 4-2 6-2 10M27 38c0 5 2 7 0 12M35 38c0 5-1 7 1 12M43 38c0 4 2 6 1 10" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round"/></svg>
         </Link>
       ))}
+      {unavailableProducts.length > 0 && (
+        <section className="product-grid-unavailable-section" aria-label={unavailableHeading}>
+          <h2 className="product-grid-unavailable-heading">{unavailableHeading}</h2>
+          {unavailableProducts.map((product) => (
+            <ProductCard key={product.id} product={product} compact={compact} />
+          ))}
+        </section>
+      )}
     </div>
   );
 }

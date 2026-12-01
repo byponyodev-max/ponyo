@@ -158,6 +158,6 @@ test("homepage shelf, category rail, marquee, and descriptive image alt text use
 	assert.match(productActions, /white-space:\s*normal/);
 	assert.match(productActions, /position:\s*absolute/);
 	assert.match(homeCarousel, /home\.slides\.choose_collection/);
-	assert.match(siteHeader, /className="domina-link"><span>\{t\("home\.header\.domina", "DOMINA by Ponyo"\)\}/);
+	assert.doesNotMatch(siteHeader, /className="(?:smart-)?domina-link"/);
 	assert.match(shelf, /home\.most_loved\.eyebrow/);
 });

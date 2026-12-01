@@ -123,9 +123,9 @@ test("admin language can be changed in both login and dashboard and defaults to 
     assert.ok(page.includes("<PonyoSelect"));
     assert.ok(proxy.includes('"x-ponyo-admin-portal"'));
     assert.ok(rootLayout.includes('isAdminPortal ? "ponyo-admin-language" : "ponyo-language"'));
-    assert.ok(rootLayout.includes('isAdminPortal ? "en" : countryLocalization.language'));
+    assert.ok(rootLayout.includes('isAdminPortal ? "en" : regionLocalization.language'));
     assert.ok(localeRequest.includes('isAdminPortal ? "ponyo-admin-language" : "ponyo-language"'));
-    assert.ok(localeRequest.includes('(isAdminPortal ? "en" : getDeliveryLocalization(country).language)'));
+    assert.ok(localeRequest.includes('(isAdminPortal ? "en" : getRegionLocalization(regionCountry).language)'));
     assert.ok(localizationProvider.includes('adminPortal ? { adminLanguage: next } : { language: next }'));
     assert.ok(preferencesRoute.includes('cookieStore.set("ponyo-admin-language", adminLanguage, options)'));
     assert.ok(adminTranslations.includes('"admin.ui.language", "Language", "言語", "언어"'));

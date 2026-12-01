@@ -47,6 +47,12 @@ export const worldwideCountryCodes = [
 	"VN", "VU", "WF", "WS", "YE", "YT", "ZA", "ZM", "ZW",
 ];
 
+const worldwideCountryCodeSet = new Set(worldwideCountryCodes);
+
+export function isCountryCode(country: string | undefined): country is string {
+	return Boolean(country && worldwideCountryCodeSet.has(country.trim().toUpperCase()));
+}
+
 export const supportedShippingCountries: DeliveryCountryOption[] = [
 	...deliveryCountries,
 	{ code: "US", label: "United States" },
@@ -73,7 +79,8 @@ export function resolveDeliveryCountry(
 
 	for (const detectedCountry of detectedCountries) {
 		const detected = detectedCountry?.trim().toUpperCase();
-		if (isDeliveryCountryCode(detected)) return detected;
+		if (!isCountryCode(detected)) continue;
+		return isDeliveryCountryCode(detected) ? detected : "JP";
 	}
 
 	return "JP";
@@ -81,6 +88,37 @@ export function resolveDeliveryCountry(
 
 export function getDeliveryLocalization(country: DeliveryCountryCode) {
 	return deliveryLocalization[country];
+}
+
+export function resolveRegionCountry(
+	savedCountry: string | undefined,
+	detectedCountries: readonly (string | null)[],
+	acceptLanguage: string | null,
+): DeliveryCountryCode {
+	const saved = savedCountry?.trim().toUpperCase();
+	if (isDeliveryCountryCode(saved)) return saved;
+
+	for (const candidate of detectedCountries) {
+		const country = candidate?.trim().toUpperCase();
+		if (!isCountryCode(country)) continue;
+		return isDeliveryCountryCode(country) ? country : "JP";
+	}
+
+	for (const locale of acceptLanguage?.split(",") ?? []) {
+		const languageTag = locale.split(";")[0].trim();
+		const region = languageTag.split(/[-_]/).slice(1).find((part) => /^[A-Z]{2}$/i.test(part));
+		const country = region?.toUpperCase();
+		if (isCountryCode(country)) return isDeliveryCountryCode(country) ? country : "JP";
+	}
+
+	return "JP";
+}
+
+export function getRegionLocalization(country: string | null | undefined) {
+	const normalized = country?.trim().toUpperCase();
+	if (normalized === "JP") return getDeliveryLocalization("JP");
+	if (normalized === "KR") return getDeliveryLocalization("KR");
+	return { language: "en", currency: "JPY" };
 }
 
 export function regionName(code: string, language: string, fallback: string) {

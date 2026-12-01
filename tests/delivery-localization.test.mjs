@@ -8,6 +8,10 @@ const source = readFileSync(
 	new URL("../src/lib/localization-options.ts", import.meta.url),
 	"utf8",
 );
+const preferencesRouteSource = readFileSync(
+	new URL("../src/app/api/preferences/route.ts", import.meta.url),
+	"utf8",
+);
 const context = { exports: {} };
 vm.runInNewContext(
 	ts.transpileModule(source, {
@@ -23,9 +27,12 @@ const {
 	deliveryCountries,
 	getInterestCountryOptions,
 	getDeliveryLocalization,
+	getRegionLocalization,
+	isCountryCode,
 	isDeliveryCountryCode,
 	languages,
 	resolveDeliveryCountry,
+	resolveRegionCountry,
 } = context.exports;
 
 test("delivery is limited to Japan and South Korea with matching defaults", () => {
@@ -49,11 +56,72 @@ test("delivery is limited to Japan and South Korea with matching defaults", () =
 	assert.ok(currencies.some(({ code }) => code === "KRW"));
 });
 
+test("preferences API only saves Japan or South Korea as a destination", async () => {
+	const values = new Map();
+	const cookieStore = {
+		get: (key) => values.has(key) ? { value: values.get(key) } : undefined,
+		set: (key, value) => values.set(key, value),
+	};
+	const routeContext = {
+		exports: {},
+		process: { env: { NODE_ENV: "test" } },
+		require(name) {
+			if (name === "next/headers") return { cookies: async () => cookieStore };
+			if (name === "next/server") {
+				return { NextResponse: { json: (body, options = {}) => ({ body, status: options.status ?? 200 }) } };
+			}
+			if (name === "@/lib/localization-options") return context.exports;
+			throw new Error(`Unexpected import: ${name}`);
+		},
+	};
+	vm.runInNewContext(
+		ts.transpileModule(preferencesRouteSource, {
+			compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
+		}).outputText,
+		routeContext,
+	);
+
+	const unsupported = await routeContext.exports.POST({ json: async () => ({ country: "US" }) });
+	assert.equal(unsupported.status, 400);
+	const supported = await routeContext.exports.POST({ json: async () => ({ country: "KR" }) });
+	assert.equal(supported.status, 200);
+	assert.equal(supported.body.data.country, "KR");
+});
+
 test("saved delivery choice wins; supported detected region is used for first visits", () => {
 	assert.equal(resolveDeliveryCountry("KR", ["JP"]), "KR");
-	assert.equal(resolveDeliveryCountry(undefined, ["US", " kr "]), "KR");
+	assert.equal(resolveDeliveryCountry(undefined, ["US", " kr "]), "JP");
+	assert.equal(resolveDeliveryCountry(undefined, ["", " kr "]), "KR");
 	assert.equal(resolveDeliveryCountry(undefined, ["US", "T1"]), "JP");
 	assert.equal(isDeliveryCountryCode("US"), false);
+});
+
+test("region defaults use saved choice, then website IP, then device locale", () => {
+	assert.equal(resolveRegionCountry("JP", ["KR"], "ko-KR"), "JP");
+	assert.equal(resolveRegionCountry(undefined, ["US", "KR"], "ko-KR"), "JP");
+	assert.equal(resolveRegionCountry("US", ["KR"], "ja-JP"), "KR");
+	assert.equal(resolveRegionCountry(undefined, [null], "ko-KR,ko;q=0.9"), "KR");
+	assert.equal(resolveRegionCountry(undefined, ["T1"], "ja-JP"), "JP");
+	assert.equal(resolveRegionCountry(undefined, [null], "en-US"), "JP");
+	assert.equal(resolveRegionCountry(undefined, [null], "en"), "JP");
+	assert.equal(isCountryCode("US"), true);
+	assert.equal(isCountryCode("XX"), false);
+	assert.deepEqual(
+		[getRegionLocalization("JP").language, getRegionLocalization("JP").currency],
+		["ja", "JPY"],
+	);
+	assert.deepEqual(
+		[getRegionLocalization("KR").language, getRegionLocalization("KR").currency],
+		["ko", "KRW"],
+	);
+	assert.deepEqual(
+		[getRegionLocalization("US").language, getRegionLocalization("US").currency],
+		["en", "JPY"],
+	);
+	assert.deepEqual(
+		[getRegionLocalization(undefined).language, getRegionLocalization(undefined).currency],
+		["en", "JPY"],
+	);
 });
 
 test("interest country options include worldwide regions and prioritize Japan and Korea", () => {
@@ -170,6 +238,13 @@ test("changing delivery country applies defaults while manual language and curre
 		[preferences.country, preferences.language, preferences.currency],
 		["KR", "en", "JPY"],
 	);
+	await preferences.setDeliveryCountry("US");
+	preferences = render();
+	assert.deepEqual(
+		[preferences.country, preferences.language, preferences.currency],
+		["KR", "en", "JPY"],
+	);
+	assert.deepEqual(savedPreferences.at(-1), { currency: "JPY" });
 });
 
 test("location modal keeps the sign-in action in markup but hidden during phase zero", () => {
@@ -179,4 +254,16 @@ test("location modal keeps the sign-in action in markup but hidden during phase 
 	);
 	assert.match(source, /<Link className="delivery-location-signin" href="\/account" hidden>/);
 	assert.match(source, /delivery\.sign_in_addresses/);
+});
+
+test("reservation action displays the active destination and currency beside the button", () => {
+	const source = readFileSync(
+		new URL("../src/components/product/product-purchase-panel.tsx", import.meta.url),
+		"utf8",
+	);
+	assert.match(
+		source,
+		/className="product-reservation-cta-row"[\s\S]*?product-waitlist-cta[\s\S]*?className="product-reservation-market"/,
+	);
+	assert.match(source, /currency: preferredCurrency/);
 });

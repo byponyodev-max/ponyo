@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { useLocalization } from "@/components/layout/localization-provider";
 
@@ -12,11 +13,11 @@ export function CookieConsentBanner({ initialConsent, initialAnalyticsConsent = 
 	const [isSaving, setIsSaving] = useState(false);
 	const [readyToShow, setReadyToShow] = useState(false);
 	const [isLeaving, setIsLeaving] = useState(false);
+	const [isDismissed, setIsDismissed] = useState(false);
 	const [saveError, setSaveError] = useState(false);
 	const [analyticsEnabled, setAnalyticsEnabled] = useState(initialAnalyticsConsent);
 	const [marketingEnabled, setMarketingEnabled] = useState(initialMarketingConsent);
-	const dialogRef = useRef<HTMLElement>(null);
-	const firstActionRef = useRef<HTMLButtonElement>(null);
+	const bannerRef = useRef<HTMLElement>(null);
 
 	useEffect(() => {
 		if (initialConsent) return;
@@ -25,12 +26,28 @@ export function CookieConsentBanner({ initialConsent, initialAnalyticsConsent = 
 	}, [initialConsent]);
 
 	useEffect(() => {
-		if (consent || !readyToShow) return;
-		const previousOverflow = document.body.style.overflow;
-		document.body.style.overflow = "hidden";
-		firstActionRef.current?.focus();
-		return () => { document.body.style.overflow = previousOverflow; };
-	}, [consent, detailsOpen, readyToShow]);
+		if (consent || isDismissed || !readyToShow) return;
+		const banner = bannerRef.current;
+		if (!banner) return;
+		const layer = banner.closest<HTMLElement>(".cookie-consent-layer");
+		const mobileTabBar = document.querySelector<HTMLElement>(".mobile-tab-bar");
+		const previousPaddingBottom = document.body.style.paddingBottom;
+		const previousLayerBottom = layer?.style.bottom ?? "";
+		const updateLayout = () => {
+			const tabBarHeight = mobileTabBar?.getBoundingClientRect().height ?? 0;
+			if (layer) layer.style.bottom = `${tabBarHeight}px`;
+			document.body.style.paddingBottom = `${banner.getBoundingClientRect().height + tabBarHeight}px`;
+		};
+		const resizeObserver = new ResizeObserver(updateLayout);
+		resizeObserver.observe(banner);
+		if (mobileTabBar) resizeObserver.observe(mobileTabBar);
+		updateLayout();
+		return () => {
+			resizeObserver.disconnect();
+			document.body.style.paddingBottom = previousPaddingBottom;
+			if (layer) layer.style.bottom = previousLayerBottom;
+		};
+	}, [consent, isDismissed, readyToShow]);
 
 	async function chooseConsent(choice: ConsentChoice, allowAnalytics = false, allowMarketing = false) {
 		setIsSaving(true);
@@ -51,30 +68,22 @@ export function CookieConsentBanner({ initialConsent, initialAnalyticsConsent = 
 		}
 	}
 
-	function trapTabKey(event: React.KeyboardEvent<HTMLElement>) {
-		if (event.key !== "Tab") return;
-		const controls = dialogRef.current?.querySelectorAll<HTMLElement>("button:not(:disabled), input:not(:disabled)");
-		if (!controls?.length) return;
-		const first = controls[0];
-		const last = controls[controls.length - 1];
-		if (event.shiftKey && document.activeElement === first) {
-			event.preventDefault();
-			last.focus();
-		} else if (!event.shiftKey && document.activeElement === last) {
-			event.preventDefault();
-			first.focus();
-		}
+	function dismissBanner() {
+		setIsLeaving(true);
+		window.setTimeout(() => setIsDismissed(true), 240);
 	}
 
-	if (consent || !readyToShow) return null;
+	if (consent || isDismissed || !readyToShow) return null;
 
 	return (
 		<div className="cookie-consent-layer">
-			<aside ref={dialogRef} className={`cookie-consent-banner${isLeaving ? " is-leaving" : ""}`} role="dialog" aria-modal="true" aria-labelledby="cookie-consent-title" aria-describedby="cookie-consent-description" aria-live="polite" tabIndex={-1} onKeyDown={trapTabKey}>
-				<div className="cookie-consent-mark" aria-hidden="true">🪼</div>
+			<aside ref={bannerRef} className={`cookie-consent-banner${isLeaving ? " is-leaving" : ""}`} role="region" aria-labelledby="cookie-consent-title" aria-describedby="cookie-consent-description" aria-live="polite">
+				<div className="cookie-consent-mark" aria-hidden="true">
+					<Image className="cookie-consent-mark-image" src="/ponyo-jellyfish.svg" alt="" width={48} height={48} />
+				</div>
 				<div className="cookie-consent-copy">
-					<strong id="cookie-consent-title">{t("cookies.title", "Your cookie choices matter")}</strong>
-					<p id="cookie-consent-description">{t("cookies.description", "Cookies help Ponyo remember your language, currency, and delivery region and keep the shop working. With your permission, optional cookies can also help us understand how the shop is used and improve marketing. Optional tracking is currently inactive in this preview. Choose Accept all, Reject all non-essential, or customize your settings below.")}</p>
+					<strong id="cookie-consent-title">{t("cookies.title", "Cookies")}</strong>
+					<p id="cookie-consent-description">{t("cookies.description", "Essential cookies remember your destination and currency. Optional cookies stay off unless you accept.")}</p>
 					{detailsOpen && <div className="cookie-consent-settings-panel">
 						<label className="cookie-consent-toggle"><span><b>{t("cookies.essential", "Essential")}</b><small>{t("cookies.essential_description", "Required for security and core shop features")}</small></span><input type="checkbox" checked disabled aria-label={t("cookies.essential_always_on", "Essential cookies are always on")} /><i>{t("cookies.always_on", "Always on")}</i></label>
 						<label className="cookie-consent-toggle"><span><b>{t("cookies.preferences", "Preferences")}</b><small>{t("cookies.preferences_description", "Remember your language, currency, and delivery region")}</small></span><input type="checkbox" checked disabled aria-label={t("cookies.preferences_always_on", "Preference cookies are always on")} /><i>{t("cookies.always_on", "Always on")}</i></label>
@@ -84,13 +93,14 @@ export function CookieConsentBanner({ initialConsent, initialAnalyticsConsent = 
 				</div>
 				<div className="cookie-consent-actions">
 					{detailsOpen ? <>
-						<button ref={firstActionRef} type="button" className="cookie-consent-settings" disabled={isSaving} onClick={() => setDetailsOpen(false)}>{t("cookies.back", "Back")}</button>
+						<button type="button" className="cookie-consent-settings" disabled={isSaving} onClick={() => setDetailsOpen(false)}>{t("cookies.back", "Back")}</button>
 						<button type="button" className="cookie-consent-necessary" disabled={isSaving} onClick={() => void chooseConsent("custom", analyticsEnabled, marketingEnabled)}>{t("cookies.save_choices", "Save my choices")}</button>
 					</> : <>
-						<button ref={firstActionRef} type="button" className="cookie-consent-accept" disabled={isSaving} onClick={() => void chooseConsent("all", true, true)}>{t("cookies.accept_all", "Accept all")}</button>
-						<button type="button" className="cookie-consent-necessary" disabled={isSaving} onClick={() => void chooseConsent("necessary")}>{t("cookies.reject_nonessential", "Reject all non-essential")}</button>
-						<button type="button" className="cookie-consent-settings" disabled={isSaving} aria-expanded={detailsOpen} onClick={() => setDetailsOpen(true)}>{t("cookies.settings", "Cookie settings")}</button>
+						<button type="button" className="cookie-consent-accept" disabled={isSaving} onClick={() => void chooseConsent("all", true, true)}>{t("cookies.accept_short", "Accept")}</button>
+						<button type="button" className="cookie-consent-necessary" disabled={isSaving} onClick={() => void chooseConsent("necessary")}>{t("cookies.reject_short", "Reject")}</button>
+						<button type="button" className="cookie-consent-settings" disabled={isSaving} aria-expanded={detailsOpen} onClick={() => setDetailsOpen(true)}>{t("cookies.settings_short", "Settings")}</button>
 					</>}
+					<button type="button" className="cookie-consent-close" aria-label={t("general.close", "Close")} onClick={dismissBanner}>×</button>
 				</div>
 				{saveError && <p className="cookie-consent-error" role="alert">{t("cookies.save_error", "Couldn’t save your choice. Please try again.")}</p>}
 			</aside>

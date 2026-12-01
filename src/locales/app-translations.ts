@@ -31,6 +31,8 @@ export const appTranslations: AppTranslations = {
 		"product.shipping.deliverable": "Ships to {{country}}",
 		"product.shipping.unavailable": "Not shipping to {{country}}",
 		"product.shipping.unconfirmed": "Shipping destinations not confirmed",
+		"product.shipping.destination_currency":
+			"Destination: {{country}}. Currency: {{currency}}.",
 		"product.shipping.checkout_blocked":
 			"Checkout is unavailable until shipping is confirmed for your country.",
 		"product.reservation.eyebrow": "RESERVE A SPOT · NO PAYMENT",
@@ -212,6 +214,8 @@ export const appTranslations: AppTranslations = {
 		"localization.language": "Bahasa",
 		"localization.currency": "Mata uang",
 		"localization.country_region_currency": "Pilih bahasa dan mata uang",
+		"localization.change_preferences":
+			"Tujuan {{ destination }}, mata uang {{ currency }}. Ubah bahasa, tujuan, atau mata uang",
 		"localization.change_language":
 			"Bahasa {{ language }}, mata uang {{ currency }}. Ubah bahasa atau mata uang",
 		"localization.search_language": "Cari bahasa atau negara",
@@ -606,8 +610,14 @@ export const appTranslations: AppTranslations = {
 	ja: {
 		"localization.form_label": "言語と通貨の設定",
 		"localization.language": "言語",
+		"localization.destination": "お届け先",
 		"localization.currency": "通貨",
-		"localization.country_region_currency": "言語と通貨を選択",
+		"localization.destinations": "お届け先",
+		"localization.search_destination": "お届け先を検索",
+		"localization.destination_currency": "お届け先と通貨",
+		"localization.country_region_currency": "言語、お届け先、通貨を選択",
+		"localization.change_preferences":
+			"お届け先{{ destination }}、通貨{{ currency }}。言語、お届け先、通貨を変更",
 		"localization.change_language":
 			"言語{{ language }}、通貨{{ currency }}。言語または通貨を変更",
 		"localization.search_language": "言語または国を検索",
@@ -627,7 +637,7 @@ export const appTranslations: AppTranslations = {
 		"general.retry": "もう一度試す",
 		"cookies.title": "クッキーの設定",
 		"cookies.description":
-			"クッキーは、言語・通貨・お届け先の地域を記憶し、ショップを正常に機能させるために使用されます。ご同意いただいた場合、任意のクッキーを利用してショップの利用状況を分析し、マーケティングを改善することがあります。現在、このプレビューでは任意のトラッキングは無効です。「すべて許可」「必須以外を拒否」、または以下から設定をカスタマイズできます。",
+			"必須クッキーでお届け先と通貨を記憶します。任意クッキーは選択するまで無効です。",
 		"cookies.essential": "必須",
 		"cookies.essential_description": "セキュリティとショップの基本機能に必要です",
 		"cookies.essential_always_on": "必須クッキーは常に有効です",
@@ -648,6 +658,9 @@ export const appTranslations: AppTranslations = {
 		"cookies.accept_all": "すべて許可",
 		"cookies.reject_nonessential": "必須以外を拒否",
 		"cookies.settings": "クッキーの設定",
+		"cookies.accept_short": "許可",
+		"cookies.reject_short": "拒否",
+		"cookies.settings_short": "設定",
 		"cookies.save_error":
 			"選択を保存できませんでした。もう一度お試しください。",
 		"home.splash.label": "Ponyoへようこそ",
@@ -1185,6 +1198,8 @@ export const appTranslations: AppTranslations = {
 		"product.shipping.deliverable": "{{country}}へ配送可能",
 		"product.shipping.unavailable": "{{country}}への配送対象外",
 		"product.shipping.unconfirmed": "配送先は未確認です",
+		"product.shipping.destination_currency":
+			"お届け先: {{country}}。通貨: {{currency}}。",
 		"product.shipping.checkout_blocked": "お住まいの国への配送が確認されるまで購入できません。",
 		"legal.draft.eyebrow": "PONYO · ポリシー案",
 		"legal.draft.warning":
@@ -1459,8 +1474,14 @@ export const appTranslations: AppTranslations = {
 	ko: {
 		"localization.form_label": "언어 및 통화 설정",
 		"localization.language": "언어",
+		"localization.destination": "배송지",
 		"localization.currency": "통화",
-		"localization.country_region_currency": "언어와 통화 선택",
+		"localization.destinations": "배송지",
+		"localization.search_destination": "배송지 검색",
+		"localization.destination_currency": "배송지 및 통화",
+		"localization.country_region_currency": "언어, 배송지 및 통화 선택",
+		"localization.change_preferences":
+			"배송지 {{ destination }}, 통화 {{ currency }}. 언어, 배송지 또는 통화 변경",
 		"localization.change_language":
 			"언어 {{ language }}, 통화 {{ currency }}. 언어 또는 통화 변경",
 		"localization.search_language": "언어 또는 국가 검색",
@@ -1480,7 +1501,7 @@ export const appTranslations: AppTranslations = {
 		"general.retry": "다시 시도",
 		"cookies.title": "쿠키 설정",
 		"cookies.description":
-			"쿠키를 사용해 Ponyo가 언어, 통화, 배송 지역을 기억하고 쇼핑몰이 원활하게 작동하도록 합니다. 동의하시면 선택 쿠키를 통해 쇼핑몰 이용을 분석하고 마케팅을 개선할 수도 있습니다. 현재 미리보기에서는 선택적 추적이 비활성화되어 있습니다. 모두 허용, 필수 외 쿠키 거부 또는 아래에서 설정을 맞춤설정하세요.",
+			"필수 쿠키로 배송지와 통화를 기억합니다. 선택 쿠키는 동의하기 전까지 꺼져 있습니다.",
 		"cookies.essential": "필수",
 		"cookies.essential_description": "보안 및 쇼핑몰의 기본 기능에 필요합니다",
 		"cookies.essential_always_on": "필수 쿠키는 항상 켜져 있습니다",
@@ -1501,6 +1522,9 @@ export const appTranslations: AppTranslations = {
 		"cookies.accept_all": "모두 허용",
 		"cookies.reject_nonessential": "필수 외 쿠키 거부",
 		"cookies.settings": "쿠키 설정",
+		"cookies.accept_short": "허용",
+		"cookies.reject_short": "거부",
+		"cookies.settings_short": "설정",
 		"cookies.save_error": "선택 사항을 저장하지 못했습니다. 다시 시도해 주세요.",
 		"home.splash.label": "Ponyo에 오신 것을 환영합니다",
 		"home.marketplace.hero_eyebrow": "엄선한 봉제 인형 마켓",
@@ -2037,6 +2061,8 @@ export const appTranslations: AppTranslations = {
 		"product.shipping.deliverable": "{{country}} 배송 가능",
 		"product.shipping.unavailable": "{{country}} 배송 불가",
 		"product.shipping.unconfirmed": "배송 가능 국가 미확인",
+		"product.shipping.destination_currency":
+			"배송지: {{country}}. 통화: {{currency}}.",
 		"product.shipping.checkout_blocked": "배송 가능 여부가 확인될 때까지 결제할 수 없습니다.",
 		"legal.draft.eyebrow": "PONYO · 정책 초안",
 		"legal.draft.warning":
@@ -2308,7 +2334,9 @@ export const appTranslations: AppTranslations = {
 		"localization.form_label": "语言和货币偏好",
 		"localization.language": "语言",
 		"localization.currency": "货币",
-		"localization.country_region_currency": "选择语言和货币",
+		"localization.country_region_currency": "选择语言、目的地和货币",
+		"localization.change_preferences":
+			"目的地 {{ destination }}，货币 {{ currency }}。更改语言、目的地或货币",
 		"localization.change_language":
 			"语言：{{ language }}，货币：{{ currency }}。更改语言或货币",
 		"localization.search_language": "搜索语言或国家/地区",
@@ -2642,7 +2670,9 @@ export const appTranslations: AppTranslations = {
 		"localization.form_label": "Preferencias de idioma y moneda",
 		"localization.language": "Idioma",
 		"localization.currency": "Moneda",
-		"localization.country_region_currency": "Elige tu idioma y moneda",
+		"localization.country_region_currency": "Elige tu idioma, destino y moneda",
+		"localization.change_preferences":
+			"Destino {{ destination }}, moneda {{ currency }}. Cambiar idioma, destino o moneda",
 		"localization.change_language":
 			"Idioma {{ language }}, moneda {{ currency }}. Cambiar idioma o moneda",
 		"localization.search_language": "Buscar idioma o país",

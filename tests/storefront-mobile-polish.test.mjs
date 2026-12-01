@@ -11,7 +11,7 @@ test("rare drop links open the dedicated localized newsletter signup page", () =
     const newsletter = read("src/components/layout/newsletter-panel.tsx");
     const page = read("src/app/rare-alerts/page.tsx");
     assert.match(footer, /"home\.footer\.drops",\s*"Rare drop alerts",\s*"\/rare-alerts"/);
-    assert.match(header, /key: "home\.announce_3", href: "\/rare-alerts"/);
+    assert.doesNotMatch(header, /home\.announce_3|className="store-ticker"/);
     assert.match(productGrid, /key: "drops", href: "\/rare-alerts"/);
     assert.match(page, /<NewsletterPanel rareAlerts \/>/);
     assert.match(newsletter, /store-newsletter--rare-alerts/);
@@ -52,7 +52,9 @@ test("collection headers use an editorial eyebrow and retain their artwork on mo
 test("mobile product gallery meets the header and detail accordions have no white cards", () => {
     const styles = read("src/app/maker-reservation.css");
     const headerStyles = read("src/app/theme-parity-polish.css");
-    assert.match(headerStyles, /body:has\(\.store-header\.is-mobile-sticky\) \.store-main\s*\{\s*padding-top:\s*56px;/);
+    const headerBaseStyles = read("src/app/theme-parity.css");
+    assert.match(headerBaseStyles, /\.store-header\s*\{[^}]*position:\s*sticky;[^}]*top:\s*0;/s);
+    assert.doesNotMatch(headerStyles, /body:has\(\.store-header\.is-mobile-sticky\) \.store-main\s*\{/);
     assert.doesNotMatch(styles, /body:has\(\.product-page\) \.store-main\.product-page\s*\{\s*padding-top:\s*0;/);
     assert.match(styles, /\.product-page \.product-details-accordion\s*\{[^}]*width:\s*100%;[^}]*background:\s*transparent;/);
     assert.match(styles, /\.product-page \.product-details-accordion details,\s*\.product-page \.product-details-accordion details\[open\]\s*\{[^}]*background:\s*transparent;[^}]*box-shadow:\s*none;/);
@@ -67,17 +69,17 @@ test("mobile quick navigation stays visible on product pages above the sticky pu
     assert.match(productStyles, /\.product-page \.mobile-sticky-purchase\s*\{\s*bottom:\s*67px;/);
 });
 
-test("iPad headers use the hamburger menu instead of overflowing category links", () => {
+test("desktop navigation opens from the hamburger without a persistent second row", () => {
     const styles = read("src/app/theme-parity-polish.css");
-    const tabletHeader = styles.slice(styles.lastIndexOf("@media (min-width: 768px) and (max-width: 1100px)"));
-    assert.ok(tabletHeader, "tablet header rules are present");
-    assert.match(tabletHeader, /\.store-header-main\s*\{[^}]*grid-template-areas:\s*"menu brand actions"\s*"search search search";/);
-    assert.match(tabletHeader, /\.store-header-main \.menu-toggle\s*\{[^}]*display:\s*inline-flex;/);
-    assert.match(tabletHeader, /\.store-header \.store-category-row>\.store-navigation\s*\{[^}]*display:\s*none !important;/);
-    assert.match(tabletHeader, /\.smart-menu-trigger\s*\{[^}]*display:\s*grid;/);
-    assert.match(tabletHeader, /\.smart-header-category\s*\{[^}]*display:\s*none;/);
-    assert.match(tabletHeader, /body\s*\{[^}]*padding-bottom:\s*calc\(67px \+ env\(safe-area-inset-bottom\)\);/);
-    assert.match(tabletHeader, /\.mobile-tab-bar\s*\{[^}]*position:\s*fixed;[^}]*bottom:\s*0;[^}]*display:\s*grid;/);
+    const header = read("src/components/layout/site-header.tsx");
+    assert.match(styles, /\.store-header \.store-header-main\s*\{[^}]*grid-template-areas:\s*"menu brand search actions";/s);
+    assert.match(styles, /\.store-header \.store-category-slot\.is-open\s*\{[^}]*display:\s*block !important;/s);
+    assert.match(header, /onPointerEnter=\{\(event\) => \{[\s\S]*?setDesktopMenuOpen\(true\)/);
+    assert.match(header, /className=\{`store-category-slot\$\{desktopMenuOpen \?/);
+    assert.match(header, /className="store-header-main"[\s\S]*className="store-icon-button menu-toggle"/);
+    assert.doesNotMatch(header, /smart-header/);
+    assert.match(styles, /body\s*\{[^}]*padding-bottom:\s*calc\(67px \+ env\(safe-area-inset-bottom\)\);/);
+    assert.match(styles, /\.mobile-tab-bar\s*\{[^}]*position:\s*fixed;[^}]*bottom:\s*0;[^}]*display:\s*grid;/);
 });
 
 test("iPad collections landing uses spacious product cards and balances the last animal tile", () => {

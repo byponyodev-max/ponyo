@@ -7,7 +7,6 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { AccountDrawer } from "@/components/account/account-drawer";
 import { saveCart, useCartItems } from "@/lib/cart";
 import { StoreSearch } from "@/components/layout/store-search";
-import { DeliveryRegionBanner } from "@/components/layout/delivery-region-banner";
 import { LocalizationPicker } from "@/components/layout/localization-picker";
 import { useLocalization } from "@/components/layout/localization-provider";
 import { useCustomerSession } from "@/components/layout/customer-session-provider";
@@ -40,7 +39,7 @@ const animalCategories = [
 
 const collectibleCategories = animalCategories;
 
-function DesktopCollectiblesMenu() {
+function DesktopCollectiblesMenu({ onNavigate }: { onNavigate?: () => void } = {}) {
   const { t } = useLocalization();
   const pathname = usePathname();
   const menu = useRef<HTMLDetailsElement>(null);
@@ -67,7 +66,7 @@ function DesktopCollectiblesMenu() {
     >
       <summary>{t("home.header.collectibles", "Collectibles")}</summary>
       <div className="desktop-collectibles-panel">
-        {collectibleCategories.map((item) => <Link key={item.title} href={item.href} onClick={() => { if (menu.current) menu.current.open = false; }}>
+        {collectibleCategories.map((item) => <Link key={item.title} href={item.href} onClick={() => { if (menu.current) menu.current.open = false; onNavigate?.(); }}>
           <Image src={item.image} alt="" width={44} height={44} />
           <span>{t(`home.categories.${item.title === "Cute Characters" ? "characters" : item.title.toLowerCase()}`, item.title)}</span>
           <span className="desktop-collectibles-arrow" aria-hidden="true">→</span>
@@ -77,19 +76,10 @@ function DesktopCollectiblesMenu() {
   );
 }
 
-const ticker = [
-  { text: "NEW: DOMINA GIANT PLUSH UP TO 120 CM", key: "home.announce_2", href: "/pages/domina-xl" },
-  { text: "JOIN RARE DROP ALERTS AND BE FIRST TO KNOW", key: "home.announce_3", href: "/rare-alerts" },
-  { text: "RARE & LIMITED PLUSH, HAND-PICKED FOR YOU", key: "home.announce_4", href: "/collections/all" },
-];
-
 function JellyfishMark({ className = "" }: { className?: string }) {
   return <svg className={className} viewBox="0 0 64 64" aria-hidden="true"><path d="M12 28C12 15 20 6 32 6C44 6 52 15 52 28C52 33 48 36 44 36H20C16 36 12 33 12 28Z" fill="var(--color-accent,#a2502f)"/><circle cx="26" cy="23" r="2.6" fill="#3f302b"/><circle cx="38" cy="23" r="2.6" fill="#3f302b"/><path d="M22 29c1.4 1.6 3 1.6 4.4 0" fill="none" stroke="#3f302b" strokeWidth="2" strokeLinecap="round"/><path d="M19 38c0 4-2 6-2 10M27 38c0 5 2 7 0 12M35 38c0 5-1 7 1 12M43 38c0 4 2 6 1 10" fill="none" stroke="var(--color-accent,#a2502f)" strokeWidth="3" strokeLinecap="round"/></svg>;
 }
 
-function SearchGlyph() {
-  return <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" strokeWidth="1.7"/><path d="m15.2 15.2 4.8 4.8" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"/></svg>;
-}
 function BagGlyph() {
   return <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 13H6L5 8Z" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round"/><path d="M9 8a3 3 0 0 1 6 0" fill="none" stroke="currentColor" strokeWidth="1.7"/></svg>;
 }
@@ -139,16 +129,11 @@ export function SiteHeader() {
   const { customer } = useCustomerSession();
   const localCart = useCartItems();
   const cart = localCart;
-  const headerRef = useRef<HTMLElement>(null);
-  const categorySlotRef = useRef<HTMLDivElement>(null);
   const menuDialog = useRef<HTMLDialogElement>(null);
   const cartDialog = useRef<HTMLDialogElement>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeMenu, setActiveMenu] = useState<"root" | "collectibles">("root");
-  const [smartHeaderVisible, setSmartHeaderVisible] = useState(false);
-  const [isMobileViewport, setIsMobileViewport] = useState(false);
-  const [categoryPinned, setCategoryPinned] = useState(false);
-  const [categoryHeight, setCategoryHeight] = useState(0);
+  const [desktopMenuOpen, setDesktopMenuOpen] = useState(false);
   const wishlistCount = useWishlistCount();
   const [bagOpen, setBagOpen] = useState(false);
   const itemCount = cart.reduce((total, item) => total + item.qty, 0);
@@ -156,8 +141,6 @@ export function SiteHeader() {
   const isTopPicksRoute = pathname.startsWith("/collections/premium");
   const isForYouRoute = pathname.startsWith("/collections/new-arrivals");
   const isCategoryRoute = pathname === "/collections" || pathname === "/shop" || pathname.startsWith("/shop?") || (pathname.startsWith("/collections/") && !isTopPicksRoute && !isForYouRoute);
-  const pinCompactHeader = pathname !== "/";
-  const pinCompactMobileHeader = pinCompactHeader && isMobileViewport;
 
   useEffect(() => {
     const root = document.documentElement;
@@ -166,43 +149,6 @@ export function SiteHeader() {
     window.scrollTo(0, 0);
     root.style.scrollBehavior = previousScrollBehavior;
   }, [pathname]);
-
-  useEffect(() => {
-    const media = window.matchMedia("(max-width: 767px)");
-    const updateViewport = () => setIsMobileViewport(media.matches);
-    updateViewport();
-    media.addEventListener("change", updateViewport);
-    return () => media.removeEventListener("change", updateViewport);
-  }, []);
-
-  useEffect(() => {
-    let ticking = false;
-    const update = () => {
-      const y = window.scrollY;
-      const header = headerRef.current;
-      const slot = categorySlotRef.current;
-      const compactStart = slot ? slot.getBoundingClientRect().top + y : (header?.offsetTop ?? 0) + (header?.offsetHeight ?? 0);
-      setSmartHeaderVisible(y > compactStart);
-      const shouldPin = Boolean(window.matchMedia("(min-width: 768px)").matches && slot && y > compactStart);
-      if (shouldPin !== categoryPinned) {
-        setCategoryPinned(shouldPin);
-        if (shouldPin && slot) setCategoryHeight(slot.firstElementChild?.getBoundingClientRect().height ?? 0);
-      }
-      ticking = false;
-    };
-    const onScroll = () => {
-      if (!ticking) {
-        window.requestAnimationFrame(update);
-        ticking = true;
-      }
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll, { passive: true });
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-    };
-  }, [categoryPinned]);
 
   useEffect(() => {
     const dialog = menuDialog.current;
@@ -251,62 +197,77 @@ export function SiteHeader() {
 
   return (
     <>
-      <div className="store-announcement" role="region" aria-label={t("home.announce_label", "Announcement")}>
-        <Link href="/pages/contact">{t("home.header.help", "How can we help you?")}</Link>
-        <p><JellyfishMark /><span>{t("home.announcement", "Meet your next forever plush.")}</span><JellyfishMark /></p>
-        <Link href="/pages/faq">{t("home.header.delivery", "Delivery information")}</Link>
-      </div>
-      <header className={`store-header${pathname !== "/" ? " is-mobile-sticky" : ""}`} id="site-header" ref={headerRef}>
+      <header
+        className="store-header"
+        id="site-header"
+        onPointerLeave={() => setDesktopMenuOpen(false)}
+        onBlurCapture={(event) => {
+          const nextTarget = event.relatedTarget;
+          if (!(nextTarget instanceof Node) || !event.currentTarget.contains(nextTarget)) setDesktopMenuOpen(false);
+        }}
+        onKeyDown={(event) => {
+          if (event.key === "Escape" && desktopMenuOpen) {
+            setDesktopMenuOpen(false);
+            event.currentTarget.querySelector<HTMLButtonElement>(".menu-toggle")?.focus();
+          }
+        }}
+      >
         <div className="store-header-main" data-header-nav-group>
-          <button className="store-icon-button menu-toggle" type="button" aria-label={t("header.menu", "Open menu")} aria-expanded={menuOpen} onClick={() => { setActiveMenu("root"); setMenuOpen(true); }}><span className="menu-glyph" aria-hidden="true">☰</span></button>
+          <button
+            className="store-icon-button menu-toggle"
+            type="button"
+            aria-label={t("header.menu", "Open menu")}
+            aria-expanded={menuOpen || desktopMenuOpen}
+            aria-controls="desktop-navigation-panel mobile-navigation-panel"
+            onPointerEnter={(event) => {
+              if (event.pointerType === "mouse" && window.matchMedia("(min-width: 768px)").matches) setDesktopMenuOpen(true);
+            }}
+            onFocus={() => {
+              if (window.matchMedia("(min-width: 768px)").matches) setDesktopMenuOpen(true);
+            }}
+            onClick={() => {
+              if (window.matchMedia("(max-width: 767px)").matches) {
+                setActiveMenu("root");
+                setMenuOpen(true);
+              } else {
+                setDesktopMenuOpen(true);
+              }
+            }}
+          >
+            <span className="menu-glyph" aria-hidden="true">☰</span>
+          </button>
           <div className="store-brand-group">
             <Link href="/" className="store-logo-mark" aria-hidden="true" tabIndex={-1}><JellyfishMark /></Link>
             <Link href="/" className="store-logo" aria-label={t("home.header.home", "Ponyo home")}>PONYO</Link>
           </div>
           <StoreSearch />
           <div className="store-actions">
-            <LocalizationPicker />
+            <div className="desktop-header-localization"><LocalizationPicker compact /></div>
             <Link href="/collections/all?view=wishlist" className="store-icon-button" aria-label={t("home.header.wishlist", `My Wishlist${wishlistCount ? `, ${wishlistCount} saved` : ""}`, { count: wishlistCount })}><HeartGlyph />{wishlistCount > 0 && <span className="wishlist-count">{wishlistCount}</span>}</Link>
             {storefrontFeatures.customerAccounts && <button type="button" className="store-icon-button account-icon-trigger" aria-label={t("home.header.profile", "My profile")} title={t("home.header.profile", "My profile")} onClick={openAccountDrawer}><PersonGlyph /></button>}
             {storefrontFeatures.commerce && <button className="store-icon-button bag-button" type="button" aria-label={t("home.header.cart", `Cart (${itemCount} items)`, { count: itemCount })} aria-expanded={bagOpen} onClick={() => setBagOpen(true)}><BagGlyph />{itemCount > 0 && <span className="bag-count">{itemCount}</span>}</button>}
           </div>
         </div>
-        <div ref={categorySlotRef} className={`store-category-slot${categoryPinned ? " is-pinned" : ""}`} style={categoryPinned ? { height: categoryHeight } : undefined}>
-        <div className={`store-category-row${categoryPinned ? " is-pinned" : ""}`} style={categoryPinned ? { top: smartHeaderVisible ? 64 : 0 } : undefined}>
+        <div
+          className={`store-category-slot${desktopMenuOpen ? " is-open" : ""}`}
+          id="desktop-navigation-panel"
+          aria-hidden={!desktopMenuOpen}
+          inert={!desktopMenuOpen}
+        >
+        <div className="store-category-row">
           <nav className="store-navigation" aria-label={t("static.navigation.main", "Main navigation")}>
-            {mainLinks.map((item) => <Link key={item.href} href={item.href} aria-current={pathname === item.href ? "page" : undefined}>{t(item.key, item.title)}</Link>)}
-            <DesktopCollectiblesMenu />
+            {mainLinks.map((item) => <Link key={item.href} href={item.href} aria-current={pathname === item.href ? "page" : undefined} onClick={() => setDesktopMenuOpen(false)}>{t(item.key, item.title)}</Link>)}
+            <DesktopCollectiblesMenu onNavigate={() => setDesktopMenuOpen(false)} />
           </nav>
-          <Link href="/pages/domina-xl" className="domina-link"><span>{t("home.header.domina", "DOMINA by Ponyo")}</span><span className="domina-promo-copy">· {t("home.header.giant_plush_range", "Giant plush from 70 to 120 cm")}</span><span className="domina-arrow" aria-hidden="true">›</span></Link>
+          <section className="desktop-menu-featured" aria-label={t("home.header.shop_by_type", "Shop by type")}>
+            <p>{t("home.header.shop_by_type", "Shop by type")}</p>
+            <div>{animalCategories.slice(0, 4).map((item) => <Link key={item.title} href={item.href} onClick={() => setDesktopMenuOpen(false)}><Image src={item.image} alt="" width={300} height={220} /><span>{t(`home.categories.${item.title === "Cute Characters" ? "characters" : item.title.toLowerCase()}`, item.title)}</span></Link>)}</div>
+          </section>
         </div>
         </div>
-        <div className="store-ticker" role="region" aria-label={t("home.announce_label", "Announcements")}><div className="ticker-track">{[0, 1].map((pass) => <div key={pass} className="ticker-set" aria-hidden={pass === 1}>{ticker.map((item) => <span className="ticker-item" key={`${pass}-${item.text}`}><Link href={item.href} tabIndex={pass ? -1 : undefined}>{t(item.key, item.text)}</Link><span aria-hidden="true">✦</span></span>)}</div>)}</div></div>
-        {pathname === "/" && <DeliveryRegionBanner />}
       </header>
 
-      <div className={`smart-header${smartHeaderVisible || pinCompactHeader ? " is-shown" : ""}${pinCompactMobileHeader ? " is-mobile-pinned" : ""}`} aria-hidden={!smartHeaderVisible && !pinCompactHeader} inert={!smartHeaderVisible && !pinCompactHeader}>
-        <div className="smart-header-inner">
-          <button type="button" className="smart-menu-trigger" aria-label={t("header.menu", "Open menu")} onClick={() => { setActiveMenu("root"); setMenuOpen(true); }}>☰</button>
-          <Link href="/" className="smart-brand" aria-label={t("home.header.home", "Ponyo home")}><span className="smart-brand-mark"><JellyfishMark /></span><span>PONYO</span></Link>
-          <div className="smart-header-search"><StoreSearch compactHeader /></div>
-          <button type="button" className="smart-search-trigger" aria-label={t("home.header.search_placeholder", "Search Ponyo")} onClick={() => window.dispatchEvent(new Event("ponyo:open-search"))}><span className="smart-search-mobile-label">{t("home.header.search_placeholder", "Search something lovely...")}</span><span className="smart-search-desktop-label">{t("home.header.search_placeholder", "Search bunnies, bears, giant plush...")}</span><span className="smart-search-icon"><SearchGlyph /></span></button>
-          <div className="smart-header-actions">
-            <LocalizationPicker compact />
-            <Link href="/collections/all?view=wishlist" className="smart-icon-trigger smart-wishlist-trigger" aria-label={t("home.header.wishlist", `My Wishlist${wishlistCount ? `, ${wishlistCount} saved` : ""}`, { count: wishlistCount })}><HeartGlyph />{wishlistCount > 0 && <span>{wishlistCount}</span>}</Link>
-            {storefrontFeatures.customerAccounts && <button type="button" className="smart-icon-trigger smart-profile-trigger" aria-label={t("home.header.profile", "My profile")} title={t("home.header.profile", "My profile")} onClick={openAccountDrawer}><PersonGlyph /></button>}
-            {storefrontFeatures.commerce && <button type="button" className="smart-icon-trigger smart-cart-trigger" aria-label={t("home.header.cart", `Cart (${itemCount} items)`, { count: itemCount })} onClick={() => setBagOpen(true)}><BagGlyph />{itemCount > 0 && <span>{itemCount}</span>}</button>}
-          </div>
-        </div>
-        <div className="smart-header-category">
-          <nav aria-label={t("static.navigation.sticky", "Sticky main navigation")}>
-            {mainLinks.map((item) => <Link key={item.href} href={item.href} aria-current={pathname === item.href ? "page" : undefined}>{t(item.key, item.title)}</Link>)}
-            <DesktopCollectiblesMenu />
-          </nav>
-          <Link href="/pages/domina-xl" className="smart-domina-link">{t("home.header.domina", "DOMINA by Ponyo")}</Link>
-        </div>
-      </div>
-
-      <dialog ref={menuDialog} className="mobile-menu-dialog" aria-labelledby="mobile-menu-title" onClose={() => setMenuOpen(false)} onClick={(event) => { if (event.target === menuDialog.current) setMenuOpen(false); }}>
+      <dialog ref={menuDialog} id="mobile-navigation-panel" className="mobile-menu-dialog" aria-labelledby="mobile-menu-title" onClose={() => setMenuOpen(false)} onClick={(event) => { if (event.target === menuDialog.current) setMenuOpen(false); }}>
         <div className="mobile-menu-sheet">
           <div className="mobile-menu-heading">
             {activeMenu !== "root" && <button type="button" className="mobile-menu-back" onClick={() => setActiveMenu("root")} aria-label={t("general.back", "Back")}>‹ <span>{t("general.back", "Back")}</span></button>}
@@ -315,6 +276,7 @@ export function SiteHeader() {
           </div>
           <div className="mobile-menu-content">
             {activeMenu === "root" ? <>
+              <div className="mobile-menu-preferences"><LocalizationPicker /></div>
               {storefrontFeatures.customerAccounts && <div className="mobile-account-card"><JellyfishMark /><div><strong>{customer ? t("home.header.welcome_back", `Welcome back, ${customer.firstName || "plush friend"}`, { name: customer.firstName || "" }) : t("home.header.welcome", "Welcome to Ponyo")}</strong><span>{customer?.email ?? t("home.header.find_friend", "Find a new forever plush.")}</span></div><button type="button" onClick={openAccountFromMenu}>{customer ? t("home.header.profile", "My profile") : t("home.header.sign_in", "Sign in")}</button></div>}
               <p className="mobile-menu-label">{t("home.footer.shop", "Shop")}</p>
               <nav className="mobile-primary-links" aria-label={t("static.navigation.shop_menu", "Shop menu")}>

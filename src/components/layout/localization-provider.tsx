@@ -3,7 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ElementType, type HTMLAttributes, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { currencies, deliveryCountries, getDeliveryLocalization, isDeliveryCountryCode, languages } from "@/lib/localization-options";
+import { currencies, deliveryCountries, getRegionLocalization, isDeliveryCountryCode, languages } from "@/lib/localization-options";
 import { ponyoApi, PONYO_API_BASE_URL } from "@/services/ponyo-api.client";
 
 type RatePayload = { base: string; date: string; rates: Record<string, number> };
@@ -58,7 +58,7 @@ export function LocalizationProvider({ children, adminPortal = false, initialLan
   const intlTranslate = useTranslations();
   const [language, setLanguageState] = useState(languages.some((item) => item.code === initialLanguage) ? initialLanguage : "en");
   const [currency, setCurrencyState] = useState(currencies.some((item) => item.code === initialCurrency) ? initialCurrency : "JPY");
-  const [country, setCountryState] = useState(isDeliveryCountryCode(initialCountry) ? initialCountry : "JP");
+  const [country, setCountryState] = useState(isDeliveryCountryCode(initialCountry.trim().toUpperCase()) ? initialCountry.trim().toUpperCase() : "JP");
   const [deliveryNoticeDismissed, setDeliveryNoticeDismissed] = useState(initialDeliveryNoticeDismissed);
   const [rates, setRates] = useState<Record<string, number>>({ JPY: 1 });
   const [rateStatus, setRateStatus] = useState<"loading" | "ready" | "error">("loading");
@@ -123,12 +123,13 @@ export function LocalizationProvider({ children, adminPortal = false, initialLan
   }, [rateStatus, rates, refreshRates, savePreference]);
 
   const setDeliveryCountry = useCallback(async (next: string) => {
-    if (!isDeliveryCountryCode(next)) return;
-    const defaults = getDeliveryLocalization(next);
-    setCountryState(next);
+    const destination = next.trim().toUpperCase();
+    if (!isDeliveryCountryCode(destination)) return;
+    const defaults = getRegionLocalization(destination);
+    setCountryState(destination);
     setLanguageState(defaults.language);
     setCurrencyState(defaults.currency);
-    await savePreference({ country: next, language: defaults.language, currency: defaults.currency });
+    await savePreference({ country: destination, language: defaults.language, currency: defaults.currency });
     router.refresh();
   }, [router, savePreference]);
 

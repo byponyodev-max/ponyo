@@ -23,7 +23,7 @@ export function StoreSearch({ compactHeader = false }: { compactHeader?: boolean
   const [loadError, setLoadError] = useState(false);
 
   function openSearch(fromCompactHeader = false) {
-    setCompactOpen(fromCompactHeader || compactHeader);
+    setCompactOpen(fromCompactHeader || compactHeader || window.matchMedia("(max-width: 767px)").matches);
     setOpen(true);
   }
 

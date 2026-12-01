@@ -49,7 +49,7 @@ const text = (node) => {
 	return text(node.props?.children);
 };
 
-function renderPicker(language, currency, rateStatus = "ready", handlers = {}) {
+function renderPicker(language, currency, rateStatus = "ready", handlers = {}, country = "JP") {
 	const state = [false, "language", ""];
 	let stateIndex = 0;
 	let retries = 0;
@@ -73,33 +73,39 @@ function renderPicker(language, currency, rateStatus = "ready", handlers = {}) {
 			useLocalization: () => ({
 				language,
 				currency,
+				country,
 				languages: options.languages,
 				currencies: options.currencies,
+				deliveryCountries: options.deliveryCountries,
 				rates: rateStatus === "ready" ? { JPY: 1, KRW: 0.1 } : { JPY: 1 },
 				rateStatus,
 				refreshRates: async () => { retries += 1; },
 				setLanguage: handlers.setLanguage ?? (async () => {}),
 				setCurrency: handlers.setCurrency ?? (async () => {}),
+				setDeliveryCountry: handlers.setDeliveryCountry ?? (async () => {}),
 				t: (_key, fallback) => fallback,
 			}),
 		},
 		"@/lib/localization-options": {
 			currencyName: (_code, _language, fallback) => fallback,
+			deliveryCountries: options.deliveryCountries,
+			getInterestCountryOptions: options.getInterestCountryOptions,
+			getRegionLocalization: options.getRegionLocalization,
 			regionName: (_code, _language, fallback) => fallback,
 		},
 	});
 	return {
 		state,
 		get retries() { return retries; },
-		render() {
+		render(compact = false) {
 			stateIndex = 0;
-			return picker.LocalizationPicker({});
+			return picker.LocalizationPicker({ compact });
 		},
 	};
 }
 
-test("picker uses compact country codes for languages and currency symbols instead of flags", () => {
-	const picker = renderPicker("ko", "KRW");
+test("picker uses destination codes and currency symbols instead of flags", () => {
+	const picker = renderPicker("ko", "KRW", "ready", {}, "KR");
 	const trigger = nodes(picker.render()).find(
 		(node) => node.type === "button" && node.props.className === "store-localization-trigger",
 	);
@@ -129,6 +135,22 @@ test("picker uses compact country codes for languages and currency symbols inste
 
 	const css = readFileSync(new URL("../src/app/theme-parity-polish.css", import.meta.url), "utf8");
 	assert.match(css, /\.localization-language-code\s*\{[^}]*font-size:\s*9px/s);
+});
+
+test("compact picker uses a globe trigger and keeps all preference tabs available", () => {
+	const picker = renderPicker("ja", "JPY");
+	const trigger = nodes(picker.render(true)).find(
+		(node) => node.type === "button" && node.props.className === "store-localization-trigger",
+	);
+	assert.ok(nodes(trigger).some((node) => node.type === "svg" && node.props.className === "localization-globe-icon"));
+	assert.match(trigger.props["aria-label"], /Destination Japan, currency Japanese Yen/);
+	assert.equal(text(trigger), "");
+
+	picker.state[0] = true;
+	const tabs = nodes(picker.render(true))
+		.filter((node) => node.props?.role === "tab")
+		.map(text);
+	assert.deepEqual(tabs, ["Language", "Destination", "Currency"]);
 });
 
 test("missing exchange rates can be retried without disabling currency selection", () => {
@@ -178,6 +200,29 @@ test("language and currency selections close the picker before preference saves 
 	optionsList.find((option) => text(option).includes("South Korean Won")).props.onClick();
 	assert.equal(picker.state[0], false);
 	finishCurrencySave();
+});
+
+test("destination options show their currency and update the saved delivery market", () => {
+	let selectedDestination;
+	const picker = renderPicker("en", "JPY", "ready", {
+		setDeliveryCountry: async (country) => { selectedDestination = country; },
+	});
+
+	picker.state[0] = true;
+	const destinationTab = nodes(picker.render()).find(
+		(node) => node.props?.role === "tab" && text(node) === "Destination",
+	);
+	destinationTab.props.onClick();
+	const destinationOptions = nodes(picker.render()).filter(
+		(node) => node.type === "button" && node.props.role === "option",
+	);
+	assert.equal(destinationOptions.length, 2);
+	assert.match(text(destinationOptions.find((option) => text(option).includes("Japan"))), /JPJapanCurrency: JPY✓/);
+	assert.match(text(destinationOptions.find((option) => text(option).includes("South Korea"))), /KRSouth KoreaCurrency: KRW/);
+	assert.doesNotMatch(destinationOptions.map(text).join(" "), /United States|US/);
+	destinationOptions.find((option) => text(option).includes("South Korea")).props.onClick();
+	assert.equal(selectedDestination, "KR");
+	assert.equal(picker.state[0], false);
 });
 
 test("currency conversion recovers after temporary rate API failures", async () => {

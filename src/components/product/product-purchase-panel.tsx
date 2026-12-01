@@ -13,7 +13,7 @@ import type { Product } from "@/types/product";
 
 export function ProductPurchasePanel({ product }: { product: Product }) {
   const router = useRouter();
-  const { country, formatPrice, language, t } = useLocalization();
+  const { country, currency: preferredCurrency, currencies, formatPrice, language, t } = useLocalization();
   const productName = t(`product.names.${product.slug}`, product.name);
   const productDescription = t(`product.descriptions.${product.slug}`, product.description);
   const [quantity, setQuantity] = useState(1);
@@ -24,6 +24,7 @@ export function ProductPurchasePanel({ product }: { product: Product }) {
   const selectedVariant = product.variants?.find((variant) => variant.id === selectedVariantId) ?? product.variants?.[0];
   const price = selectedVariant?.priceAmount ?? product.priceAmount;
   const currency = selectedVariant?.currency ?? product.currency;
+  const preferredCurrencyOption = currencies.find((item) => item.code === preferredCurrency);
   const compareAtAmount = selectedVariant?.compareAtAmount ?? product.compareAtAmount;
   const availability = selectedVariant?.availability ?? product.availability;
   const shippingStatus = getProductShippingStatus(product, country);
@@ -164,7 +165,7 @@ export function ProductPurchasePanel({ product }: { product: Product }) {
   {storefrontFeatures.productReservations
     ? shippingStatus === "deliverable"
       ? product.reservationsOpen
-        ? <a className="shop-button product-add-button product-waitlist-cta" href="#product-reservation" onClick={(event) => scrollToProductSection(event, "product-reservation")}>{t("product.action.reserve_spot", "Reserve a spot")} <span aria-hidden="true">→</span></a>
+      ? <div className="product-reservation-cta-row"><a className="shop-button product-add-button product-waitlist-cta" href="#product-reservation" onClick={(event) => scrollToProductSection(event, "product-reservation")}>{t("product.action.reserve_spot", "Reserve a spot")} <span aria-hidden="true">→</span></a><p className="product-reservation-market" aria-label={t("product.shipping.destination_currency", "Destination: {{country}}. Currency: {{currency}}.", { country: shippingCountry, currency: preferredCurrency })}><span>{shippingCountry}</span><b>{preferredCurrencyOption?.symbol} {preferredCurrency}</b></p></div>
         : <p className="product-shipping-note">{t("product.reservation.closed", "Reservations are closed for this product.")}</p>
       : <a className="shop-button product-add-button product-waitlist-cta" href="#product-interest" onClick={(event) => scrollToProductSection(event, "product-interest")}>{t("product.action.register_interest", "Register interest")} <span aria-hidden="true">→</span></a>
     : shippingStatus !== "deliverable"

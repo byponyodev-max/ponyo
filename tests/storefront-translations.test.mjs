@@ -270,13 +270,14 @@ function pickerHarness(initialLocale) {
                 useLocalization: () => ({
                     language,
                     currency,
+                    country: "JP",
                     languages: options.languages,
                     currencies: options.currencies,
                     rates: { JPY: 1 },
                     setLanguage: async(value) => { language = value; },
                     setCurrency: async(value) => { currency = value; },
                     t: (key, fallback, values = {}) => {
-                        const template = key === "localization.change_language" ? "{{ language }} / {{ currency }}" : fallback;
+                        const template = key === "localization.change_preferences" ? "{{ destination }} / {{ currency }}" : fallback;
                         return template.replace(/\{\{\s*(\w+)\s*\}\}/g, (match, name) => values[name] ?? match);
                     },
                 })
@@ -307,7 +308,8 @@ for (const locale of["en", "ja", "ko"]) {
     test(`${locale}: picker searches displayed countries/currencies and announces localized currency`, async() => {
         const harness = pickerHarness(locale);
         const trigger = one(harness.render(), (node) => node.props?.["aria-haspopup"] === "dialog");
-        assert.equal(trigger.props["aria-label"], `${options.languages.find((item) => item.code === locale).label} / ${options.currencyName("JPY", locale, "Japanese Yen")}`);
+        const destinationName = options.regionName("JP", locale, "Japan");
+        assert.equal(trigger.props["aria-label"], `${destinationName} / ${options.currencyName("JPY", locale, "Japanese Yen")}`);
         trigger.props.onClick();
         const search = (query) => {
             one(harness.render(), (node) => node.type === "input").props.onChange({ target: { value: query } });
@@ -318,7 +320,7 @@ for (const locale of["en", "ja", "ko"]) {
         assert.deepEqual(optionCodes(search("  jA  ")), ["ja"]);
         assert.deepEqual(optionCodes(search("日本語")), ["ja"]);
         assert.deepEqual(optionCodes(search("한국어")), ["ko"]);
-        elements(harness.render(), (node) => node.props?.role === "tab")[1].props.onClick();
+        elements(harness.render(), (node) => node.props?.role === "tab")[2].props.onClick();
         for (const item of options.currencies) {
             assert.ok(optionCodes(search(options.currencyName(item.code, locale, item.label))).includes(item.code), item.code);
         }
@@ -329,7 +331,7 @@ for (const locale of["en", "ja", "ko"]) {
         assert.deepEqual(optionCodes(search("no-such-currency")), []);
         const krw = one(search("KRW"), (node) => node.props?.role === "option");
         await krw.props.onClick();
-        assert.equal(one(harness.render(), (node) => node.props?.["aria-haspopup"] === "dialog").props["aria-label"], `${options.languages.find((item) => item.code === locale).label} / ${krwName}`);
+        assert.equal(one(harness.render(), (node) => node.props?.["aria-haspopup"] === "dialog").props["aria-label"], `${destinationName} / ${krwName}`);
     });
 }
 
@@ -340,7 +342,7 @@ test("picker recomputes localized search results when language changes without q
     assert.deepEqual(optionCodes(harness.render()), []);
     harness.setLocale("ja");
     assert.deepEqual(optionCodes(harness.render()), ["en"]);
-    elements(harness.render(), (node) => node.props?.role === "tab")[1].props.onClick();
+    elements(harness.render(), (node) => node.props?.role === "tab")[2].props.onClick();
     const japaneseWonName = options.currencyName("KRW", "ja", "South Korean Won");
     one(harness.render(), (node) => node.type === "input").props.onChange({ target: { value: japaneseWonName } });
     assert.deepEqual(optionCodes(harness.render()), ["KRW"]);

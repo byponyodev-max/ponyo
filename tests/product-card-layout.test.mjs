@@ -96,10 +96,6 @@ test("the detail page shows maker-supplied facts and only shows the exclusivity 
 load("../src/components/product/product-card.tsx", {
 	"next/image": { default: "img" },
 	"next/link": { default: "a" },
-	"@/lib/wishlist": { saveWishlist() {}, useWishlistHandles: () => [] },
-	"@/components/product/product-card-action": {
-		ProductCardAction: "ProductCardAction",
-	},
 	"@/lib/storefront-features": {
 		storefrontFeatures: { productReservations: false, commerce: false },
 	},
@@ -111,6 +107,12 @@ load("../src/components/product/product-card.tsx", {
 			if (item.shippingCountries == null) return "unconfirmed";
 			return item.shippingCountries.includes(country) ? "deliverable" : "unavailable";
 		},
+		isProductUnavailableForCountry: (item, country) =>
+			(item.shippingCountries != null &&
+				!item.shippingCountries.includes(country)) ||
+			item.availability === "unavailable" ||
+			["Coming Soon", "Waitlist", "Unavailable"].includes(item.availabilityStatus ?? "") ||
+			Boolean(item.variants?.length && item.variants.every((variant) => variant.availability === "unavailable")),
 	},
 	"@/components/layout/localization-provider": {
 		useLocalization: () => ({
@@ -122,7 +124,11 @@ load("../src/components/product/product-card.tsx", {
 	},
 });
 
-const { getProductShippingStatus, sortProductsByDelivery } = load("../src/lib/product-shipping.ts");
+const {
+	getProductShippingStatus,
+	isProductUnavailableForCountry,
+	sortProductsByDelivery,
+} = load("../src/lib/product-shipping.ts");
 
 test("delivery sorting keeps the full catalog and prioritizes deliverable products stably", () => {
 	const products = [
@@ -137,10 +143,87 @@ test("delivery sorting keeps the full catalog and prioritizes deliverable produc
 	assert.equal(getProductShippingStatus(products[1], "JP"), "unavailable");
 });
 
+test("unavailable products include stock-outs and destination mismatches, not unconfirmed shipping", () => {
+	const base = { availability: "available", shippingCountries: ["JP"] };
+	assert.equal(isProductUnavailableForCountry(base, "JP"), false);
+	assert.equal(isProductUnavailableForCountry({ ...base, availability: "unavailable" }, "JP"), true);
+	assert.equal(isProductUnavailableForCountry({ ...base, shippingCountries: null }, "JP"), false);
+	assert.equal(isProductUnavailableForCountry({ ...base, shippingCountries: ["KR"] }, "JP"), true);
+	assert.equal(isProductUnavailableForCountry({
+		...base,
+		variants: [{ availability: "unavailable" }],
+	}, "JP"), true);
+	assert.equal(isProductUnavailableForCountry({
+		...base,
+		availability: "needs_confirmation",
+	}, "JP"), false);
+});
+
+test("category grids put unavailable products in a separately headed final group", () => {
+	const jsx = (type, props) => ({ type, props });
+	const { ProductGrid } = load("../src/components/product/product-grid.tsx", {
+		"react/jsx-runtime": { jsx, jsxs: jsx },
+		"next/link": { default: "Link" },
+		"@/components/product/product-card": { ProductCard: "ProductCard" },
+		"@/components/layout/localization-provider": {
+			useLocalization: () => ({ country: "JP", t: (_, fallback) => fallback }),
+		},
+		"@/lib/product-shipping": {
+			isProductUnavailableForCountry,
+			sortProductsByDelivery,
+		},
+	});
+	const tree = ProductGrid({
+		separateUnavailable: true,
+		products: [
+			{ id: "unconfirmed", availability: "available", shippingCountries: null },
+			{ id: "not-jp", availability: "available", shippingCountries: ["KR"] },
+			{ id: "sold-out", availability: "unavailable", shippingCountries: ["JP"] },
+			{ id: "available", availability: "available", shippingCountries: ["JP"] },
+		],
+	});
+	const unavailableSection = (() => {
+		const visit = (node) => {
+			if (Array.isArray(node)) return node.map(visit).find(Boolean);
+			if (!node || typeof node !== "object") return undefined;
+			if (node.type === "section") return node;
+			return visit(node.props?.children);
+		};
+		return visit(tree);
+	})();
+	const cardIds = [];
+	const collectCards = (node) => {
+		if (Array.isArray(node)) return node.forEach(collectCards);
+		if (!node || typeof node !== "object") return;
+		if (node.type === "ProductCard") cardIds.push(node.props.product.id);
+		collectCards(node.props?.children);
+	};
+	collectCards(tree);
+
+	assert.equal(unavailableSection.props["aria-label"], "Currently unavailable");
+	assert.deepEqual(cardIds, ["available", "unconfirmed", "sold-out", "not-jp"]);
+});
+
 test("product cards show the current price without sale-price claims", () => {
 	const cardSource = read("../src/components/product/product-card.tsx");
 	assert.match(cardSource, /className="shop-product-current-price"/);
 	assert.doesNotMatch(cardSource, /<del>|discountPercent|compareAtAmount/);
+	assert.match(cardSource, /product\.makerName\?\.trim\(\) \|\| product\.supplierName/);
+});
+
+test("product cards keep full names visible with compact product details", () => {
+	const css = read("../src/app/product-card-actions.css");
+	const shopPage = read("../src/app/shop/page.tsx");
+	assert.match(
+		css,
+		/\.shop-product-title\s*\{[^}]*height: auto;[^}]*overflow: visible;[^}]*display: block;[^}]*white-space: normal;/,
+	);
+	assert.match(
+		css,
+		/\.shop-product-meta\s*\{[^}]*white-space: normal;[^}]*overflow-wrap: anywhere;/,
+	);
+	assert.match(css, /\.shop-product-info\s*\{[^}]*min-height: 0;[^}]*padding: 8px 10px 9px;/);
+	assert.match(shopPage, /<ProductGrid products=\{sorted\} fillSlots separateUnavailable=\{!search\} \/>/);
 });
 
 test("product cards and detail pages do not show redundant Premium or Rare labels", () => {
@@ -156,8 +239,7 @@ test("product cards and detail pages do not show redundant Premium or Rare label
 	assert.doesNotMatch(shopPage, /shop\.badge\.(?:premium|rare)|const badges/);
 	assert.doesNotMatch(animalTabs, /badges=|["']Rare["']/);
 	assert.doesNotMatch(purchasePanel, /product-rarity|product\.label\.rare/);
-	assert.match(cardSource, /product\.label\.new/);
-	assert.match(cardSource, /product\.label\.xl/);
+	assert.doesNotMatch(cardSource, /product\.label\.(?:new|xl)|product-labels|statusLabel/);
 });
 
 test("product shelves keep unmapped copy without queuing an empty translation key", () => {
@@ -217,26 +299,26 @@ test("product shelves keep unmapped copy without queuing an empty translation ke
 	]);
 });
 
-test("product cards show reservation or interest actions while commerce is paused", () => {
+test("product cards omit reserve actions while retaining full-card product navigation", () => {
 	const cardSource = read("../src/components/product/product-card.tsx");
-	const cardActionSource = read("../src/components/product/product-card-action.tsx");
-	assert.match(cardSource, /storefrontFeatures\.productReservations && <ProductCardAction/);
-	assert.match(cardActionSource, /getProductShippingStatus\(product, country\)/);
-	assert.match(cardActionSource, /href=\{`\/products\/\$\{encodeURIComponent\(product\.id\)\}#\$\{target\}`\}/);
-	assert.match(cardActionSource, /canShipToCountry \? t\("product\.action\.reserve_spot"/);
-	assert.match(cardActionSource, /: t\("product\.action\.register_interest"/);
-	assert.match(cardActionSource, /shippingStatus === "deliverable" && !product\.reservationsOpen/);
+	assert.doesNotMatch(cardSource, /ProductCardAction|product-card-action/);
+	assert.doesNotMatch(
+		cardSource,
+		/shop-product-shipping-status|product\.status\.|product\.label\.|product-labels|shop-product-dispatch|product-card-arrow/,
+	);
 	assert.doesNotMatch(cardSource, /add_to_cart|Notify me|<del>/);
+	assert.match(cardSource, /className="shop-product-title"/);
+	assert.match(cardSource, /product\.makerName\?\.trim\(\) \|\| product\.supplierName/);
+	assert.match(cardSource, /className="shop-product-current-price"/);
 	assert.match(cardSource, /href=\{`\/products\/\$\{product\.id\}#product-gallery-top`\}/);
 });
 
-test("product cards keep the wishlist toggle on the product photo", () => {
+test("wishlist controls are removed from cards and remain on product details", () => {
 	const cardSource = read("../src/components/product/product-card.tsx");
-	assert.match(cardSource, /import \{ saveWishlist, useWishlistHandles \} from "@\/lib\/wishlist";/);
-	assert.match(cardSource, /className=\{`wishlist-toggle\$\{isWishlisted \? " is-saved" : ""\}`\}/);
-	assert.match(cardSource, /aria-pressed=\{isWishlisted\}/);
-	assert.match(cardSource, /onClick=\{toggleWishlist\}/);
-	assert.match(cardSource, /t\("product\.action\.remove_saved", "Remove from wishlist"\) : t\("product\.action\.save", "Save to wishlist"\)/);
+	const purchasePanel = read("../src/components/product/product-purchase-panel.tsx");
+	assert.doesNotMatch(cardSource, /wishlist-toggle|saveWishlist|useWishlistHandles/);
+	assert.match(purchasePanel, /className=\{`product-save\$\{saved \? " is-saved" : ""\}`\}/);
+	assert.match(purchasePanel, /onClick=\{toggleWishlist\}/);
 });
 
 test("product card navigation targets the exclusive badge at the top of the gallery", () => {
@@ -427,19 +509,11 @@ test("footer has a themed image banner, animation, and social links", () => {
 	);
 });
 
-test("overflow rules reserve wishlist space and six columns are scoped to detail recommendations", () => {
+test("product prices stay legible and six columns are scoped to detail recommendations", () => {
 	const css = read("../src/app/theme-parity-polish.css").split(
 		"/* Scoped product-card overflow fixes and product-detail recommendations only. */",
 	)[1];
 	assert.ok(css, "scoped append-only CSS section exists");
-	assert.match(
-		css,
-		/\.shop-product-card \.product-labels\s*\{[^}]*right: 56px;[^}]*flex-wrap: wrap;/,
-	);
-	assert.match(
-		css,
-		/\.product-labels \.product-label\s*\{[^}]*font-size: 9px;[^}]*overflow-wrap: anywhere;/,
-	);
 	assert.match(
 		css,
 		/\.shop-product-bottom \.shop-product-prices\s*\{[^}]*flex-wrap: wrap;[^}]*font-size: clamp\(15px, 10cqi, 22px\);/,

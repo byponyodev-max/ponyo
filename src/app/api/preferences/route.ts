@@ -2,7 +2,7 @@ import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import {
 	currencies,
-	deliveryCountries,
+	isDeliveryCountryCode,
 	languages,
 } from "@/lib/localization-options";
 
@@ -38,10 +38,11 @@ export async function POST(request: Request) {
 		currencies.some((option) => option.code === body.currency)
 			? body.currency
 			: null;
+	const countryCandidate =
+		typeof body.country === "string" ? body.country.trim().toUpperCase() : null;
 	const country =
-		typeof body.country === "string" &&
-		deliveryCountries.some((option) => option.code === body.country)
-			? body.country
+		countryCandidate && isDeliveryCountryCode(countryCandidate)
+			? countryCandidate
 			: null;
 	const deliveryNoticeDismissed = body.deliveryNoticeDismissed === true;
 	const cookieConsent =
@@ -92,12 +93,12 @@ export async function POST(request: Request) {
 			optionalMarketing ? "1" : "0",
 			options,
 		);
-
+	const savedCountry = cookieStore.get("ponyo-country")?.value;
 	return NextResponse.json({
 		data: {
 			language: adminLanguage ?? language ?? cookieStore.get("ponyo-language")?.value ?? "en",
 			currency: currency ?? cookieStore.get("ponyo-currency")?.value ?? "JPY",
-			country: country ?? cookieStore.get("ponyo-country")?.value ?? "JP",
+			country: country ?? (isDeliveryCountryCode(savedCountry) ? savedCountry : "JP"),
 			deliveryNoticeDismissed:
 				deliveryNoticeDismissed ||
 				cookieStore.get("ponyo-delivery-notice-dismissed")?.value === "1",

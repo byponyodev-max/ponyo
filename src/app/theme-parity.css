@@ -84,6 +84,8 @@ body:has(.store-header) {
 }
 
 .store-header {
+    position: sticky;
+    top: 0;
     z-index: 40;
     overflow: visible;
     background: #2e211d;
@@ -221,14 +223,6 @@ body:has(.store-header) {
     justify-content: space-between;
     gap: 12px;
     background: #4a3530;
-}
-
-.store-category-row.is-pinned {
-    position: fixed;
-    right: 0;
-    left: 0;
-    z-index: 49;
-    box-shadow: 0 4px 14px #0003;
 }
 
 .store-navigation {
