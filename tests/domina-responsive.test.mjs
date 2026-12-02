@@ -4,13 +4,10 @@ import { test } from "node:test";
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 
-test("home Domina snowflakes use a tintable SVG instead of platform emoji glyphs", () => {
+test("homepage omits the retired Giant promo banner", () => {
 	const home = read("../src/app/page.tsx");
-	const css = read("../src/app/domina-responsive.css");
-	assert.match(home, /className="domina-petal-snow"[\s\S]*?<svg viewBox="0 0 24 24"/);
-	assert.doesNotMatch(home, /❄/);
-	assert.match(css, /\.domina-band \.domina-petal-snow span\s*\{[^}]*color: #ffc4d8;/);
-	assert.match(css, /\.domina-band \.domina-petal-snow svg\s*\{[^}]*width: 100%;[^}]*height: 100%;/);
+	assert.doesNotMatch(home, /className="domina-band-intro"/);
+	assert.doesNotMatch(home, /className="domina-band"/);
 });
 
 test("Domina has a dedicated image container and a separate results row", () => {
@@ -68,20 +65,16 @@ test("Domina mobile controls have shrinkable tracks and a stacked catalog headin
 	assert.match(mobile, /\.domina-page-hero-copy\s*\{[^}]*grid-row: 2;/);
 });
 
-test("XL catalog requests all XL items and fills incomplete rows with helpful promo cards", () => {
+test("retired XL page redirects to Giant while Giant products use the canonical category", () => {
 	const page = read("../src/app/pages/[slug]/page.tsx");
 	const home = read("../src/app/page.tsx");
 	const categories = read("../src/lib/product-categories.ts");
-	const styles = read("../src/app/theme-parity-polish.css");
-	assert.match(page, /getLocalizedProducts\("limit=100"\)\)\.filter\(isDominaXLProduct\)/);
+	assert.match(page, /if \(slug === "domina-xl"\)/);
+	assert.match(page, /permanentRedirect\(`\/collections\/giant/);
 	assert.match(home, /getLocalizedProducts\("limit=100"\)/);
-	assert.match(home, /products\.filter\(isDominaXLProduct\)/);
+	assert.match(home, /products\.filter\(\(product\) => getProductCategorySlug\(product\) === "giant"\)/);
 	assert.match(categories, /export function isDominaXLProduct/);
 	assert.match(categories, /categoryName\.includes\("giant"\)/);
-	assert.match(page, /<ProductGrid products=\{products\} fillSlots=\{products\.length > 0\} fillColumns=\{\[2, 3, 4, 4\]\} promoCount=\{2\} \/>/);
-	assert.match(styles, /\.domina-page \.domina-products \.catalog-promo-drops/);
-	assert.match(styles, /\.domina-page \.domina-products \.catalog-promo-all/);
-	assert.match(styles, /catalog-promo-tile\[data-show-xlarge="true"\]\s*\{\s*display: flex;/);
 });
 
 test("sorting supports repeated trigger, outside pointer, focus dismissal and Escape", () => {

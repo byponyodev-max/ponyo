@@ -64,7 +64,7 @@ export default function ForMakersPage() {
         <span className="maker-hero-sparkle maker-hero-sparkle--four">✧</span>
         <span className="maker-hero-sparkle maker-hero-sparkle--five">✦</span>
         <span className="maker-hero-sparkle maker-hero-sparkle--six">✧</span>
-        <Image className="maker-hero-jellyfish" src="/ponyo-jellyfish.svg" alt="" width={72} height={72} />
+        <Image className="maker-hero-jellyfish" src="/images/ponyo-jellyfish-mark.png" alt="" width={72} height={72} />
         <span className="maker-hero-stamp"><LocalizedText translationKey="static.maker.stamp" fallback="MADE WITH INTENTION" /></span>
         <span className="maker-hero-caption"><LocalizedText translationKey="static.maker.caption" fallback="A place for your next chapter" /></span>
       </div>

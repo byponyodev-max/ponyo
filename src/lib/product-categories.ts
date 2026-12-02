@@ -3,33 +3,70 @@ import type { Product } from "@/types/product";
 export type ProductCategoryDefinition = {
   slug: string;
   name: string;
-  parentSlug?: string;
 };
 
 export const PRODUCT_CATEGORY_DEFINITIONS: ProductCategoryDefinition[] = [
-  { slug: "plush-toys", name: "Plush Toys" },
-  { slug: "collectible-plush", name: "Collectible Plush", parentSlug: "plush-toys" },
-  { slug: "character-plush", name: "Character Plush", parentSlug: "plush-toys" },
-  { slug: "oversized", name: "Oversized" },
-  { slug: "giant-plush", name: "Giant Plush", parentSlug: "oversized" },
-  { slug: "oversized-soft-objects", name: "Oversized Soft Objects", parentSlug: "oversized" },
-  { slug: "cushions", name: "Cushions" },
-  { slug: "designer-cushions", name: "Designer Cushions", parentSlug: "cushions" },
-  { slug: "character-pillows", name: "Character Pillows", parentSlug: "cushions" },
-  { slug: "soft-furniture", name: "Soft Furniture" },
-  { slug: "chairs", name: "Chairs", parentSlug: "soft-furniture" },
-  { slug: "beds", name: "Beds", parentSlug: "soft-furniture" },
-  { slug: "seating", name: "Seating", parentSlug: "soft-furniture" },
-  { slug: "wall-decor", name: "Wall & Decor" },
+  { slug: "plush", name: "Plush" },
+  { slug: "giant", name: "Giant" },
+  { slug: "home", name: "Home" },
 ];
 
-export const PRODUCT_CATEGORY_ROOT_SLUGS = [
-  "plush-toys",
-  "oversized",
+export const PRODUCT_CATEGORY_ROOT_SLUGS = PRODUCT_CATEGORY_DEFINITIONS.map(({ slug }) => slug);
+
+const legacyCategorySlugs: Record<string, string> = {
+  "plush-toys": "plush",
+  "collectible-plush": "plush",
+  "character-plush": "plush",
+  oversized: "giant",
+  "giant-plush": "giant",
+  "oversized-soft-objects": "home",
+  cushions: "home",
+  "designer-cushions": "home",
+  "character-pillows": "home",
+  "soft-furniture": "home",
+  chairs: "home",
+  beds: "home",
+  seating: "home",
+  "wall-decor": "home",
+  "domina-xl": "giant",
+};
+
+const homeCategorySlugs = new Set([
+  "home",
+  "oversized-soft-objects",
   "cushions",
+  "designer-cushions",
+  "character-pillows",
   "soft-furniture",
+  "chairs",
+  "beds",
+  "seating",
   "wall-decor",
-];
+]);
+
+const categoryTranslationKeys: Record<string, string> = {
+  plush: "shop.category.plush_toys",
+  giant: "shop.category.giant_plush",
+  home: "shop.category.home",
+};
+
+export function normalizeProductCategorySlug(slug: string) {
+  return legacyCategorySlugs[slug] ?? slug;
+}
+
+export function getProductCategorySlug(
+  product: Pick<Product, "tags" | "sizeTier" | "size" | "productType" | "categoryName" | "categorySlug">,
+) {
+  const legacySlug = (product.categorySlug ?? "").trim().toLowerCase();
+  if (homeCategorySlugs.has(legacySlug)) return "home";
+
+  const text = `${product.categoryName} ${product.productType ?? ""}`.trim().toLowerCase();
+  if (/\b(cushions?|pillows?|chairs?|beds?|seating|furniture|wall|decor|home|soft objects?)\b/.test(text)) return "home";
+
+  const normalizedSlug = normalizeProductCategorySlug(legacySlug);
+  if (normalizedSlug === "giant" || isDominaXLProduct(product)) return "giant";
+  return "plush";
+}
 
 export function isDominaXLProduct(
   product: Pick<Product, "tags" | "sizeTier" | "size" | "productType" | "categoryName">,
@@ -46,7 +83,7 @@ export function isDominaXLProduct(
 }
 
 export function productCategoryTranslationKey(slug: string) {
-  return `shop.category.${slug.replaceAll("-", "_")}`;
+  return categoryTranslationKeys[slug] ?? `shop.category.${slug.replaceAll("-", "_")}`;
 }
 
 export function orderProductCategories<T extends { slug: string }>(categories: T[]) {

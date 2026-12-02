@@ -60,7 +60,7 @@ export function CartPageClient() {
         <h2>{t("cart.empty_title", "There’s room for something lovely.")}</h2>
         <p>{t("cart.empty_description", "Discover rare finds, premium favorites, and oversized companions picked with care.")}</p>
         <Link className="shop-button shop-button-orange" href="/collections/all">{t("cart.explore_collection", "Explore the collection")} <b>→</b></Link>
-        <nav className="cart-empty-links" aria-label={t("cart.explore_categories", "Explore plush categories")}><Link href="/collections/all">{t("cart.all_plush", "All plush")}</Link><Link href="/collections/bears">{t("cart.bears", "Bears")}</Link><Link href="/collections/bunnies">{t("cart.bunnies", "Bunnies")}</Link><Link href="/collections/domina-xl">{t("cart.domina", "Domina XL")}</Link></nav>
+        <nav className="cart-empty-links" aria-label={t("cart.explore_categories", "Explore plush categories")}><Link href="/collections/all">{t("cart.all_plush", "All")}</Link><Link href="/collections/plush">{t("cart.plush", "Plush")}</Link><Link href="/collections/giant">{t("cart.giant", "Giant")}</Link><Link href="/collections/home">{t("cart.home", "Home")}</Link></nav>
       </section> : <div className="cart-page-layout">
         <section className="cart-line-list" aria-label={t("cart.items_label", "Items in your cart")}>
           <div className="cart-items-heading"><span>{t("cart.picked", "Plush picked for you")}</span><span>{quantity} {t(quantity === 1 ? "cart.item_one" : "cart.item_other", quantity === 1 ? "item" : "items")}</span></div>

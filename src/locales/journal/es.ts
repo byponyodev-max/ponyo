@@ -4,9 +4,9 @@ export const articles: Record<string, JournalArticleTranslation> = {
 	'love-it-longer-simple-ways-to-care-for-your-plush': {
 		label: 'Guía de cuidados',
 		title: 'Quiérelo por más tiempo: formas sencillas de cuidar tu peluche',
-		excerpt: 'Un poco de cuidado marca la diferencia. Hábitos sencillos para que tu peluche siga suave, esponjoso y tan bonito como siempre, desde tus compañeros de abrazos de cada día hasta los amigos gigantes de Domina.',
+		excerpt: 'Un poco de cuidado marca la diferencia. Hábitos sencillos para que tu peluche siga suave, esponjoso y tan bonito como siempre, desde tus compañeros de abrazos de cada día hasta los amigos gigantes.',
 		imageAlt: 'Un peluche de conejo gigante junto a una persona para mostrar su tamaño',
-		tags: ['Guía de cuidados', 'Domina XL', 'Cuidado de peluches'],
+		tags: ['Guía de cuidados', 'Peluches gigantes', 'Cuidado de peluches'],
 		introduction: [
 			'Los mejores peluches reciben mucho cariño. Los abrazamos, los llevamos de un lado a otro, nos sentamos sobre ellos y, a veces, nos acompañan en nuestras aventuras. Un poco de cuidado los mantiene suaves, esponjosos y listos para muchos más años de abrazos.',
 			'Antes de nada: consulta siempre la etiqueta de cuidados de tu peluche y las indicaciones de su página de producto. Cada peluche está hecho de una manera distinta, y sus propias instrucciones tienen prioridad. Los consejos que siguen son hábitos generales y delicados que complementan esas indicaciones.',
@@ -35,7 +35,7 @@ export const articles: Record<string, JournalArticleTranslation> = {
 			},
 			{
 				heading: '6. Cuidados extra para los peluches gigantes',
-				paragraphs: ['Los peluches Domina XL son grandes amigos con grandes necesidades. Reserva un sitio donde puedan sentarse erguidos sin quedar aplastados, ahuécalos un poco más a menudo y levántalos, en lugar de arrastrarlos, cuando los cambies de lugar.'],
+				paragraphs: ['Los peluches gigantes son grandes amigos con grandes necesidades. Reserva un sitio donde puedan sentarse erguidos sin quedar aplastados, ahuécalos un poco más a menudo y levántalos, en lugar de arrastrarlos, cuando los cambies de lugar.'],
 			},
 			{
 				heading: '7. Peluches difíciles de encontrar y de colección',
@@ -77,7 +77,7 @@ export const articles: Record<string, JournalArticleTranslation> = {
 			},
 			{
 				heading: '5. El tamaño en la vida real',
-				paragraphs: ['Un peluche puede parecer diminuto o enorme según la foto. Consulta siempre las medidas en la página del producto e imagínalo en tus manos o en tu habitación. En Ponyo, los peluches se organizan por tamaños, desde Mini hasta Domina XL, para que encuentres el que mejor encaje en tu vida.'],
+				paragraphs: ['Un peluche puede parecer diminuto o enorme según la foto. Consulta siempre las medidas en la página del producto e imagínalo en tus manos o en tu habitación. En Ponyo, los peluches se organizan por tamaños, desde Mini hasta Gigante, para que encuentres el que mejor encaje en tu vida.'],
 			},
 			{
 				heading: '6. Rareza e historia',
@@ -92,12 +92,12 @@ export const articles: Record<string, JournalArticleTranslation> = {
 	'go-big-or-go-home-how-to-choose-an-xl-plush-for-your-space': {
 		label: 'Guía de tamaños',
 		title: 'A lo grande: cómo elegir un peluche XL para tu espacio',
-		excerpt: '¿Sueñas con un peluche gigante, pero no sabes si tendrás sitio? Te ayudamos a elegir el tamaño Domina XL adecuado para tu habitación, desde acogedores compañeros de abrazos de 70 cm hasta imponentes gigantes de 120 cm.',
+		excerpt: '¿Sueñas con un peluche gigante, pero no sabes si tendrás sitio? Te ayudamos a elegir el tamaño adecuado para tu habitación, desde acogedores compañeros de abrazos de 70 cm hasta imponentes gigantes de 120 cm.',
 		imageAlt: 'Un peluche de conejo gigante junto a una persona para mostrar su tamaño',
-		tags: ['Domina XL', 'Peluches gigantes', 'Guía de tamaños'],
+		tags: ['Peluches gigantes', 'Guía de tamaños'],
 		introduction: [
 			'Hay algo mágico en un peluche que es casi tan grande como tú. Un peluche gigante convierte una esquina en un rincón de lectura, una cama en una nube y un regalo en un momento inolvidable. Pero antes de enamorarte de un oso de 120 cm, conviene saber dónde va a vivir.',
-			'Esta es nuestra sencilla guía para elegir el peluche XL adecuado de Domina, la línea de peluches gigantes de Ponyo.',
+			'Esta es nuestra sencilla guía para elegir el peluche XL adecuado de la colección gigante de Ponyo.',
 		],
 		shopCollectionTitle: 'Tesoros XL',
 		sections: [
@@ -109,8 +109,8 @@ export const articles: Record<string, JournalArticleTranslation> = {
 				],
 			},
 			{
-				heading: '2. Conoce los tamaños de Domina',
-				paragraphs: ['Los peluches gigantes de Domina van de 70 a 120 cm. Cada página de producto indica las medidas exactas, pero aquí tienes una idea aproximada de las distintas opciones de la gama:'],
+				heading: '2. Conoce los tamaños gigantes',
+				paragraphs: ['Los peluches gigantes de Ponyo van de 70 a 120 cm. Cada página de producto indica las medidas exactas, pero aquí tienes una idea aproximada de las distintas opciones de la gama:'],
 				bullets: [
 					'Alrededor de 70 cm: un amigo grande y perfecto para abrazar que cabe muy bien en una cama o un sillón. Ideal como primer peluche gigante o para regalar.',
 					'Alrededor de 90–100 cm: una pieza que no pasa desapercibida. Perfecta para sofás, cojines de suelo y rincones para fotos.',
@@ -131,7 +131,7 @@ export const articles: Record<string, JournalArticleTranslation> = {
 			},
 			{
 				heading: '¿Todo listo para ir a lo grande?',
-				paragraphs: ['Descubre la colección Domina XL para conocer a nuestros peluches gigantes, o explora todos los peluches para encontrar el tamaño ideal para ti. Elijas lo que elijas, siempre hay sitio para un amigo más.'],
+				paragraphs: ['Descubre la colección Giant para conocer a nuestros peluches gigantes, o explora todos los peluches para encontrar el tamaño ideal para ti. Elijas lo que elijas, siempre hay sitio para un amigo más.'],
 			},
 		],
 	},

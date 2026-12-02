@@ -74,7 +74,7 @@ export const staticUiTranslations: Record<string, Record<string, string>> = {
 		"static.collections.hero.title_lead": "Find your next",
 		"static.collections.hero.title_accent": "forever friend.",
 		"static.collections.hero.body": "Explore premium favorites and plush companions of every size—all thoughtfully gathered in one place.",
-		"static.collections.hero.shop_all": "Shop all plush",
+		"static.collections.hero.shop_all": "Shop all",
 		"static.collections.hero.shop_size": "Explore by size",
 		"static.collections.hero.stamp": "Picked with a little love",
 		"static.collections.featured.eyebrow": "A PLACE TO BEGIN",

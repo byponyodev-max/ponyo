@@ -71,7 +71,7 @@ function MakerOnboardingForm() {
 	}
 
 	return <main className="partner-workflow-page">
-		<Link className="partner-workflow-brand" href="/"><Image src="/ponyo-jellyfish.svg" alt="" width={42} height={42} /><span>PONYO<small>MAKER PARTNERSHIP</small></span></Link>
+		<Link className="partner-workflow-brand" href="/"><Image src="/images/ponyo-jellyfish-mark.png" alt="" width={42} height={42} /><span>PONYO<small>MAKER PARTNERSHIP</small></span></Link>
 		<section className="partner-workflow-card">
 			<p className="partner-workflow-eyebrow">YOUR NEXT STEP WITH PONYO</p>
 			<h1>{complete ? "Thank you for sharing your studio." : "Let’s get to know your studio."}</h1>

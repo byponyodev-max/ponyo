@@ -127,12 +127,12 @@ export function AccountDashboard() {
   }
 
   if (view === "loading" || isSessionLoading) {
-    return <section className="account-loading" role="status"><Image src="/ponyo-jellyfish.svg" alt="" width={52} height={52} /><p>{t("static.account.dashboard.loading", "Finding your little corner of Ponyo…")}</p></section>;
+    return <section className="account-loading" role="status"><Image src="/images/ponyo-jellyfish-mark.png" alt="" width={52} height={52} /><p>{t("static.account.dashboard.loading", "Finding your little corner of Ponyo…")}</p></section>;
   }
 
   if (view === "guest" || !customer) {
     return <div className="account-guest-wrap">
-      <div className="account-guest-doodle" aria-hidden="true"><span>🐚</span><Image src="/ponyo-jellyfish.svg" alt="" width={52} height={52} /><span>♡</span></div>
+      <div className="account-guest-doodle" aria-hidden="true"><span>🐚</span><Image src="/images/ponyo-jellyfish-mark.png" alt="" width={52} height={52} /><span>♡</span></div>
       {errorMessage && <p className="account-service-note" role="status">{errorMessage}</p>}
       <AccountAuthForm mode="login" onAuthenticated={(profile) => {
         setSessionCustomer(profile);
@@ -149,7 +149,7 @@ export function AccountDashboard() {
         <h1 id="account-hub-title">{t("static.account.dashboard.greeting", "Hello, {{name}}!", { name: customer.firstName || t("static.account.dashboard.guest", "plush friend") })}</h1>
         <p>{t("static.account.dashboard.body", "Your cozy corner for orders, details, and all things fluffy.")}</p>
       </div>
-      <div className="account-hub-mascot" aria-hidden="true"><span className="account-hub-sparkle">✦</span><Image className="account-hub-jelly" src="/ponyo-jellyfish.svg" alt="" width={76} height={76} /><span className="account-hub-shell">🐚</span><span className="account-hub-sparkle-secondary">✦</span></div>
+      <div className="account-hub-mascot" aria-hidden="true"><span className="account-hub-sparkle">✦</span><Image className="account-hub-jelly" src="/images/ponyo-jellyfish-mark.png" alt="" width={76} height={76} /><span className="account-hub-shell">🐚</span><span className="account-hub-sparkle-secondary">✦</span></div>
       <nav className="account-hub-shortcuts" aria-label={t("static.account.dashboard.nav", "Account navigation")}>
         <Link href="/account" aria-current="page"><span aria-hidden="true">☻</span><strong>{t("static.account.dashboard.profile", "My profile")}</strong></Link>
         <Link href="/orders"><span aria-hidden="true">▤</span><strong>{t("static.account.dashboard.orders", "My orders")}</strong></Link>
@@ -162,7 +162,7 @@ export function AccountDashboard() {
 
     <div className="account-hub-content">
       <section className="account-profile-card" aria-labelledby="profile-details-title">
-        <header className="account-section-heading"><div><span className="account-section-icon"><Image src="/ponyo-jellyfish.svg" alt="" width={27} height={27} /></span><span><span className="account-hub-kicker">{t("static.account.dashboard.about", "A LITTLE ABOUT YOU")}</span><h2 id="profile-details-title">{t("static.account.dashboard.details", "Profile details")}</h2></span></div>
+        <header className="account-section-heading"><div><span className="account-section-icon"><Image src="/images/ponyo-jellyfish-mark.png" alt="" width={27} height={27} /></span><span><span className="account-hub-kicker">{t("static.account.dashboard.about", "A LITTLE ABOUT YOU")}</span><h2 id="profile-details-title">{t("static.account.dashboard.details", "Profile details")}</h2></span></div>
           {!editProfile && <button className="account-text-button" type="button" onClick={() => setEditProfile(true)}>{t("static.account.dashboard.edit", "Edit details")} <span aria-hidden="true">↗</span></button>}
         </header>
         {editProfile ? <form className="account-profile-form" onSubmit={saveProfile}>
@@ -184,6 +184,6 @@ export function AccountDashboard() {
       {reorderMessage && <p className="account-reorder-message" role="status">{reorderMessage} <Link href="/pages/contact">{t("account.reorder_contact", "Contact Ponyo")}</Link></p>}
     </div>
 
-    <footer className="account-hub-footer"><p><Image src="/ponyo-jellyfish.svg" alt="" width={18} height={18} /> {t("static.account.dashboard.need_help", "Need a hand?")} <Link href="/pages/contact">{t("static.account.dashboard.contact", "Ponyo’s here to help.")}</Link></p><button className="account-signout-button" type="button" onClick={() => void signOut()} disabled={isSigningOut}>{isSigningOut ? t("static.account.dashboard.signing_out", "Signing out…") : t("static.account.sign_out", "Sign out")}</button></footer>
+    <footer className="account-hub-footer"><p><Image src="/images/ponyo-jellyfish-mark.png" alt="" width={18} height={18} /> {t("static.account.dashboard.need_help", "Need a hand?")} <Link href="/pages/contact">{t("static.account.dashboard.contact", "Ponyo’s here to help.")}</Link></p><button className="account-signout-button" type="button" onClick={() => void signOut()} disabled={isSigningOut}>{isSigningOut ? t("static.account.dashboard.signing_out", "Signing out…") : t("static.account.sign_out", "Sign out")}</button></footer>
   </section>;
 }

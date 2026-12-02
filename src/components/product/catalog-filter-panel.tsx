@@ -4,10 +4,13 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useLocalization } from "@/components/layout/localization-provider";
 import { PonyoSelect } from "@/components/ui/ponyo-select";
+import { animalFilters } from "@/lib/product-animals";
 
 type CatalogFilterPanelProps = {
   categories: Array<{ title: string; key: string; slug: string; parentTitle?: string }>;
   category: string;
+  animal: string;
+  showAnimalFilter: boolean;
   size: string;
   minimum: number;
   maximum: number;
@@ -16,7 +19,7 @@ type CatalogFilterPanelProps = {
   clearHref: string;
 };
 
-export function CatalogFilterPanel({ categories, category, size, minimum, maximum, availability, preservedQuery, clearHref }: CatalogFilterPanelProps) {
+export function CatalogFilterPanel({ categories, category, animal, showAnimalFilter, size, minimum, maximum, availability, preservedQuery, clearHref }: CatalogFilterPanelProps) {
   const { t } = useLocalization();
   const detailsRef = useRef<HTMLDetailsElement>(null);
   const [isOpen, setIsOpen] = useState(false);
@@ -68,6 +71,18 @@ export function CatalogFilterPanel({ categories, category, size, minimum, maximu
               ]}
             />
           </label>
+          {showAnimalFilter && <label htmlFor="catalog-animal-filter">{t("shop.filter.animal", "Animal")}
+            <PonyoSelect
+              id="catalog-animal-filter"
+              name="animal"
+              defaultValue={animal}
+              label={t("shop.filter.animal", "Animal")}
+              options={[
+                { value: "", label: t("shop.filter.any_animal", "Any animal") },
+                ...animalFilters.map((item) => ({ value: item.slug, label: t(item.key, item.name) })),
+              ]}
+            />
+          </label>}
           <label htmlFor="catalog-size-filter">{t("shop.filter.size", "Size")}
             <PonyoSelect
               id="catalog-size-filter"

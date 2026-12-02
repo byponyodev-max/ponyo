@@ -32,9 +32,9 @@ export const metadata: Metadata = {
   },
   description: "Rare finds, premium favorites, and giant plush companions—hand-picked for you.",
   icons: {
-    icon: "/ponyo-jellyfish.svg",
-    shortcut: "/ponyo-jellyfish.svg",
-    apple: "/ponyo-jellyfish.svg",
+    icon: "/images/ponyo-jellyfish-mark.png",
+    shortcut: "/images/ponyo-jellyfish-mark.png",
+    apple: "/images/ponyo-jellyfish-mark.png",
   },
 };
 

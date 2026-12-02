@@ -21,8 +21,8 @@ type ProductGridProps = {
 
 const collectionPromos = [
   { key: "drops", href: "/rare-alerts", titleKey: "fill.drops_title", bodyKey: "fill.drops_body", actionKey: "fill.drops_cta", title: "Rare drop alerts", body: "Be first to know when rare plush lands.", action: "Get alerts" },
-  { key: "all", href: "/collections/all", titleKey: "fill.all_title", bodyKey: "fill.all_body", actionKey: "fill.all_cta", title: "More to discover", body: "Browse every plush in the marketplace.", action: "Shop all plush" },
-  { key: "domina", href: "/pages/domina-xl", titleKey: "fill.domina_title", bodyKey: "fill.domina_body", actionKey: "fill.domina_cta", title: "Think bigger", body: "Giant plush up to 120 cm from Domina XL.", action: "Shop XL Goodies" },
+  { key: "all", href: "/collections/all", titleKey: "fill.all_title", bodyKey: "fill.all_body", actionKey: "fill.all_cta", title: "More to discover", body: "Browse every plush in the marketplace.", action: "Shop all" },
+  { key: "giant", href: "/collections/giant", titleKey: "fill.giant_title", bodyKey: "fill.giant_body", actionKey: "fill.giant_cta", title: "Giant Plush", body: "Room-filling plush made for big hugs.", action: "Shop Giant" },
   { key: "request", href: "/pages/contact", titleKey: "fill.request_title", bodyKey: "fill.request_body", actionKey: "fill.request_cta", title: "Can't find it?", body: "Tell us the plush you're hunting for and we'll look for it.", action: "Request a plush" },
 ];
 

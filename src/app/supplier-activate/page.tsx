@@ -37,7 +37,7 @@ function SupplierActivationForm() {
 	}
 
 	return <main className="partner-workflow-page">
-		<Link className="partner-workflow-brand" href="/"><Image src="/ponyo-jellyfish.svg" alt="" width={42} height={42} /><span>PONYO<small>SUPPLIER STUDIO</small></span></Link>
+		<Link className="partner-workflow-brand" href="/"><Image src="/images/ponyo-jellyfish-mark.png" alt="" width={42} height={42} /><span>PONYO<small>SUPPLIER STUDIO</small></span></Link>
 		<section className="partner-workflow-card">
 			<p className="partner-workflow-eyebrow">YOUR PONYO SUPPLIER PORTAL</p>
 			<h1>Activate your studio access.</h1>

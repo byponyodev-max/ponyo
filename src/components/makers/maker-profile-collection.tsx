@@ -51,7 +51,7 @@ export function MakerProfileCollection({ products }: { products: Product[] }) {
   const categories = useMemo(() => [...new Set(products.map(categoryName).filter(Boolean))]
     .sort((a, b) => a.localeCompare(b, language, { sensitivity: "base" })), [language, products]);
   const animals = useMemo(() => animalFilters
-    .filter((filter) => filter.slug !== "all" && filter.slug !== "characters")
+    .filter((filter) => filter.slug !== "all")
     .filter((filter) => products.some((product) => matchesAnimal(product, filter.tags))), [products]);
 
   const filteredProducts = useMemo(() => {

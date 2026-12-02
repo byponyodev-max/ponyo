@@ -4,9 +4,9 @@ export const articles: Record<string, JournalArticleTranslation> = {
 	'love-it-longer-simple-ways-to-care-for-your-plush': {
 		label: 'Panduan perawatan',
 		title: 'Sayangi Lebih Lama: Cara Sederhana Merawat Boneka Plush Kesayanganmu',
-		excerpt: 'Sedikit perawatan memberi banyak manfaat. Kebiasaan sehari-hari yang mudah untuk menjaga boneka plush tetap lembut, mengembang, dan tampil prima, dari teman peluk sehari-hari hingga sahabat raksasa Domina.',
+		excerpt: 'Sedikit perawatan memberi banyak manfaat. Kebiasaan sehari-hari yang mudah untuk menjaga boneka plush tetap lembut, mengembang, dan tampil prima, dari teman peluk sehari-hari hingga sahabat boneka jumbo.',
 		imageAlt: 'Boneka kelinci berukuran sangat besar di samping seseorang sebagai perbandingan ukuran',
-		tags: ['Panduan perawatan', 'Domina XL', 'Perawatan boneka plush'],
+		tags: ['Panduan perawatan', 'Boneka jumbo', 'Perawatan boneka plush'],
 		introduction: [
 			'Boneka plush terbaik adalah yang sering disayangi. Mereka dipeluk, dibawa ke mana-mana, diduduki, dan terkadang diajak bertualang. Sedikit perawatan akan menjaganya tetap lembut, mengembang, dan siap menemani pelukan selama bertahun-tahun lagi.',
 			'Sebelum melakukan apa pun, selalu periksa label perawatan pada bonekamu dan petunjuk perawatan di halaman produknya. Setiap boneka dibuat dengan cara berbeda, jadi petunjuk khususnya harus diutamakan. Tips di bawah ini adalah kebiasaan perawatan umum yang lembut untuk melengkapi petunjuk tersebut.',
@@ -35,7 +35,7 @@ export const articles: Record<string, JournalArticleTranslation> = {
 			},
 			{
 				heading: '6. Perawatan ekstra untuk boneka raksasa',
-				paragraphs: ['Boneka Domina XL adalah sahabat besar dengan kebutuhan yang juga besar. Sediakan tempat agar mereka bisa duduk tegak tanpa terhimpit, kembangkan kembali bentuknya sedikit lebih sering, dan angkat alih-alih menyeretnya saat dipindahkan.'],
+				paragraphs: ['Boneka jumbo adalah sahabat besar dengan kebutuhan yang juga besar. Sediakan tempat agar mereka bisa duduk tegak tanpa terhimpit, kembangkan kembali bentuknya sedikit lebih sering, dan angkat alih-alih menyeretnya saat dipindahkan.'],
 			},
 			{
 				heading: '7. Boneka langka dan koleksi',
@@ -77,7 +77,7 @@ export const articles: Record<string, JournalArticleTranslation> = {
 			},
 			{
 				heading: '5. Ukuran aslinya',
-				paragraphs: ['Boneka plush bisa terlihat mungil atau sangat besar, tergantung fotonya. Selalu periksa ukuran pada halaman produk dan bayangkan boneka itu di tanganmu atau di kamarmu. Di Ponyo, boneka dikelompokkan berdasarkan ukuran, dari Mini hingga Domina XL, agar kamu bisa menemukan ukuran yang sesuai dengan keseharianmu.'],
+				paragraphs: ['Boneka plush bisa terlihat mungil atau sangat besar, tergantung fotonya. Selalu periksa ukuran pada halaman produk dan bayangkan boneka itu di tanganmu atau di kamarmu. Di Ponyo, boneka dikelompokkan berdasarkan ukuran, dari Mini hingga Jumbo, agar kamu bisa menemukan ukuran yang sesuai dengan keseharianmu.'],
 			},
 			{
 				heading: '6. Kelangkaan dan cerita di baliknya',
@@ -92,12 +92,12 @@ export const articles: Record<string, JournalArticleTranslation> = {
 	'go-big-or-go-home-how-to-choose-an-xl-plush-for-your-space': {
 		label: 'Panduan ukuran',
 		title: 'Sekalian yang Besar: Cara Memilih Boneka Plush XL untuk Ruanganmu',
-		excerpt: 'Memimpikan boneka raksasa, tetapi belum yakin akan muat? Inilah cara memilih ukuran Domina XL yang tepat untuk kamarmu, dari teman peluk nyaman berukuran 70 cm hingga raksasa 120 cm yang mencuri perhatian.',
+		excerpt: 'Memimpikan boneka raksasa, tetapi belum yakin akan muat? Inilah cara memilih ukuran yang tepat untuk kamarmu, dari teman peluk nyaman berukuran 70 cm hingga raksasa 120 cm yang mencuri perhatian.',
 		imageAlt: 'Boneka kelinci berukuran sangat besar di samping seseorang sebagai perbandingan ukuran',
-		tags: ['Domina XL', 'Boneka plush raksasa', 'Panduan ukuran'],
+		tags: ['Boneka plush raksasa', 'Panduan ukuran'],
 		introduction: [
 			'Ada sesuatu yang ajaib dari boneka plush yang hampir sebesar dirimu. Boneka raksasa mengubah sudut ruangan menjadi pojok baca, tempat tidur menjadi awan, dan hadiah menjadi momen yang tak terlupakan. Namun, sebelum jatuh hati pada beruang 120 cm, ada baiknya kamu tahu di mana ia akan tinggal.',
-			'Berikut panduan sederhana kami untuk memilih boneka XL yang tepat dari Domina, lini boneka plush raksasa dari Ponyo.',
+			'Berikut panduan sederhana kami untuk memilih boneka XL yang tepat dari koleksi Jumbo Ponyo.',
 		],
 		shopCollectionTitle: 'Pilihan Istimewa XL',
 		sections: [
@@ -109,8 +109,8 @@ export const articles: Record<string, JournalArticleTranslation> = {
 				],
 			},
 			{
-				heading: '2. Kenali ukuran Domina',
-				paragraphs: ['Ukuran boneka raksasa Domina berkisar dari 70 hingga 120 cm. Setiap halaman produk mencantumkan ukuran persisnya, tetapi berikut gambaran umum pilihan ukurannya:'],
+				heading: '2. Kenali ukuran jumbo',
+				paragraphs: ['Ukuran boneka raksasa Ponyo berkisar dari 70 hingga 120 cm. Setiap halaman produk mencantumkan ukuran persisnya, tetapi berikut gambaran umum pilihan ukurannya:'],
 				bullets: [
 					'Sekitar 70 cm: sahabat besar yang nyaman dipeluk dan pas ditempatkan di tempat tidur atau kursi berlengan. Cocok sebagai boneka raksasa pertama atau hadiah.',
 					'Sekitar 90–100 cm: benar-benar menjadi pusat perhatian. Sempurna untuk sofa, bantal lantai, dan sudut berfoto.',
@@ -131,7 +131,7 @@ export const articles: Record<string, JournalArticleTranslation> = {
 			},
 			{
 				heading: 'Siap memilih yang besar?',
-				paragraphs: ['Jelajahi koleksi Domina XL untuk berkenalan dengan boneka raksasa kami, atau lihat semua boneka plush untuk menemukan ukuran yang tepat bagimu. Apa pun pilihanmu, selalu ada ruang untuk satu sahabat lagi.'],
+				paragraphs: ['Jelajahi koleksi Jumbo untuk berkenalan dengan boneka raksasa kami, atau lihat semua boneka plush untuk menemukan ukuran yang tepat bagimu. Apa pun pilihanmu, selalu ada ruang untuk satu sahabat lagi.'],
 			},
 		],
 	},

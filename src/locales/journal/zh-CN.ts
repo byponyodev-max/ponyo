@@ -4,9 +4,9 @@ export const articles: Record<string, JournalArticleTranslation> = {
 	'love-it-longer-simple-ways-to-care-for-your-plush': {
 		label: '养护指南',
 		title: '让喜爱更长久：毛绒玩偶的简单养护方法',
-		excerpt: '一点用心，就能让陪伴更长久。从每天抱在怀里的小伙伴，到 Domina 的巨型朋友，这些简单的日常习惯能让你的毛绒玩偶保持柔软蓬松，始终惹人喜爱。',
+		excerpt: '一点用心，就能让陪伴更长久。从每天抱在怀里的小伙伴，到巨型毛绒玩偶，这些简单的日常习惯能让你的毛绒玩偶保持柔软蓬松，始终惹人喜爱。',
 		imageAlt: '一只超大号兔子毛绒玩偶与一位人物并排展示，便于对比大小',
-		tags: ['养护指南', 'Domina XL', '毛绒玩偶养护'],
+		tags: ['养护指南', '巨型毛绒玩偶', '毛绒玩偶养护'],
 		introduction: [
 			'最棒的毛绒玩偶，总是被满满的爱包围。它们被拥抱、被带着四处走动、被当作坐垫，有时还会陪我们一起冒险。稍加照顾，就能让它们保持柔软蓬松，在未来的许多年里继续陪你拥抱。',
 			'开始之前，请务必先查看玩偶上的养护标签，以及商品页面中的养护说明。每只玩偶的制作方式各不相同，应以它自身的说明为准。下面这些温和、通用的日常方法，可以作为这些说明的补充。',
@@ -35,7 +35,7 @@ export const articles: Record<string, JournalArticleTranslation> = {
 			},
 			{
 				heading: '6. 给巨型玩偶多一点照顾',
-				paragraphs: ['Domina XL 毛绒玩偶是大块头的朋友，也有相应的养护需求。给它们安排一个能端正坐好、不受挤压的位置，稍微更频繁地整理蓬松，挪动时要抱起，而不是拖着走。'],
+				paragraphs: ['巨型毛绒玩偶是大块头的朋友，也有相应的养护需求。给它们安排一个能端正坐好、不受挤压的位置，稍微更频繁地整理蓬松，挪动时要抱起，而不是拖着走。'],
 			},
 			{
 				heading: '7. 稀有款与收藏款玩偶',
@@ -77,7 +77,7 @@ export const articles: Record<string, JournalArticleTranslation> = {
 			},
 			{
 				heading: '5. 真实生活中的大小',
-				paragraphs: ['照片角度不同，同一只玩偶可能显得很小，也可能显得很大。请务必查看商品页面上的尺寸，想象它放在手里或房间中的样子。在 Ponyo，毛绒玩偶按尺寸分类，从 Mini 到 Domina XL，方便你找到适合自己生活的大小。'],
+				paragraphs: ['照片角度不同，同一只玩偶可能显得很小，也可能显得很大。请务必查看商品页面上的尺寸，想象它放在手里或房间中的样子。在 Ponyo，毛绒玩偶按尺寸分类，从 Mini 到巨型，方便你找到适合自己生活的大小。'],
 			},
 			{
 				heading: '6. 稀有程度与背后的故事',
@@ -92,12 +92,12 @@ export const articles: Record<string, JournalArticleTranslation> = {
 	'go-big-or-go-home-how-to-choose-an-xl-plush-for-your-space': {
 		label: '尺寸指南',
 		title: '要抱就抱大的：如何为你的空间挑选 XL 毛绒玩偶',
-		excerpt: '梦想拥有一只巨型毛绒玩偶，却不确定家里能否放得下？从适合窝在怀里的 70 cm 伙伴，到吸睛十足的 120 cm 大朋友，这份指南帮你选出适合房间的 Domina XL 尺寸。',
+		excerpt: '梦想拥有一只巨型毛绒玩偶，却不确定家里能否放得下？从适合窝在怀里的 70 cm 伙伴，到吸睛十足的 120 cm 大朋友，这份指南帮你选出适合房间的尺寸。',
 		imageAlt: '一只超大号兔子毛绒玩偶与一位人物并排展示，便于对比大小',
-		tags: ['Domina XL', '巨型毛绒玩偶', '尺寸指南'],
+		tags: ['巨型毛绒玩偶', '尺寸指南'],
 		introduction: [
 			'一只几乎和你一样大的毛绒玩偶，总有种神奇的魅力。它能把普通角落变成阅读小天地，把床变成一朵云，也能让一份礼物成为难忘的瞬间。不过，在爱上一只 120 cm 的大熊之前，最好先想好它要住在哪里。',
-			'这份简单指南，将帮你从 Ponyo 旗下的巨型毛绒玩偶系列 Domina 中，选出适合自己的 XL 玩偶。',
+			'这份简单指南，将帮你从 Ponyo 的巨型毛绒玩偶系列中，选出适合自己的 XL 玩偶。',
 		],
 		shopCollectionTitle: 'XL 好物',
 		sections: [
@@ -109,8 +109,8 @@ export const articles: Record<string, JournalArticleTranslation> = {
 				],
 			},
 			{
-				heading: '2. 了解 Domina 的尺寸',
-				paragraphs: ['Domina 巨型毛绒玩偶的尺寸从 70 到 120 cm 不等。每个商品页面都会列出准确尺寸，下面先帮你大致了解各个尺寸段的感觉：'],
+				heading: '2. 了解尺寸',
+				paragraphs: ['Ponyo 巨型毛绒玩偶的尺寸从 70 到 120 cm 不等。每个商品页面都会列出准确尺寸，下面先帮你大致了解各个尺寸段的感觉：'],
 				bullets: [
 					'约 70 cm：大大的一只，抱起来很舒服，放在床上或扶手椅上也很合适。很适合作为你的第一只巨型玩偶，或用来送礼。',
 					'约 90–100 cm：存在感十足的主角。适合放在沙发上、搭配地板坐垫，或布置拍照角落。',
@@ -131,7 +131,7 @@ export const articles: Record<string, JournalArticleTranslation> = {
 			},
 			{
 				heading: '准备好迎接大朋友了吗？',
-				paragraphs: ['浏览 Domina XL 系列，认识我们的巨型毛绒玩偶；或探索全部毛绒玩偶，找到适合自己的尺寸。无论你选哪一个，总有地方再多容纳一位朋友。'],
+				paragraphs: ['浏览 Giant 系列，认识我们的巨型毛绒玩偶；或探索全部毛绒玩偶，找到适合自己的尺寸。无论你选哪一个，总有地方再多容纳一位朋友。'],
 			},
 		],
 	},

@@ -33,7 +33,7 @@ function renderMenu() {
 test("desktop Collectibles has no chevron and opens on mouse hover without a click", () => {
   const { tree } = renderMenu();
   assert.equal(tree.type, "details");
-  assert.equal(tree.props.children[0].props.children, "Collectibles");
+  assert.equal(tree.props.children[0].props.children, "Shop by animal");
   const menu = { open: false };
   tree.props.onPointerEnter({ currentTarget: menu, pointerType: "touch" });
   assert.equal(menu.open, false);

@@ -32,10 +32,43 @@ test("one sticky header keeps mobile controls in one row and exposes preferences
 	const mainHeader = header.split('<div className="store-header-main"')[1].split('className={`store-category-slot')[0];
 	assert.match(mainHeader, /<LocalizationPicker compact \/>/);
 	assert.match(header, /className=\{`store-category-slot\$\{desktopMenuOpen \?/);
+	assert.match(
+		header,
+		/<span className="menu-glyph" aria-hidden="true">\s*(?:<span className="menu-glyph-line" \/>\s*){3}<\/span>/,
+	);
+	assert.match(
+		header,
+		/<Link href="\/" className="store-logo-mark" aria-hidden="true" tabIndex=\{-1\}><Image src="\/images\/ponyo-jellyfish-mark\.png" alt="" width=\{40\} height=\{40\} className="store-logo-image" \/><\/Link>\s*<Link href="\/" className="store-logo" aria-label=\{t\("home\.header\.home", "Ponyo home"\)\}>PONYO<\/Link>/,
+	);
+	assert.match(
+		header,
+		/function JellyfishMark\(\{ className = "" \}: \{ className\?: string \}\) \{\s*return <Image src="\/images\/ponyo-jellyfish-mark\.png"/,
+	);
 	assert.match(baseStyles, /\.store-header\s*\{[^}]*position:\s*sticky;[^}]*top:\s*0;/s);
+	assert.match(
+		baseStyles,
+		/\.store-logo-mark\s*\{[^}]*border:\s*0;[^}]*background:\s*transparent;/s,
+	);
+	assert.match(baseStyles, /\.store-logo-image\s*\{[^}]*object-fit:\s*contain;/s);
 	assert.match(
 		styles,
 		/\.store-header-main\s*\{[^}]*grid-template-areas:\s*"menu brand search";/s,
+	);
+	assert.match(
+		styles,
+		/\.store-header \.store-header-main\s*\{[^}]*grid-template-columns:\s*40px minmax\(0, 1fr\) 40px;[^}]*grid-template-areas:\s*"menu brand search";/s,
+	);
+	assert.match(
+		styles,
+		/\.store-header \.store-header-main \.store-brand-group\s*\{[^}]*justify-self:\s*center;/s,
+	);
+	assert.match(
+		styles,
+		/\.store-header \.store-header-main \.store-search-trigger>span:first-child\s*\{\s*display:\s*none;/,
+	);
+	assert.match(
+		styles,
+		/\.predictive-submit\s*\{[^}]*background:\s*linear-gradient\(135deg,\s*#e1c47b,\s*#c59a4e\);[^}]*color:\s*#382519;/s,
 	);
 	assert.match(
 		styles,
@@ -50,7 +83,12 @@ test("one sticky header keeps mobile controls in one row and exposes preferences
 		/\.store-header \.store-header-main\s*\{[^}]*grid-template-areas:\s*"menu brand search actions";/s,
 	);
 	assert.match(styles, /grid-template-columns:\s*48px max-content minmax\(200px, 1fr\) max-content;/);
-	assert.match(styles, /\.menu-toggle \.menu-glyph\s*\{\s*font-size:\s*28px;/);
+	assert.match(styles, /\.store-header-main \.store-logo\s*\{\s*font-size:\s*32px;/);
+	assert.match(styles, /\.store-header-main \.store-logo\s*\{\s*font-size:\s*26px;/);
+	assert.match(styles, /\.store-header \.store-header-main \.store-logo\s*\{\s*font-size:\s*28px;/);
+	assert.match(baseStyles, /\.menu-glyph\s*\{[^}]*width:\s*28px;/s);
+	assert.match(baseStyles, /\.menu-glyph\s*\{[^}]*gap:\s*6px;/s);
+	assert.match(baseStyles, /\.menu-glyph-line\s*\{[^}]*background:\s*linear-gradient\(90deg,\s*#aeb4bd 0%,\s*#f0f2f4 50%,\s*#9da4ae 100%\);/s);
 	assert.match(styles, /width:\s*min\(1680px, calc\(100% - 64px\)\)/);
 	assert.match(styles, /background:\s*#faf7f4/);
 	assert.match(styles, /color:\s*#3f302b/);

@@ -149,7 +149,7 @@ async def test_link_demo_catalog_links_every_product_and_variant_idempotently(te
     async with session_factory() as db:
         second = await db.get(Product, second_id)
         second.category_name = "Giant plush"
-        second.supplier_name = "Domina"
+        second.supplier_name = "Ponyo"
         second.published = False  # Backfill is not limited to publicly listed products.
         db.add(ProductVariant(
             product_id=first_id, title="Spare size", currency="JPY",
@@ -170,10 +170,7 @@ async def test_link_demo_catalog_links_every_product_and_variant_idempotently(te
             category = await db.get(ProductCategory, product.category_id)
             brand = await db.get(Brand, product.brand_id)
             assert category.name == product.category_name
-            expected_brand_name = {
-                "Ponyo": "Kumo Stitch Atelier",
-                "Domina": "Domina Plush Studio",
-            }[product.supplier_name]
+            expected_brand_name = "Ponyo" if category.slug == "giant-plush" else "Kumo Stitch Atelier"
             assert brand.name == expected_brand_name
             assert brand.is_demo is True
             images = (await db.scalars(

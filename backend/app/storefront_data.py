@@ -39,9 +39,9 @@ DEMO_MAKER_PROFILES = {
         "location": "Osaka, Japan",
         "specialties": ["Cozy companions", "Character design"],
     },
-    "domina": {
-        "name": "Domina Plush Studio",
-        "maker_story": "Domina Plush Studio designs oversized companions that bring warmth and character into a room.",
+    "ponyo-giant": {
+        "name": "Ponyo",
+        "maker_story": "Ponyo's Giant collection brings room-filling plush companions made for comfort and big hugs.",
         "philosophy": "Big comfort can make a space feel a little more personal.",
         "process": "Every piece is checked for balanced proportions, strong seams, and comfortable support.",
         "location": "Tokyo, Japan",
@@ -100,15 +100,32 @@ async def link_demo_catalog(db: AsyncSession) -> None:
             category = categories[slug]
             product.category_id = category.id
             product.category_name = category.name
-        brand = await db.get(Brand, product.brand_id) if product.brand_id else None
+        is_ponyo_giant = (
+            product.supplier_name.strip().casefold() == "ponyo"
+            and product_category_slug(
+                name=product.name,
+                category_name=product.category_name,
+                product_type=product.product_type,
+                tags=product.tags,
+                size_tier=product.size_tier,
+            ) == "giant-plush"
+        )
+        brand_slug = "ponyo-giant" if is_ponyo_giant else catalog_slug(product.supplier_name)
+        brand_name = "Ponyo" if is_ponyo_giant else product.supplier_name
+        brand = await db.scalar(select(Brand).where(Brand.slug == brand_slug))
+        existing_brand = await db.get(Brand, product.brand_id) if product.brand_id else None
+        if brand is None and existing_brand and existing_brand.is_demo and existing_brand.slug == "domina":
+            brand = existing_brand
+            brand.slug = brand_slug
+            brand.name = brand_name
+            await db.flush()
         if brand is None:
-            slug = catalog_slug(product.supplier_name)
-            brand = await db.scalar(select(Brand).where(Brand.slug == slug))
-            if brand is None:
-                brand = Brand(id=demo_id("brand", slug), slug=slug, name=product.supplier_name, is_demo=True)
-                db.add(brand)
-                await db.flush()
-            product.brand_id = brand.id
+            brand = Brand(id=demo_id("brand", brand_slug), slug=brand_slug, name=brand_name, is_demo=True)
+            db.add(brand)
+            await db.flush()
+        elif brand.is_demo:
+            brand.name = brand_name
+        product.brand_id = brand.id
         profile = DEMO_MAKER_PROFILES.get(brand.slug)
         if brand.is_demo and profile:
             for field, value in profile.items():
@@ -123,7 +140,13 @@ async def link_demo_catalog(db: AsyncSession) -> None:
             primary_image.url = product.image_url
             primary_image.alt = product.image_alt
         # A manufacturer/brand is not a supplier business. Use explicitly fictional wholesalers.
-        code = "DEMO-XL" if "domina" in product.supplier_name.lower() else "DEMO-PLUSH"
+        code = "DEMO-XL" if product_category_slug(
+            name=product.name,
+            category_name=product.category_name,
+            product_type=product.product_type,
+            tags=product.tags,
+            size_tier=product.size_tier,
+        ) == "giant-plush" else "DEMO-PLUSH"
         supplier = await db.scalar(select(Supplier).where(Supplier.code == code))
         if supplier is None:
             supplier = Supplier(

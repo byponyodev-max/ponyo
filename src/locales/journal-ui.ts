@@ -150,10 +150,10 @@ export const journalUI: Record<string, Record<JournalUIKey, string>> = {
 
 // Match the editorial translations literally; destinations remain language-independent.
 export const journalCollectionTerms: Record<string, readonly string[]> = {
-  en: ["New Arrivals", "Premium Plush", "Rare Finds", "Domina XL collection", "all plush"],
-  es: ["novedades", "peluches prémium", "hallazgos difíciles de encontrar", "colección Domina XL", "todos los peluches"],
-  id: ["koleksi terbaru", "Boneka Plush Premium", "Temuan Langka", "koleksi Domina XL", "semua boneka plush"],
-  ja: ["新着アイテム", "プレミアムぬいぐるみ", "レアなぬいぐるみ", "Domina XLコレクション", "すべてのぬいぐるみ"],
-  ko: ["신상품", "프리미엄 봉제 인형", "희귀 인형", "Domina XL 컬렉션", "모든 봉제 인형"],
-  "zh-CN": ["新品", "精品毛绒玩偶", "稀有好物", "Domina XL 系列", "全部毛绒玩偶"],
+  en: ["New Arrivals", "Premium Plush", "Rare Finds", "Giant Plush collection", "all plush"],
+  es: ["novedades", "peluches prémium", "hallazgos difíciles de encontrar", "colección de peluches gigantes", "todos los peluches"],
+  id: ["koleksi terbaru", "Boneka Plush Premium", "Temuan Langka", "koleksi boneka plush raksasa", "semua boneka plush"],
+  ja: ["新着アイテム", "プレミアムぬいぐるみ", "レアなぬいぐるみ", "巨大ぬいぐるみコレクション", "すべてのぬいぐるみ"],
+  ko: ["신상품", "프리미엄 봉제 인형", "희귀 인형", "대형 봉제 인형 컬렉션", "모든 봉제 인형"],
+  "zh-CN": ["新品", "精品毛绒玩偶", "稀有好物", "巨型毛绒玩具系列", "全部毛绒玩偶"],
 };

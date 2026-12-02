@@ -1,6 +1,7 @@
 from email import policy
 from email.parser import BytesParser
 from html.parser import HTMLParser
+from pathlib import Path
 
 from app.config import settings
 from app.email_notifications import (
@@ -52,6 +53,8 @@ def test_verification_email_has_branded_html_button_and_embedded_mascot():
     image = next(part for part in delivered.walk() if part.get_content_type() == "image/png")
     assert image.get_content_disposition() == "inline"
     assert image.get_payload(decode=True).startswith(b"\x89PNG\r\n\x1a\n")
+    official_logo = Path(__file__).resolve().parents[2] / "public" / "images" / "ponyo-jellyfish-mark.png"
+    assert image.get_payload(decode=True) == official_logo.read_bytes()
     assert parsed.images[0]["src"] == "cid:" + image["Content-ID"][1:-1]
     assert parsed.images[0]["alt"] == "Ponyo jellyfish"
     assert not any(item["src"].startswith(("http:", "https:", "data:")) for item in parsed.images)
@@ -62,7 +65,7 @@ def test_verification_email_has_branded_html_button_and_embedded_mascot():
 
 def test_public_email_uses_https_png_and_clickable_button():
     url = "https://shop.example.test/account/verify-email?token=secure-test"
-    logo_url = "https://shop.example.test/profile.png"
+    logo_url = "https://shop.example.test/images/ponyo-jellyfish-mark.png"
     message = build_verification_message("accounts@example.test", "buyer@example.test", url, logo_url=logo_url)
     delivered = BytesParser(policy=policy.default).parsebytes(message.as_bytes())
     parsed = EmailHTML()

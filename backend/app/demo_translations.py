@@ -42,17 +42,17 @@ DEMO_PRODUCT_TRANSLATIONS = {
         },
         "hoshi-cloud-bear-xl": {
             "name": "Hoshi ふわふわ雲のくま XL",
-            "description": "Hoshi Cloud Bearの90cmサイズ。Dominaから届く、特大で抱き心地のよい相棒です。",
+            "description": "Hoshi Cloud Bearの90cmサイズ。特大で抱き心地のよい相棒です。",
             "image_alt": "チェック柄のリボンをつけた、クリーム色のテディベアのぬいぐるみ",
         },
         "haneul-bunny-xl": {
             "name": "Haneul うさぎ XL",
-            "description": "Dominaから届く、高さ100cmの大きなクリーム色のうさぎです。",
+            "description": "高さ100cmの大きなクリーム色のうさぎです。",
             "image_alt": "お部屋のスケールで飾られた、特大のクリーム色のうさぎのぬいぐるみ",
         },
         "baluran-elephant-xl": {
             "name": "Baluran ゾウ XL",
-            "description": "Dominaの、部屋の主役にぴったりな高さ120cmの大きなゾウのぬいぐるみ。",
+            "description": "部屋の主役にぴったりな高さ120cmの大きなゾウのぬいぐるみ。",
             "image_alt": "特大サイズのゾウのぬいぐるみ",
         },
         "daisy-flower-cushion": {
@@ -229,17 +229,17 @@ DEMO_PRODUCT_TRANSLATIONS = {
         },
         "hoshi-cloud-bear-xl": {
             "name": "Hoshi 구름 곰 XL",
-            "description": "Hoshi Cloud Bear의 90cm 대형 버전입니다. Domina의 크고 포근한 포옹 친구예요.",
+            "description": "Hoshi Cloud Bear의 90cm 대형 버전입니다. 크고 포근한 포옹 친구예요.",
             "image_alt": "체크무늬 리본을 단 크림색 테디베어 인형",
         },
         "haneul-bunny-xl": {
             "name": "Haneul 토끼 XL",
-            "description": "Domina에서 온 높이 100cm의 커다란 크림색 토끼 인형입니다.",
+            "description": "높이 100cm의 커다란 크림색 토끼 인형입니다.",
             "image_alt": "방 안의 크기를 가늠할 수 있게 놓인 초대형 크림색 토끼 인형",
         },
         "baluran-elephant-xl": {
             "name": "Baluran 코끼리 XL",
-            "description": "Domina의 120cm 대형 코끼리 인형으로, 어느 방에서나 시선을 끄는 중심이 되어 줍니다.",
+            "description": "120cm 대형 코끼리 인형으로, 어느 방에서나 시선을 끄는 중심이 되어 줍니다.",
             "image_alt": "초대형 코끼리 인형",
         },
         "daisy-flower-cushion": {
@@ -479,8 +479,8 @@ DEMO_MAKER_TRANSLATIONS = {
             "location": "日本・大阪",
             "specialties": ["心地よい相棒", "キャラクターデザイン"],
         },
-        "domina": {
-            "story": "Domina Plush Studioは、部屋にぬくもりと個性を添える大きなぬいぐるみをデザインしています。",
+        "ponyo-giant": {
+            "story": "PonyoのGiantコレクションは、心地よさと大きなハグを届ける特大ぬいぐるみを揃えています。",
             "philosophy": "大きな心地よさが、空間をもっと自分らしくします。",
             "process": "大きなサイズでも形のバランスや縫い目、安定感を丁寧に確認します。",
             "location": "日本・東京",
@@ -516,8 +516,8 @@ DEMO_MAKER_TRANSLATIONS = {
             "location": "일본 오사카",
             "specialties": ["포근한 친구", "캐릭터 디자인"],
         },
-        "domina": {
-            "story": "Domina Plush Studio는 공간에 따뜻함과 개성을 더하는 대형 인형을 디자인합니다.",
+        "ponyo-giant": {
+            "story": "Ponyo Giant 컬렉션은 편안함과 커다란 포옹을 전하는 대형 인형을 소개합니다.",
             "philosophy": "넉넉한 포근함으로 공간을 더욱 나답게 만듭니다.",
             "process": "큰 크기에서도 비율과 봉제선, 형태의 안정성을 세심하게 확인합니다.",
             "location": "일본 도쿄",

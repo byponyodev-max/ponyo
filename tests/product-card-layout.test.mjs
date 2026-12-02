@@ -211,18 +211,25 @@ test("product cards show the current price without sale-price claims", () => {
 	assert.match(cardSource, /product\.makerName\?\.trim\(\) \|\| product\.supplierName/);
 });
 
-test("product cards keep full names visible with compact product details", () => {
+test("product cards clamp long names to one line without losing the full accessible name", () => {
 	const css = read("../src/app/product-card-actions.css");
+	const cardSource = read("../src/components/product/product-card.tsx");
 	const shopPage = read("../src/app/shop/page.tsx");
 	assert.match(
 		css,
-		/\.shop-product-title\s*\{[^}]*height: auto;[^}]*overflow: visible;[^}]*display: block;[^}]*white-space: normal;/,
+		/\.shop-product-title\s*\{[^}]*height: 1\.3em;[^}]*overflow: hidden;[^}]*display: block;[^}]*white-space: nowrap;[^}]*text-overflow: ellipsis;/,
 	);
 	assert.match(
 		css,
-		/\.shop-product-meta\s*\{[^}]*white-space: normal;[^}]*overflow-wrap: anywhere;/,
+		/\.shop-product-meta>span\s*\{[^}]*overflow: hidden;[^}]*white-space: nowrap;[^}]*text-overflow: ellipsis;/,
 	);
-	assert.match(css, /\.shop-product-info\s*\{[^}]*min-height: 0;[^}]*padding: 8px 10px 9px;/);
+	assert.match(css, /\.shop-product-info\s*\{[^}]*display: grid;[^}]*grid-template-rows: 1\.3em 1\.3em auto;[^}]*gap: 2px;[^}]*padding: 6px 7px 7px;/);
+	assert.match(css, /\.store-main \.product-grid\s*\{[^}]*grid-auto-rows: 1fr;[^}]*gap: 8px;/);
+	assert.match(css, /@media \(max-width: 767px\)[\s\S]*?\.store-main \.product-grid\s*\{[^}]*gap: 6px;/);
+	assert.match(cardSource, /className="shop-product-title" title=\{productName\}/);
+	assert.match(cardSource, /productLinkLabel = `\$\{t\("product\.action\.view", `View \$\{productName\}`/);
+	assert.match(cardSource, /aria-label=\{productLinkLabel\} title=\{`\$\{productName\} - \$\{makerName\} - \$\{productPrice\}`\}/);
+	assert.match(cardSource, /<span title=\{makerName\}>\{makerName\}<\/span>/);
 	assert.match(shopPage, /<ProductGrid products=\{sorted\} fillSlots separateUnavailable=\{!search\} \/>/);
 });
 
@@ -428,31 +435,23 @@ test("size guide keeps large jellyfish and Domina quote outside the size tiles",
 	assert.ok(page.includes('className="size-guide-light"'));
 });
 
-test("homepage intro uses one large plush lineup and places it after the actions on mobile", () => {
+test("homepage intro omits the plush lineup while the footer keeps its plush image", () => {
 	const css = read("../src/app/theme-parity-polish.css");
-	assert.match(css, /\.home-marketplace-intro\s*\{[^}]*background: #fff/);
+	const footer = read("../src/components/layout/site-footer.tsx");
 	assert.match(
 		css,
-		/\.home-marketplace-intro::before\s*\{[^}]*z-index: -1;[^}]*width: 100vw/,
-	);
-	assert.match(css, /background: url\("\/images\/plushies-home-3\.png"\)/);
-	assert.match(css, /opacity: \.62/);
-	assert.equal(
-		(css.match(/url\("\/images\/plushies-home-3\.png"\)/g) || []).length,
-		1,
-	);
-	assert.match(css, /\.home-marketplace-intro::after\s*\{\s*content: none;/);
-	const mobile = css.slice(
-		css.indexOf("/* Desktop homepage: keep size cards orderly"),
+		/\.store-home \.home-marketplace-intro\s*\{[^}]*border:\s*1px solid #e8d8ba;[^}]*linear-gradient\(145deg,\s*#fffdfa,\s*#fff8ee\)/s,
 	);
 	assert.match(
-		mobile,
-		/@media \(max-width: 767px\)[\s\S]*\.home-marketplace-intro::before\s*\{[^}]*position: relative;[^}]*order: 1;[^}]*aspect-ratio: 1024 \/ 216;[^}]*background-size: contain;[^}]*transform: none;/,
+		css,
+		/\.store-home \.home-category-rail-card\s*\{[^}]*background:\s*transparent;[^}]*box-shadow:\s*none;/s,
 	);
+	assert.doesNotMatch(css, /plushies-home-3\.png|home-marketplace-intro::before/);
 	assert.match(
 		css,
 		/\.home-marketplace-intro>\*\s*\{[^}]*position: relative;[^}]*z-index: 1/,
 	);
+	assert.match(footer, /src="\/images\/footer-plush-lineup\.png"/);
 });
 
 test("mobile size guide has an edge-to-edge ticker and decorative jellyfish above the portraits", () => {

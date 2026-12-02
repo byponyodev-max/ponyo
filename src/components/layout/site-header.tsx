@@ -14,7 +14,6 @@ import { storefrontFeatures } from "@/lib/storefront-features";
 import { PRODUCT_CATEGORY_DEFINITIONS, productCategoryTranslationKey } from "@/lib/product-categories";
 
 const productCategoryLinks = PRODUCT_CATEGORY_DEFINITIONS
-  .filter((category) => !category.parentSlug)
   .map(({ slug, name }) => ({
     title: name,
     key: productCategoryTranslationKey(slug),
@@ -29,12 +28,12 @@ const mainLinks = [
 ];
 
 const animalCategories = [
-  { title: "Bears", href: "/collections/bears", image: "/images/catalog/maker-bear.jpg" },
-  { title: "Bunnies", href: "/collections/bunnies", image: "/images/catalog/maker-bunny.jpg" },
-  { title: "Cats", href: "/collections/cats", image: "/images/catalog/maker-cat.jpg" },
-  { title: "Cute Characters", href: "/collections/characters", image: "/images/catalog/maker-dinosaur.jpg" },
-  { title: "Pandas", href: "/collections/pandas", image: "/images/catalog/ponyo-12.png" },
-  { title: "Penguins", href: "/collections/penguins", image: "/images/catalog/maker-penguin.jpg" },
+  { title: "Bears", href: "/collections/all?animal=bears", image: "/images/catalog/maker-bear.jpg" },
+  { title: "Bunnies", href: "/collections/all?animal=bunnies", image: "/images/catalog/maker-bunny.jpg" },
+  { title: "Cats", href: "/collections/all?animal=cats", image: "/images/catalog/maker-cat.jpg" },
+  { title: "Pandas", href: "/collections/all?animal=pandas", image: "/images/catalog/ponyo-12.png" },
+  { title: "Penguins", href: "/collections/all?animal=penguins", image: "/images/catalog/maker-penguin.jpg" },
+  { title: "Puppies", href: "/collections/all?animal=puppies", image: "/images/catalog/maker-dog.jpg" },
 ];
 
 const collectibleCategories = animalCategories;
@@ -64,7 +63,7 @@ function DesktopCollectiblesMenu({ onNavigate }: { onNavigate?: () => void } = {
         }
       }}
     >
-      <summary>{t("home.header.collectibles", "Collectibles")}</summary>
+      <summary>{t("home.aisles.animal_title", "Shop by animal")}</summary>
       <div className="desktop-collectibles-panel">
         {collectibleCategories.map((item) => <Link key={item.title} href={item.href} onClick={() => { if (menu.current) menu.current.open = false; onNavigate?.(); }}>
           <Image src={item.image} alt="" width={44} height={44} />
@@ -77,7 +76,7 @@ function DesktopCollectiblesMenu({ onNavigate }: { onNavigate?: () => void } = {
 }
 
 function JellyfishMark({ className = "" }: { className?: string }) {
-  return <svg className={className} viewBox="0 0 64 64" aria-hidden="true"><path d="M12 28C12 15 20 6 32 6C44 6 52 15 52 28C52 33 48 36 44 36H20C16 36 12 33 12 28Z" fill="var(--color-accent,#a2502f)"/><circle cx="26" cy="23" r="2.6" fill="#3f302b"/><circle cx="38" cy="23" r="2.6" fill="#3f302b"/><path d="M22 29c1.4 1.6 3 1.6 4.4 0" fill="none" stroke="#3f302b" strokeWidth="2" strokeLinecap="round"/><path d="M19 38c0 4-2 6-2 10M27 38c0 5 2 7 0 12M35 38c0 5-1 7 1 12M43 38c0 4 2 6 1 10" fill="none" stroke="var(--color-accent,#a2502f)" strokeWidth="3" strokeLinecap="round"/></svg>;
+  return <Image src="/images/ponyo-jellyfish-mark.png" alt="" width={64} height={64} className={className} />;
 }
 
 function BagGlyph() {
@@ -234,10 +233,14 @@ export function SiteHeader() {
               }
             }}
           >
-            <span className="menu-glyph" aria-hidden="true">☰</span>
+            <span className="menu-glyph" aria-hidden="true">
+              <span className="menu-glyph-line" />
+              <span className="menu-glyph-line" />
+              <span className="menu-glyph-line" />
+            </span>
           </button>
           <div className="store-brand-group">
-            <Link href="/" className="store-logo-mark" aria-hidden="true" tabIndex={-1}><JellyfishMark /></Link>
+            <Link href="/" className="store-logo-mark" aria-hidden="true" tabIndex={-1}><Image src="/images/ponyo-jellyfish-mark.png" alt="" width={40} height={40} className="store-logo-image" /></Link>
             <Link href="/" className="store-logo" aria-label={t("home.header.home", "Ponyo home")}>PONYO</Link>
           </div>
           <StoreSearch />
@@ -271,7 +274,7 @@ export function SiteHeader() {
         <div className="mobile-menu-sheet">
           <div className="mobile-menu-heading">
             {activeMenu !== "root" && <button type="button" className="mobile-menu-back" onClick={() => setActiveMenu("root")} aria-label={t("general.back", "Back")}>‹ <span>{t("general.back", "Back")}</span></button>}
-            <strong id="mobile-menu-title">{activeMenu === "root" ? "PONYO" : t("home.header.collectibles", "Collectibles")}</strong>
+            <strong id="mobile-menu-title">{activeMenu === "root" ? "PONYO" : t("home.aisles.animal_title", "Shop by animal")}</strong>
             <button type="button" className="mobile-menu-close" onClick={() => setMenuOpen(false)} aria-label={t("general.close", "Close")}>×</button>
           </div>
           <div className="mobile-menu-content">
@@ -281,11 +284,11 @@ export function SiteHeader() {
               <p className="mobile-menu-label">{t("home.footer.shop", "Shop")}</p>
               <nav className="mobile-primary-links" aria-label={t("static.navigation.shop_menu", "Shop menu")}>
                 {mainLinks.map((item) => <Link key={item.title} href={item.href} onClick={() => setMenuOpen(false)}>{t(item.key, item.title)}<span aria-hidden="true">›</span></Link>)}
-                <button type="button" onClick={() => setActiveMenu("collectibles")}>{t("home.header.collectibles", "Collectibles")}<span aria-hidden="true">›</span></button>
+                <button type="button" onClick={() => setActiveMenu("collectibles")}>{t("home.aisles.animal_title", "Shop by animal")}<span aria-hidden="true">›</span></button>
               </nav>
               <p className="mobile-menu-label">{t("home.header.shop_by_type", "Shop by type")}</p>
               <div className="mobile-category-tiles">{animalCategories.map((item) => <Link href={item.href} key={item.title} onClick={() => setMenuOpen(false)}><Image src={item.image} alt="" width={56} height={56} /><span>{t(`home.categories.${item.title === "Cute Characters" ? "characters" : item.title.toLowerCase()}`, item.title)}</span></Link>)}</div>
-              <Link className="mobile-domina-card" href="/pages/domina-xl" onClick={() => setMenuOpen(false)}><Image src="/images/catalog/ponyo-3.png" alt="" width={68} height={68} /><span><b>{t("home.header.domina", "DOMINA by Ponyo")}</b><small>{t("home.header.giant_plush_range", "Giant plush from 70 to 120 cm")}</small></span><i>›</i></Link>
+              <Link className="mobile-domina-card" href="/collections/giant" onClick={() => setMenuOpen(false)}><Image src="/images/catalog/ponyo-3.png" alt="" width={68} height={68} /><span><b>{t("shop.category.giant_plush", "Giant")}</b><small>{t("home.header.giant_plush_range", "Giant plush from 70 to 120 cm")}</small></span><i>›</i></Link>
               <p className="mobile-menu-label">{t("home.footer.support", "Help")}</p>
               <nav className="mobile-help-links">{storefrontFeatures.commerce && <button type="button" onClick={() => { setMenuOpen(false); setBagOpen(true); }}><span>{t("cart.title", "Your cart")}</span><span className="mobile-help-link-meta">{itemCount > 0 && <b>{itemCount}</b>}<i aria-hidden="true">›</i></span></button>}<Link href="/collections/all?view=wishlist" onClick={() => setMenuOpen(false)}><span>♡ {t("home.header.wishlist", "My Wishlist")}</span>{wishlistCount > 0 && <b>{wishlistCount}</b>}</Link>{storefrontFeatures.plushJournal && <Link href="/blogs/news" onClick={() => setMenuOpen(false)}>{t("home.footer.journal", "The Plush Journal")}</Link>}<Link href="/pages/faq" onClick={() => setMenuOpen(false)}>{t("home.footer.faq", "FAQ & Shipping")}</Link><Link href="/pages/contact" onClick={() => setMenuOpen(false)}>{t("home.footer.contact", "Contact us")}</Link><Link href="/pages/about" onClick={() => setMenuOpen(false)}>{t("home.footer.about_link", "About Ponyo")}</Link></nav>
             </> : <div className="mobile-submenu-grid">{animalCategories.map((item) => <Link href={item.href} key={item.title} onClick={() => setMenuOpen(false)}><Image src={item.image} alt="" width={40} height={40} />{t(`home.categories.${item.title === "Cute Characters" ? "characters" : item.title.toLowerCase()}`, item.title)}<span>›</span></Link>)}</div>}

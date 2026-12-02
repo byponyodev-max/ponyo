@@ -207,7 +207,7 @@ async def test_empty_catalog_and_demo_links(taxonomy_client):
 @pytest.mark.parametrize(("name", "category_name", "product_type", "tags", "size_tier", "expected"), [
     ("Cloud Chair", "", "Chair", [], "Large", "chairs"),
     ("Character Pillow", "", "Pillow", ["character"], "Small", "character-pillows"),
-    ("Domina XL Bunny", "", "Plush", ["domina-xl"], "XL", "giant-plush"),
+    ("Giant XL Bunny", "", "Plush", ["domina-xl"], "XL", "giant-plush"),
     ("Cloud Plush", "", "Plush", ["character"], "Small", "character-plush"),
     ("Classic Plush", "", "Plush", [], "Small", "collectible-plush"),
 ])

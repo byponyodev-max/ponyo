@@ -169,7 +169,7 @@ const sampleProducts: Array<Omit<Product, "sku">> = [
 		slug: "hoshi-cloud-bear-xl",
 		name: "Hoshi Cloud Bear XL",
 		description:
-			"The 90 cm giant version of Hoshi Cloud Bear. An extra-big cuddle buddy from Domina.",
+			"The 90 cm giant version of Hoshi Cloud Bear. An extra-big cuddle buddy.",
 		priceAmount: 68000,
 		currency: "JPY",
 		availability: "needs_confirmation",
@@ -183,7 +183,7 @@ const sampleProducts: Array<Omit<Product, "sku">> = [
 		id: "sample-haneul-bunny-xl",
 		slug: "haneul-bunny-xl",
 		name: "Haneul Bunny XL",
-		description: "A giant cream bunny standing 100 cm tall, from Domina.",
+		description: "A giant cream bunny standing 100 cm tall.",
 		priceAmount: 74500,
 		currency: "JPY",
 		availability: "needs_confirmation",
@@ -198,7 +198,7 @@ const sampleProducts: Array<Omit<Product, "sku">> = [
 		slug: "baluran-elephant-xl",
 		name: "Baluran Elephant XL",
 		description:
-			"An extra-large 120 cm elephant plush from Domina, the centrepiece of any room.",
+			"An extra-large 120 cm elephant plush, the centrepiece of any room.",
 		priceAmount: 89000,
 		currency: "JPY",
 		availability: "needs_confirmation",
@@ -213,7 +213,7 @@ const sampleProducts: Array<Omit<Product, "sku">> = [
 		slug: "clement-the-fox-xl",
 		name: "Clément the Fox XL",
 		description:
-			"A 70 cm fox plush from Domina: big, squishy and full of character.",
+			"A 70 cm fox plush: big, squishy and full of character.",
 		priceAmount: 71200,
 		currency: "JPY",
 		availability: "needs_confirmation",
@@ -822,7 +822,7 @@ const storefrontPreviewMetadata: Record<
 		size: "XL · 70 cm",
 		sizeTier: "XL",
 		dimensions: "70 cm",
-		supplierName: "Domina",
+		supplierName: "Ponyo",
 		image: localImage("ponyo-7.png"),
 	},
 	"baluran-elephant-xl": {
@@ -832,7 +832,7 @@ const storefrontPreviewMetadata: Record<
 		size: "XL · 120 cm",
 		sizeTier: "XL",
 		dimensions: "120 cm",
-		supplierName: "Domina",
+		supplierName: "Ponyo",
 		image: localImage("ponyo-6.png"),
 	},
 	"haneul-bunny-xl": {
@@ -842,7 +842,7 @@ const storefrontPreviewMetadata: Record<
 		sizeTier: "XL",
 		dimensions: "100 cm",
 		availabilityStatus: "Available",
-		supplierName: "Domina",
+		supplierName: "Ponyo",
 		image: giantBunnyRoomImage,
 	},
 	"hoshi-cloud-bear-xl": {
@@ -851,7 +851,7 @@ const storefrontPreviewMetadata: Record<
 		size: "XL · 90 cm",
 		sizeTier: "XL",
 		dimensions: "90 cm",
-		supplierName: "Domina",
+		supplierName: "Ponyo",
 		image: giantBearImage,
 	},
 	"bluebell-penguin": {

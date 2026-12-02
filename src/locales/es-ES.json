@@ -257,7 +257,7 @@
       "new": "Novedades"
     },
     "announce_label": "Novedades",
-    "announce_2": "Novedad: peluches gigantes Domina de hasta 120 cm",
+    "announce_2": "Novedad: peluches gigantes de hasta 120 cm",
     "announce_3": "Únete a las alertas de novedades exclusivas",
     "announce_4": "Peluche exclusivo y limitado, elegido para ti",
     "categories": {
@@ -288,7 +288,7 @@
       "go_to": "Ir a la diapositiva {{ number }}",
       "rare_eyebrow": "Difíciles de encontrar",
       "rare_cta": "Ver hallazgos únicos",
-      "xl_eyebrow": "Domina de Ponyo",
+      "xl_eyebrow": "Colección gigante de Ponyo",
       "xl_cta": "Ver peluches XL",
       "collectibles_eyebrow": "Para coleccionistas",
       "collectibles_cta": "Ver coleccionables",
@@ -301,7 +301,7 @@
       "rare_title": "Hallazgos únicos",
       "rare_body": "Peluche descatalogado, exclusivo y de edición limitada.",
       "xl_title": "Peluche XL",
-      "xl_body": "Peluches gigantes que llenan una habitación, también Domina.",
+      "xl_body": "Peluches gigantes que llenan una habitación.",
       "collectibles_title": "Coleccionables",
       "collectibles_body": "Figuras y juguetes de colección.",
       "new_title": "Nuevos descubrimientos",

@@ -97,6 +97,6 @@ test("cookie notice docks at the bottom without a backdrop or rounded corners", 
 	assert.match(dockStyles, /\.cookie-consent-mark-image\s*\{[^}]*width:\s*48px/);
 	assert.match(dockStyles, /translateY\(100%\)/);
 	assert.match(source, /className="cookie-consent-mark"/);
-	assert.match(source, /src="\/ponyo-jellyfish\.svg"/);
+	assert.match(source, /src="\/images\/ponyo-jellyfish-mark\.png"/);
 	assert.match(source, /mobileTabBar\?\.getBoundingClientRect\(\)\.height/);
 });

@@ -1336,7 +1336,7 @@ async def test_verification_sender_uses_public_storefront_logo(smtp_transport, m
     smtp = smtp_transport.return_value.__enter__.return_value
     message = smtp.send_message.call_args.args[0]
     html = message.get_body(preferencelist=("html",)).get_content()
-    assert 'src="https://shop.example.test/profile.png"' in html
+    assert 'src="https://shop.example.test/images/ponyo-jellyfish-mark.png"' in html
     assert f'href="{url}"' in html
     assert "cid:" not in html
 

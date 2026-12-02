@@ -35,6 +35,7 @@ function loadPreviewCatalog() {
 
 function loadProductsRoute({ apiBase = "", translations = async () => ({}) } = {}) {
 	const { productService, translationCatalog } = loadPreviewCatalog();
+	const productCategories = compile("../src/lib/product-categories.ts", { exports: {}, require: () => ({}) });
 	const translationRequests = [];
 	const service = compile("../src/services/localized-products.server.ts", {
 		exports: {},
@@ -45,7 +46,7 @@ function loadProductsRoute({ apiBase = "", translations = async () => ({}) } = {
 			}
 			if (id === "@/services/product.service") return productService;
 			if (id === "@/services/ponyo-api.client") return { PONYO_API_BASE_URL: apiBase };
-			if (id === "@/lib/product-categories") return { PRODUCT_CATEGORY_DEFINITIONS: [] };
+			if (id === "@/lib/product-categories") return productCategories;
 			if (id === "@/services/preview-product-translations") return translationCatalog;
 			if (id === "@/services/app-translations.server") {
 				return {
@@ -76,7 +77,7 @@ function loadProductsRoute({ apiBase = "", translations = async () => ({}) } = {
 			throw new Error(`Unexpected dependency: ${id}`);
 		},
 	});
-	return { ...route, productService, translationCatalog, translationRequests };
+	return { ...route, productCategories, productService, translationCatalog, translationRequests };
 }
 
 test("reviewed preview translations take precedence over automatic translations", async () => {
@@ -118,7 +119,11 @@ test("reviewed preview translations take precedence over automatic translations"
 		for (const source of sourceProducts) {
 			const localized = payload.data.find((product) => product.id === source.id);
 			const reviewed = service.translationCatalog.reviewedPreviewTranslations[locale][source.slug];
+			const categorySlug = service.productCategories.getProductCategorySlug(source);
+			const categoryName = service.productCategories.PRODUCT_CATEGORY_DEFINITIONS.find((category) => category.slug === categorySlug).name;
 			assert.ok(localized, `missing preview product ${source.slug}`);
+			assert.equal(localized.categoryName, categoryName);
+			assert.equal(localized.categorySlug, categorySlug);
 			for (const field of service.translationCatalog.previewTranslatableFields) {
 				const sourceValue = source[field];
 				if (typeof sourceValue !== "string" || !sourceValue) continue;
@@ -179,10 +184,14 @@ test("English preview data stays unchanged and configured backend products bypas
 		const routeProduct = english.data.find((product) => product.id === source.id);
 		assert.ok(routeProduct);
 		for (const [field, value] of Object.entries(source)) {
+			if (["categoryId", "categoryName", "categorySlug"].includes(field)) continue;
 			assert.equal(JSON.stringify(routeProduct[field]), JSON.stringify(value), `${field} changed for ${source.slug}`);
 		}
-		assert.ok(routeProduct.categoryId);
-		assert.ok(routeProduct.categorySlug);
+		const categorySlug = englishService.productCategories.getProductCategorySlug(source);
+		const categoryName = englishService.productCategories.PRODUCT_CATEGORY_DEFINITIONS.find((category) => category.slug === categorySlug).name;
+		assert.equal(routeProduct.categoryId, categorySlug);
+		assert.equal(routeProduct.categorySlug, categorySlug);
+		assert.equal(routeProduct.categoryName, categoryName);
 	}
 	assert.equal(englishService.translationRequests.length, 0);
 
@@ -204,7 +213,7 @@ test("English preview data stays unchanged and configured backend products bypas
 					getProductById: async () => backendProduct,
 				};
 			}
-			if (id === "@/lib/product-categories") return { PRODUCT_CATEGORY_DEFINITIONS: [] };
+			if (id === "@/lib/product-categories") return englishService.productCategories;
 			if (id === "@/services/ponyo-api.client") return { PONYO_API_BASE_URL: "https://api.example.test" };
 			if (id === "@/services/preview-product-translations") {
 				return englishService.translationCatalog;

@@ -4,79 +4,84 @@ import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocalization } from "@/components/layout/localization-provider";
+import { productCategoryTranslationKey } from "@/lib/product-categories";
 import type { ProductImage } from "@/types/product";
-
-type HomeCarouselCategory = {
-  slug: string;
-  title: string;
-  description: string;
-  href: string;
-  image: ProductImage;
-  heroImage: ProductImage;
-  imageAlt: string;
-};
 
 type HomeCarouselSlide = {
   key: string;
-  category?: boolean;
+  categorySlug?: string;
+  kickerKey: string;
   kicker: string;
   title: string;
+  descriptionKey: string;
   description: string;
+  actionKey: string;
   action: string;
   href: string;
   image: ProductImage;
-  imageAlt: string;
 };
 
-const newArrivalsSlide: HomeCarouselSlide = {
-  key: "new",
-  kicker: "JUST LANDED",
-  title: "New Discoveries",
-  description: "Fresh finds from new brands and makers.",
-  action: "See what is new",
-  href: "/collections/new-arrivals",
-  image: "/images/home-hero/ponyo-hero-dream-room.webp",
-  imageAlt: "",
-};
+const slides: HomeCarouselSlide[] = [
+  {
+    key: "plush",
+    categorySlug: "plush",
+    kickerKey: "home.slides.plush_eyebrow",
+    kicker: "SOFT, EVERYDAY JOY",
+    title: "Plush",
+    descriptionKey: "home.slides.plush_body",
+    description: "Meet a lovable plush friend for every kind of day.",
+    actionKey: "home.slides.plush_cta",
+    action: "Shop Plush",
+    href: "/collections/plush",
+    image: "/images/home-hero/plush-hero.png",
+  },
+  {
+    key: "giant",
+    categorySlug: "giant",
+    kickerKey: "home.slides.giant_eyebrow",
+    kicker: "BIG HUGS, BIG JOY",
+    title: "Giant",
+    descriptionKey: "home.slides.giant_body",
+    description: "Room-filling softness, made for big hugs.",
+    actionKey: "home.slides.giant_cta",
+    action: "Shop Giant",
+    href: "/collections/giant",
+    image: "/images/home-hero/giant-hero.png",
+  },
+  {
+    key: "home",
+    categorySlug: "home",
+    kickerKey: "home.slides.home_eyebrow",
+    kicker: "COZY HOME FINDS",
+    title: "Home",
+    descriptionKey: "home.slides.home_body",
+    description: "Soft, playful comforts for your space.",
+    actionKey: "home.slides.home_cta",
+    action: "Shop Home",
+    href: "/collections/home",
+    image: "/images/home-hero/home-hero.png",
+  },
+  {
+    key: "new",
+    kickerKey: "home.slides.new_eyebrow",
+    kicker: "JUST LANDED",
+    title: "New Discoveries",
+    descriptionKey: "home.pillars.new_body",
+    description: "Fresh finds from new brands and makers.",
+    actionKey: "home.slides.new_cta",
+    action: "See what is new",
+    href: "/collections/new-arrivals",
+    image: "/images/home-hero/new-discoveries-hero.png",
+  },
+];
 
-const xlSlide: HomeCarouselSlide = {
-  key: "xl",
-  kicker: "DOMINA BY PONYO",
-  title: "XL Goodies",
-  description: "Big plush that fills a room, including Domina.",
-  action: "Shop XL Plush",
-  href: "/pages/domina-xl",
-  image: "/images/home-hero/ponyo-hero-castle-dream.webp",
-  imageAlt: "",
-};
-
-export function HomeCarousel({ categories }: { categories: HomeCarouselCategory[] }) {
-  const slides: HomeCarouselSlide[] = [
-    ...categories.map((category) => ({
-      key: category.slug,
-      category: true,
-      kicker: "",
-      title: category.title,
-      description: category.description,
-      action: "Shop All",
-      href: category.href,
-      image: category.heroImage,
-      imageAlt: category.imageAlt,
-    })),
-    newArrivalsSlide,
-    xlSlide,
-  ];
+export function HomeCarousel() {
   const trackRef = useRef<HTMLDivElement>(null);
   const activeRef = useRef(0);
   const timerRef = useRef<number | null>(null);
   const [active, setActive] = useState(0);
   const reduceMotion = useRef(false);
   const { t } = useLocalization();
-
-  const copyKeys: Record<string, { kicker: string; title: string; description: string; action: string }> = {
-    new: { kicker: "home.slides.new_eyebrow", title: "home.pillars.new_title", description: "home.pillars.new_body", action: "home.slides.new_cta" },
-    xl: { kicker: "home.slides.xl_eyebrow", title: "home.pillars.xl_title", description: "home.pillars.xl_body", action: "home.slides.xl_cta" },
-  };
 
   const markActive = useCallback(() => {
     const track = trackRef.current;
@@ -119,13 +124,13 @@ export function HomeCarousel({ categories }: { categories: HomeCarouselCategory[
   }, [start, stop]);
 
   return (
-    <section className="store-hero-carousel" aria-label={t("home.slides.label", "Featured plush")} aria-roledescription="carousel">
+    <section className="store-hero-carousel" aria-label={t("home.slides.label", "Featured collections")} aria-roledescription="carousel">
       <div className="store-hero-track" ref={trackRef} onScroll={markActive} onTouchStart={stop} onTouchEnd={restart}>
         {slides.map((slide, index) => <div className="store-hero-slide" key={slide.key} role="group" aria-roledescription="slide" aria-label={`${index + 1} / ${slides.length}`}>
-          <Image className="store-hero-image" src={slide.image} alt={slide.imageAlt} fill priority={index === 0} quality={90} sizes="(min-width: 1400px) 1400px, 100vw" />
+          <Image className="store-hero-image" src={slide.image} alt={slide.categorySlug ? t(productCategoryTranslationKey(slide.categorySlug), slide.title) : t("home.image_alt.carousel.new", "New plush discoveries")} fill priority={index === 0} quality={90} sizes="(min-width: 1400px) 1400px, 100vw" />
           <div className="store-hero-overlay" aria-hidden="true" />
           <div className="store-hero-copy" aria-live={index === active ? "polite" : undefined}>
-            <span className="store-hero-kicker">{slide.category ? t("home.slides.label", "Featured plush") : t(copyKeys[slide.key].kicker, slide.kicker)}</span><h2>{slide.category ? slide.title : t(copyKeys[slide.key].title, slide.title)}</h2><p>{slide.category ? slide.description : t(copyKeys[slide.key].description, slide.description)}</p><Link className="store-hero-action" href={slide.href}>{slide.category ? t("home.footer.shop_all", "Shop All") : t(copyKeys[slide.key].action, slide.action)}</Link>
+            <span className="store-hero-kicker">{t(slide.kickerKey, slide.kicker)}</span><h2>{slide.categorySlug ? t(productCategoryTranslationKey(slide.categorySlug), slide.title) : t("home.slides.discoveries_title", slide.title)}</h2><p>{t(slide.descriptionKey, slide.description)}</p><Link className="store-hero-action" href={slide.href}>{t(slide.actionKey, slide.action)}</Link>
           </div>
         </div>)}
       </div>

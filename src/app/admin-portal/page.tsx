@@ -1224,12 +1224,12 @@ export default function AdminPortalPage() {
 		}
 	}
 
-	if (loading) return <main className="ad-boot"><Image src="/ponyo-jellyfish.svg" alt="" width={44} height={44} /><span>{ui("loading", "Opening Ponyo control room…")}</span></main>;
+	if (loading) return <main className="ad-boot"><Image src="/images/ponyo-jellyfish-mark.png" alt="" width={44} height={44} /><span>{ui("loading", "Opening Ponyo control room…")}</span></main>;
 
 	if (!admin) return <main className="ad-login-page">
 		<div className="ad-login-glow ad-login-glow--one" /><div className="ad-login-glow ad-login-glow--two" />
-		<div className="ad-login-topbar"><Link className="ad-wordmark" href="/" aria-label={ui("home", "Ponyo home")}><Image src="/ponyo-jellyfish.svg" alt="" width={42} height={42} /><span>PONYO<small>{ui("operations", "MARKETPLACE OPERATIONS")}</small></span></Link><AdminLanguageSelect language={language} setLanguage={setLanguage} label={ui("language", "Language")} /></div>
-		<section className="ad-login-card"><div className="ad-login-art"><Image src="/ponyo-jellyfish.svg" alt="" width={75} height={75} /><span>✦</span><i>✧</i></div><p className="ad-eyebrow">{ui("control_room", "THE PONYO CONTROL ROOM")}</p><h1>{ui("login_title_lead", "Good things,")}<br /><em>{ui("login_title_accent", "under control.")}</em></h1><p className="ad-login-copy">{ui("login_body", "Sign in to manage Ponyo’s curated marketplace, partners and operations.")}</p>
+		<div className="ad-login-topbar"><Link className="ad-wordmark" href="/" aria-label={ui("home", "Ponyo home")}><Image src="/images/ponyo-jellyfish-mark.png" alt="" width={42} height={42} /><span>PONYO<small>{ui("operations", "MARKETPLACE OPERATIONS")}</small></span></Link><AdminLanguageSelect language={language} setLanguage={setLanguage} label={ui("language", "Language")} /></div>
+		<section className="ad-login-card"><div className="ad-login-art"><Image src="/images/ponyo-jellyfish-mark.png" alt="" width={75} height={75} /><span>✦</span><i>✧</i></div><p className="ad-eyebrow">{ui("control_room", "THE PONYO CONTROL ROOM")}</p><h1>{ui("login_title_lead", "Good things,")}<br /><em>{ui("login_title_accent", "under control.")}</em></h1><p className="ad-login-copy">{ui("login_body", "Sign in to manage Ponyo’s curated marketplace, partners and operations.")}</p>
 			{error && <div className="ad-alert ad-alert--error" role="alert">{error}</div>}
 			<form className="ad-login-form" onSubmit={handleLogin}><label>{ui("email", "Admin email")}<input type="email" autoComplete="username" required value={email} onChange={(event) => setEmail(event.target.value)} placeholder={ui("email_placeholder", "you@ponyo.com")} /></label><label>{ui("password", "Password")}<input type="password" autoComplete="current-password" required value={password} onChange={(event) => setPassword(event.target.value)} placeholder={ui("password_placeholder", "Your secure password")} /></label><button className="ad-primary-button" type="submit" disabled={busyId === "login"}>{busyId === "login" ? ui("signing_in", "Signing in…") : ui("enter_dashboard", "Enter admin dashboard")}<span>↗</span></button></form>
 			<p className="ad-login-footnote">{ui("login_footnote", "Admin access is provisioned by Ponyo operations. Customer and supplier accounts cannot enter.")}</p>
@@ -1278,7 +1278,7 @@ export default function AdminPortalPage() {
 	return <main className={`ad-layout ${sidebarCollapsed ? "ad-layout--collapsed" : ""}`}>
 		<aside className="ad-sidebar">
 			<div className="ad-sidebar-head">
-				<Link className="ad-brand" href="/" aria-label={ui("home", "Ponyo home")}><Image src="/ponyo-jellyfish.svg" alt="" width={38} height={38} /><span>PONYO<small>{ui("admin_studio", "ADMIN STUDIO")}</small></span></Link>
+				<Link className="ad-brand" href="/" aria-label={ui("home", "Ponyo home")}><Image src="/images/ponyo-jellyfish-mark.png" alt="" width={38} height={38} /><span>PONYO<small>{ui("admin_studio", "ADMIN STUDIO")}</small></span></Link>
 				<button className="ad-sidebar-toggle" type="button" onClick={() => setSidebarCollapsed((collapsed) => !collapsed)} aria-expanded={!sidebarCollapsed} aria-controls="admin-navigation admin-mobile-navigation" aria-label={sidebarCollapsed ? ui("expand_sidebar", "Expand sidebar") : ui("collapse_sidebar", "Collapse sidebar")}>{sidebarCollapsed ? "»" : "«"}</button>
 			</div>
 			<div className="ad-sidebar-rule" /><p className="ad-sidebar-label">{ui("marketplace", "MARKETPLACE")}</p>

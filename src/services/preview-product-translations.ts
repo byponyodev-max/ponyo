@@ -3,7 +3,6 @@ import type { Product } from "@/types/product";
 export const previewTranslatableFields = [
 	"name",
 	"description",
-	"categoryName",
 	"productType",
 	"color",
 	"size",
@@ -17,7 +16,7 @@ export const previewTranslatableFields = [
 export type PreviewTranslatableField = (typeof previewTranslatableFields)[number];
 export type PreviewTranslationCatalog = Record<
 	string,
-	Partial<Record<PreviewTranslatableField, string>>
+	Partial<Record<PreviewTranslatableField | "categoryName", string>>
 >;
 
 export const reviewedPreviewTranslations: Record<
@@ -129,7 +128,7 @@ export const reviewedPreviewTranslations: Record<
 		},
 		"hoshi-cloud-bear-xl": {
 			name: "Hoshi ふわふわ雲のくま XL",
-			description: "Hoshi Cloud Bearの90cmサイズ。Dominaから届く、特大で抱き心地のよい相棒です。",
+			description: "Hoshi Cloud Bearの90cmサイズ。特大で抱き心地のよい相棒です。",
 			categoryName: "特大ぬいぐるみ",
 			productType: "XLサイズのぬいぐるみ",
 			color: "クリーム色",
@@ -140,7 +139,7 @@ export const reviewedPreviewTranslations: Record<
 		},
 		"haneul-bunny-xl": {
 			name: "Haneul うさぎ XL",
-			description: "Dominaから届く、高さ100cmの大きなクリーム色のうさぎです。",
+			description: "高さ100cmの大きなクリーム色のうさぎです。",
 			categoryName: "特大ぬいぐるみ",
 			productType: "XLサイズのぬいぐるみ",
 			color: "クリーム色",
@@ -151,7 +150,7 @@ export const reviewedPreviewTranslations: Record<
 		},
 		"baluran-elephant-xl": {
 			name: "Baluran ゾウ XL",
-			description: "Dominaから届く、120cmの特大ゾウのぬいぐるみ。お部屋の主役にぴったりです。",
+			description: "120cmの特大ゾウのぬいぐるみ。お部屋の主役にぴったりです。",
 			categoryName: "特大ぬいぐるみ",
 			productType: "XLサイズのぬいぐるみ",
 			color: "グレー",
@@ -162,7 +161,7 @@ export const reviewedPreviewTranslations: Record<
 		},
 		"clement-the-fox-xl": {
 			name: "Clément キツネ XL",
-			description: "Dominaから届く70cmのキツネのぬいぐるみ。大きくふっくらしていて、表情豊かです。",
+			description: "70cmのキツネのぬいぐるみ。大きくふっくらしていて、表情豊かです。",
 			categoryName: "特大ぬいぐるみ",
 			productType: "XLサイズのぬいぐるみ",
 			color: "オレンジとクリーム色",
@@ -310,7 +309,7 @@ export const reviewedPreviewTranslations: Record<
 		},
 		"hoshi-cloud-bear-xl": {
 			name: "Hoshi 구름 곰 XL",
-			description: "Hoshi Cloud Bear의 90cm 대형 버전입니다. Domina의 크고 포근한 포옹 친구예요.",
+			description: "Hoshi Cloud Bear의 90cm 대형 버전입니다. 크고 포근한 포옹 친구예요.",
 			categoryName: "대형 봉제 인형",
 			productType: "XL 봉제 인형",
 			color: "크림색",
@@ -321,7 +320,7 @@ export const reviewedPreviewTranslations: Record<
 		},
 		"haneul-bunny-xl": {
 			name: "Haneul 토끼 XL",
-			description: "Domina에서 온 높이 100cm의 커다란 크림색 토끼 인형입니다.",
+			description: "높이 100cm의 커다란 크림색 토끼 인형입니다.",
 			categoryName: "대형 봉제 인형",
 			productType: "XL 봉제 인형",
 			color: "크림색",
@@ -332,7 +331,7 @@ export const reviewedPreviewTranslations: Record<
 		},
 		"baluran-elephant-xl": {
 			name: "Baluran 코끼리 XL",
-			description: "Domina에서 온 120cm 초대형 코끼리 인형으로, 방의 포인트가 되어 줍니다.",
+			description: "120cm 초대형 코끼리 인형으로, 방의 포인트가 되어 줍니다.",
 			categoryName: "대형 봉제 인형",
 			productType: "XL 봉제 인형",
 			color: "회색",
@@ -343,7 +342,7 @@ export const reviewedPreviewTranslations: Record<
 		},
 		"clement-the-fox-xl": {
 			name: "Clément 여우 XL",
-			description: "Domina의 70cm 여우 인형으로, 크고 폭신하며 개성이 가득합니다.",
+			description: "70cm 여우 인형으로, 크고 폭신하며 개성이 가득합니다.",
 			categoryName: "대형 봉제 인형",
 			productType: "XL 봉제 인형",
 			color: "주황색과 크림색",

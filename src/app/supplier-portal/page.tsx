@@ -332,15 +332,15 @@ export default function SupplierPortalPage() {
 	}
 
 	if (loading) {
-		return <main className="sp-boot"><Image src="/ponyo-jellyfish.svg" alt="" width={44} height={44} /><span>Opening your Ponyo workspace…</span></main>;
+		return <main className="sp-boot"><Image src="/images/ponyo-jellyfish-mark.png" alt="" width={44} height={44} /><span>Opening your Ponyo workspace…</span></main>;
 	}
 
 	if (!identity) {
 		return <main className="sp-login-page">
 			<div className="sp-login-glow sp-login-glow--one" /><div className="sp-login-glow sp-login-glow--two" />
-			<Link className="sp-wordmark" href="/" aria-label="Ponyo home"><Image src="/ponyo-jellyfish.svg" alt="" width={42} height={42} /><span>PONYO<small>SUPPLIER STUDIO</small></span></Link>
+			<Link className="sp-wordmark" href="/" aria-label="Ponyo home"><Image src="/images/ponyo-jellyfish-mark.png" alt="" width={42} height={42} /><span>PONYO<small>SUPPLIER STUDIO</small></span></Link>
 			<section className="sp-login-card">
-				<div className="sp-login-art"><Image src="/ponyo-jellyfish.svg" alt="" width={78} height={78} /><span>✦</span><i>✧</i></div>
+				<div className="sp-login-art"><Image src="/images/ponyo-jellyfish-mark.png" alt="" width={78} height={78} /><span>✦</span><i>✧</i></div>
 				<p className="sp-eyebrow">A LITTLE PONYO, BEHIND THE SCENES</p>
 				<h1>Welcome back,<br /><em>maker friend.</em></h1>
 				<p className="sp-login-copy">Sign in to review purchase orders and keep your Ponyo partnership moving smoothly.</p>
@@ -358,7 +358,7 @@ export default function SupplierPortalPage() {
 
 	return <main className="sp-portal">
 		<aside className="sp-sidebar">
-			<Link className="sp-sidebar-brand" href="/" aria-label="Ponyo home"><Image src="/ponyo-jellyfish.svg" alt="" width={38} height={38} /><span>PONYO<small>SUPPLIER STUDIO</small></span></Link>
+			<Link className="sp-sidebar-brand" href="/" aria-label="Ponyo home"><Image src="/images/ponyo-jellyfish-mark.png" alt="" width={38} height={38} /><span>PONYO<small>SUPPLIER STUDIO</small></span></Link>
 			<div className="sp-sidebar-rule" />
 			<p className="sp-sidebar-label">WORKSPACE</p>
 			<button className={`sp-nav-item ${section === "orders" ? "sp-nav-item--active" : ""}`} type="button" onClick={() => setSection("orders")}><span>▤</span>Purchase orders</button>
@@ -449,7 +449,7 @@ export default function SupplierPortalPage() {
 						{activeOrder.lastError && <p className="sp-waiting-note">Ponyo is checking the delivery status before asking for another response.</p>}
 						{decision && <form className="sp-decision-form" onSubmit={handleDecision}><div className="sp-decision-form-heading"><strong>{decision === "confirmed" ? "Confirm this purchase order" : "Let Ponyo know"}</strong><button type="button" onClick={() => setDecision(null)} aria-label="Cancel response">×</button></div>{decision === "confirmed" ? <label>Your supplier order reference<input required maxLength={180} value={supplierReference} onChange={(event) => setSupplierReference(event.target.value)} placeholder="e.g. ST-10428" /></label> : <><label>Reason or note <span>(optional)</span><textarea maxLength={500} value={decisionReason} onChange={(event) => setDecisionReason(event.target.value)} placeholder="Share a short note for the Ponyo team" /></label><label className="sp-check-row"><input type="checkbox" checked={inventoryUnavailable} onChange={(event) => setInventoryUnavailable(event.target.checked)} /><span>These items are currently out of stock</span></label></>}<button className={decision === "confirmed" ? "sp-primary-button" : "sp-reject-button"} type="submit" disabled={submitting}>{submitting ? "Saving response…" : decision === "confirmed" ? "Confirm order" : "Send response"}</button></form>}
 						{["confirmed", "rejected"].includes(activeOrder.status) && <p className="sp-waiting-note">This purchase order has a final response. Contact Ponyo if anything needs to change.</p>}
-					</> : <div className="sp-empty-detail"><Image src="/ponyo-jellyfish.svg" alt="" width={64} height={64} /><strong>Select a purchase order</strong><p>Its item and delivery details will appear here.</p></div>}
+					</> : <div className="sp-empty-detail"><Image src="/images/ponyo-jellyfish-mark.png" alt="" width={64} height={64} /><strong>Select a purchase order</strong><p>Its item and delivery details will appear here.</p></div>}
 				</section>
 				</div>
 			</>}

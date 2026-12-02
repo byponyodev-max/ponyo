@@ -36,7 +36,7 @@ export function AnimalTabs({ products }: { products: Product[] }) {
       </div>
       <div role="tabpanel" id={`animal-panel-${current.slug}`} aria-labelledby={`animal-tab-${current.slug}`}>
         <ProductGrid products={matching} fillSlots fillColumns={[2, 3, 5, 5]} promoCount={2} />
-        <Link className="animal-tabs-all" href={current.slug === "all" ? "/collections/all" : `/collections/${current.slug}`}>{t("home.aisles.see_more", "Shop all {{title}} →", { title: current.name })}</Link>
+        <Link className="animal-tabs-all" href={current.slug === "all" ? "/collections/all" : `/collections/all?animal=${current.slug}`}>{t("home.aisles.see_more", "Shop all {{title}} →", { title: current.name })}</Link>
       </div>
     </section>
   );

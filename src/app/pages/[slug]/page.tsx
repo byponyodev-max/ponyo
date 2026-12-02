@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import type { ElementType, HTMLAttributes } from "react";
 import { SiteFrame } from "@/components/layout/site-frame";
@@ -22,7 +22,7 @@ const sizeRows = [
   ["medium", "Medium", "25–45 cm", "/shop?filter.p.m.ponyo.size_tier=Medium"],
   ["large", "Large", "45–70 cm", "/shop?filter.p.m.ponyo.size_tier=Large"],
   ["xl", "XL", "70 cm +", "/shop?filter.p.m.ponyo.size_tier=XL"],
-  ["giant", "Domina Giant", "100 cm +", "/shop?filter.p.m.ponyo.size_tier=Giant"],
+  ["giant", "Giant", "100 cm +", "/collections/giant"],
 ] as const;
 const dominaSortOptions = [
   { value: "featured", key: "sort_featured", label: "Featured" },
@@ -33,7 +33,6 @@ const dominaSortOptions = [
   { value: "created-ascending", key: "sort_created_asc", label: "Date, old to new" },
   { value: "created-descending", key: "sort_created_desc", label: "Date, new to old" },
 ];
-
 const legalDrafts: Record<string, { title: string; subtitle: string; sections: Array<{ heading: string; body: string }> }> = {
   "specified-commercial-transactions-act-disclosure": {
     title: "Specified Commercial Transactions Act Disclosure",
@@ -129,7 +128,7 @@ async function AboutPage() {
   const t = await getTranslations();
   return <>
     <section className="content-page store-container about-page">
-      <div className="about-hero"><div><span className="about-eyebrow"><PageCopy id="about.eyebrow" fallback={about.eyebrow} /></span><h1><PageCopy as="span" id="about.heading" fallback={about.heading} /> <em><PageCopy as="span" id="about.heading_accent" fallback={about.heading_accent} /></em></h1><p><PageCopy as="span" id="about.intro" fallback={about.intro} /></p><p><PageCopy as="span" id="about.intro2" fallback={about.intro2} /></p><div className="about-actions"><Link className="shop-button shop-button-orange" href="/shop"><PageCopy id="about.cta_shop" fallback={about.cta_shop} /></Link><Link className="about-secondary-button" href="/pages/domina-xl"><PageCopy id="about.cta_domina" fallback={about.cta_domina} /></Link></div></div><Image src="/images/catalog/ponyo-5.png" alt={t("pages.about.image_alt")} width={600} height={700} priority /></div>
+      <div className="about-hero"><div><span className="about-eyebrow"><PageCopy id="about.eyebrow" fallback={about.eyebrow} /></span><h1><PageCopy as="span" id="about.heading" fallback={about.heading} /> <em><PageCopy as="span" id="about.heading_accent" fallback={about.heading_accent} /></em></h1><p><PageCopy as="span" id="about.intro" fallback={about.intro} /></p><p><PageCopy as="span" id="about.intro2" fallback={about.intro2} /></p><div className="about-actions"><Link className="shop-button shop-button-orange" href="/shop"><PageCopy id="about.cta_shop" fallback={about.cta_shop} /></Link><Link className="about-secondary-button" href="/collections/giant"><PageCopy id="about.cta_domina" fallback={about.cta_domina} /></Link></div></div><Image src="/images/catalog/ponyo-5.png" alt={t("pages.about.image_alt")} width={600} height={700} priority /></div>
       <h2 className="about-section-title"><PageCopy id="about.promise_title" fallback={about.promise_title} /></h2><div className="about-promise-grid">{[["v1", about.v1_title, about.v1_body, "♡"], ["v2", about.v2_title, about.v2_body, "⌕"], ["v3", about.v3_title, about.v3_body, "↕"]].map(([key, title, body, icon]) => <article key={key}><span>{icon}</span><h3><PageCopy id={`about.${key}_title`} fallback={title} /></h3><p><PageCopy as="span" id={`about.${key}_body`} fallback={body} /></p></article>)}</div>
       <h2 className="about-section-title"><PageCopy id="about.size_title" fallback="Shop by size" /></h2><div className="about-size-grid">{sizeRows.map(([key, name, range, href]) => <Link href={href} key={key}><strong><PageCopy id={key === "giant" ? "domina.size_domina_giant" : `domina.size_${key}`} fallback={name} /></strong><span><PageCopy id={`domina.range_${key}`} fallback={range} /></span></Link>)}</div>
       <section className="about-closing"><h2><PageCopy id="about.closing_title" fallback={about.closing_title} /></h2><p><PageCopy as="span" id="about.closing_body" fallback={about.closing_body} /></p><Link className="shop-button shop-button-orange" href="/shop"><PageCopy id="about.cta_shop" fallback={about.cta_shop} /></Link></section>
@@ -271,7 +270,7 @@ async function ContactPage() {
         <span className="contact-studio-eyebrow"><span aria-hidden="true">✦</span> <LocalizedText translationKey="contact.eyebrow" fallback="A LITTLE HELP, A LOT OF HEART" /></span>
         <h2 id="contact-intro-title"><LocalizedText translationKey="contact.title" fallback="How can we help?" /></h2>
         <p className="contact-studio-lead"><LocalizedText translationKey="contact.intro" fallback="Questions about an order, delivery, or finding a plush? You’re in the right place." /></p>
-        <div className="contact-team-note"><span className="contact-mascot" aria-hidden="true"><Image src="/ponyo-jellyfish.svg" alt="" width={64} height={64} /></span><div><h2><LocalizedText translationKey="contact.team" fallback="Real people. Thoughtful help." /></h2><p><LocalizedText translationKey="contact.team_body" fallback="Send the Ponyo team a note. We’ll reply to the email address you share." /></p></div></div>
+        <div className="contact-team-note"><span className="contact-mascot" aria-hidden="true"><Image src="/images/ponyo-jellyfish-mark.png" alt="" width={64} height={64} /></span><div><h2><LocalizedText translationKey="contact.team" fallback="Real people. Thoughtful help." /></h2><p><LocalizedText translationKey="contact.team_body" fallback="Send the Ponyo team a note. We’ll reply to the email address you share." /></p></div></div>
         <div className="contact-help-links">
           <Link href="/pages/faq"><span className="contact-help-icon" aria-hidden="true">?</span><span><strong><LocalizedText translationKey="contact.faq" fallback="A quick answer might be waiting" /></strong><small><LocalizedText translationKey="contact.faq_body" fallback="Explore delivery, sizing, and care in our FAQs." /></small><b><LocalizedText translationKey="contact.faq_cta" fallback="Explore FAQs" /> <span aria-hidden="true">↗</span></b></span></Link>
         </div>
@@ -296,8 +295,8 @@ async function ContactPage() {
           <span className="contact-care-star contact-care-star--three">✦</span>
           <span className="contact-care-star contact-care-star--four">✧</span>
           <span className="contact-care-orbit" />
-          <div className="contact-care-jellyfish contact-care-jellyfish--friend"><Image src="/ponyo-jellyfish.svg" alt="" width={126} height={126} /></div>
-          <div className="contact-care-jellyfish contact-care-jellyfish--main"><Image src="/ponyo-jellyfish.svg" alt="" width={214} height={214} /></div>
+          <div className="contact-care-jellyfish contact-care-jellyfish--friend"><Image src="/images/ponyo-jellyfish-mark.png" alt="" width={126} height={126} /></div>
+          <div className="contact-care-jellyfish contact-care-jellyfish--main"><Image src="/images/ponyo-jellyfish-mark.png" alt="" width={214} height={214} /></div>
           <span className="contact-care-bubble contact-care-bubble--phone">☎</span>
           <span className="contact-care-bubble contact-care-bubble--email">✉</span>
           <span className="contact-care-note"><PageCopy id="contact.care_note" fallback="always here to listen" /> <span>♡</span></span>
@@ -379,7 +378,7 @@ async function DominaPage({ searchParams }: { searchParams: Promise<Query> }) {
       </div>
       <div className="domina-page-hero-copy">
         <span className="domina-hero-kicker"><span aria-hidden="true">✦</span> <PageCopy id="domina.hero_eyebrow" fallback="PONYO SIGNATURE COLLECTION" /> <span aria-hidden="true">✦</span></span>
-        <h1><PageCopy as="span" id="domina.title" fallback="Domina XL" /></h1>
+        <h1><PageCopy as="span" id="domina.title" fallback="Giant Plush" /></h1>
         <p><PageCopy as="span" id="domina.hero_body" fallback="Meet the plush that makes every room feel a little more magical. Big on softness, unmistakably Ponyo." /></p>
         <div className="domina-hero-facts"><span><strong>60–120 cm</strong><small><PageCopy as="span" id="domina.giant_hugs" fallback="made for giant hugs" /></small></span><i aria-hidden="true">✦</i><span><strong><PageCopy as="span" id="domina.one_of_a_kind" fallback="One-of-a-kind" /></strong><small><PageCopy as="span" id="domina.favorite_company" fallback="your new favorite company" /></small></span></div>
         <Link className="domina-hero-cta" href="#domina-products"><PageCopy id="domina.cta" fallback="Meet your giant plush" /> <span aria-hidden="true">↘</span></Link>
@@ -388,7 +387,7 @@ async function DominaPage({ searchParams }: { searchParams: Promise<Query> }) {
       <div className="domina-hero-media"><Image src="/images/catalog/ponyo-3.png" alt={t("pages.domina.image_alt")} fill priority sizes="(max-width: 767px) 100vw, 60vw" /></div>
       <span className="domina-jellyfish domina-jellyfish--hero" aria-hidden="true"><JellyfishArtwork id="domina-hero-gold" tone="gold" direction={1} /></span>
     </section>
-    <section className="domina-trust store-container" aria-labelledby="domina-details-label"><PageCopy as="span" id="domina.details_aria" fallback="Domina XL details" className="sr-only" htmlId="domina-details-label" />{[["scale", "↕", "See the scale", "Every listing shows its full height, so you can picture it at home."], ["details", "♡", "Product details", "Clear size, materials and care details on every plush."], ["compare", "¥", "Compare prices", "Compare prices in your currency before checkout."], ["delivery", "↗", "Delivery info", "See XL delivery options and estimates for your destination."]].map(([key, icon, title, text]) => <article key={key}><span>{icon}</span><h2><PageCopy as="span" id={`domina.${key}_title`} fallback={title} /></h2><p><PageCopy as="span" id={`domina.${key}_body`} fallback={text} /></p></article>)}</section>
+    <section className="domina-trust store-container" aria-labelledby="domina-details-label"><PageCopy as="span" id="domina.details_aria" fallback="Giant plush details" className="sr-only" htmlId="domina-details-label" />{[["scale", "↕", "See the scale", "Every listing shows its full height, so you can picture it at home."], ["details", "♡", "Product details", "Clear size, materials and care details on every plush."], ["compare", "¥", "Compare prices", "Compare prices in your currency before checkout."], ["delivery", "↗", "Delivery info", "See XL delivery options and estimates for your destination."]].map(([key, icon, title, text]) => <article key={key}><span>{icon}</span><h2><PageCopy as="span" id={`domina.${key}_title`} fallback={title} /></h2><p><PageCopy as="span" id={`domina.${key}_body`} fallback={text} /></p></article>)}</section>
     <section className="store-container domina-products" id="domina-products">
       <header className="domina-products-heading">
         <svg className="domina-editorial-frame" viewBox="0 0 800 300" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M28 10H772Q790 10 790 28V272Q790 290 772 290H28Q10 290 10 272V28Q10 10 28 10Z" fill="#2b1b15" stroke="#c9a65f" strokeWidth="1.5" vectorEffect="non-scaling-stroke" /></svg>
@@ -432,11 +431,20 @@ async function DominaPage({ searchParams }: { searchParams: Promise<Query> }) {
 
 export default async function ContentPage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<Query> }) {
   const { slug } = await params;
+  if (slug === "domina-xl") {
+    const query = await searchParams;
+    const params = new URLSearchParams();
+    for (const [key, value] of Object.entries(query)) {
+      if (Array.isArray(value)) value.forEach((entry) => params.append(key, entry));
+      else if (value !== undefined) params.set(key, value);
+    }
+    const suffix = params.toString();
+    permanentRedirect(`/collections/giant${suffix ? `?${suffix}` : ""}`);
+  }
   if (slug === "about") return <SiteFrame className="store-page"><AboutPage/></SiteFrame>;
   if (slug === "faq") return <SiteFrame className="store-page"><FaqPage/></SiteFrame>;
   if (slug === "contact") return <SiteFrame className="store-page"><ContactPage/></SiteFrame>;
   if (slug === "partners") return <SiteFrame className="store-page"><PartnerPage /></SiteFrame>;
-  if (slug === "domina-xl") return <SiteFrame className="store-page"><DominaPage searchParams={searchParams} /></SiteFrame>;
   if (legalDrafts[slug]) return <LegalDraftPage draft={legalDrafts[slug]} slug={slug} />;
   notFound();
 }

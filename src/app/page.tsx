@@ -4,23 +4,19 @@ import { SiteFrame } from "@/components/layout/site-frame";
 import { HomeCarousel } from "@/components/home/home-carousel";
 import { HomeSparkleRain } from "@/components/home/home-sparkle-rain";
 import { JellyfishArtwork } from "@/components/home/jellyfish-artwork";
-import { AnimalTabs } from "@/components/home/animal-tabs";
 import { ProductShelf } from "@/components/product/product-shelf";
-import { HomeBudgetLinks } from "@/components/home/home-budget-links";
 import { getLocalizedProducts, getProductCategories } from "@/services/localized-products.server";
 import { LocalizedPrice, LocalizedText } from "@/components/layout/localization-provider";
 import { getTranslations } from "next-intl/server";
 import type { Product } from "@/types/product";
-import { isDominaXLProduct, orderProductCategories, PRODUCT_CATEGORY_ROOT_SLUGS, productCategoryTranslationKey } from "@/lib/product-categories";
+import { getProductCategorySlug, orderProductCategories, PRODUCT_CATEGORY_ROOT_SLUGS, productCategoryTranslationKey } from "@/lib/product-categories";
 import type { ProductCategory } from "@/services/ponyo-api.client";
 import locale from "@/locales/en.default.json";
 
 const categoryImages: Record<string, { card: string; hero: string }> = {
-  "plush-toys": { card: "/images/categories/plush-toys.png", hero: "/images/home-hero/plush-room-hd.png" },
-  oversized: { card: "/images/categories/oversized.png", hero: "/images/home-hero/oversized-room-hd.png" },
-  cushions: { card: "/images/categories/cushions.png", hero: "/images/home-hero/decor-room-hd.png" },
-  "soft-furniture": { card: "/images/categories/soft-furniture.png", hero: "/images/home-hero/soft-furniture-hero.png" },
-  "wall-decor": { card: "/images/categories/wall-decor.png", hero: "/images/home-hero/decor-room-hd.png" },
+  plush: { card: "/images/categories/plush-toys.png", hero: "/images/home-hero/plush-hero.png" },
+  giant: { card: "/images/categories/oversized.png", hero: "/images/home-hero/giant-hero.png" },
+  home: { card: "/images/categories/soft-furniture.png", hero: "/images/home-hero/home-hero.png" },
 };
 
 const images = {
@@ -79,22 +75,15 @@ export default async function Home() {
   const parentCategories = PRODUCT_CATEGORY_ROOT_SLUGS
     .map((slug) => productCategories.find((category) => category.slug === slug && !category.parentId))
     .filter((category): category is ProductCategory => Boolean(category));
-  const domina = products.filter(isDominaXLProduct).slice(0, 6);
-  const premium = byTag(products, "premium", 10);
+  const giantProducts = products.filter((product) => getProductCategorySlug(product) === "giant").slice(0, 6);
   const arrivals = byTag(products, "new-arrival", 10);
-  const allTrending = products.filter((product) => !product.tags?.includes("new-arrival")).slice(0, 12);
   const aisles = parentCategories.map((category) => {
-    const children = productCategories.filter((item) => item.parentId === category.id);
-    const childIds = new Set(children.map((item) => item.id));
-    const categoryProducts = products.filter((product) =>
-      product.categoryId === category.id
-      || (product.categoryId != null && childIds.has(product.categoryId))
-      || product.categorySlug === category.slug
-      || children.some((child) => child.slug === product.categorySlug),
-    );
-    const description = children.length
-      ? children.map(categoryLabel).join(" · ")
-      : t.has("home.aisles.wall_decor_sub") ? t("home.aisles.wall_decor_sub") : "Wall art and decor";
+    const categoryProducts = products.filter((product) => getProductCategorySlug(product) === category.slug);
+    const description = category.slug === "giant"
+      ? "Room-filling plush for big hugs."
+      : category.slug === "home"
+        ? "Soft comforts and playful accents for home."
+        : "A soft new friend for every day.";
     return {
       slug: category.slug,
       title: categoryLabel(category),
@@ -106,62 +95,57 @@ export default async function Home() {
       heroImage: categoryImages[category.slug]?.hero ?? categoryProducts[0]?.image ?? "/images/catalog/ponyo-6.png",
     };
   });
-  const faq = locale.pg.faq;
-  const faqRows: Array<[keyof typeof faq, keyof typeof faq]> = [["ordering_q1", "ordering_a1"], ["shipping_q2", "shipping_a2"], ["sizes_q1", "sizes_a1"]];
 
   return (
     <SiteFrame className="store-home">
       <HomeSparkleRain />
-      <HomeCarousel categories={aisles} />
+      <HomeCarousel />
 
       <section className="home-marketplace-intro" aria-labelledby="home-hero-heading">
-        <span className="home-marketplace-jellyfish home-marketplace-jellyfish--left" aria-hidden="true"><JellyfishArtwork id="marketplace-jellyfish-left" tone="blue" direction={-1} /></span>
+        <span className="home-marketplace-jellyfish home-marketplace-jellyfish--left" aria-hidden="true"><JellyfishArtwork id="marketplace-jellyfish-left" tone="silver" direction={-1} /></span>
         <span className="home-marketplace-jellyfish home-marketplace-jellyfish--right" aria-hidden="true"><JellyfishArtwork id="marketplace-jellyfish-right" tone="gold" direction={1} /></span>
         <span className="home-marketplace-eyebrow"><LocalizedText translationKey="home.marketplace.hero_eyebrow" fallback={locale.mp.hero_eyebrow} /></span>
         <h1 id="home-hero-heading"><LocalizedText as="span" translationKey="home.marketplace.hero_heading" fallback={locale.mp.hero_heading} /> <span><LocalizedText translationKey="home.marketplace.hero_heading_accent" fallback={locale.mp.hero_heading_accent} /></span></h1>
         <p><LocalizedText translationKey="home.marketplace.hero_body" fallback={locale.mp.hero_body} /></p>
         <div className="home-marketplace-actions">
-          <Link href="/collections/all"><LocalizedText translationKey="home.marketplace.hero_cta_shop" fallback={locale.mp.hero_cta_shop} /></Link>
-          <Link href="/pages/domina-xl"><LocalizedText translationKey="home.marketplace.hero_cta_domina" fallback={locale.mp.hero_cta_domina} /></Link>
+          <Link href="/collections/all"><LocalizedText translationKey="home.marketplace.hero_cta_shop" fallback="Shop all" /></Link>
         </div>
+        <nav className="home-category-rail" aria-label={t("home.category_rail.aria_label")}>
+          <div className="home-category-rail-divider" aria-hidden="true"><span>✦</span></div>
+          <div className="home-category-rail-card">
+            <span className="home-category-rail-jellyfish home-category-rail-jellyfish--left" aria-hidden="true"><JellyfishArtwork id="home-category-rail-gold" tone="gold" direction={1} /></span>
+            <span className="home-category-rail-jellyfish home-category-rail-jellyfish--right" aria-hidden="true"><JellyfishArtwork id="home-category-rail-silver" tone="silver" direction={-1} /></span>
+            <div className="home-category-rail-heading">
+              <strong><LocalizedText translationKey="home.category_rail.title" fallback="Find your kind of plush" /></strong>
+            </div>
+            <ul>{aisles.map((category) => <li key={category.slug}><Link href={category.href}><Image src={category.image} alt="" width={56} height={56} /><span>{category.title}</span></Link></li>)}</ul>
+          </div>
+        </nav>
       </section>
-
-      <nav className="home-category-rail" aria-label={t("home.category_rail.aria_label")}>
-        <div className="home-category-rail-card"><strong><LocalizedText translationKey="home.category_rail.title" fallback="Find your kind of plush" /></strong>
-          <ul>{aisles.map((category) => <li key={category.slug}><Link href={category.href}><Image src={category.image} alt="" width={56} height={56} /><span>{category.title}</span></Link></li>)}</ul>
-        </div>
-      </nav>
-      <AnimalTabs products={products} />
 
       <section className="marketplace-aisles store-container" aria-labelledby="aisles-heading">
         <header><div><span className="marketplace-aisles-eyebrow"><LocalizedText translationKey="home.aisles.eyebrow" fallback="A little something for everyone" /></span><h2 id="aisles-heading"><LocalizedText as="span" translationKey="home.aisles.title" fallback="Shop every kind of plush" /></h2><p><LocalizedText translationKey="home.aisles.sub" fallback="Rare finds, premium plushies and XL goodies, all in one place." /></p></div><Link href="/collections/all" className="marketplace-aisles-view-all"><LocalizedText translationKey="home.aisles.view_all" fallback="Explore all plush" /> <span aria-hidden="true">→</span></Link></header>
         <div className="marketplace-aisles-grid">{aisles.map((aisle) => <AisleCard key={aisle.title} {...aisle} />)}</div>
       </section>
 
-      <section className="budget-section store-container">
-        <header><h2><LocalizedText translationKey="home.budget.title" fallback="Shop by budget" /></h2><p><LocalizedText translationKey="home.budget.sub" fallback="Find your next plush at the price that feels right." /></p></header>
-        <HomeBudgetLinks />
-      </section>
-
       <ProductShelf className="home-live-shelf" id="new-arrivals" eyebrow="Just landed" title="Just landed" description="The newest plush on Ponyo. Swipe to see them all." products={arrivals} href="/collections/new-arrivals" linkLabel="See all →" rail compact />
-      <ProductShelf className="home-live-shelf" id="more-plush" eyebrow="Trending now" title="More plush to discover" description="A fresh mix from across the Ponyo catalog." products={allTrending} href="/collections/all" linkLabel="See all →" />
 
       <section className="lifestyle-break">
         <Image src="/images/catalog/ponyo-6.png" alt={t("home.image_alt.lifestyle")} fill sizes="100vw" />
-        <div><span aria-hidden="true">🧸</span><h2><LocalizedText translationKey="home.lifestyle.title" fallback="Every plush has a story. Find yours." /></h2><Link href="/shop"><LocalizedText translationKey="home.lifestyle.cta" fallback="Shop all plush →" /></Link></div>
+        <div><span aria-hidden="true">🧸</span><h2><LocalizedText translationKey="home.lifestyle.title" fallback="Every plush has a story. Find yours." /></h2><Link href="/shop"><LocalizedText translationKey="home.lifestyle.cta" fallback="Shop all →" /></Link></div>
       </section>
 
       <section className="size-guide store-container" id="sizes">
         <header>
           <div className="domina-quote-marquee" aria-label={t("home.size.marquee_label")}>
             <div className="domina-quote-track" aria-hidden="true">
-              <span>DOMINA XL <i>✦</i> {t("home.size.marquee_big_hugs")} <i>✦</i> {t("home.size.marquee_up_to")} <i>✦</i> <LocalizedText translationKey="home.size.domina_quote" fallback="A little more room for wonder" /></span>
-              <span>DOMINA XL <i>✦</i> {t("home.size.marquee_big_hugs")} <i>✦</i> {t("home.size.marquee_up_to")} <i>✦</i> <LocalizedText translationKey="home.size.domina_quote" fallback="A little more room for wonder" /></span>
+              <span>GIANT PLUSH <i>✦</i> {t("home.size.marquee_big_hugs")} <i>✦</i> {t("home.size.marquee_up_to")} <i>✦</i> <LocalizedText translationKey="home.size.domina_quote" fallback="A little more room for wonder" /></span>
+              <span>GIANT PLUSH <i>✦</i> {t("home.size.marquee_big_hugs")} <i>✦</i> {t("home.size.marquee_up_to")} <i>✦</i> <LocalizedText translationKey="home.size.domina_quote" fallback="A little more room for wonder" /></span>
             </div>
           </div>
-          <Link className="size-guide-promo" href="/pages/domina-xl">
+          <Link className="size-guide-promo" href="/collections/giant">
             <span className="size-guide-promo-mark" aria-hidden="true">✦</span>
-            <span className="size-guide-promo-copy"><strong><LocalizedText translationKey="home.size.domina_promo_title" fallback="Meet Domina XL Goodies" /></strong><small><LocalizedText translationKey="home.size.domina_promo_body" fallback="Ponyo’s oversized plush icons · up to 120 cm" /></small></span>
+            <span className="size-guide-promo-copy"><strong><LocalizedText translationKey="home.size.domina_promo_title" fallback="Explore Giant Plush" /></strong><small><LocalizedText translationKey="home.size.domina_promo_body" fallback="Room-filling plush · up to 120 cm" /></small></span>
             <span className="size-guide-promo-link"><LocalizedText translationKey="home.size.domina_promo_link" fallback="Explore" /> <span aria-hidden="true">→</span></span>
           </Link>
           {sizeGuideJellyfish.map((jellyfish) => <span key={jellyfish.className} className={`size-guide-hero-jellyfish ${jellyfish.className}`} style={{ animationDelay: jellyfish.delay, animationDuration: jellyfish.duration }} aria-hidden="true"><JellyfishArtwork id={jellyfish.className.replaceAll(" ", "-")} tone={jellyfish.tone} direction={jellyfish.direction} /></span>)}
@@ -184,28 +168,7 @@ export default async function Home() {
         <Link className="size-guide-full-link" href="/size-guide"><LocalizedText translationKey="product.proof.size_guide" fallback="Explore the full size guide" /> <span aria-hidden="true">→</span></Link>
       </section>
 
-      <p className="domina-band-intro"><span aria-hidden="true">✦</span><LocalizedText translationKey="home.domina.section_intro" fallback="Big hugs start here." /><span aria-hidden="true">✦</span></p>
-      <section className="domina-band" id="domina">
-        <div className="domina-petal-snow" aria-hidden="true">
-          {Array.from({ length: 20 }, (_, index) => (
-            <span key={index}>
-              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <path d="M12 2v20M3.35 7l17.3 10M20.65 7l-17.3 10M12 2 9.5 4.5M12 2l2.5 2.5M12 22l-2.5-2.5M12 22l2.5-2.5" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" />
-              </svg>
-            </span>
-          ))}
-        </div>
-        <div className="domina-band-copy"><span className="domina-eyebrow"><LocalizedText translationKey="home.domina.eyebrow" fallback="DOMINA BY PONYO" /></span><h2><LocalizedText translationKey="home.domina.title" fallback="Room for Something Extraordinary." /></h2><p><LocalizedText translationKey="home.domina.body" fallback="Meet Domina XL — oversized plush companions to bring comfort, character, and a little wonder into your space." /></p><Link href="/pages/domina-xl"><LocalizedText translationKey="home.domina.cta" fallback="Shop giant plush →" /></Link></div>
-        <figure><div className="domina-band-image"><Image src="/images/catalog/ponyo-3.png" alt={t("home.image_alt.domina")} fill sizes="(max-width: 767px) 90vw, 560px"/></div><figcaption><LocalizedText translationKey="home.domina.caption" fallback="A plush with presence." /></figcaption></figure>
-      </section>
-
-      <ProductShelf className="home-live-shelf" id="domina-products" eyebrow="Big plush, memorable presence" title="XL Goodies" products={domina} href="/collections/domina-xl" linkLabel="See all →" />
-      <ProductShelf className="home-live-shelf premium-picks" id="most-loved" eyebrow="Premium Picks" title="Premium Picks" description="A handpicked mix of distinctive faces, colors, and character." products={premium} href="/collections/premium" linkLabel="See all →" />
-
-      <section className="quick-faq store-container">
-        <header><div><h2><LocalizedText translationKey="home.faq.title" fallback="Quick answers" /></h2><p><LocalizedText translationKey="home.faq.sub" fallback="New to Ponyo? Here is what shoppers ask most." /></p></div><Link href="/pages/faq"><LocalizedText translationKey="home.faq.link" fallback="All FAQs →" /></Link></header>
-        <div className="quick-faq-list">{faqRows.map(([questionKey, answerKey]) => <details key={questionKey}><summary><LocalizedText className="quick-faq-question" translationKey={`home.faq.${questionKey}`} fallback={faq[questionKey]} /><span className="quick-faq-toggle">+</span></summary><p><LocalizedText translationKey={`home.faq.${answerKey}`} fallback={faq[answerKey]} /></p></details>)}</div>
-      </section>
+      <ProductShelf className="home-live-shelf" id="domina-products" eyebrow="Big plush, memorable presence" title="Giant Plush" products={giantProducts} href="/collections/giant" linkLabel="See all →" />
 
     </SiteFrame>
   );

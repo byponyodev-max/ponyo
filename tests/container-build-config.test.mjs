@@ -45,7 +45,10 @@ test("Cloudflare dev preview syncs source without exposing local environment fil
 		compose,
 		/\/etc\/ssl\/certs\/ca-certificates\.crt:\/etc\/ssl\/certs\/ca-certificates\.crt:ro/,
 	);
-	assert.match(previewScript, /docker compose --profile cloudflare-preview up --watch/);
+	assert.match(
+		previewScript,
+		/docker compose --profile cloudflare-preview up --build --watch --force-recreate frontend-preview cloudflare-preview/,
+	);
 	assert.match(previewScript, /https:\/\/\[\[:alnum:/);
 	assert.match(previewScript, /\[Ff\]ailed\|\[Ee\]rror\|\[Ee\]xited/);
 });
