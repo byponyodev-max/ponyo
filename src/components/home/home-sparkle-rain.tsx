@@ -7,7 +7,6 @@ type Particle = {
   y: number;
   radius: number;
   isStar: boolean;
-  isStreak: boolean;
   color: string;
   speed: number;
   sway: number;
@@ -18,7 +17,7 @@ type Particle = {
   twinkle: number;
 };
 
-const colors = ["#f4a6b4", "#f6bfd0", "#ee8fb0", "#ffd6e2"];
+const colors = ["#aab3bf", "#dce1e7", "#b89045", "#e7c978"];
 
 export function HomeSparkleRain() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -30,6 +29,7 @@ export function HomeSparkleRain() {
 
     let width = 0;
     let height = 0;
+    let effectTop = 0;
     let effectBottom = 0;
     let pixelRatio = 1;
     const particles: Particle[] = [];
@@ -41,21 +41,19 @@ export function HomeSparkleRain() {
     const frameInterval = isMobile ? 1000 / 30 : 1000 / 45;
 
     const makeParticle = (fromTop: boolean): Particle => {
-      const isStreak = Math.random() < 0.075;
-      const isStar = !isStreak && Math.random() < 0.62;
+      const isStar = Math.random() < 0.32;
       return {
         x: Math.random() * width,
         y: fromTop ? -20 - Math.random() * height * 0.3 : Math.random() * height,
-        radius: isStreak ? 5 + Math.random() * 8 : isStar ? 2.4 + Math.random() * 3.8 : 1.1 + Math.random() * 2.4,
+        radius: isStar ? 3.2 + Math.random() * 1.5 : 1.2 + Math.random(),
         isStar,
-        isStreak,
         color: colors[Math.floor(Math.random() * colors.length)],
-        speed: isStreak ? 38 + Math.random() * 35 : 16 + Math.random() * 38,
-        sway: 8 + Math.random() * 25,
+        speed: 12 + Math.random() * 24,
+        sway: 4 + Math.random() * 18,
         phase: Math.random() * Math.PI * 2,
         spin: (Math.random() - 0.5) * 1.6,
         angle: Math.random() * Math.PI,
-        alpha: 0.45 + Math.random() * 0.45,
+        alpha: 0.68 + Math.random() * 0.25,
         twinkle: 1.5 + Math.random() * 2.5,
       };
     };
@@ -78,27 +76,15 @@ export function HomeSparkleRain() {
       context.globalAlpha = particle.alpha;
       context.fillStyle = particle.color;
 
-      if (particle.isStreak) {
-        context.rotate(particle.angle + Math.PI / 4);
-        context.globalAlpha *= 0.75;
-        context.strokeStyle = particle.color;
-        context.lineWidth = Math.max(1, particle.radius * 0.22);
-        context.lineCap = "round";
-        context.shadowColor = particle.color;
-        context.shadowBlur = particle.radius * 1.6;
-        context.beginPath();
-        context.moveTo(-particle.radius * 2.8, 0);
-        context.lineTo(particle.radius * 2.8, 0);
-        context.stroke();
-      } else if (particle.isStar) {
+      if (particle.isStar) {
         context.rotate(particle.angle);
-        context.globalAlpha *= 0.5 + 0.5 * Math.sin(time * particle.twinkle + particle.phase);
+        context.globalAlpha *= 0.78 + 0.22 * (0.5 + 0.5 * Math.sin(time * particle.twinkle + particle.phase));
         context.shadowColor = particle.color;
-        context.shadowBlur = particle.radius * 1.3;
+        context.shadowBlur = particle.radius * 2.2;
         context.beginPath();
         for (let point = 0; point < 8; point += 1) {
           const angle = point * Math.PI / 4 - Math.PI / 2;
-          const radius = point % 2 === 0 ? particle.radius : particle.radius * 0.2;
+          const radius = point % 2 === 0 ? particle.radius : particle.radius * 0.36;
           const x = Math.cos(angle) * radius;
           const y = Math.sin(angle) * radius;
           if (point === 0) context.moveTo(x, y);
@@ -108,7 +94,7 @@ export function HomeSparkleRain() {
         context.fill();
       } else {
         context.shadowColor = particle.color;
-        context.shadowBlur = particle.radius * 0.8;
+        context.shadowBlur = particle.radius * 0.65;
         context.beginPath();
         context.arc(0, 0, particle.radius, 0, Math.PI * 2);
         context.fill();
@@ -135,7 +121,7 @@ export function HomeSparkleRain() {
       context.clearRect(0, 0, width, height);
       context.save();
       context.beginPath();
-      context.rect(0, 0, width, effectBottom);
+      context.rect(0, effectTop, width, effectBottom - effectTop);
       context.clip();
 
       for (const particle of particles) {
@@ -160,10 +146,13 @@ export function HomeSparkleRain() {
 
     const updateVisibility = () => {
       const marker = document.querySelector<HTMLElement>("[data-sparkle-end]");
-      effectBottom = marker ? Math.max(0, Math.min(height, marker.getBoundingClientRect().top)) : height;
-      canvas.style.opacity = effectBottom > 0 ? "1" : "0";
+      const markerBounds = marker?.getBoundingClientRect();
+      const headerBottom = document.getElementById("site-header")?.getBoundingClientRect().bottom ?? 0;
+      effectTop = Math.min(height, Math.max(0, headerBottom));
+      effectBottom = markerBounds ? Math.max(0, Math.min(height, markerBounds.bottom)) : 0;
+      canvas.style.opacity = effectBottom > effectTop ? "1" : "0";
 
-      if (effectBottom === 0 || document.hidden) stop();
+      if (effectBottom <= effectTop || document.hidden) stop();
       else start();
     };
 
