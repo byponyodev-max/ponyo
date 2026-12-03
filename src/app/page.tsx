@@ -9,7 +9,7 @@ import { getLocalizedProducts, getProductCategories } from "@/services/localized
 import { LocalizedPrice, LocalizedText } from "@/components/layout/localization-provider";
 import { getTranslations } from "next-intl/server";
 import type { Product } from "@/types/product";
-import { getProductCategorySlug, orderProductCategories, PRODUCT_CATEGORY_ROOT_SLUGS, productCategoryTranslationKey } from "@/lib/product-categories";
+import { getProductCategorySlug, orderProductCategories, PRODUCT_CATEGORY_ROOT_SLUGS, productCategoryTranslationKey, selectBalancedNewArrivals } from "@/lib/product-categories";
 import type { ProductCategory } from "@/services/ponyo-api.client";
 import locale from "@/locales/en.default.json";
 
@@ -17,6 +17,12 @@ const categoryImages: Record<string, { card: string; hero: string }> = {
   plush: { card: "/images/categories/plush-toys.png", hero: "/images/home-hero/plush-hero.png" },
   giant: { card: "/images/categories/oversized.png", hero: "/images/home-hero/giant-hero.png" },
   home: { card: "/images/categories/soft-furniture.png", hero: "/images/home-hero/home-hero.png" },
+};
+
+const aisleProductOrder: Record<string, readonly string[]> = {
+  plush: ["cloud-soft-bunny", "cinnamon-bow-bear"],
+  giant: ["cloud-lamb-giant", "clover-turtle-xl"],
+  home: ["daisy-flower-cushion", "moon-and-star-throw"],
 };
 
 const images = {
@@ -37,8 +43,13 @@ const sizeGuideJellyfish = [
   { className: "size-guide-hero-jellyfish--lower-right", tone: "silver", direction: -1, delay: "-.6s", duration: "6.9s" },
 ] as const;
 
-function byTag(products: Product[], tag: string, limit = 4) {
-  return products.filter((product) => product.tags?.includes(tag)).slice(0, limit);
+function selectAisleProducts(categorySlug: string, products: Product[]) {
+  const featuredProducts = (aisleProductOrder[categorySlug] ?? []).flatMap((slug) => {
+    const product = products.find((candidate) => candidate.slug === slug);
+    return product ? [product] : [];
+  });
+  const featuredIds = new Set(featuredProducts.map((product) => product.id));
+  return [...featuredProducts, ...products.filter((product) => !featuredIds.has(product.id))].slice(0, 2);
 }
 
 function AisleCard({ title, description, href, products }: { title: string; description: string; href: string; products: Product[] }) {
@@ -66,7 +77,7 @@ function AisleCard({ title, description, href, products }: { title: string; desc
 
 export default async function Home() {
   const t = await getTranslations();
-  const [products, categoryData] = await Promise.all([getLocalizedProducts("limit=100"), getProductCategories()]);
+  const [products, categoryData] = await Promise.all([getLocalizedProducts("sort=newest&limit=100"), getProductCategories()]);
   const productCategories = orderProductCategories(categoryData);
   const categoryLabel = (category: ProductCategory) => {
     const key = productCategoryTranslationKey(category.slug);
@@ -76,7 +87,7 @@ export default async function Home() {
     .map((slug) => productCategories.find((category) => category.slug === slug && !category.parentId))
     .filter((category): category is ProductCategory => Boolean(category));
   const giantProducts = products.filter((product) => getProductCategorySlug(product) === "giant").slice(0, 6);
-  const arrivals = byTag(products, "new-arrival", 10);
+  const arrivals = selectBalancedNewArrivals(products, 20);
   const aisles = parentCategories.map((category) => {
     const categoryProducts = products.filter((product) => getProductCategorySlug(product) === category.slug);
     const description = category.slug === "giant"
@@ -89,7 +100,7 @@ export default async function Home() {
       title: categoryLabel(category),
       description,
       href: `/collections/${category.slug}`,
-      products: categoryProducts,
+      products: selectAisleProducts(category.slug, categoryProducts),
       image: categoryImages[category.slug]?.card ?? categoryProducts[0]?.image ?? "/images/catalog/ponyo-5.png",
       imageAlt: "",
       heroImage: categoryImages[category.slug]?.hero ?? categoryProducts[0]?.image ?? "/images/catalog/ponyo-6.png",

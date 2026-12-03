@@ -23,6 +23,11 @@ function loadPreviewCatalog() {
 			if (id === "@/lib/localization-options") {
 				return { productTranslationLocale: (locale) => locale === "ja" || locale === "ko" ? locale : "en" };
 			}
+			if (id === "../../backend/app/demo_products.json") {
+				return {
+					default: JSON.parse(readFileSync(new URL("../backend/app/demo_products.json", import.meta.url), "utf8")),
+				};
+			}
 			throw new Error(`Unexpected dependency: ${id}`);
 		},
 	});
@@ -82,8 +87,8 @@ function loadProductsRoute({ apiBase = "", translations = async () => ({}) } = {
 
 test("reviewed preview translations take precedence over automatic translations", async () => {
 	for (const locale of ["ja", "ko"]) {
-		const cachedKey = `preview.product.haneul-bunny.name`;
-		const cachedName = `cached ${locale} Haneul Bunny`;
+		const cachedKey = `preview.product.bluebell-penguin.name`;
+		const cachedName = `cached ${locale} Bluebell Penguin`;
 		const translationCache = new Map([[`${locale}:${cachedKey}`, cachedName]]);
 		let providerCalls = 0;
 		const mockedProvider = async (requestedLocale, entries) => {
@@ -151,12 +156,12 @@ test("reviewed preview translations take precedence over automatic translations"
 			}
 		}
 
-		const cachedProduct = payload.data.find((product) => product.slug === "haneul-bunny");
+		const cachedProduct = payload.data.find((product) => product.slug === "bluebell-penguin");
 		assert.equal(
 			cachedProduct.name,
-			service.translationCatalog.reviewedPreviewTranslations[locale]["haneul-bunny"].name,
+			service.translationCatalog.reviewedPreviewTranslations[locale]["bluebell-penguin"].name,
 		);
-		assert.equal(cachedProduct.description, service.translationCatalog.reviewedPreviewTranslations[locale]["haneul-bunny"].description);
+		assert.equal(cachedProduct.description, service.translationCatalog.reviewedPreviewTranslations[locale]["bluebell-penguin"].description);
 		assert.ok(providerCalls > 0, "the mocked provider should handle cache misses");
 	}
 });
@@ -164,7 +169,7 @@ test("reviewed preview translations take precedence over automatic translations"
 test("the products API searches localized Japanese and Korean product text", async () => {
 	const service = loadProductsRoute();
 
-	for (const [locale, query] of [["ja", "うさぎ"], ["ko", "토끼"]]) {
+	for (const [locale, query] of [["ja", "ペンギン"], ["ko", "펭귄"]]) {
 		const params = new URLSearchParams({ locale, q: query, limit: "100" });
 		const response = await service.GET(new Request(`http://localhost/api/products?${params}`));
 		const payload = await response.json();

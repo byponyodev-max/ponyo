@@ -1,9 +1,11 @@
 """Development seed catalog keeps categories populated and sample photos distinct."""
 
 from app.seed import PRODUCT_COLORS, PRODUCTS, PRODUCT_STATUSES
+from app.demo_products import DEMO_MAKER_DATA
 from app.media import storefront_image_url
 from app.product_categories import PRODUCT_CATEGORY_DEFINITIONS, product_category_slug
 from pathlib import Path
+from urllib.parse import urlsplit
 
 import pytest
 from pydantic import SecretStr
@@ -12,15 +14,18 @@ from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 from sqlalchemy.orm import selectinload
 
 from app import seed
-from app.models import Base, Customer, Product, ProductImage, ProductTranslation, ProductVariant, SupplierInventory, SupplierOffer
+from app.models import (
+    Base, Customer, MakerApplication, MakerOnboarding, Product, ProductImage,
+    ProductTranslation, ProductVariant, Supplier, SupplierInventory, SupplierOffer,
+)
 from app.security import verify_password
 from app.translations import get_product_translation, source_hash
 
 
-def test_catalog_has_thirty_seven_unique_products_and_excludes_lineup_images():
-    assert len(PRODUCTS) == 37
+def test_catalog_has_101_unique_products_and_excludes_lineup_images():
+    assert len(PRODUCTS) == 101
     slugs = {product["slug"] for product in PRODUCTS}
-    assert len(slugs) == 37
+    assert len(slugs) == 101
     assert set(PRODUCT_COLORS) == slugs
     assert set(PRODUCT_STATUSES) == slugs
     assert all("/catalog/lineup/" not in product["image"] for product in PRODUCTS)
@@ -30,7 +35,12 @@ def test_catalog_has_thirty_seven_unique_products_and_excludes_lineup_images():
     assert all((public / product["image"].lstrip("/")).is_file() for product in PRODUCTS)
     resolved_images = [storefront_image_url(product["image"]) for product in PRODUCTS]
     assert len(set(resolved_images)) == len(PRODUCTS)
-    assert all((public / image.lstrip("/")).is_file() for image in resolved_images)
+    assert all((public / urlsplit(image).path.lstrip("/")).is_file() for image in resolved_images)
+    assert {product["catalog_group"] for product in PRODUCTS} == {"plush", "giant", "home"}
+    shipping = [product["shipping_countries"] for product in PRODUCTS]
+    assert all(len(countries) == 1 and countries[0] in {"JP", "KR"} for countries in shipping)
+    assert sum(countries == ["JP"] for countries in shipping) == 51
+    assert sum(countries == ["KR"] for countries in shipping) == 50
 
 
 def test_demo_products_cover_all_root_categories():
@@ -46,11 +56,11 @@ def test_demo_products_cover_all_root_categories():
         )
         category = definitions[category_slug]
         roots.add(category.parent_slug or category.slug)
-    assert roots == {"plush-toys", "oversized", "cushions", "soft-furniture", "wall-decor"}
+    assert roots == {"plush", "giant", "home"}
 
 
 @pytest.mark.asyncio
-async def test_seed_unpublishes_existing_demo_products_from_lineup_images(monkeypatch, tmp_path):
+async def test_seed_unpublishes_replaced_demo_products(monkeypatch, tmp_path):
     engine = create_async_engine(f"sqlite+aiosqlite:///{tmp_path / 'lineup-seed.db'}")
     sessions = async_sessionmaker(engine, expire_on_commit=False)
     monkeypatch.setattr(seed, "SessionLocal", sessions)
@@ -116,7 +126,7 @@ async def test_seed_products_is_idempotent_without_replenishing_stock(monkeypatc
             await connection.run_sync(Base.metadata.create_all)
         await seed.seed_products()
         async with sessions() as db:
-            product = await db.scalar(select(Product).where(Product.slug == "sleepy-miso-cat"))
+            product = await db.scalar(select(Product).where(Product.slug == "cloud-soft-bunny"))
             assert product.reservations_open is True
             assert product.reservation_target == 50
             variant = await db.scalar(select(ProductVariant).where(ProductVariant.product_id == product.id))
@@ -133,7 +143,7 @@ async def test_seed_products_is_idempotent_without_replenishing_stock(monkeypatc
             product.reservations_open = False
             product.reservation_target = 40
             product.is_demo = False
-            xl_product = await db.scalar(select(Product).where(Product.slug == "hoshi-cloud-bear-xl"))
+            xl_product = await db.scalar(select(Product).where(Product.slug == "penguin-pal-giant"))
             xl_image = await db.scalar(select(ProductImage).where(
                 ProductImage.product_id == xl_product.id,
                 ProductImage.sort_order == 0,
@@ -143,47 +153,61 @@ async def test_seed_products_is_idempotent_without_replenishing_stock(monkeypatc
         await seed.seed_products()
         async with sessions() as db:
             for model in (Product, ProductVariant, ProductImage, SupplierOffer, SupplierInventory):
-                assert await db.scalar(select(func.count()).select_from(model)) == 37
-            assert await db.scalar(select(func.count()).select_from(ProductTranslation)) == 74
-            assert await db.scalar(select(func.count()).select_from(Product).where(Product.is_demo.is_(True))) == 37
-            product = await db.scalar(select(Product).where(Product.slug == "sleepy-miso-cat").options(
+                assert await db.scalar(select(func.count()).select_from(model)) == 101
+            assert await db.scalar(select(func.count()).select_from(ProductTranslation)) == 202
+            assert await db.scalar(select(func.count()).select_from(Product).where(Product.is_demo.is_(True))) == 101
+            assert await db.scalar(select(func.count()).select_from(MakerApplication)) == 5
+            assert await db.scalar(select(func.count()).select_from(MakerOnboarding)) == 5
+            applications = (await db.scalars(select(MakerApplication))).all()
+            onboardings = (await db.scalars(select(MakerOnboarding))).all()
+            assert all(app.status == "approved" for app in applications)
+            assert all(app.email.endswith("@makers.example.invalid") for app in applications)
+            assert all(onboarding.status == "approved" for onboarding in onboardings)
+            assert all(onboarding.invite_token_hash is None for onboarding in onboardings)
+            assert all(onboarding.supplier_invite_token_hash is None for onboarding in onboardings)
+            product = await db.scalar(select(Product).where(Product.slug == "cloud-soft-bunny").options(
                 selectinload(Product.variants), selectinload(Product.category),
                 selectinload(Product.brand), selectinload(Product.images),
             ))
             assert product.reservations_open is False
             assert product.reservation_target == 40
             assert product.is_demo is True
-            assert product.materials == "Polyester plush; polyester fiber fill; embroidered details."
-            xl_product = await db.scalar(select(Product).where(Product.slug == "hoshi-cloud-bear-xl"))
+            assert product.checkout_enabled is False
+            assert product.materials == "Soft polyester plush; polyester fiber fill; stitched details."
+            xl_product = await db.scalar(select(Product).where(Product.slug == "penguin-pal-giant"))
             xl_image = await db.scalar(select(ProductImage).where(
                 ProductImage.product_id == xl_product.id,
                 ProductImage.sort_order == 0,
             ))
-            assert xl_image.url == xl_product.image_url == "/images/catalog/hoshi-cloud-bear-xl.png"
-            assert product.weight_grams == 240
-            assert product.edition_count == 240
-            assert product.estimated_delivery_date.isoformat() == "2027-01-15"
-            assert product.only_at_ponyo is True
+            assert xl_image.url == xl_product.image_url == "/images/catalog/demo-seed/penguin-pal-giant.webp"
+            assert xl_product.shipping_countries in (["JP"], ["KR"])
+            assert product.weight_grams is None
+            assert product.edition_count is None
+            assert product.estimated_delivery_date is None
+            assert product.only_at_ponyo is False
             assert product.brand.is_demo is True
-            assert "fictional" not in product.brand.maker_story.lower()
-            assert "demo catalog" not in product.brand.maker_story.lower()
+            assert "fictional" in product.brand.maker_story.lower()
             variant = await db.scalar(select(ProductVariant).where(ProductVariant.product_id == product.id))
             assert variant.stock_quantity == 5
             offer = await db.scalar(select(SupplierOffer).where(SupplierOffer.variant_id == variant.id))
             inventory = await db.scalar(select(SupplierInventory).where(SupplierInventory.offer_id == offer.id))
             assert inventory.on_hand == 5
+            supplier = await db.get(Supplier, offer.supplier_id)
+            assert supplier.is_demo is True
+            assert supplier.contact_email.endswith("@suppliers.example.invalid")
+            assert offer.cost_amount == variant.price_amount * 100 // 120
             monkeypatch.setattr(
                 "app.translations._translate_with_libretranslate",
                 lambda *_args: pytest.fail("Demo product cache must not call LibreTranslate."),
             )
             for locale, expected_name, expected_category, expected_variant_title in (
-                ("ja", "すやすやミソねこ", "コレクションぬいぐるみ", "通常版"),
-                ("ko", "졸린 미소 고양이", "수집용 인형", "기본형"),
+                ("ja", "Cloud-Soft Bunny", "ぬいぐるみ", "通常版"),
+                ("ko", "Cloud-Soft Bunny", "봉제 인형", "기본형"),
             ):
                 translation = await get_product_translation(product, locale, db)
                 assert translation.name == expected_name
                 assert translation.source_hash == source_hash(product)
-                assert translation.provider == "ponyo-reviewed"
+                assert translation.provider == "ponyo-demo"
                 assert translation.fields["categoryName"] == expected_category
                 assert translation.fields["materials"]
                 assert translation.fields["makerStory"]
@@ -192,13 +216,9 @@ async def test_seed_products_is_idempotent_without_replenishing_stock(monkeypatc
         await engine.dispose()
 
 
-def test_development_catalog_has_five_distinct_rare_finds():
-    rare = [product for product in PRODUCTS if "rare" in product["tags"]]
-    assert len(rare) == 5
-    assert len({product["slug"] for product in rare}) == 5
-    assert {product["slug"] for product in rare} == {
-        "hoshi-cloud-bear", "mint-dino", "cherry-blossom-bunny",
-        "better-days-panda", "cloud-cat",
-    }
-    assert all(product["slug"] in PRODUCT_COLORS for product in rare)
-    assert all(PRODUCT_STATUSES[product["slug"]] == "Available" for product in rare)
+def test_demo_makers_are_assigned_to_the_catalog():
+    assigned = {product["maker_slug"] for product in PRODUCTS}
+    assert assigned == set(DEMO_MAKER_DATA)
+    assert all(product["maker_slug"] in DEMO_MAKER_DATA for product in PRODUCTS)
+    assert all(product["slug"] in PRODUCT_COLORS for product in PRODUCTS)
+    assert all(PRODUCT_STATUSES[product["slug"]] == "Available" for product in PRODUCTS)

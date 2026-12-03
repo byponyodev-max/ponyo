@@ -7,12 +7,7 @@ import { SiteFrame } from "@/components/layout/site-frame";
 import { LocalContactForm } from "@/components/layout/local-store-forms";
 import { LocalizedText } from "@/components/layout/localization-provider";
 import { PartnerInquiryForm } from "@/components/layout/partner-inquiry-form";
-import { ProductGrid } from "@/components/product/product-grid";
-import { SortSelect } from "@/components/product/sort-select";
 import { JellyfishArtwork } from "@/components/home/jellyfish-artwork";
-import { PonyoSelect } from "@/components/ui/ponyo-select";
-import { getLocalizedProducts } from "@/services/localized-products.server";
-import { isDominaXLProduct } from "@/lib/product-categories";
 import locale from "@/locales/en.default.json";
 
 const faq = locale.pg.faq;
@@ -24,15 +19,6 @@ const sizeRows = [
   ["xl", "XL", "70 cm +", "/shop?filter.p.m.ponyo.size_tier=XL"],
   ["giant", "Giant", "100 cm +", "/collections/giant"],
 ] as const;
-const dominaSortOptions = [
-  { value: "featured", key: "sort_featured", label: "Featured" },
-  { value: "title-ascending", key: "sort_title_asc", label: "Alphabetically, A–Z" },
-  { value: "title-descending", key: "sort_title_desc", label: "Alphabetically, Z–A" },
-  { value: "price-ascending", key: "sort_price_asc", label: "Price, low to high" },
-  { value: "price-descending", key: "sort_price_desc", label: "Price, high to low" },
-  { value: "created-ascending", key: "sort_created_asc", label: "Date, old to new" },
-  { value: "created-descending", key: "sort_created_desc", label: "Date, new to old" },
-];
 const legalDrafts: Record<string, { title: string; subtitle: string; sections: Array<{ heading: string; body: string }> }> = {
   "specified-commercial-transactions-act-disclosure": {
     title: "Specified Commercial Transactions Act Disclosure",
@@ -107,7 +93,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const t = await getTranslations();
   if (slug === "faq") return { title: t("pages.faq.title"), description: t("pages.faq.sub") };
   if (slug === "about") return { title: t("pages.about.title"), description: t("pages.about.intro") };
-  if (slug === "domina-xl") return { title: t("pages.domina.metadata_title"), description: t("pages.domina.metadata_body") };
+  if (slug === "domina-xl") return { title: t("shop.category.giant_plush") };
   if (slug === "contact") return { title: t("contact.title") };
   if (slug === "partners") return { title: t("pages.partner.title"), description: t("pages.partner.body") };
   if (legalDrafts[slug]) return { title: `${legalDrafts[slug].title} · Ponyo`, description: legalDrafts[slug].subtitle };
@@ -328,107 +314,6 @@ function PartnerPage() {
 }
 
 type Query = Record<string, string | string[] | undefined>;
-const firstQueryValue = (value: string | string[] | undefined) => Array.isArray(value) ? value[0] : value;
-
-async function DominaPage({ searchParams }: { searchParams: Promise<Query> }) {
-  const query = await searchParams;
-  const t = await getTranslations();
-  const localizedSortOptions = dominaSortOptions.map((option) => ({ ...option, label: t(`pages.domina.${option.key}`) }));
-  const minimumParam = firstQueryValue(query.min)?.trim();
-  const maximumParam = firstQueryValue(query.max)?.trim();
-  const minimumValue = Number(minimumParam);
-  const maximumValue = Number(maximumParam);
-  const minimum = minimumParam && Number.isFinite(minimumValue) ? Math.max(0, minimumValue) : 0;
-  const maximum = maximumParam && Number.isFinite(maximumValue) ? Math.max(0, maximumValue) : Number.POSITIVE_INFINITY;
-  const size = firstQueryValue(query.size) ?? "";
-  const availability = firstQueryValue(query["filter.v.availability"]) ?? "";
-  const sort = firstQueryValue(query.sort_by) ?? "featured";
-  const allProducts = (await getLocalizedProducts("limit=100")).filter(isDominaXLProduct);
-  const products = allProducts.filter((product) => {
-    const productSize = (product.sizeTier ?? product.size ?? "").toLowerCase();
-    const sizeMatches = !size || productSize.startsWith(size.toLowerCase());
-    return product.priceAmount >= minimum && product.priceAmount <= maximum && sizeMatches && (!availability || availability !== "1" || product.availability === "available");
-  }).sort((a, b) => {
-    const publishedAtA = Date.parse(a.publishedAt ?? "") || 0;
-    const publishedAtB = Date.parse(b.publishedAt ?? "") || 0;
-    if (sort === "price-ascending") return a.priceAmount - b.priceAmount;
-    if (sort === "price-descending") return b.priceAmount - a.priceAmount;
-    if (sort === "title-descending") return b.name.localeCompare(a.name);
-    if (sort === "title-ascending") return a.name.localeCompare(b.name);
-    if (sort === "created-ascending") return publishedAtA - publishedAtB;
-    if (sort === "created-descending") return publishedAtB - publishedAtA;
-    return 0;
-  });
-  const preservedFilters = {
-    ...(size ? { size } : {}),
-    ...(minimum ? { min: String(minimum) } : {}),
-    ...(Number.isFinite(maximum) ? { max: String(maximum) } : {}),
-    ...(availability ? { "filter.v.availability": availability } : {}),
-  };
-  return <div className="domina-page">
-    <section className="domina-page-hero">
-      <div className="domina-hero-glints" aria-hidden="true">
-        {Array.from({ length: 8 }, (_, index) => (
-          <span key={index}>
-            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <path d="M12 1.5 14.8 9.2 22.5 12l-7.7 2.8L12 22.5l-2.8-7.7L1.5 12l7.7-2.8L12 1.5Z" />
-            </svg>
-          </span>
-        ))}
-      </div>
-      <div className="domina-page-hero-copy">
-        <span className="domina-hero-kicker"><span aria-hidden="true">✦</span> <PageCopy id="domina.hero_eyebrow" fallback="PONYO SIGNATURE COLLECTION" /> <span aria-hidden="true">✦</span></span>
-        <h1><PageCopy as="span" id="domina.title" fallback="Giant Plush" /></h1>
-        <p><PageCopy as="span" id="domina.hero_body" fallback="Meet the plush that makes every room feel a little more magical. Big on softness, unmistakably Ponyo." /></p>
-        <div className="domina-hero-facts"><span><strong>60–120 cm</strong><small><PageCopy as="span" id="domina.giant_hugs" fallback="made for giant hugs" /></small></span><i aria-hidden="true">✦</i><span><strong><PageCopy as="span" id="domina.one_of_a_kind" fallback="One-of-a-kind" /></strong><small><PageCopy as="span" id="domina.favorite_company" fallback="your new favorite company" /></small></span></div>
-        <Link className="domina-hero-cta" href="#domina-products"><PageCopy id="domina.cta" fallback="Meet your giant plush" /> <span aria-hidden="true">↘</span></Link>
-      </div>
-      <div className="domina-hero-seal" role="img" aria-labelledby="domina-seal-label"><PageCopy as="span" id="domina.seal_aria" fallback="Ponyo Signature XL edition" className="sr-only" htmlId="domina-seal-label" /><span>THE PONYO</span><strong>XL</strong><span>SIGNATURE EDITION</span></div>
-      <div className="domina-hero-media"><Image src="/images/catalog/ponyo-3.png" alt={t("pages.domina.image_alt")} fill priority sizes="(max-width: 767px) 100vw, 60vw" /></div>
-      <span className="domina-jellyfish domina-jellyfish--hero" aria-hidden="true"><JellyfishArtwork id="domina-hero-gold" tone="gold" direction={1} /></span>
-    </section>
-    <section className="domina-trust store-container" aria-labelledby="domina-details-label"><PageCopy as="span" id="domina.details_aria" fallback="Giant plush details" className="sr-only" htmlId="domina-details-label" />{[["scale", "↕", "See the scale", "Every listing shows its full height, so you can picture it at home."], ["details", "♡", "Product details", "Clear size, materials and care details on every plush."], ["compare", "¥", "Compare prices", "Compare prices in your currency before checkout."], ["delivery", "↗", "Delivery info", "See XL delivery options and estimates for your destination."]].map(([key, icon, title, text]) => <article key={key}><span>{icon}</span><h2><PageCopy as="span" id={`domina.${key}_title`} fallback={title} /></h2><p><PageCopy as="span" id={`domina.${key}_body`} fallback={text} /></p></article>)}</section>
-    <section className="store-container domina-products" id="domina-products">
-      <header className="domina-products-heading">
-        <svg className="domina-editorial-frame" viewBox="0 0 800 300" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M28 10H772Q790 10 790 28V272Q790 290 772 290H28Q10 290 10 272V28Q10 10 28 10Z" fill="#2b1b15" stroke="#c9a65f" strokeWidth="1.5" vectorEffect="non-scaling-stroke" /></svg>
-        <div><p className="eyebrow"><PageCopy id="domina.catalog_eyebrow" fallback="THE PONYO XL EDITION" /></p><h2><PageCopy as="span" id="domina.catalog_title" fallback="XL Goodies" /></h2></div>
-        <p><PageCopy as="span" id="domina.catalog_body" fallback="Extra-large plush, chosen for their extra-large place in your heart." /></p>
-        <span className="domina-jellyfish domina-jellyfish--gold" aria-hidden="true"><JellyfishArtwork id="domina-catalog-gold" tone="gold" direction={-1} /></span>
-        <span className="domina-jellyfish domina-jellyfish--silver" aria-hidden="true"><JellyfishArtwork id="domina-catalog-pearl" tone="gold" direction={1} /></span>
-      </header>
-      <div className="domina-catalog-toolbar">
-        <form className="domina-catalog-filters" action="/pages/domina-xl" method="get" aria-labelledby="domina-filter-label">
-          <PageCopy as="span" id="domina.filter_aria" fallback="Filter XL plush" className="sr-only" htmlId="domina-filter-label" />
-          <input type="hidden" name="sort_by" value={sort} />
-          <label className="domina-size-filter" htmlFor="domina-size-filter"><PageCopy as="span" id="domina.size" fallback="Size" /><PonyoSelect
-            id="domina-size-filter"
-            name="size"
-            defaultValue={size}
-            label={t("pages.domina.size")}
-            options={[
-              { value: "", label: t("pages.domina.any_size") },
-              ...["Small", "Medium", "Large", "XL", "Giant"].map((tier) => ({
-                value: tier,
-                label: t(`pages.domina.size_${tier.toLowerCase()}`),
-              })),
-            ]}
-          /></label>
-          <label><PageCopy as="span" id="domina.price_from" fallback="Price from ¥" /><input type="number" name="min" min="0" inputMode="numeric" defaultValue={minimum || ""} placeholder="0" /></label>
-          <label><PageCopy as="span" id="domina.price_to" fallback="To ¥" /><input type="number" name="max" min="0" inputMode="numeric" defaultValue={Number.isFinite(maximum) ? maximum : ""} placeholder="No limit" /></label>
-          <label className="domina-stock-filter"><input type="checkbox" name="filter.v.availability" value="1" defaultChecked={availability === "1"} /><PageCopy as="span" id="domina.in_stock" fallback="In stock only" /></label>
-          <button type="submit"><PageCopy id="domina.show_results" fallback="Show results" /> <span aria-hidden="true">→</span></button>
-        </form>
-        <div className="domina-catalog-results">
-          <span className="domina-catalog-count" role="status"><PageCopy id={products.length === 1 ? "domina.count_one" : "domina.count_other"} fallback={products.length === 1 ? "{{count}} plush" : "{{count}} plushies"} values={{ count: products.length }} /></span>
-          <SortSelect action="/pages/domina-xl" value={sort} category="" search="" preservedFilters={preservedFilters} options={localizedSortOptions} />
-        </div>
-      </div>
-      <ProductGrid products={products} fillSlots={products.length > 0} fillColumns={[2, 3, 4, 4]} promoCount={2} />
-      {products.length === 0 && <p className="empty-collection"><PageCopy as="span" id="domina.no_matches" fallback="No plush matches those filters." /> <Link href="/pages/domina-xl"><PageCopy id="domina.clear_filters" fallback="Clear filters" /></Link></p>}
-    </section>
-  </div>;
-}
-
 export default async function ContentPage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<Query> }) {
   const { slug } = await params;
   if (slug === "domina-xl") {

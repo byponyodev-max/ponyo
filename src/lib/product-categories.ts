@@ -92,3 +92,29 @@ export function orderProductCategories<T extends { slug: string }>(categories: T
     (order.get(left.slug) ?? Number.MAX_SAFE_INTEGER) - (order.get(right.slug) ?? Number.MAX_SAFE_INTEGER),
   );
 }
+
+export function selectBalancedNewArrivals(products: Product[], limit = 20) {
+  const productsByCategory = new Map<string, Product[]>(
+    PRODUCT_CATEGORY_ROOT_SLUGS.map((slug) => [slug, []]),
+  );
+  for (const product of products) {
+    productsByCategory.get(getProductCategorySlug(product))?.push(product);
+  }
+
+  const nextIndexByCategory = new Map(PRODUCT_CATEGORY_ROOT_SLUGS.map((slug) => [slug, 0]));
+  const selected: Product[] = [];
+  while (selected.length < limit) {
+    let added = false;
+    for (const slug of PRODUCT_CATEGORY_ROOT_SLUGS) {
+      const index = nextIndexByCategory.get(slug) ?? 0;
+      const product = productsByCategory.get(slug)?.[index];
+      if (!product) continue;
+      selected.push(product);
+      nextIndexByCategory.set(slug, index + 1);
+      added = true;
+      if (selected.length === limit) break;
+    }
+    if (!added) break;
+  }
+  return selected;
+}

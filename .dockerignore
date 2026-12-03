@@ -6,7 +6,10 @@ node_modules
 !.env.example
 .local
 docker-compose.override.yml
-backend
+backend/*
+!backend/app/
+backend/app/*
+!backend/app/demo_products.json
 infra
 supabase
 docs

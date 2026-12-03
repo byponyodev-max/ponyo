@@ -1,6 +1,10 @@
 from pathlib import PurePosixPath
 from urllib.parse import urlparse
 
+from app.demo_products import DEMO_CATALOG_IMAGE_PATHS
+
+DEMO_CATALOG_IMAGE_CACHE_VERSION = "2"
+
 # Only these locally vendored assets may be returned as catalog media.
 LOCAL_CATALOG_IMAGES = {
     "apple-corgi.png",
@@ -75,6 +79,9 @@ LOCAL_CATALOG_LINEUP_IMAGES = {
 def storefront_image_url(value: str | None) -> str:
     """Resolve catalog images to Ponyo-hosted static assets, never a vendor CDN."""
     path = PurePosixPath(urlparse(value or "").path)
+    relative_path = path.as_posix().lstrip("/")
+    if relative_path in DEMO_CATALOG_IMAGE_PATHS:
+        return f"/{relative_path}?v={DEMO_CATALOG_IMAGE_CACHE_VERSION}"
     relative_lineup_path = "/".join(path.parts[-2:])
     if relative_lineup_path in LOCAL_CATALOG_LINEUP_IMAGES:
         return f"/images/catalog/{relative_lineup_path}"

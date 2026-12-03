@@ -5,7 +5,7 @@ import { getTranslations } from "next-intl/server";
 import { SiteFrame } from "@/components/layout/site-frame";
 import { ProductGrid } from "@/components/product/product-grid";
 import { getLocalizedProducts, getProductCategories } from "@/services/localized-products.server";
-import { getProductCategorySlug, orderProductCategories, PRODUCT_CATEGORY_ROOT_SLUGS, productCategoryTranslationKey } from "@/lib/product-categories";
+import { getProductCategorySlug, orderProductCategories, PRODUCT_CATEGORY_ROOT_SLUGS, productCategoryTranslationKey, selectBalancedNewArrivals } from "@/lib/product-categories";
 import { animalFilters, matchesAnimal } from "@/lib/product-animals";
 import type { ProductCategory } from "@/services/ponyo-api.client";
 import type { Product } from "@/types/product";
@@ -51,7 +51,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function CollectionsPage() {
 	const t = await getTranslations();
-	const [products, categoryData] = await Promise.all([getLocalizedProducts(), getProductCategories()]);
+	const [products, categoryData] = await Promise.all([getLocalizedProducts("sort=newest&limit=100"), getProductCategories()]);
 	const rootCategorySlugs = new Set<string>(PRODUCT_CATEGORY_ROOT_SLUGS);
 	const categories = orderProductCategories(categoryData).filter((category) =>
 		!category.parentId && rootCategorySlugs.has(category.slug),
@@ -61,8 +61,8 @@ export default async function CollectionsPage() {
 		return t.has(key) ? t(key) : category.name;
 	};
 	const heroImages = products.filter((product) => Boolean(product.image)).slice(0, 2);
-	const newArrivals = productsForTag(products, "new-arrival");
-	const featuredProducts = [...newArrivals, ...products.filter((product) => !newArrivals.some((arrival) => arrival.id === product.id))].slice(0, 4);
+	const newArrivals = selectBalancedNewArrivals(products, 20);
+	const featuredProducts = newArrivals.slice(0, 4);
 	const featuredCards = [
 		...categories.map((category) => {
 			const matching = productsForCategory(products, category);

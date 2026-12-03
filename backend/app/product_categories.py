@@ -12,20 +12,9 @@ class ProductCategoryDefinition:
 
 
 PRODUCT_CATEGORY_DEFINITIONS = (
-    ProductCategoryDefinition("plush-toys", "Plush Toys"),
-    ProductCategoryDefinition("collectible-plush", "Collectible Plush", "plush-toys"),
-    ProductCategoryDefinition("character-plush", "Character Plush", "plush-toys"),
-    ProductCategoryDefinition("oversized", "Oversized"),
-    ProductCategoryDefinition("giant-plush", "Giant Plush", "oversized"),
-    ProductCategoryDefinition("oversized-soft-objects", "Oversized Soft Objects", "oversized"),
-    ProductCategoryDefinition("cushions", "Cushions"),
-    ProductCategoryDefinition("designer-cushions", "Designer Cushions", "cushions"),
-    ProductCategoryDefinition("character-pillows", "Character Pillows", "cushions"),
-    ProductCategoryDefinition("soft-furniture", "Soft Furniture"),
-    ProductCategoryDefinition("chairs", "Chairs", "soft-furniture"),
-    ProductCategoryDefinition("beds", "Beds", "soft-furniture"),
-    ProductCategoryDefinition("seating", "Seating", "soft-furniture"),
-    ProductCategoryDefinition("wall-decor", "Wall & Decor"),
+    ProductCategoryDefinition("plush", "Plush"),
+    ProductCategoryDefinition("giant", "Giant"),
+    ProductCategoryDefinition("home", "Home"),
 )
 
 PRODUCT_CATEGORY_SLUGS = frozenset(category.slug for category in PRODUCT_CATEGORY_DEFINITIONS)
@@ -50,24 +39,16 @@ def product_category_slug(
 ) -> str:
     text = " ".join((name, category_name, product_type or "", size_tier or "")).lower()
     tag_set = _normalized_tags(tags)
-    if "wall" in text or "decor" in text:
-        return "wall-decor"
-    if "cushion" in text or "pillow" in text:
-        return "character-pillows" if "character" in text or "character" in tag_set else "designer-cushions"
-    if "chair" in text:
-        return "chairs"
-    if "bed" in text:
-        return "beds"
-    if "seating" in text or "furniture" in text:
-        return "seating"
-    if "oversized soft" in text or "soft object" in text:
-        return "oversized-soft-objects"
+    if "home" in tag_set or re.search(
+        r"\b(?:home|cushions?|pillows?|chairs?|beds?|seating|furniture|wall|decor|rug|lamp|shelf|vase|mirror|table|cabinet|throw)\b",
+        text,
+    ):
+        return "home"
     if (
         (size_tier or "").lower() == "xl"
+        or "giant" in tag_set
         or "domina-xl" in tag_set
         or re.search(r"\b(?:xl|giant|oversized)\b", text)
     ):
-        return "giant-plush"
-    if "character" in text or "character" in tag_set or "mascot" in text:
-        return "character-plush"
-    return "collectible-plush"
+        return "giant"
+    return "plush"

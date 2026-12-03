@@ -6,6 +6,8 @@ This adds durable supplier purchase orders (POs), per-item routing history, forw
 
 The current storefront phase keeps checkout, payment and payouts disabled. The reservation campaign is non-binding; a reached target requires Ponyo admin confirmation before priority invitations are sent. A deadline missed below target closes the campaign and queues notices to reservers. Do not treat reservation or invitation as an order or production commitment.
 
+The non-production demo catalog is defined by [`backend/app/demo_products.json`](../backend/app/demo_products.json): 37 Plush, 10 Giant and 54 Home items, with five fictional maker profiles. Demo shipping destinations are assigned in a balanced, deterministic split between Japan and South Korea for preview only; they do not represent verified shipping availability. Its seed unpublishes replaced demo products without deleting their history or replenishing existing stock. Demo maker applications and onboarding records are inserted as approved for preview only, use reserved `.invalid` email addresses, and do not send invitations or create real supplier relationships. Demo products are never checkout-enabled; their availability, materials and shipping details are not verified real-world claims.
+
 Apply reviewed migration `20261111_0021` after `20261111_0020` before deploying this API/worker. Tests do not migrate the application database. The legacy populated local database must be reconciled deliberately as described in the backend README; never blindly stamp/upgrade it.
 
 - `SUPPLIER_FORWARDING_ENABLED=false` by default. When true, the API lifespan starts the durable planner/delivery worker; shutdown cancels it cleanly.

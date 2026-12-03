@@ -18,6 +18,10 @@ const nextConfig: NextConfig = {
 	output: "standalone",
 	images: {
 		qualities: [75, 90],
+		localPatterns: [
+			{ pathname: "/images/catalog/demo-seed/**", search: "?v=2" },
+			{ pathname: "/**", search: "" },
+		],
 	},
 	// Keep the temporary mobile-preview dev cache separate from the local production build.
 	...(devTunnelOrigins.length > 0

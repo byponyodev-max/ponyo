@@ -9,53 +9,13 @@ from sqlalchemy.orm import selectinload
 
 from app.config import settings
 from app.models import (
-    Brand, Order, OrderStatusHistory, Product, ProductCategory, ProductImage,
-    Supplier, SupplierInventory, SupplierOffer,
+    Brand, MakerApplication, MakerOnboarding, Order, OrderStatusHistory, Product,
+    ProductCategory, ProductImage, Supplier, SupplierInventory, SupplierOffer, utc_now,
 )
+from app.demo_products import DEMO_MAKER_DATA, DEMO_MAKER_PROFILES, PRODUCTS
 from app.product_categories import PRODUCT_CATEGORY_DEFINITIONS, product_category_slug
 
-DEMO_MAKER_PROFILES = {
-    "ponyo": {
-        "name": "Kumo Stitch Atelier",
-        "maker_story": "Kumo Stitch Atelier creates soft animal characters with rounded silhouettes and carefully embroidered details.",
-        "philosophy": "Thoughtful details can make everyday comfort feel special.",
-        "process": "Each design begins with a hand-drawn shape, then is stitched and checked for softness, seams, and balance.",
-        "location": "Kyoto, Japan",
-        "specialties": ["Soft animal plush", "Embroidered details"],
-    },
-    "studio-haneul-south-korea": {
-        "name": "Studio Haneul",
-        "maker_story": "Studio Haneul creates gentle characters inspired by flowers, clouds, and quiet moments.",
-        "philosophy": "A small, kind detail can brighten an ordinary day.",
-        "process": "Each design is shaped, sewn, and finished with a soft touch and a friendly expression.",
-        "location": "Seoul, South Korea",
-        "specialties": ["Character plush", "Soft accessories"],
-    },
-    "ponyo-selected-maker": {
-        "name": "Mori & Mallow Studio",
-        "maker_story": "Mori & Mallow Studio makes cozy companions with expressive faces and comforting textures.",
-        "philosophy": "A plush should feel welcoming from the very first hug.",
-        "process": "The studio balances fabric feel, shape, and careful stitching in every design.",
-        "location": "Osaka, Japan",
-        "specialties": ["Cozy companions", "Character design"],
-    },
-    "ponyo-giant": {
-        "name": "Ponyo",
-        "maker_story": "Ponyo's Giant collection brings room-filling plush companions made for comfort and big hugs.",
-        "philosophy": "Big comfort can make a space feel a little more personal.",
-        "process": "Every piece is checked for balanced proportions, strong seams, and comfortable support.",
-        "location": "Tokyo, Japan",
-        "specialties": ["Oversized plush", "Room-scale characters"],
-    },
-    "ponyo-demo-collection": {
-        "name": "Ponyo Studio",
-        "maker_story": "Ponyo's collection brings together expressive plush characters and soft home accents chosen for their comforting textures and thoughtful details.",
-        "philosophy": "Playful shapes and gentle colors make a plush feel like a friend.",
-        "process": "Each design is chosen for thoughtful details, soft textures, and a joyful touch.",
-        "location": "Ponyo collection",
-        "specialties": ["Character plush", "Soft home accents"],
-    },
-}
+DEMO_PRODUCTS_BY_SLUG = {product["slug"]: product for product in PRODUCTS}
 
 
 def demo_id(kind: str, key: str):
@@ -82,6 +42,56 @@ async def ensure_product_category_taxonomy(db: AsyncSession) -> dict[str, Produc
     return categories
 
 
+async def ensure_demo_maker_applications(db: AsyncSession) -> None:
+    for maker_slug, maker in DEMO_MAKER_DATA.items():
+        maker_products = [
+            product for product in PRODUCTS if product["maker_slug"] == maker_slug
+        ]
+        email = f"{maker_slug}@makers.example.invalid"
+        application = await db.scalar(select(MakerApplication).where(MakerApplication.email == email))
+        if application is None:
+            application = MakerApplication(
+                id=demo_id("maker-application", maker_slug),
+                maker_name=maker["name"],
+                contact_person="Ponyo demo profile",
+                email=email,
+                country=maker["country"],
+                city=maker["city"],
+                product_url=f"https://ponyo.example/demo-makers/{maker_slug}",
+                product_description="Fictional demo-maker profile for catalog preview; no real products or supplier relationship are represented.",
+                proven_desire_evidence="Demo-only record; no customer demand or maker history is represented.",
+                materials="Unverified demo placeholder; no real maker materials are represented.",
+                price_range=(
+                    f"JPY {min(product['price'] for product in maker_products):,}"
+                    f"–{max(product['price'] for product in maker_products):,}"
+                ),
+                product_photos=[product["image"] for product in maker_products],
+                ponyo_exclusivity="Fictional demo record only; no exclusivity agreement exists.",
+                status="approved",
+            )
+            db.add(application)
+            await db.flush()
+        onboarding = await db.scalar(select(MakerOnboarding).where(
+            MakerOnboarding.application_id == application.id,
+        ))
+        if onboarding is None:
+            brand = await db.scalar(select(Brand).where(Brand.slug == maker_slug))
+            onboarding = MakerOnboarding(
+                id=demo_id("maker-onboarding", maker_slug),
+                application_id=application.id,
+                status="approved",
+                brand_story=maker["maker_story"],
+                philosophy=maker["philosophy"],
+                process=maker["process"],
+                specialties=maker["specialties"],
+                product_categories=sorted({product["catalog_group"] for product in maker_products}),
+                review_note="Approved for demo catalog preview only; not a real supplier approval.",
+                reviewed_at=utc_now(),
+                brand_id=brand.id if brand else None,
+            )
+            db.add(onboarding)
+
+
 async def link_demo_catalog(db: AsyncSession) -> None:
     """Backfill missing links only. Never replenish stock or overwrite supplier edits."""
     if settings.environment == "production":
@@ -89,6 +99,7 @@ async def link_demo_catalog(db: AsyncSession) -> None:
     categories = await ensure_product_category_taxonomy(db)
     products = (await db.scalars(select(Product).options(selectinload(Product.variants)))).all()
     for product in products:
+        demo_item = DEMO_PRODUCTS_BY_SLUG.get(product.slug)
         if product.category_id is None:
             slug = product_category_slug(
                 name=product.name,
@@ -100,7 +111,7 @@ async def link_demo_catalog(db: AsyncSession) -> None:
             category = categories[slug]
             product.category_id = category.id
             product.category_name = category.name
-        is_ponyo_giant = (
+        is_ponyo_giant = not demo_item and (
             product.supplier_name.strip().casefold() == "ponyo"
             and product_category_slug(
                 name=product.name,
@@ -108,10 +119,18 @@ async def link_demo_catalog(db: AsyncSession) -> None:
                 product_type=product.product_type,
                 tags=product.tags,
                 size_tier=product.size_tier,
-            ) == "giant-plush"
+            ) == "giant"
         )
-        brand_slug = "ponyo-giant" if is_ponyo_giant else catalog_slug(product.supplier_name)
-        brand_name = "Ponyo" if is_ponyo_giant else product.supplier_name
+        brand_slug = (
+            demo_item["maker_slug"] if demo_item
+            else "ponyo-giant" if is_ponyo_giant
+            else catalog_slug(product.supplier_name)
+        )
+        brand_name = (
+            DEMO_MAKER_PROFILES[brand_slug]["name"] if demo_item
+            else "Ponyo" if is_ponyo_giant
+            else product.supplier_name
+        )
         brand = await db.scalar(select(Brand).where(Brand.slug == brand_slug))
         existing_brand = await db.get(Brand, product.brand_id) if product.brand_id else None
         if brand is None and existing_brand and existing_brand.is_demo and existing_brand.slug == "domina":
@@ -140,19 +159,30 @@ async def link_demo_catalog(db: AsyncSession) -> None:
             primary_image.url = product.image_url
             primary_image.alt = product.image_alt
         # A manufacturer/brand is not a supplier business. Use explicitly fictional wholesalers.
-        code = "DEMO-XL" if product_category_slug(
+        supplier_code = {
+            "plush": "DEMO-PLUSH",
+            "giant": "DEMO-XL",
+            "home": "DEMO-HOME",
+        }[demo_item["catalog_group"]] if demo_item else (
+            "DEMO-XL" if product_category_slug(
             name=product.name,
             category_name=product.category_name,
             product_type=product.product_type,
             tags=product.tags,
             size_tier=product.size_tier,
-        ) == "giant-plush" else "DEMO-PLUSH"
-        supplier = await db.scalar(select(Supplier).where(Supplier.code == code))
+            ) == "giant" else "DEMO-PLUSH"
+        )
+        supplier = await db.scalar(select(Supplier).where(Supplier.code == supplier_code))
         if supplier is None:
             supplier = Supplier(
-                id=demo_id("supplier", code), code=code,
-                name="Demo Giant Plush Wholesale" if code == "DEMO-XL" else "Demo Cuddle Supply",
-                contact_email=f"{code.lower()}@suppliers.example", is_demo=True,
+                id=demo_id("supplier", supplier_code), code=supplier_code,
+                name={
+                    "DEMO-PLUSH": "Demo Plush Wholesale",
+                    "DEMO-XL": "Demo Giant Plush Wholesale",
+                    "DEMO-HOME": "Demo Home Goods Wholesale",
+                }[supplier_code],
+                contact_email=f"{supplier_code.lower()}@suppliers.example.invalid",
+                is_demo=True,
             )
             db.add(supplier)
             await db.flush()
@@ -163,7 +193,7 @@ async def link_demo_catalog(db: AsyncSession) -> None:
                 offer = SupplierOffer(
                     id=demo_id("offer", str(variant.id)), supplier_id=supplier.id,
                     variant_id=variant.id, supplier_sku=f"DEMO-{variant.id.hex[:24].upper()}",
-                    cost_amount=max(0, variant.price_amount * 60 // 100), currency=variant.currency,
+                    cost_amount=max(0, variant.price_amount * 100 // 120), currency=variant.currency,
                     is_primary=True,
                 )
                 db.add(offer)
@@ -187,4 +217,5 @@ async def link_demo_catalog(db: AsyncSession) -> None:
                 fulfillment_status=order.fulfillment_status, source="legacy_snapshot",
                 event_key="legacy_snapshot", created_at=order.updated_at,
             ))
+    await ensure_demo_maker_applications(db)
     await db.flush()

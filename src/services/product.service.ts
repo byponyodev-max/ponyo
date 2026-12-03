@@ -1,1021 +1,169 @@
+import demoCatalogJson from "../../backend/app/demo_products.json";
 import type { Product } from "@/types/product";
 import { PONYO_API_BASE_URL, ponyoApi } from "@/services/ponyo-api.client";
 import { productTranslationLocale } from "@/lib/localization-options";
 
-const localImage = (filename: string) => `/images/catalog/${filename}`;
-const bearImage = localImage("maker-bear.jpg");
-const bunnyImage = localImage("maker-bunny.jpg");
-const dinosaurImage = localImage("maker-dinosaur.jpg");
-const penguinImage = localImage("maker-penguin.jpg");
-const catImage = localImage("ponyo-11.png");
-const pandaImage = localImage("ponyo-12.png");
-const dogImage = localImage("maker-dog.jpg");
-const cloudImage = localImage("maker-cloud.jpg");
-const giantBearImage = localImage("hoshi-cloud-bear-xl.png");
-const giantBunnyRoomImage = localImage("haneul-bunny-xl.png");
-const chickImage = localImage("maker-chick.jpg");
-const pinkBunnyImage = localImage("maker-pink-bunny.jpg");
-const elephantImage = localImage("ponyo-6.png");
-const foxImage = localImage("ponyo-7.png");
-const daisyCushionImage = localImage("daisy-flower-cushion.png");
-const mallowSofaImage = localImage("mallow-floor-sofa.png");
-const moonJellyImage = localImage("moon-jelly-wall-hanging.png");
-
-// Catalog-only wireframe data. Replace these examples with supplier-approved records.
-const sampleProducts: Array<Omit<Product, "sku">> = [
-	{
-		id: "sample-hoshi-cloud-bear",
-		slug: "hoshi-cloud-bear",
-		name: "Hoshi Cloud Bear",
-		description: "A warm, squishy cream teddy bear with a classic gingham bow.",
-		priceAmount: 18800,
-		currency: "JPY",
-		availability: "available",
-		categoryName: "Bears",
-		supplierName: "Mochi & Co. · Japan",
-		image: bearImage,
-		imageAlt: "Warm cream teddy bear plush with a checkered bow",
-		artTone: "peach",
-	},
-	{
-		id: "sample-haneul-bunny",
-		slug: "haneul-bunny",
-		name: "Haneul Bunny",
-		description: "A soft, long-eared bunny in cream with a blue bow.",
-		priceAmount: 17800,
-		currency: "JPY",
-		availability: "needs_confirmation",
-		categoryName: "Bunnies",
-		supplierName: "Studio Haneul · South Korea",
-		image: bunnyImage,
-		imageAlt: "Cream bunny plush with long ears and a blue bow",
-		artTone: "sage",
-	},
-	{
-		id: "sample-mint-dino",
-		slug: "mint-dino",
-		name: "Mint Dino",
-		description:
-			"A mint-green dinosaur with soft spikes and a friendly, curious face.",
-		priceAmount: 21200,
-		currency: "JPY",
-		availability: "available",
-		categoryName: "Characters",
-		supplierName: "Gajah Rumah · Indonesia",
-		image: dinosaurImage,
-		imageAlt: "Mint green dinosaur plush with soft spikes",
-		artTone: "lilac",
-	},
-	{
-		id: "sample-bluebell-penguin",
-		slug: "bluebell-penguin",
-		name: "Bluebell Penguin",
-		description: "A tiny round penguin in soft blue and snowy white.",
-		priceAmount: 27500,
-		currency: "JPY",
-		availability: "available",
-		categoryName: "Penguins",
-		supplierName: "Nordkind Studio · Germany",
-		image: penguinImage,
-		imageAlt: "Round blue and white penguin plush",
-		artTone: "yellow",
-	},
-	{
-		id: "sample-good-things-kitty",
-		slug: "good-things-ahead-kitty",
-		name: "Good Things Ahead Kitty XL",
-		description: "An oversized cream kitty with a soft pink bow and a cloud-like, huggable shape.",
-		priceAmount: 22900,
-		currency: "JPY",
-		availability: "needs_confirmation",
-		categoryName: "Giant plush",
-		supplierName: "Ponyo selected maker",
-		image: catImage,
-		imageAlt: "Cream and taupe cat plush with a rose-colored bow",
-		artTone: "peach",
-	},
-	{
-		id: "sample-better-days-panda",
-		slug: "better-days-panda",
-		name: "Better Days Panda XL",
-		description: "An oversized cloud-soft panda with a blush bow and a little reminder to stay happy.",
-		priceAmount: 25600,
-		currency: "JPY",
-		availability: "needs_confirmation",
-		categoryName: "Giant plush",
-		supplierName: "Ponyo selected maker",
-		image: pandaImage,
-		imageAlt: "Cream and charcoal panda plush with a rose-colored bow",
-		artTone: "sage",
-	},
-	{
-		id: "sample-biscuit-bow-pup",
-		slug: "biscuit-bow-pup",
-		name: "Biscuit Bow Pup",
-		description: "A sweet pup with floppy ears and a gingham bow.",
-		priceAmount: 24500,
-		currency: "JPY",
-		availability: "needs_confirmation",
-		categoryName: "Puppies",
-		supplierName: "Ponyo selected maker",
-		image: dogImage,
-		imageAlt: "Cream puppy plush with floppy caramel ears and a bow",
-		artTone: "yellow",
-	},
-	{
-		id: "sample-cloud-cat",
-		slug: "cloud-cat",
-		name: "Cloud Cat",
-		description: "A sleepy little cat in soft cream and caramel tones.",
-		priceAmount: 19600,
-		currency: "JPY",
-		availability: "needs_confirmation",
-		categoryName: "Cats",
-		supplierName: "Ponyo selected maker",
-		image: cloudImage,
-		imageAlt: "Cream cat plush with caramel markings",
-		artTone: "yellow",
-	},
-	{
-		id: "sample-sunny-chick",
-		slug: "sunny-chick",
-		name: "Sunny Chick",
-		description: "A bright little chick with a sunny yellow coat.",
-		priceAmount: 14200,
-		currency: "JPY",
-		availability: "needs_confirmation",
-		categoryName: "Characters",
-		supplierName: "Plumage Studio · Vietnam",
-		image: chickImage,
-		imageAlt: "Round sunny yellow chick plush",
-		artTone: "yellow",
-	},
-	{
-		id: "sample-cherry-blossom-bunny",
-		slug: "cherry-blossom-bunny",
-		name: "Cherry Blossom Bunny",
-		description: "A rosy bunny with a little flower nestled by its ear.",
-		priceAmount: 22900,
-		currency: "JPY",
-		availability: "needs_confirmation",
-		categoryName: "Bunnies",
-		supplierName: "Studio Haneul · South Korea",
-		image: pinkBunnyImage,
-		imageAlt: "Pink bunny plush with a tiny flower detail",
-		artTone: "peach",
-	},
-	{
-		id: "sample-hoshi-cloud-bear-xl",
-		slug: "hoshi-cloud-bear-xl",
-		name: "Hoshi Cloud Bear XL",
-		description:
-			"The 90 cm giant version of Hoshi Cloud Bear. An extra-big cuddle buddy.",
-		priceAmount: 68000,
-		currency: "JPY",
-		availability: "needs_confirmation",
-		categoryName: "Giant plush",
-		supplierName: "Mochi & Co. · Japan",
-		image: giantBearImage,
-		imageAlt: "Large brown teddy bear plush with a gingham bow",
-		artTone: "peach",
-	},
-	{
-		id: "sample-haneul-bunny-xl",
-		slug: "haneul-bunny-xl",
-		name: "Haneul Bunny XL",
-		description: "A giant cream bunny standing 100 cm tall.",
-		priceAmount: 74500,
-		currency: "JPY",
-		availability: "needs_confirmation",
-		categoryName: "Giant plush",
-		supplierName: "Studio Haneul · South Korea",
-		image: giantBunnyRoomImage,
-		imageAlt: "Oversized cream bunny plush shown at room scale",
-		artTone: "peach",
-	},
-	{
-		id: "sample-baluran-elephant-xl",
-		slug: "baluran-elephant-xl",
-		name: "Baluran Elephant XL",
-		description:
-			"An extra-large 120 cm elephant plush, the centrepiece of any room.",
-		priceAmount: 89000,
-		currency: "JPY",
-		availability: "needs_confirmation",
-		categoryName: "Giant plush",
-		supplierName: "Gajah Rumah · Indonesia",
-		image: elephantImage,
-		imageAlt: "Oversized elephant-style plush shown with other large plush",
-		artTone: "sage",
-	},
-	{
-		id: "sample-clement-fox-xl",
-		slug: "clement-the-fox-xl",
-		name: "Clément the Fox XL",
-		description:
-			"A 70 cm fox plush: big, squishy and full of character.",
-		priceAmount: 71200,
-		currency: "JPY",
-		availability: "needs_confirmation",
-		categoryName: "Giant plush",
-		supplierName: "Renard Atelier · France",
-		image: foxImage,
-		imageAlt: "Oversized fox-style plush shown at scale",
-		artTone: "peach",
-	},
-	{
-		id: "sample-daisy-flower-cushion",
-		slug: "daisy-flower-cushion",
-		name: "Daisy Flower Cushion",
-		description: "A soft daisy-shaped cushion in warm cream and sunny yellow.",
-		priceAmount: 19800,
-		currency: "JPY",
-		availability: "available",
-		categoryName: "Cushions",
-		supplierName: "Ponyo demo collection",
-		image: daisyCushionImage,
-		imageAlt: "Cream daisy-shaped cushion with a sunny yellow centre",
-		artTone: "yellow",
-	},
-	{
-		id: "sample-mallow-cloud-sofa",
-		slug: "mallow-cloud-sofa",
-		name: "Mallow Cloud Sofa",
-		description: "A low, cushioned sofa made for cozy reading corners.",
-		priceAmount: 62800,
-		currency: "JPY",
-		availability: "available",
-		categoryName: "Soft Furniture",
-		supplierName: "Ponyo demo collection",
-		image: mallowSofaImage,
-		imageAlt: "A plush-filled cream sofa in a cozy pastel room",
-		artTone: "peach",
-	},
-	{
-		id: "sample-moon-jelly-wall-hanging",
-		slug: "moon-jelly-wall-hanging",
-		name: "Moon Jelly Wall Hanging",
-		description: "A soft pink wall hanging featuring a friendly jellyfish design.",
-		priceAmount: 21800,
-		currency: "JPY",
-		availability: "available",
-		categoryName: "Wall & Decor",
-		supplierName: "Ponyo demo collection",
-		image: moonJellyImage,
-		imageAlt: "Pink wall hanging decorated with a smiling jellyfish",
-		artTone: "lilac",
-	},
-];
-
-const suppliedPhotoProducts: Array<Omit<Product, "sku">> = [
-	{
-		id: "sample-sleepy-miso-cat",
-		slug: "sleepy-miso-cat",
-		name: "Sleepy Miso Cat",
-		description: "A relaxed cream kitty with cocoa-brown patches, rounded paws, and embroidered sleepy eyes.",
-		priceAmount: 19800,
-		currency: "JPY",
-		availability: "available",
-		availabilityStatus: "Available",
-		categoryName: "Cats",
-		productType: "Plush",
-		tags: ["cat", "new-arrival", "demo"],
-		size: "Small · 24 cm",
-		sizeTier: "Small",
-		dimensions: "24 cm",
-		supplierName: "Ponyo",
-		color: "Cream and caramel",
-		image: localImage("sleepy-miso-cat.webp"),
-		imageAlt: "Cream cat plush with cocoa patches and closed eyes",
-		artTone: "peach",
-	},
-	{
-		id: "sample-moon-jelly-plush",
-		slug: "moon-jelly-plush",
-		name: "Moon Jelly Plush",
-		description: "A friendly blue-grey jellyfish with a domed, velvety body and soft hanging tentacles.",
-		priceAmount: 16800,
-		currency: "JPY",
-		availability: "available",
-		availabilityStatus: "Available",
-		categoryName: "Characters",
-		productType: "Character Plush",
-		tags: ["character", "new-arrival", "demo"],
-		size: "Small · 25 cm",
-		sizeTier: "Small",
-		dimensions: "25 cm",
-		supplierName: "Ponyo",
-		color: "Blue and white",
-		image: localImage("moon-jelly-plush.webp"),
-		imageAlt: "Blue-grey jellyfish plush with soft ivory tentacles",
-		artTone: "lilac",
-	},
-	{
-		id: "sample-cocoa-puppy-plush",
-		slug: "cocoa-puppy-plush",
-		name: "Cocoa-Eared Puppy",
-		description: "A floppy-eared cream puppy with cocoa-brown ears and a gentle embroidered face.",
-		priceAmount: 18800,
-		currency: "JPY",
-		availability: "available",
-		availabilityStatus: "Available",
-		categoryName: "Puppies",
-		productType: "Plush",
-		tags: ["dog", "new-arrival", "demo"],
-		size: "Small · 27 cm",
-		sizeTier: "Small",
-		dimensions: "27 cm",
-		supplierName: "Ponyo",
-		color: "Cream and caramel",
-		image: localImage("cocoa-puppy-plush.webp"),
-		imageAlt: "Cream puppy plush with floppy cocoa-brown ears",
-		artTone: "yellow",
-	},
-	{
-		id: "sample-sunbeam-daisy-cushion",
-		slug: "sunbeam-daisy-cushion",
-		name: "Sunbeam Daisy Cushion",
-		description: "A plush daisy cushion with rounded cream petals and a warm golden centre.",
-		priceAmount: 19800,
-		currency: "JPY",
-		availability: "available",
-		availabilityStatus: "Available",
-		categoryName: "Cushions",
-		productType: "Character Cushion",
-		tags: ["cushion", "character", "new-arrival", "demo"],
-		size: "Medium · 38 cm",
-		sizeTier: "Medium",
-		dimensions: "38 cm",
-		supplierName: "Ponyo",
-		color: "Cream and yellow",
-		image: localImage("sunbeam-daisy-cushion.webp"),
-		imageAlt: "Cream daisy cushion with a golden yellow centre",
-		artTone: "yellow",
-	},
-	{
-		id: "sample-toasty-teddy-plush",
-		slug: "toasty-teddy-plush",
-		name: "Toasty Teddy Bear",
-		description: "A soft caramel teddy with rounded ears and a small, friendly embroidered expression.",
-		priceAmount: 17800,
-		currency: "JPY",
-		availability: "available",
-		availabilityStatus: "Available",
-		categoryName: "Bears",
-		productType: "Plush",
-		tags: ["bear", "premium", "demo"],
-		size: "Small · 26 cm",
-		sizeTier: "Small",
-		dimensions: "26 cm",
-		supplierName: "Ponyo",
-		color: "Cream and caramel",
-		image: localImage("toasty-teddy-plush.webp"),
-		imageAlt: "Small caramel teddy bear plush with rounded ears",
-		artTone: "peach",
-	},
-	{
-		id: "sample-honey-star-cushion",
-		slug: "honey-star-cushion",
-		name: "Honey Star Cushion",
-		description: "A golden star-shaped cushion with a simple stitched face and a gently padded feel.",
-		priceAmount: 17800,
-		currency: "JPY",
-		availability: "available",
-		availabilityStatus: "Available",
-		categoryName: "Cushions",
-		productType: "Character Cushion",
-		tags: ["cushion", "character", "demo"],
-		size: "Medium · 34 cm",
-		sizeTier: "Medium",
-		dimensions: "34 cm",
-		supplierName: "Ponyo",
-		color: "Cream and yellow",
-		image: localImage("honey-star-cushion.webp"),
-		imageAlt: "Golden yellow star-shaped cushion with a stitched face",
-		artTone: "yellow",
-	},
-	{
-		id: "sample-moon-jelly-tapestry",
-		slug: "moon-jelly-tapestry",
-		name: "Moon Jelly Wall Tapestry",
-		description: "A woven wall hanging with a quiet blue jellyfish motif and a soft fringe finish.",
-		priceAmount: 23800,
-		currency: "JPY",
-		availability: "available",
-		availabilityStatus: "Available",
-		categoryName: "Wall & Decor",
-		productType: "Wall Hanging",
-		tags: ["wall-decor", "decor", "demo"],
-		size: "Medium · 45 cm",
-		sizeTier: "Medium",
-		dimensions: "45 cm",
-		supplierName: "Ponyo",
-		color: "Blue and white",
-		image: localImage("moon-jelly-tapestry.webp"),
-		imageAlt: "Blue jellyfish motif woven into a fringed wall tapestry",
-		artTone: "lilac",
-	},
-	{
-		id: "sample-cloud-hug-cushion",
-		slug: "cloud-hug-cushion",
-		name: "Cloud Hug Cushion",
-		description: "A soft white cloud cushion with rosy cheeks and a rounded, easy-to-style silhouette.",
-		priceAmount: 18900,
-		currency: "JPY",
-		availability: "available",
-		availabilityStatus: "Available",
-		categoryName: "Cushions",
-		productType: "Character Cushion",
-		tags: ["cushion", "character", "demo"],
-		size: "Medium · 38 cm",
-		sizeTier: "Medium",
-		dimensions: "38 cm",
-		supplierName: "Ponyo",
-		color: "Cream",
-		image: localImage("cloud-hug-cushion.webp"),
-		imageAlt: "White cloud-shaped cushion with rosy cheeks",
-		artTone: "peach",
-	},
-	{
-		id: "sample-tidepool-octopus-plush",
-		slug: "tidepool-octopus-plush",
-		name: "Tidepool Octopus",
-		description: "A round ivory octopus plush with soft tentacles and a calm, minimal face.",
-		priceAmount: 21800,
-		currency: "JPY",
-		availability: "available",
-		availabilityStatus: "Available",
-		categoryName: "Characters",
-		productType: "Character Plush",
-		tags: ["character", "new-arrival", "demo"],
-		size: "Medium · 30 cm",
-		sizeTier: "Medium",
-		dimensions: "30 cm",
-		supplierName: "Ponyo",
-		color: "Cream",
-		image: localImage("tidepool-octopus-plush.webp"),
-		imageAlt: "Ivory octopus plush with a rounded body and soft tentacles",
-		artTone: "lilac",
-	},
-	{
-		id: "sample-fern-dino-plush",
-		slug: "fern-dino-plush",
-		name: "Fernback Dinosaur",
-		description: "A mellow sage-green dinosaur plush with soft back spikes and a friendly stitched smile.",
-		priceAmount: 23800,
-		currency: "JPY",
-		availability: "available",
-		availabilityStatus: "Available",
-		categoryName: "Characters",
-		productType: "Character Plush",
-		tags: ["character", "premium", "demo"],
-		size: "Medium · 30 cm",
-		sizeTier: "Medium",
-		dimensions: "30 cm",
-		supplierName: "Ponyo",
-		color: "Green",
-		image: localImage("fern-dino-plush.webp"),
-		imageAlt: "Sage-green dinosaur plush with soft back spikes",
-		artTone: "sage",
-	},
-	{
-		id: "sample-morning-bunny-plush",
-		slug: "morning-bunny-plush",
-		name: "Morning Cloud Bunny",
-		description: "A gentle cream bunny with long floppy ears and a softly rounded sitting shape.",
-		priceAmount: 22800,
-		currency: "JPY",
-		availability: "available",
-		availabilityStatus: "Available",
-		categoryName: "Bunnies",
-		productType: "Plush",
-		tags: ["bunny", "new-arrival", "demo"],
-		size: "Medium · 32 cm",
-		sizeTier: "Medium",
-		dimensions: "32 cm",
-		supplierName: "Ponyo",
-		color: "Cream",
-		image: localImage("morning-bunny-plush.webp"),
-		imageAlt: "Cream bunny plush with long floppy ears",
-		artTone: "peach",
-	},
-	{
-		id: "sample-strawberry-mushroom-plush",
-		slug: "strawberry-mushroom-plush",
-		name: "Strawberry Cap Mushroom",
-		description: "A little red-capped mushroom plush with a soft ivory stem and playful white spots.",
-		priceAmount: 16800,
-		currency: "JPY",
-		availability: "available",
-		availabilityStatus: "Available",
-		categoryName: "Characters",
-		productType: "Character Plush",
-		tags: ["character", "new-arrival", "demo"],
-		size: "Small · 26 cm",
-		sizeTier: "Small",
-		dimensions: "26 cm",
-		supplierName: "Ponyo",
-		color: "Pink",
-		image: localImage("strawberry-mushroom-plush.webp"),
-		imageAlt: "Mushroom plush with a red cap, white spots, and an ivory stem",
-		artTone: "peach",
-	},
-	{
-		id: "sample-mallow-reading-chair",
-		slug: "mallow-reading-chair",
-		name: "Mallow Reading Chair",
-		description: "A cushioned accent chair with rounded arms and a matching footstool for a cozy reading nook.",
-		priceAmount: 62800,
-		currency: "JPY",
-		availability: "available",
-		availabilityStatus: "Available",
-		categoryName: "Soft Furniture",
-		productType: "Seating",
-		tags: ["seating", "furniture", "demo"],
-		size: "Medium",
-		sizeTier: "Medium",
-		dimensions: "90 cm wide",
-		supplierName: "Ponyo",
-		color: "Cream",
-		image: localImage("mallow-reading-chair.webp"),
-		imageAlt: "Cream upholstered accent chair with a matching footstool",
-		artTone: "peach",
-	},
-	{
-		id: "sample-peach-petal-cushion",
-		slug: "peach-petal-cushion",
-		name: "Peach Petal Cushion",
-		description: "A soft blossom-shaped cushion in a gentle peach shade for a sofa or reading corner.",
-		priceAmount: 19800,
-		currency: "JPY",
-		availability: "available",
-		availabilityStatus: "Available",
-		categoryName: "Cushions",
-		productType: "Character Cushion",
-		tags: ["cushion", "character", "demo"],
-		size: "Medium · 38 cm",
-		sizeTier: "Medium",
-		dimensions: "38 cm",
-		supplierName: "Ponyo",
-		color: "Pink",
-		image: localImage("peach-petal-cushion.webp"),
-		imageAlt: "Peach-toned flower-shaped cushion with rounded petals",
-		artTone: "peach",
-	},
-	{
-		id: "sample-seashell-floor-cushion",
-		slug: "seashell-floor-cushion",
-		name: "Seashell Floor Cushion",
-		description: "A generously padded shell-shaped cushion with stitched ridges and a soft ivory finish.",
-		priceAmount: 22800,
-		currency: "JPY",
-		availability: "available",
-		availabilityStatus: "Available",
-		categoryName: "Cushions",
-		productType: "Cushion",
-		tags: ["cushion", "demo"],
-		size: "Medium · 45 cm",
-		sizeTier: "Medium",
-		dimensions: "45 cm",
-		supplierName: "Ponyo",
-		color: "Cream",
-		image: localImage("seashell-floor-cushion.webp"),
-		imageAlt: "Ivory seashell-shaped floor cushion with stitched ridges",
-		artTone: "peach",
-	},
-	{
-		id: "sample-moon-cloud-throw",
-		slug: "moon-cloud-throw",
-		name: "Moon Cloud Throw Blanket",
-		description: "A lightweight plush throw in a soft cream palette with a subtle moon-and-cloud pattern.",
-		priceAmount: 32800,
-		currency: "JPY",
-		availability: "available",
-		availabilityStatus: "Available",
-		categoryName: "Wall & Decor",
-		productType: "Throw Blanket",
-		tags: ["decor", "textile", "demo"],
-		size: "Medium",
-		sizeTier: "Medium",
-		dimensions: "120 × 160 cm",
-		supplierName: "Ponyo",
-		color: "Cream",
-		image: localImage("moon-cloud-throw.webp"),
-		imageAlt: "Cream throw blanket with a subtle character pattern",
-		artTone: "peach",
-	},
-	{
-		id: "sample-ponyo-naptime-cat",
-		slug: "ponyo-naptime-cat",
-		name: "Ponyo Naptime Cat Plush",
-		description: "A softly sculpted cat plush with warm peach markings, embroidered paws, and a sleepy expression.",
-		priceAmount: 26800,
-		currency: "JPY",
-		availability: "unavailable",
-		availabilityStatus: "Waitlist",
-		categoryName: "Characters",
-		productType: "Character Plush",
-		tags: ["cat", "character", "new-arrival", "demo"],
-		size: "Medium · 42 cm",
-		sizeTier: "Medium",
-		dimensions: "42 cm",
-		supplierName: "Ponyo",
-		color: "Cream and caramel",
-		image: localImage("ponyo-naptime-cat.webp"),
-		imageAlt: "Large cream cat plush with peach markings and embroidered paws",
-		artTone: "peach",
-	},
-	{
-		id: "sample-ponyo-cat-face-cushion",
-		slug: "ponyo-cat-face-cushion",
-		name: "Ponyo Cat Face Cushion",
-		description: "A round character cushion with a calm cat expression and a soft, squishy profile.",
-		priceAmount: 22800,
-		currency: "JPY",
-		availability: "available",
-		availabilityStatus: "Available",
-		categoryName: "Cushions",
-		productType: "Character Cushion",
-		tags: ["cushion", "character", "demo"],
-		size: "Medium · 42 cm",
-		sizeTier: "Medium",
-		dimensions: "42 cm",
-		supplierName: "Ponyo",
-		color: "Cream and caramel",
-		image: localImage("ponyo-cat-face-cushion.webp"),
-		imageAlt: "Round cream cat-face cushion with a gentle embroidered expression",
-		artTone: "peach",
-	},
-	{
-		id: "sample-moon-jelly-mobile",
-		slug: "moon-jelly-mobile",
-		name: "Moon Jelly Nursery Mobile",
-		description: "A lightweight hanging mobile with soft jellyfish and star accents for a calm nursery corner.",
-		priceAmount: 24800,
-		currency: "JPY",
-		availability: "unavailable",
-		availabilityStatus: "Coming Soon",
-		categoryName: "Wall & Decor",
-		productType: "Wall Hanging",
-		tags: ["wall-decor", "decor", "demo"],
-		size: "Medium · 45 cm",
-		sizeTier: "Medium",
-		dimensions: "45 cm",
-		supplierName: "Ponyo",
-		color: "Cream and yellow",
-		image: localImage("moon-jelly-mobile.webp"),
-		imageAlt: "Hanging jellyfish mobile with small star accents",
-		artTone: "lilac",
-	},
-	{
-		id: "sample-pastel-stacking-cushions",
-		slug: "pastel-stacking-cushions",
-		name: "Pastel Stacking Cushion Set",
-		description: "A coordinated trio of round floor cushions in soft pastel tones with a plush star accent.",
-		priceAmount: 52800,
-		currency: "JPY",
-		availability: "available",
-		availabilityStatus: "Available",
-		categoryName: "Cushions",
-		productType: "Character Cushion",
-		tags: ["cushion", "character", "demo"],
-		size: "Medium · Set of 3",
-		sizeTier: "Medium",
-		dimensions: "Set of 3",
-		supplierName: "Ponyo",
-		color: "Pink",
-		image: localImage("pastel-stacking-cushions.webp"),
-		imageAlt: "Stacked cream, pink, and blue floor cushions with a star cushion",
-		artTone: "lilac",
-	},
-	{
-		id: "sample-ponyo-cat-throw",
-		slug: "ponyo-cat-throw",
-		name: "Ponyo Kitty Throw Blanket",
-		description: "A cozy cream throw featuring a delicate repeating cat motif for a sofa or bed.",
-		priceAmount: 34800,
-		currency: "JPY",
-		availability: "available",
-		availabilityStatus: "Available",
-		categoryName: "Wall & Decor",
-		productType: "Throw Blanket",
-		tags: ["decor", "textile", "demo"],
-		size: "Medium",
-		sizeTier: "Medium",
-		dimensions: "120 × 160 cm",
-		supplierName: "Ponyo",
-		color: "Cream and caramel",
-		image: localImage("ponyo-cat-throw.webp"),
-		imageAlt: "Cream throw blanket with a repeating cat print",
-		artTone: "peach",
-	},
-	{
-		id: "sample-ponyo-cat-rug",
-		slug: "ponyo-cat-rug",
-		name: "Ponyo Cat-Shaped Rug",
-		description: "A soft cat-shaped floor rug in warm cream tones with a simple embroidered-style face.",
-		priceAmount: 32800,
-		currency: "JPY",
-		availability: "available",
-		availabilityStatus: "Available",
-		categoryName: "Wall & Decor",
-		productType: "Rug",
-		tags: ["decor", "textile", "demo"],
-		size: "Medium",
-		sizeTier: "Medium",
-		dimensions: "80 × 55 cm",
-		supplierName: "Ponyo",
-		color: "Cream and caramel",
-		image: localImage("ponyo-cat-rug.webp"),
-		imageAlt: "Cream cat-shaped rug with a simple face",
-		artTone: "peach",
-	},
-	{
-		id: "sample-ponyo-round-cat-seat",
-		slug: "ponyo-round-cat-seat",
-		name: "Ponyo Round Cat Floor Seat",
-		description: "A low, round floor seat with a plush cat-inspired profile and a soft tufted accent.",
-		priceAmount: 48800,
-		currency: "JPY",
-		availability: "available",
-		availabilityStatus: "Available",
-		categoryName: "Soft Furniture",
-		productType: "Seating",
-		tags: ["seating", "furniture", "demo"],
-		size: "Medium",
-		sizeTier: "Medium",
-		dimensions: "60 cm",
-		supplierName: "Ponyo",
-		color: "Cream",
-		image: localImage("ponyo-round-cat-seat.webp"),
-		imageAlt: "Round cream floor seat with a plush cat-inspired shape",
-		artTone: "peach",
-	},
-];
-
-const storefrontPreviewMetadata: Record<
-	string,
-	Pick<
-		Product,
-		| "productType"
-		| "tags"
-		| "size"
-		| "sizeTier"
-		| "dimensions"
-		| "availabilityStatus"
-		| "supplierName"
-		| "image"
-	>
-> = {
-	"cherry-blossom-bunny": {
-		productType: "Bunny",
-		tags: ["bunny", "rare", "limited-edition"],
-		supplierName: "Ponyo",
-		size: "Bunny",
-		image: localImage("maker-pink-bunny.jpg"),
-	},
-	"biscuit-bow-pup": {
-		productType: "Puppy",
-		tags: ["new-arrival", "puppy"],
-		supplierName: "Ponyo",
-		size: "Puppy",
-		image: localImage("maker-dog.jpg"),
-	},
-	"cloud-cat": {
-		productType: "Cat",
-		tags: ["cat", "rare", "limited-edition"],
-		supplierName: "Ponyo",
-		size: "Cat",
-		image: localImage("maker-cloud.jpg"),
-	},
-	"sunny-chick": {
-		productType: "Character",
-		tags: ["character"],
-		supplierName: "Ponyo",
-		size: "Small",
-		image: localImage("maker-chick.jpg"),
-	},
-	"good-things-ahead-kitty": {
-		productType: "XL Plush",
-		availabilityStatus: "Waitlist",
-		tags: ["cat", "new-arrival", "domina-xl"],
-		supplierName: "Ponyo",
-		size: "XL",
-		sizeTier: "XL",
-		dimensions: "XL",
-		image: localImage("ponyo-11.png"),
-	},
-	"better-days-panda": {
-		productType: "XL Plush",
-		availabilityStatus: "Available",
-		tags: ["panda", "premium", "rare", "domina-xl"],
-		supplierName: "Ponyo",
-		size: "XL",
-		sizeTier: "XL",
-		dimensions: "XL",
-		image: localImage("ponyo-12.png"),
-	},
-	"clement-the-fox-xl": {
-		productType: "XL Plush",
-		availabilityStatus: "Coming Soon",
-		tags: ["character", "domina-xl"],
-		size: "XL · 70 cm",
-		sizeTier: "XL",
-		dimensions: "70 cm",
-		supplierName: "Ponyo",
-		image: localImage("ponyo-7.png"),
-	},
-	"baluran-elephant-xl": {
-		productType: "XL Plush",
-		availabilityStatus: "Unavailable",
-		tags: ["character", "domina-xl"],
-		size: "XL · 120 cm",
-		sizeTier: "XL",
-		dimensions: "120 cm",
-		supplierName: "Ponyo",
-		image: localImage("ponyo-6.png"),
-	},
-	"haneul-bunny-xl": {
-		productType: "XL Plush",
-		tags: ["bunny", "domina-xl"],
-		size: "XL · 100 cm",
-		sizeTier: "XL",
-		dimensions: "100 cm",
-		availabilityStatus: "Available",
-		supplierName: "Ponyo",
-		image: giantBunnyRoomImage,
-	},
-	"hoshi-cloud-bear-xl": {
-		productType: "XL Plush",
-		tags: ["bear", "domina-xl"],
-		size: "XL · 90 cm",
-		sizeTier: "XL",
-		dimensions: "90 cm",
-		supplierName: "Ponyo",
-		image: giantBearImage,
-	},
-	"bluebell-penguin": {
-		productType: "Plush",
-		tags: ["new-arrival", "penguin", "premium"],
-		size: "Small · 25 cm",
-		sizeTier: "Small",
-		dimensions: "25 cm",
-		supplierName: "Ponyo",
-		image: localImage("maker-penguin.jpg"),
-	},
-	"mint-dino": {
-		productType: "Plush",
-		tags: ["character", "new-arrival", "rare"],
-		size: "Small · 28 cm",
-		sizeTier: "Small",
-		dimensions: "28 cm",
-		supplierName: "Ponyo",
-		image: localImage("maker-dinosaur.jpg"),
-	},
-	"haneul-bunny": {
-		productType: "Plush",
-		tags: ["bunny", "new-arrival", "premium"],
-		size: "Medium · 35 cm",
-		sizeTier: "Medium",
-		dimensions: "35 cm",
-		supplierName: "Ponyo",
-		image: localImage("maker-bunny.jpg"),
-	},
-	"hoshi-cloud-bear": {
-		productType: "Plush",
-		tags: ["bear", "new-arrival", "rare"],
-		size: "Medium · 30 cm",
-		sizeTier: "Medium",
-		dimensions: "30 cm",
-		supplierName: "Ponyo",
-		image: localImage("maker-bear.jpg"),
-	},
-	"daisy-flower-cushion": {
-		productType: "Character Cushion",
-		tags: ["cushion", "character"],
-		size: "Medium",
-		sizeTier: "Medium",
-		dimensions: "38 cm",
-		supplierName: "Ponyo",
-		image: daisyCushionImage,
-	},
-	"mallow-cloud-sofa": {
-		productType: "Seating",
-		tags: ["seating", "furniture"],
-		size: "Medium",
-		sizeTier: "Medium",
-		dimensions: "110 cm",
-		supplierName: "Ponyo",
-		image: mallowSofaImage,
-	},
-	"moon-jelly-wall-hanging": {
-		productType: "Wall Hanging",
-		tags: ["wall-decor", "decor"],
-		size: "Medium",
-		sizeTier: "Medium",
-		dimensions: "45 cm",
-		supplierName: "Ponyo",
-		image: moonJellyImage,
-	},
+type DemoMaker = {
+	name: string;
+	location: string;
+	maker_story: string;
+	philosophy: string;
+	process: string;
+	specialties: string[];
 };
 
-const storefrontPreviewColors: Record<string, string> = {
-	"hoshi-cloud-bear": "Cream",
-	"haneul-bunny": "Cream",
-	"mint-dino": "Mint green",
-	"bluebell-penguin": "Blue and white",
-	"good-things-ahead-kitty": "Cream and pink",
-	"better-days-panda": "Cream and charcoal",
-	"biscuit-bow-pup": "Cream and caramel",
-	"cloud-cat": "Cream and caramel",
-	"sunny-chick": "Sunny yellow",
-	"cherry-blossom-bunny": "Pink",
-	"hoshi-cloud-bear-xl": "Cream",
-	"haneul-bunny-xl": "Cream",
-	"baluran-elephant-xl": "Grey",
-	"clement-the-fox-xl": "Orange and cream",
-	"daisy-flower-cushion": "Cream and yellow",
-	"mallow-cloud-sofa": "Cream",
-	"moon-jelly-wall-hanging": "Pink",
+type DemoCatalog = {
+	makers: Record<string, DemoMaker>;
+	plush: string[][];
+	giant: string[][];
+	home: string[][];
+	shipping_countries: Record<string, "JP" | "KR">;
 };
 
-const storefrontPreviewStatuses: Record<
-	string,
-	NonNullable<Product["availabilityStatus"]>
-> = {
-	"hoshi-cloud-bear": "Available",
-	"haneul-bunny": "Coming Soon",
-	"mint-dino": "Available",
-	"bluebell-penguin": "Available",
-	"good-things-ahead-kitty": "Waitlist",
-	"better-days-panda": "Available",
-	"biscuit-bow-pup": "Available",
-	"cloud-cat": "Available",
-	"sunny-chick": "Available",
-	"cherry-blossom-bunny": "Available",
-	"hoshi-cloud-bear-xl": "Available",
-	"haneul-bunny-xl": "Waitlist",
-	"baluran-elephant-xl": "Unavailable",
-	"clement-the-fox-xl": "Coming Soon",
-	"daisy-flower-cushion": "Available",
-	"mallow-cloud-sofa": "Available",
-	"moon-jelly-wall-hanging": "Available",
+type DemoGroup = "plush" | "giant" | "home";
+
+const demoCatalogImageCacheVersion = "2";
+const demoCatalog = demoCatalogJson as DemoCatalog;
+const makerSlugs = Object.keys(demoCatalog.makers);
+const homeProductTypes: Record<string, string> = {
+	seating: "Seating",
+	cushion: "Character Cushion",
+	throw: "Throw Blanket",
+	rug: "Rug",
+	"wall-hanging": "Wall Hanging",
+	"wall-art": "Home Decor",
+	lamp: "Home Decor",
+	clock: "Home Decor",
+	shelf: "Home Decor",
+	mirror: "Home Decor",
+	vase: "Home Decor",
+	diffuser: "Home Decor",
+	storage: "Home Decor",
+	table: "Home Decor",
+	cabinet: "Home Decor",
 };
 
-export const storefrontPreviewProducts = [...sampleProducts, ...suppliedPhotoProducts].map((product) => {
-	const metadata = storefrontPreviewMetadata[product.slug];
-	const supplierName = metadata?.supplierName ?? product.supplierName;
-	const [makerName, makerLocation] = supplierName.split(" · ");
-	const makerSlug = supplierName
-		.normalize("NFKD")
-		.replace(/[\u0300-\u036f]/g, "")
+function slugify(value: string) {
+	return value
 		.toLowerCase()
 		.replace(/[^a-z0-9]+/g, "-")
 		.replace(/^-|-$/g, "");
-	const availabilityStatus = storefrontPreviewStatuses[product.slug] ?? product.availabilityStatus;
+}
+
+function makerFor(name: string) {
+	let hash = 7;
+	for (const character of slugify(name)) {
+		hash = (Math.imul(hash, 31) + character.charCodeAt(0)) >>> 0;
+	}
+	const slug = makerSlugs[hash % makerSlugs.length];
+	return { slug, ...demoCatalog.makers[slug] };
+}
+
+function productPrice(group: DemoGroup, kind: string, index: number) {
+	if (group === "plush") return 7200 + (index % 8) * 1200;
+	if (group === "giant") return 18000 + (index % 8) * 2400;
+	if (["seating", "shelf", "storage", "table", "cabinet"].includes(kind)) {
+		return 30000 + (index % 8) * 6000;
+	}
+	if (["cushion", "throw"].includes(kind)) return 4800 + (index % 6) * 1200;
+	if (kind === "rug") return 8400 + (index % 5) * 1800;
+	return 6000 + (index % 6) * 1800;
+}
+
+function productMaterials(group: DemoGroup, kind: string): string | undefined {
+	if (group === "plush" || group === "giant") {
+		return "Soft polyester plush; polyester fiber fill; stitched details.";
+	}
+	if (kind === "cushion") return "Soft polyester fabric; plush filling; stitched details.";
+	if (kind === "throw") return "Soft polyester fabric with a finished edge.";
+	if (["seating", "shelf", "storage", "table", "cabinet"].includes(kind)) {
+		return "Upholstery fabric with cushioned filling.";
+	}
+	return undefined;
+}
+
+function artToneFor(color: string): NonNullable<Product["artTone"]> {
+	const normalized = color.toLowerCase();
+	if (/yellow|gold|cream/.test(normalized)) return "yellow";
+	if (/green|mint/.test(normalized)) return "sage";
+	if (/blue|purple|lavender|grey|gray|black/.test(normalized)) return "lilac";
+	return "peach";
+}
+
+function previewProduct(group: DemoGroup, row: string[], index: number): Product {
+	const [name = "", kind = "", color = "", rawSize = "", rawDimensions = ""] = row;
+	const size = group === "giant" ? "XL" : rawSize;
+	const dimensions = group === "giant" ? rawSize : rawDimensions;
+	const categoryName = group === "plush" ? "Plush" : group === "giant" ? "Giant" : "Home";
+	const productType =
+		group === "plush" ? "Plush" : group === "giant" ? "XL Plush" : homeProductTypes[kind];
+	const tags = ["demo", group, kind];
+	if (group === "home" && kind === "cushion") tags.push("character");
+	const productSlug = slugify(name);
+	const image = `/images/catalog/demo-seed/${productSlug}.webp?v=${demoCatalogImageCacheVersion}`;
+	const maker = makerFor(name);
+	const description =
+		group === "plush"
+			? `${name} is a soft character plush with a rounded shape and stitched details.`
+			: group === "giant"
+				? `${name} is an oversized plush companion made for cozy corners and big hugs.`
+				: `${name} adds soft texture and a playful accent to everyday spaces.`;
 
 	return {
-		...product,
-		...metadata,
-		isExampleData: true,
-		color: storefrontPreviewColors[product.slug] ?? product.color,
-		sku: `PNY-${product.slug
-			.toUpperCase()
-			.replace(/[^A-Z0-9]+/g, "-")
-			.replace(/^-|-$/g, "")}`,
-		supplierName,
-		makerName: makerName.trim(),
-		makerSlug,
-		makerLocation: makerLocation ?? null,
-		onlyAtPonyo: true,
+		id: `demo-${productSlug}`,
+		sku: `PNY-${productSlug.toUpperCase().replace(/[^A-Z0-9]+/g, "-").replace(/^-|-$/g, "")}`,
+		slug: productSlug,
+		name,
+		description,
+		priceAmount: productPrice(group, kind, index),
+		currency: "JPY",
+		availability: "available",
+		availabilityStatus: "Available",
+		categoryName,
+		categorySlug: group,
+		productType,
+		color,
+		tags,
+		sizeTier: size,
+		size,
+		dimensions,
+		supplierName: `${maker.name} · ${maker.location}`,
+		makerName: maker.name,
+		makerSlug: maker.slug,
+		makerLocation: maker.location,
+		makerStory: maker.maker_story,
+		makerPhilosophy: maker.philosophy,
+		makerProcess: maker.process,
+		makerSpecialties: maker.specialties,
+		shippingCountries: [demoCatalog.shipping_countries[productSlug]],
+		image,
+		imageAlt: `${name}, a ${kind.replace(/-/g, " ")} ${group === "home" ? "home accent" : "plush"} shown on a white background.`,
+		galleryImages: [{ src: image, alt: name }],
+		artTone: artToneFor(color),
+		materials: productMaterials(group, kind),
+		onlyAtPonyo: false,
 		reservationsOpen: true,
-		productionStatus: "collecting" as const,
-		availabilityStatus,
+		productionStatus: "collecting",
+		isExampleData: true,
 		publishedAt: "2026-11-05T15:00:00+09:00",
-		isNew: product.isNew ?? (product.tags ?? []).includes("new-arrival"),
-		galleryImages: [
-			{
-				src:
-					typeof metadata?.image === "string"
-						? metadata.image
-						: product.image instanceof Object
-							? product.image.src
-							: String(product.image),
-				alt: product.imageAlt,
-			},
-		],
-		availability: (availabilityStatus === "Available" ||
-		!availabilityStatus
-			? "available"
-			: "unavailable") as Product["availability"],
 	};
-});
+}
+
+export const storefrontPreviewProducts: Product[] = [
+	...demoCatalog.plush.map((row, index) => previewProduct("plush", row, index)),
+	...demoCatalog.giant.map((row, index) => previewProduct("giant", row, index)),
+	...demoCatalog.home.map((row, index) => previewProduct("home", row, index)),
+];
 
 export async function getProducts(
 	query = "",
 	locale = "en",
 ): Promise<Product[]> {
 	if (PONYO_API_BASE_URL) return ponyoApi.listProducts(query, productTranslationLocale(locale));
+	if (/(?:^|[?&])sort=newest(?:&|$)/.test(query)) {
+		const limit = Number(/(?:^|[?&])limit=(\d+)/.exec(query)?.[1]) || storefrontPreviewProducts.length;
+		return [...storefrontPreviewProducts].reverse().slice(0, limit);
+	}
 	return storefrontPreviewProducts;
 }
 

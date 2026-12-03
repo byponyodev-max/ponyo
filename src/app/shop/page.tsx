@@ -7,7 +7,7 @@ import { ProductGrid } from "@/components/product/product-grid";
 import { SortSelect } from "@/components/product/sort-select";
 import { CatalogFilterPanel } from "@/components/product/catalog-filter-panel";
 import { getLocalizedProducts, getProductCategories } from "@/services/localized-products.server";
-import { getProductCategorySlug, normalizeProductCategorySlug, orderProductCategories, productCategoryTranslationKey } from "@/lib/product-categories";
+import { getProductCategorySlug, normalizeProductCategorySlug, orderProductCategories, productCategoryTranslationKey, selectBalancedNewArrivals } from "@/lib/product-categories";
 import { parsePriceFilter } from "@/lib/price-filter";
 import { animalFilters, matchesAnimal } from "@/lib/product-animals";
 import type { Product } from "@/types/product";
@@ -73,6 +73,7 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
   const t = await getTranslations();
   const query = await searchParams;
   const requestedCategory = first(query.category) ?? first(query.collection) ?? "";
+  const isNewArrivals = ["new-arrival", "new-arrivals"].includes(requestedCategory.toLowerCase());
   const normalizedCategory = normalizeProductCategorySlug(requestedCategory);
   const category = normalizedCategory === "all" ? "" : normalizedCategory;
   const search = (first(query.q) ?? "").trim();
@@ -81,8 +82,10 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
   const animal = first(query.animal) ?? "";
   const size = first(query.size) ?? first(query["filter.p.m.ponyo.size_tier"]) ?? "";
   const availability = first(query["filter.v.availability"]) ?? "";
-  const sort = first(query.sort_by) ?? "best-selling";
-  const productQuery = search ? new URLSearchParams({ q: search, limit: "100" }).toString() : "";
+  const sort = first(query.sort_by) ?? (isNewArrivals ? "created-descending" : "best-selling");
+  const productQuery = isNewArrivals
+    ? "sort=newest&limit=100"
+    : search ? new URLSearchParams({ q: search, limit: "100" }).toString() : "";
   const localizedSize = (value: string) => {
     const key = value.toLowerCase();
     return ["small", "medium", "large", "xl"].includes(key) ? t(`shop.size.${key}`) : value;
@@ -97,13 +100,18 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
     const sizeMatches = !size || (size.toLowerCase() === "xl"
       ? product.tags?.includes("domina-xl") || productSize === "xl"
       : productSize.startsWith(size.toLowerCase()));
-    return matchesCategory(product, category)
+    return (isNewArrivals || matchesCategory(product, category))
       && (!search || haystack.includes(search.toLowerCase()))
       && product.priceAmount >= minimum && product.priceAmount <= maximum
       && (!animal || (selectedAnimal !== undefined && matchesAnimal(product, selectedAnimal.tags)))
       && sizeMatches && (!availability || availability !== "1" || product.availability === "available");
   });
-  const sorted = [...filtered].sort((a, b) => {
+  const arrivalProducts = isNewArrivals ? selectBalancedNewArrivals(filtered, 20) : filtered;
+  const sorted = isNewArrivals && sort === "created-descending"
+    ? arrivalProducts
+    : isNewArrivals && sort === "created-ascending"
+      ? [...arrivalProducts].reverse()
+      : [...arrivalProducts].sort((a, b) => {
     if (sort === "featured" || sort === "best-selling") {
       const rank = (product: typeof a) => trendingHandles.has(product.slug) ? 0 : product.tags?.includes("new-arrival") ? 1 : 2;
       return rank(a) - rank(b) || a.name.localeCompare(b.name);

@@ -42,7 +42,7 @@ export function NewsletterPanel({ rareAlerts = false }: { rareAlerts?: boolean }
       </div>
       {rareAlerts && <div className="rare-alerts-jellyfish" aria-hidden="true"><JellyfishArtwork id="rare-alerts-feature" tone="gold" direction={1} /></div>}
       <div className="newsletter-mascot">
-        <Image src="/images/catalog/maker-penguin.jpg" alt="" width={90} height={90} />
+        <Image src="/images/mascots/bluebell-penguin-head.webp" alt="" width={90} height={90} />
         <strong>{rareAlerts ? t("home.footer.drops", "Rare drop alerts") : t("home.newsletter.kicker", "Stay in the loop!")}</strong>
         <small>{rareAlerts ? t("home.forms.drops_body", "Rare and limited plush drops, first to your inbox.") : t("home.newsletter.kicker_sub", "New plush finds & notes")}</small>
       </div>
