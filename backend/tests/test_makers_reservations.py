@@ -450,38 +450,37 @@ async def test_populated_demo_maker_profiles_are_publicly_linkable(test_client):
     assert detail.json()["data"]["onlyAtPonyo"] is True
 
 
-async def test_admin_can_assign_only_active_leaf_product_categories(test_client):
+async def test_admin_can_assign_only_active_root_product_categories(test_client):
     client, factory = test_client
     product_id, _ = await add_product(factory, slug="admin-category-plush")
     admin_id = await seed_customer_session(client, factory, email="category-admin@example.com")
     async with factory() as db:
         admin = await db.get(Customer, admin_id)
         admin.role = "admin"
-        parent = ProductCategory(id=uuid4(), slug="plush-toys", name="Plush Toys", active=True)
-        child = ProductCategory(
-            id=uuid4(), slug="collectible-plush", name="Collectible Plush",
-            parent_id=parent.id, active=True,
+        category = ProductCategory(id=uuid4(), slug="plush", name="Plush", active=True)
+        legacy_category = ProductCategory(
+            id=uuid4(), slug="collectible-plush", name="Collectible Plush", active=True,
         )
-        db.add_all([parent, child])
+        db.add_all([category, legacy_category])
         await db.commit()
     csrf = await csrf_token(client)
 
-    parent_assignment = await client.patch(
+    legacy_assignment = await client.patch(
         f"/v1/admin/products/{product_id}/category",
         headers={"X-CSRF-Token": csrf},
-        json={"categoryId": str(parent.id)},
+        json={"categoryId": str(legacy_category.id)},
     )
-    assert parent_assignment.status_code == 422
+    assert legacy_assignment.status_code == 422
 
     assignment = await client.patch(
         f"/v1/admin/products/{product_id}/category",
         headers={"X-CSRF-Token": csrf},
-        json={"categoryId": str(child.id)},
+        json={"categoryId": str(category.id)},
     )
     assert assignment.status_code == 200
-    assert assignment.json()["data"]["categoryId"] == str(child.id)
-    assert assignment.json()["data"]["categoryName"] == "Collectible Plush"
-    assert assignment.json()["data"]["categorySlug"] == "collectible-plush"
+    assert assignment.json()["data"]["categoryId"] == str(category.id)
+    assert assignment.json()["data"]["categoryName"] == "Plush"
+    assert assignment.json()["data"]["categorySlug"] == "plush"
 
 
 async def test_admin_can_configure_product_proof_and_reservation_counter(test_client):

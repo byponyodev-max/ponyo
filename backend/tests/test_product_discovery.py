@@ -65,30 +65,32 @@ async def discovery_catalog(test_client):
 
 @pytest.mark.parametrize("params", [
     {"brand": "lunar-makers"}, {"brand": " LUNAR MAKERS "},
-    {"category": "collectible-plush"}, {"category": " COLLECTIBLE PLUSH "},
+    {"category": "plush"}, {"category": " PLUSH "},
     {"q": "LUNAR MAKERS"}, {"q": "PNY-MOON-EXCLUSIVE"},
     {"q": "moonbeam"}, {"q": " Moon Bunny "},
     {"size": " SMALL "}, {"min_price": 1800, "max_price": 1800},
 ])
 async def test_filters_and_source_search(discovery_catalog, params):
-    client, _, bunny, *_ = discovery_catalog
+    client, _, bunny, _, bear, *_ = discovery_catalog
     rows = await get_data(client, **params)
-    assert [row["id"] for row in rows] == [str(bunny)]
+    expected_ids = {str(bunny), str(bear)} if "category" in params else {str(bunny)}
+    assert {row["id"] for row in rows} == expected_ids
 
 
 async def test_taxonomy_ids_and_combined_filters(discovery_catalog):
     client, _, bunny, _, bear, _, category_id, brand_id = discovery_catalog
-    for params in [
-        {"category_id": str(category_id)}, {"brand_id": str(brand_id)},
-        {"category_id": str(category_id), "brand_id": str(brand_id),
-         "brand": "lunar-makers", "category": "collectible-plush", "availability": "available"},
+    for params, expected_ids in [
+        ({"category_id": str(category_id)}, {str(bunny), str(bear)}),
+        ({"brand_id": str(brand_id)}, {str(bunny)}),
+        ({"category_id": str(category_id), "brand_id": str(brand_id),
+          "brand": "lunar-makers", "category": "plush", "availability": "available"}, {str(bunny)}),
     ]:
-        assert [row["id"] for row in await get_data(client, **params)] == [str(bunny)]
+        assert {row["id"] for row in await get_data(client, **params)} == expected_ids
     # A missing UUID is a valid filter, not an instruction to ignore it.
     for params in [
         {"category_id": str(uuid4())}, {"brand_id": str(uuid4())},
         {"category": "not-a-category"}, {"brand": "not-a-brand"},
-        {"category_id": str(category_id), "brand": "solar-makers"},
+        {"brand_id": str(brand_id), "brand": "solar-makers"},
     ]:
         response = await client.get("/v1/products", params=params)
         assert response.status_code == 200, response.text
@@ -97,22 +99,23 @@ async def test_taxonomy_ids_and_combined_filters(discovery_catalog):
     assert {row["id"] for row in await get_data(client)} == {str(bunny), str(bear)}
 
 
-async def test_parent_category_filter_includes_only_its_descendants(test_client):
+async def test_root_category_filters_keep_plush_and_giant_separate(test_client):
     client, sessions = test_client
     bunny, _ = await add_product(sessions, slug="category-bunny")
     bear, _ = await add_product(sessions, slug="category-bear")
     giant, _ = await add_product(sessions, slug="category-giant")
     async with sessions() as db:
         giant_product = await db.get(Product, giant)
+        giant_product.category_name = "Giant"
         giant_product.size_tier = "XL"
         giant_product.tags = ["domina-xl"]
         await link_demo_catalog(db)
         await db.commit()
 
-    plush_toys = await get_data(client, category="plush-toys")
-    oversized = await get_data(client, category="oversized")
-    assert {row["id"] for row in plush_toys} == {str(bunny), str(bear)}
-    assert [row["id"] for row in oversized] == [str(giant)]
+    plush = await get_data(client, category="plush")
+    giant_products = await get_data(client, category="giant")
+    assert {row["id"] for row in plush} == {str(bunny), str(bear)}
+    assert [row["id"] for row in giant_products] == [str(giant)]
 
 
 @pytest.mark.parametrize("sort", [

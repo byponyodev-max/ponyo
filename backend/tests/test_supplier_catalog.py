@@ -222,7 +222,7 @@ async def test_supplier_product_submission_requires_review_before_product_is_cre
         )
         brand = Brand(slug="new-maker-studio", name="New Maker Studio")
         supplier = Supplier(code="NEW-MAKER", name="New Maker Studio", active=True)
-        category = ProductCategory(slug="character-plush", name="Character Plush", active=True)
+        category = ProductCategory(slug="plush", name="Plush", active=True)
         db.add_all([application, brand, supplier, category])
         await db.flush()
         db.add(MakerOnboarding(

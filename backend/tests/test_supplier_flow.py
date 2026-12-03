@@ -151,6 +151,8 @@ async def test_link_demo_catalog_links_every_product_and_variant_idempotently(te
         second.category_name = "Giant plush"
         second.supplier_name = "Ponyo"
         second.published = False  # Backfill is not limited to publicly listed products.
+        first = await db.get(Product, first_id)
+        first.supplier_name = "Kumo Stitch Atelier"
         db.add(ProductVariant(
             product_id=first_id, title="Spare size", currency="JPY",
             price_amount=1900, stock_quantity=2, active=False,
@@ -170,7 +172,7 @@ async def test_link_demo_catalog_links_every_product_and_variant_idempotently(te
             category = await db.get(ProductCategory, product.category_id)
             brand = await db.get(Brand, product.brand_id)
             assert category.name == product.category_name
-            expected_brand_name = "Ponyo" if category.slug == "giant-plush" else "Kumo Stitch Atelier"
+            expected_brand_name = "Ponyo" if category.slug == "giant" else "Kumo Stitch Atelier"
             assert brand.name == expected_brand_name
             assert brand.is_demo is True
             images = (await db.scalars(
@@ -196,7 +198,7 @@ async def test_link_demo_catalog_links_every_product_and_variant_idempotently(te
         for supplier in suppliers:
             assert supplier.is_demo is True
             assert supplier.name.startswith("Demo ")
-            assert supplier.contact_email.endswith("@suppliers.example")
+            assert supplier.contact_email.endswith("@suppliers.example.invalid")
             assert supplier.name not in {product.supplier_name for product in products}
 
     await link_catalog(session_factory)
@@ -267,7 +269,7 @@ async def test_catalog_exposes_links_and_images_but_no_supplier_secrets(supplier
         product = payload["data"][0] if isinstance(payload["data"], list) else payload["data"]
         assert product["categoryId"] == category_id
         assert product["brandId"] == brand_id
-        assert product["brandName"] == "Kumo Stitch Atelier"
+        assert product["brandName"] == "Ponyo"
         assert len(product["images"]) == 1
         assert product["images"][0] == {"url": product["image"], "alt": "Bunny"}
         assert_public(payload)

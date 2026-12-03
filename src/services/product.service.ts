@@ -23,6 +23,7 @@ type DemoCatalog = {
 type DemoGroup = "plush" | "giant" | "home";
 
 const demoCatalogImageCacheVersion = "2";
+const productApiPageSize = 100;
 const demoCatalog = demoCatalogJson as DemoCatalog;
 const makerSlugs = Object.keys(demoCatalog.makers);
 const homeProductTypes: Record<string, string> = {
@@ -159,7 +160,20 @@ export async function getProducts(
 	query = "",
 	locale = "en",
 ): Promise<Product[]> {
-	if (PONYO_API_BASE_URL) return ponyoApi.listProducts(query, productTranslationLocale(locale));
+	if (PONYO_API_BASE_URL) {
+		const params = new URLSearchParams(query.startsWith("?") ? query.slice(1) : query);
+		params.set("limit", String(productApiPageSize));
+		const products: Product[] = [];
+		for (let page = 1; ; page += 1) {
+			params.set("page", String(page));
+			const pageProducts = await ponyoApi.listProducts(
+				params.toString(),
+				productTranslationLocale(locale),
+			);
+			products.push(...pageProducts);
+			if (pageProducts.length < productApiPageSize) return products;
+		}
+	}
 	if (/(?:^|[?&])sort=newest(?:&|$)/.test(query)) {
 		const limit = Number(/(?:^|[?&])limit=(\d+)/.exec(query)?.[1]) || storefrontPreviewProducts.length;
 		return [...storefrontPreviewProducts].reverse().slice(0, limit);

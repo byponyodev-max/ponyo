@@ -41,9 +41,9 @@ async def taxonomy_client():
 async def taxonomy_data(taxonomy_client):
     _, sessions, _ = taxonomy_client
     categories = {
-        "first": ProductCategory(id=UUID(int=1), slug="plush-toys", name="Bunnies"),
-        "second": ProductCategory(id=UUID(int=2), slug="collectible-plush", name="Bunnies", parent_id=UUID(int=1)),
-        "third": ProductCategory(id=UUID(int=3), slug="oversized", name="Clouds"),
+        "first": ProductCategory(id=UUID(int=1), slug="plush", name="Bunnies"),
+        "second": ProductCategory(id=UUID(int=2), slug="home", name="Bunnies"),
+        "third": ProductCategory(id=UUID(int=3), slug="giant", name="Clouds"),
         "inactive": ProductCategory(id=UUID(int=4), slug="inactive", name="Inactive", active=False),
         "draft": ProductCategory(id=UUID(int=5), slug="draft-only", name="Draft only"),
         "empty": ProductCategory(id=UUID(int=6), slug="empty", name="Empty"),
@@ -85,11 +85,11 @@ async def test_list_visibility_counts_order_and_privacy(taxonomy_client, taxonom
     assert set(payload) == {"data", "page", "limit", "total"}
     assert (payload["page"], payload["limit"], payload["total"]) == (1, 24, 3)
     assert [row["id"] for row in payload["data"]] == [str(objects[key].id) for key in ("first", "second", "third")]
-    assert [row["productCount"] for row in payload["data"]] == ([3, 1, 1] if resource == "categories" else [2, 1, 2])
+    assert [row["productCount"] for row in payload["data"]] == ([2, 1, 1] if resource == "categories" else [2, 1, 2])
     expected_keys = {"id", "slug", "name", "productCount"}
     if resource == "categories":
         expected_keys.add("parentId")
-        assert [row["parentId"] for row in payload["data"]] == [None, str(categories["first"].id), None]
+        assert [row["parentId"] for row in payload["data"]] == [None, None, None]
     for row in payload["data"]:
         assert set(row) == expected_keys
     assert "Private supplier" not in response.text
@@ -108,11 +108,11 @@ async def test_search_and_pagination(taxonomy_client, taxonomy_data, resource):
         assert response.json() == {
             "data": [{
                 "id": str(objects[key].id), "slug": objects[key].slug, "name": objects[key].name,
-                "productCount": (3 if resource == "categories" else 2) if key == "first" else 1,
-                **({"parentId": str(objects["first"].id) if key == "second" else None} if resource == "categories" else {}),
+                "productCount": (2 if resource == "categories" else 2) if key == "first" else 1,
+                **({"parentId": None} if resource == "categories" else {}),
             }], "page": page, "limit": 1, "total": 2,
         }
-    search_slug = "PLUSH-TOYS" if resource == "categories" else "CUDDLY-MAKERS"
+    search_slug = "PLUSH" if resource == "categories" else "CUDDLY-MAKERS"
     slug_search = await client.get(f"/v1/{resource}", params={"q": search_slug})
     assert [row["id"] for row in slug_search.json()["data"]] == [str(objects["first"].id)]
     for q in ["no-match", "%", "_", "\\"]:
@@ -191,25 +191,25 @@ async def test_empty_catalog_and_demo_links(taxonomy_client):
         await db.flush()
         await link_demo_catalog(db)
         await db.commit()
-    for resource, slug in [("categories", "bunnies"), ("brands", "demo-brand")]:
+    for resource, slug in [("categories", "plush"), ("brands", "demo-brand")]:
         payload = (await client.get(f"/v1/{resource}")).json()
         if resource == "categories":
-            assert payload["total"] == 14
-            row = next(item for item in payload["data"] if item["slug"] == "collectible-plush")
+            assert payload["total"] == 3
+            row = next(item for item in payload["data"] if item["slug"] == "plush")
         else:
             assert payload["total"] == 1
             row = payload["data"][0]
-        assert row["slug"] == ("collectible-plush" if resource == "categories" else slug)
+        assert row["slug"] == slug
         assert row["productCount"] == 1
         assert "is_demo" not in row
 
 
 @pytest.mark.parametrize(("name", "category_name", "product_type", "tags", "size_tier", "expected"), [
-    ("Cloud Chair", "", "Chair", [], "Large", "chairs"),
-    ("Character Pillow", "", "Pillow", ["character"], "Small", "character-pillows"),
-    ("Giant XL Bunny", "", "Plush", ["domina-xl"], "XL", "giant-plush"),
-    ("Cloud Plush", "", "Plush", ["character"], "Small", "character-plush"),
-    ("Classic Plush", "", "Plush", [], "Small", "collectible-plush"),
+    ("Cloud Chair", "", "Chair", [], "Large", "home"),
+    ("Character Pillow", "", "Pillow", ["character"], "Small", "home"),
+    ("Giant XL Bunny", "", "Plush", ["domina-xl"], "XL", "giant"),
+    ("Cloud Plush", "", "Plush", ["character"], "Small", "plush"),
+    ("Classic Plush", "", "Plush", [], "Small", "plush"),
 ])
 def test_existing_product_category_classifier(name, category_name, product_type, tags, size_tier, expected):
     assert product_category_slug(
