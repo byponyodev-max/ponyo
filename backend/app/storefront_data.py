@@ -92,15 +92,22 @@ async def ensure_demo_maker_applications(db: AsyncSession) -> None:
             db.add(onboarding)
 
 
-async def link_demo_catalog(db: AsyncSession) -> None:
-    """Backfill missing links only. Never replenish stock or overwrite supplier edits."""
-    if settings.environment == "production":
+async def link_demo_catalog(db: AsyncSession, *, allow_production: bool = False) -> None:
+    """Link demo relations without replenishing stock or overwriting supplier edits."""
+    if settings.environment == "production" and not allow_production:
         raise RuntimeError("Demo supplier data must not be created in production.")
     categories = await ensure_product_category_taxonomy(db)
-    products = (await db.scalars(select(Product).options(selectinload(Product.variants)))).all()
+    products_query = select(Product).options(selectinload(Product.variants))
+    if allow_production:
+        products_query = products_query.where(Product.slug.in_(DEMO_PRODUCTS_BY_SLUG))
+    products = (await db.scalars(products_query)).all()
     for product in products:
         demo_item = DEMO_PRODUCTS_BY_SLUG.get(product.slug)
-        if product.category_id is None:
+        if demo_item:
+            category = categories[demo_item["catalog_group"]]
+            product.category_id = category.id
+            product.category_name = category.name
+        elif product.category_id is None:
             slug = product_category_slug(
                 name=product.name,
                 category_name=product.category_name,

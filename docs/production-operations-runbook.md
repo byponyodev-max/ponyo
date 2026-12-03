@@ -20,6 +20,18 @@ Workflow [deploy-production.yml](../.github/workflows/deploy-production.yml) men
 
 Workflow [storage-backup-monitor.yml](../.github/workflows/storage-backup-monitor.yml) disiapkan untuk berjalan setiap hari pukul 19:30 UTC setelah timer backup sekitar 18:30 UTC. Ia memastikan timer aktif, service backup sukses hari ini, dan objek di kedua bucket sumber dapat diverifikasi terhadap salinan Lightsail. Workflow baru berfungsi setelah helper status dipasang di Lightsail. Kegagalan membuat workflow merah; aktifkan notifikasi kegagalan Actions pada akun/repo yang bertanggung jawab. Monitoring ini tidak menggantikan uji restore.
 
+### Mengganti katalog seed P0 di production
+
+Deploy biasa hanya memperbarui aplikasi dan tidak mengubah katalog di Supabase. Seed production sengaja hanya tersedia lewat perintah manual dengan konfirmasi; seed tidak berjalan saat API startup. Jalankan hanya setelah pemilik operasional memverifikasi backup database Supabase terbaru dan menyetujui pergantian katalog. Operasi ini memperbarui/membuat produk demo saat ini, meng-unpublish produk lama di luar katalog seed, dan mempertahankan record, pesanan, serta stok variant yang sudah ada.
+
+Setelah kode yang memuat jalur seed production sudah ter-deploy, jalankan di Lightsail dari direktori `~/ponyo`:
+
+```bash
+sudo docker compose --env-file backend/.env.prod -f docker-compose.prod.yml run --rm --no-deps api python -m app.seed --production-catalog
+```
+
+Ketik `REPLACE PRODUCTION DEMO CATALOG` pada prompt konfirmasi. Jika konfirmasi tidak sama persis, tidak ada perubahan yang dilakukan. Setelah selesai, verifikasi jumlah dan kategori di `/v1/products?limit=100` dan `/v1/categories`, lalu periksa beberapa halaman produk beserta gambar. Jangan menghapus volume atau menghapus record lama.
+
 Jalankan provisioning satu kali dari sesi SSH Lightsail sebagai `ubuntu`:
 
 1. Buat akun terpisah tanpa password login dan tanpa keanggotaan grup `docker`:

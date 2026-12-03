@@ -16,7 +16,8 @@ from sqlalchemy.orm import selectinload
 from app import seed
 from app.models import (
     Base, Customer, MakerApplication, MakerOnboarding, Product, ProductImage,
-    ProductTranslation, ProductVariant, Supplier, SupplierInventory, SupplierOffer,
+    ProductCategory, ProductTranslation, ProductVariant, Supplier,
+    SupplierInventory, SupplierOffer,
 )
 from app.security import verify_password
 from app.translations import get_product_translation, source_hash
@@ -212,6 +213,78 @@ async def test_seed_products_is_idempotent_without_replenishing_stock(monkeypatc
                 assert translation.fields["materials"]
                 assert translation.fields["makerStory"]
                 assert translation.fields["variants"][str(variant.id)]["title"] == expected_variant_title
+    finally:
+        await engine.dispose()
+
+
+@pytest.mark.asyncio
+async def test_explicit_production_seed_replaces_catalog_without_deleting_history_or_stock(
+    monkeypatch, tmp_path,
+):
+    engine = create_async_engine(f"sqlite+aiosqlite:///{tmp_path / 'production-seed.db'}")
+    sessions = async_sessionmaker(engine, expire_on_commit=False)
+    monkeypatch.setattr(seed, "SessionLocal", sessions)
+    monkeypatch.setattr(seed.settings, "environment", "production")
+    current_item = PRODUCTS[0]
+    try:
+        async with engine.begin() as connection:
+            await connection.run_sync(Base.metadata.create_all)
+        async with sessions() as db:
+            legacy_category = ProductCategory(slug="collectible-plush", name="Collectible Plush")
+            matching_product = Product(
+                slug=current_item["slug"],
+                name="Old catalog name",
+                price_amount=100,
+                image_url="/images/ponyo-2.png",
+                category=legacy_category,
+                category_name="Collectible Plush",
+                published=True,
+                is_demo=False,
+            )
+            retired_product = Product(
+                slug="retired-production-demo",
+                name="Retired demo product",
+                price_amount=100,
+                image_url="/images/ponyo-2.png",
+                published=True,
+                is_demo=False,
+            )
+            db.add_all([matching_product, retired_product])
+            await db.flush()
+            old_variant = ProductVariant(
+                product_id=matching_product.id,
+                title="Default",
+                sku="OLD-PRODUCTION-SEED",
+                currency="JPY",
+                price_amount=100,
+                stock_quantity=7,
+            )
+            db.add(old_variant)
+            await db.commit()
+
+        with pytest.raises(RuntimeError, match="production"):
+            await seed.seed_products()
+        await seed.seed_products(allow_production=True)
+
+        async with sessions() as db:
+            assert await db.scalar(select(func.count()).select_from(Product)) == 102
+            matching = await db.scalar(
+                select(Product)
+                .where(Product.slug == current_item["slug"])
+                .options(selectinload(Product.category))
+            )
+            retired = await db.scalar(select(Product).where(Product.slug == "retired-production-demo"))
+            assert matching.name == current_item["name"]
+            assert matching.is_demo is True
+            assert matching.published is True
+            assert matching.checkout_enabled is False
+            assert matching.category.slug == current_item["catalog_group"]
+            assert retired is not None
+            assert retired.published is False
+            preserved_variant = await db.scalar(
+                select(ProductVariant).where(ProductVariant.id == old_variant.id)
+            )
+            assert preserved_variant.stock_quantity == 7
     finally:
         await engine.dispose()
 

@@ -1,3 +1,4 @@
+import argparse
 import asyncio
 import re
 from uuid import uuid5, NAMESPACE_URL
@@ -203,16 +204,14 @@ async def seed_initial_admin() -> bool:
         return True
 
 
-async def seed_products() -> None:
-    if settings.environment == "production":
+async def seed_products(*, allow_production: bool = False) -> None:
+    if settings.environment == "production" and not allow_production:
         raise RuntimeError("Demo catalog and supplier seeds must not run in production.")
     async with SessionLocal() as db:
         active_slugs = {item["slug"] for item in PRODUCTS}
-        existing_demo_products = (await db.scalars(
-            select(Product).where(Product.is_demo.is_(True))
-        )).all()
-        for product in existing_demo_products:
-            if product.slug not in active_slugs:
+        existing_products = (await db.scalars(select(Product))).all()
+        for product in existing_products:
+            if product.slug not in active_slugs and (allow_production or product.is_demo):
                 product.published = False
         for item in PRODUCTS:
             product_id = stable_id(item["slug"])
@@ -297,7 +296,7 @@ async def seed_products() -> None:
                 # Re-running the fixture must not replenish previously reserved/sold stock.
                 variant.active = True
         await db.flush()
-        await link_demo_catalog(db)
+        await link_demo_catalog(db, allow_production=allow_production)
         await _seed_demo_translations(db)
         await db.commit()
 
@@ -309,4 +308,19 @@ async def seed_startup_data() -> None:
 
 
 if __name__ == "__main__":
-    asyncio.run(seed_startup_data())
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--production-catalog",
+        action="store_true",
+        help="Replace the production demo catalog after an explicit confirmation.",
+    )
+    arguments = parser.parse_args()
+    if arguments.production_catalog:
+        if settings.environment != "production":
+            parser.error("--production-catalog is only available in production.")
+        expected_confirmation = "REPLACE PRODUCTION DEMO CATALOG"
+        if input(f"Type {expected_confirmation!r} to continue: ") != expected_confirmation:
+            parser.error("Production catalog confirmation did not match; no changes were made.")
+        asyncio.run(seed_products(allow_production=True))
+    else:
+        asyncio.run(seed_startup_data())
