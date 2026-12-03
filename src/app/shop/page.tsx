@@ -225,7 +225,7 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
           </div>
           {activeFilters.length > 0 && <div className="active-filter-chips" aria-label={t("shop.filter.active_aria")}>{activeFilters.map((filter) => <Link href={filter.remove} key={filter.label} aria-label={t("shop.filter.remove", { label: filter.label })}>{filter.label}<span aria-hidden="true">×</span></Link>)}<Link href={clearFiltersUrl} className="clear-all-filters">{t("shop.filter.clear_all")}</Link></div>}
           <p className="mobile-product-count">{t("shop.count.products", { count: sorted.length })}</p>
-          <ProductGrid products={sorted} fillSlots separateUnavailable={!search} />
+          <ProductGrid products={sorted} fillSlots />
           {sorted.length === 0 && <div className="empty-collection"><strong>{t("shop.empty.title")}</strong><p>{t("shop.empty.description")}</p><Link className="shop-button shop-button-orange" href="/shop">{t("shop.empty.cta")}</Link></div>}
         </section>
       </div>
