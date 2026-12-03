@@ -2822,7 +2822,7 @@ body {
 
 .about-size-grid {
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 10px;
 }
 
@@ -22155,9 +22155,6 @@ body:has(.smart-header.is-mobile-pinned) .page-jellyfish-accent {
         box-shadow: 0 -5px 20px #2c1b1512;
     }
 
-    .mobile-tab-bar.mobile-tab-bar--p0 {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
 }
 
 @media (min-width: 768px) {

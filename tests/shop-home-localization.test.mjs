@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import vm from "node:vm";
 import ts from "typescript";
@@ -172,7 +172,8 @@ test("homepage shelf, category rail, marquee, and descriptive image alt text use
 	assert.match(sparkleRain, /const particleCount = isMobile \? 140 : 320/);
 	assert.match(sparkleRain, /const isStar = Math\.random\(\) < 0\.32/);
 	assert.match(sparkleRain, /const colors = \["#aab3bf", "#dce1e7", "#b89045", "#e7c978"\]/);
-	assert.match(sparkleRain, /radius: isStar \? 3\.2 \+ Math\.random\(\) \* 1\.5 : 1\.2 \+ Math\.random\(\)/);
+	assert.match(sparkleRain, /const radius = isStar \? 3\.2 \+ Math\.random\(\) \* 1\.5 : 1\.2 \+ Math\.random\(\)/);
+	assert.match(sparkleRain, /y: fromTop\s*\? effectTop - radius - Math\.random\(\) \* 8\s*: effectTop \+ Math\.random\(\) \* Math\.max\(1, effectBottom - effectTop\)/);
 	assert.match(sparkleRain, /for \(let point = 0; point < 8; point \+= 1\)/);
 	assert.doesNotMatch(sparkleRain, /isStreak|context\.stroke\(\)|context\.strokeStyle/);
 	assert.doesNotMatch(sparkleRain, /#a9c8e6/i);
@@ -180,10 +181,11 @@ test("homepage shelf, category rail, marquee, and descriptive image alt text use
 	assert.match(sparkleRain, /context\.shadowColor = particle\.color;/);
 	assert.doesNotMatch(animalTabs, /data-sparkle-end/);
 	assert.doesNotMatch(homeCarousel, /data-sparkle-end/);
-	assert.match(homePage, /className="home-marketplace-intro" data-sparkle-end/);
-	assert.match(sparkleRain, /marker\?\.getBoundingClientRect\(\)/);
-	assert.match(sparkleRain, /markerBounds\.bottom/);
+	assert.doesNotMatch(homePage, /data-sparkle-end/);
+	assert.doesNotMatch(sparkleRain, /data-sparkle-end|markerBounds/);
+	assert.match(sparkleRain, /effectBottom = height/);
 	assert.match(sparkleRain, /effectTop = Math\.min\(height, Math\.max\(0, headerBottom\)\)/);
+	assert.match(sparkleRain, /height = window\.innerHeight;\s*updateClipBounds\(\);/);
 	assert.match(sparkleRain, /context\.rect\(0,\s*effectTop,\s*width,\s*effectBottom - effectTop\)/);
 	assert.match(sparkleRain, /context\.clip\(\)/);
 	assert.match(sparkleRain, /particle\.y - particle\.radius > effectBottom/);
@@ -212,6 +214,20 @@ test("homepage shelf, category rail, marquee, and descriptive image alt text use
 	assert.match(collections, /t\("shop\.filter\.category"\)/);
 	assert.doesNotMatch(collections, /shop\.filter\.product_category/);
 	assert.match(collections, /return getProductCategorySlug\(product\) === canonicalCategory/);
+	for (const image of [
+		"plush-header.jpg",
+		"giant-header.jpg",
+		"home-header.jpg",
+		"new-discoveries-header.jpg",
+	]) {
+		assert.ok(existsSync(new URL(`../public/images/collection-headers/${image}`, import.meta.url)), image);
+		assert.ok(collections.includes(`/images/collection-headers/${image}`), image);
+	}
+	assert.match(collections, /plush: "\/images\/collection-headers\/plush-header\.jpg"/);
+	assert.match(collections, /giant: "\/images\/collection-headers\/giant-header\.jpg"/);
+	assert.match(collections, /home: "\/images\/collection-headers\/home-header\.jpg"/);
+	assert.match(collections, /"new-arrivals": "\/images\/collection-headers\/new-discoveries-header\.jpg"/);
+	assert.match(collections, /"new-arrival": "\/images\/collection-headers\/new-discoveries-header\.jpg"/);
 	assert.match(productActions, /white-space:\s*normal/);
 	assert.match(productActions, /position:\s*absolute/);
 	assert.match(homeCarousel, /home\.slides\.choose_collection/);

@@ -150,7 +150,7 @@ test("compact picker uses a globe trigger and keeps all preference tabs availabl
 	const tabs = nodes(picker.render(true))
 		.filter((node) => node.props?.role === "tab")
 		.map(text);
-	assert.deepEqual(tabs, ["Language", "Destination", "Currency"]);
+	assert.deepEqual(tabs, ["Destination", "Language", "Currency"]);
 });
 
 test("missing exchange rates can be retried without disabling currency selection", () => {

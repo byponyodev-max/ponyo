@@ -53,11 +53,11 @@ function matchesCategory(product: Product, category: string) {
 
 const collectionImages: Record<string, string> = {
   all: "/images/catalog/mallow-floor-sofa.png",
-  plush: "/images/home-hero/plush-hero.png",
-  giant: "/images/home-hero/giant-hero.png",
-  home: "/images/home-hero/home-hero.png",
-  "new-arrivals": "/images/home-hero/ponyo-hero-dream-room.webp",
-  "new-arrival": "/images/catalog/strawberry-mushroom-plush.webp",
+  plush: "/images/collection-headers/plush-header.jpg",
+  giant: "/images/collection-headers/giant-header.jpg",
+  home: "/images/collection-headers/home-header.jpg",
+  "new-arrivals": "/images/collection-headers/new-discoveries-header.jpg",
+  "new-arrival": "/images/collection-headers/new-discoveries-header.jpg",
   premium: "/images/catalog/toasty-teddy-plush.webp",
   rare: "/images/catalog/ponyo-7.png",
   "rare-finds": "/images/catalog/ponyo-7.png",

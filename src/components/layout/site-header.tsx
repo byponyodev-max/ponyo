@@ -99,6 +99,9 @@ function PersonGlyph() {
 function CategoryGlyph() {
   return <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2c2.1 0 3.2 2.4 1.8 4.1L12 9.5l-1.8-2.2C8.8 5.6 9.9 3.2 12 3.2ZM20.8 12c0 2.1-2.4 3.2-4.1 1.8L14.5 12l2.2-1.8c1.7-1.4 4.1-.3 4.1 1.8ZM12 20.8c-2.1 0-3.2-2.4-1.8-4.1L12 14.5l1.8 2.2c1.4 1.7.3 4.1-1.8 4.1ZM3.2 12c0-2.1 2.4-3.2 4.1-1.8l2.2 1.8-2.2 1.8C5.6 15.2 3.2 14.1 3.2 12Z" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="#fffaf6"/></svg>;
 }
+function PonyoGlyph() {
+  return <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M12 28C12 15 20 6 32 6C44 6 52 15 52 28C52 33 48 36 44 36H20C16 36 12 33 12 28Z" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinejoin="round"/><circle cx="26" cy="23" r="2.6" fill="none" stroke="currentColor" strokeWidth="2.2"/><circle cx="38" cy="23" r="2.6" fill="none" stroke="currentColor" strokeWidth="2.2"/><path d="M22 29c1.4 1.6 3 1.6 4.4 0M19 38c0 4-2 6-2 10M27 38c0 5 2 7 0 12M35 38c0 5-1 7 1 12M43 38c0 4 2 6 1 10" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/></svg>;
+}
 
 function useWishlistCount() {
   return useSyncExternalStore(
@@ -139,7 +142,8 @@ export function SiteHeader() {
   const subtotal = cart.reduce((total, item) => total + item.price * item.qty, 0);
   const isTopPicksRoute = pathname.startsWith("/collections/premium");
   const isForYouRoute = pathname.startsWith("/collections/new-arrivals");
-  const isCategoryRoute = pathname === "/collections" || pathname === "/shop" || pathname.startsWith("/shop?") || (pathname.startsWith("/collections/") && !isTopPicksRoute && !isForYouRoute);
+  const isAllRoute = pathname === "/collections/all";
+  const isCategoryRoute = pathname === "/collections" || pathname === "/shop" || pathname.startsWith("/shop?") || (pathname.startsWith("/collections/") && !isTopPicksRoute && !isForYouRoute && !isAllRoute);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -296,12 +300,10 @@ export function SiteHeader() {
         </div>
       </dialog>
 
-      <nav className={`mobile-tab-bar${!storefrontFeatures.commerce && !storefrontFeatures.customerAccounts ? " mobile-tab-bar--p0" : ""}`} aria-label={t("tabbar.label", "Quick navigation")}>
+      <nav className="mobile-tab-bar" aria-label={t("tabbar.label", "Quick navigation")}>
         <Link href="/" aria-current={pathname === "/" ? "page" : undefined}><span className="tab-icon">⌂</span><small>{t("tabbar.home", "Home")}</small></Link>
+        <Link href="/collections/all" className={isAllRoute ? "is-current" : ""} aria-current={isAllRoute ? "page" : undefined}><span className="tab-icon"><PonyoGlyph /></span><small>{t("tabbar.all", "All")}</small></Link>
         <Link href="/collections" className={isCategoryRoute ? "is-current" : ""} aria-current={isCategoryRoute ? "page" : undefined} aria-label={t("tabbar.categories", "Browse categories")}><span className="tab-icon"><CategoryGlyph /></span><small>{t("tabbar.categories", "Categories")}</small></Link>
-        {storefrontFeatures.commerce && <button type="button" className="mobile-cart-tab" aria-current={pathname === "/cart" || pathname === "/checkout" ? "page" : undefined} aria-label={t("home.header.open_cart", `Open cart, ${itemCount} items`, { count: itemCount })} onClick={() => setBagOpen(true)}><span className="tab-icon"><BagGlyph />{itemCount > 0 && <b className="mobile-cart-tab-count">{itemCount}</b>}</span><small>{t("cart.title", "Cart")}</small></button>}
-        <Link href="/collections/new-arrivals" aria-current={isForYouRoute ? "page" : undefined}><span className="tab-icon"><JellyfishMark className="mobile-tab-jellyfish" /></span><small>{t("tabbar.for_you", "For You")}</small></Link>
-        {storefrontFeatures.customerAccounts && <button type="button" className="mobile-account-tab" aria-current={pathname.startsWith("/account") || pathname === "/orders" ? "page" : undefined} onClick={openAccountDrawer} aria-label={t("home.header.open_account", "Open my account")}><span className="tab-icon"><PersonGlyph /></span><small>{t("tabbar.me", "Me")}</small></button>}
       </nav>
 
       {storefrontFeatures.customerAccounts && <AccountDrawer />}

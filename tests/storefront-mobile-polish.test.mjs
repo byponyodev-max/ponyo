@@ -69,6 +69,24 @@ test("mobile quick navigation stays visible on product pages above the sticky pu
     assert.match(productStyles, /\.product-page \.mobile-sticky-purchase\s*\{\s*bottom:\s*67px;/);
 });
 
+test("mobile quick navigation has home, all plush, and category links", () => {
+    const header = read("src/components/layout/site-header.tsx");
+    const styles = read("src/app/storefront.css") + read("src/app/theme-parity-polish.css");
+    const navStart = header.indexOf('<nav className="mobile-tab-bar"');
+    const navEnd = header.indexOf("</nav>", navStart);
+    const nav = header.slice(navStart, navEnd);
+    assert.ok(navStart >= 0 && navEnd > navStart);
+    assert.deepEqual([...nav.matchAll(/<Link href="([^"]+)"/g)].map((match) => match[1]), ["/", "/collections/all", "/collections"]);
+    assert.match(nav, /t\("tabbar\.all", "All"\)/);
+    assert.match(nav, /<PonyoGlyph \/>/);
+    assert.doesNotMatch(nav, /new-arrivals|mobile-cart-tab|mobile-account-tab/);
+    assert.match(styles, /\.mobile-tab-bar\s*\{[^}]*grid-template-columns:\s*repeat\(3,/s);
+    const ponyoGlyph = header.slice(header.indexOf("function PonyoGlyph"), header.indexOf("function useWishlistCount"));
+    assert.match(ponyoGlyph, /fill="none"/);
+    assert.match(ponyoGlyph, /stroke="currentColor"/);
+    assert.doesNotMatch(ponyoGlyph, /fill="#[a-f0-9]{3,}/i);
+});
+
 test("desktop navigation opens from the hamburger without a persistent second row", () => {
     const styles = read("src/app/theme-parity-polish.css");
     const header = read("src/components/layout/site-header.tsx");

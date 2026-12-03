@@ -112,7 +112,7 @@ export default async function Home() {
       <HomeSparkleRain />
       <HomeCarousel />
 
-      <section className="home-marketplace-intro" data-sparkle-end aria-labelledby="home-hero-heading">
+      <section className="home-marketplace-intro" aria-labelledby="home-hero-heading">
         <span className="home-marketplace-jellyfish home-marketplace-jellyfish--left" aria-hidden="true"><JellyfishArtwork id="marketplace-jellyfish-left" tone="silver" direction={-1} /></span>
         <span className="home-marketplace-jellyfish home-marketplace-jellyfish--right" aria-hidden="true"><JellyfishArtwork id="marketplace-jellyfish-right" tone="gold" direction={1} /></span>
         <span className="home-marketplace-eyebrow"><LocalizedText translationKey="home.marketplace.hero_eyebrow" fallback={locale.mp.hero_eyebrow} /></span>

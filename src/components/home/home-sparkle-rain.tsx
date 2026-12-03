@@ -40,12 +40,21 @@ export function HomeSparkleRain() {
     const particleCount = isMobile ? 140 : 320;
     const frameInterval = isMobile ? 1000 / 30 : 1000 / 45;
 
+    const updateClipBounds = () => {
+      const headerBottom = document.getElementById("site-header")?.getBoundingClientRect().bottom ?? 0;
+      effectTop = Math.min(height, Math.max(0, headerBottom));
+      effectBottom = height;
+    };
+
     const makeParticle = (fromTop: boolean): Particle => {
       const isStar = Math.random() < 0.32;
+      const radius = isStar ? 3.2 + Math.random() * 1.5 : 1.2 + Math.random();
       return {
         x: Math.random() * width,
-        y: fromTop ? -20 - Math.random() * height * 0.3 : Math.random() * height,
-        radius: isStar ? 3.2 + Math.random() * 1.5 : 1.2 + Math.random(),
+        y: fromTop
+          ? effectTop - radius - Math.random() * 8
+          : effectTop + Math.random() * Math.max(1, effectBottom - effectTop),
+        radius,
         isStar,
         color: colors[Math.floor(Math.random() * colors.length)],
         speed: 12 + Math.random() * 24,
@@ -62,7 +71,7 @@ export function HomeSparkleRain() {
       pixelRatio = Math.min(window.devicePixelRatio || 1, isMobile ? 1.25 : 1.5);
       width = window.innerWidth;
       height = window.innerHeight;
-      effectBottom = height;
+      updateClipBounds();
       canvas.width = width * pixelRatio;
       canvas.height = height * pixelRatio;
       context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
@@ -145,11 +154,7 @@ export function HomeSparkleRain() {
     };
 
     const updateVisibility = () => {
-      const marker = document.querySelector<HTMLElement>("[data-sparkle-end]");
-      const markerBounds = marker?.getBoundingClientRect();
-      const headerBottom = document.getElementById("site-header")?.getBoundingClientRect().bottom ?? 0;
-      effectTop = Math.min(height, Math.max(0, headerBottom));
-      effectBottom = markerBounds ? Math.max(0, Math.min(height, markerBounds.bottom)) : 0;
+      updateClipBounds();
       canvas.style.opacity = effectBottom > effectTop ? "1" : "0";
 
       if (effectBottom <= effectTop || document.hidden) stop();

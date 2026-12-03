@@ -2159,14 +2159,11 @@
         bottom: 0;
         left: 0;
         display: grid;
-        grid-template-columns: repeat(5, 1fr);
+        grid-template-columns: repeat(3, 1fr);
         align-items: center;
         border-top: 1px solid #dfd5d0;
         background: #fffdfa;
         box-shadow: 0 -5px 20px #2c1b1512;
-    }
-    .mobile-tab-bar.mobile-tab-bar--p0 {
-        grid-template-columns: repeat(3, 1fr);
     }
     .mobile-tab-bar a {
         min-width: 0;

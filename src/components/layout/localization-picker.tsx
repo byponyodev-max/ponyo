@@ -89,8 +89,8 @@ export function LocalizationPicker({ compact = false }: { compact?: boolean }) {
           <button type="button" className="localization-close" aria-label={t("general.close", "Close preferences")} onClick={() => setOpen(false)}>×</button>
         </div>
         <div className="localization-tabs" role="tablist" aria-label={t("localization.form_label", "Language and currency preferences")}>
-          <button type="button" role="tab" aria-selected={tab === "language"} onClick={() => switchTab("language")}>{t("localization.language", "Language")}</button>
           <button type="button" role="tab" aria-selected={tab === "destination"} onClick={() => switchTab("destination")}>{t("localization.destination", "Destination")}</button>
+          <button type="button" role="tab" aria-selected={tab === "language"} onClick={() => switchTab("language")}>{t("localization.language", "Language")}</button>
           <button type="button" role="tab" aria-selected={tab === "currency"} onClick={() => switchTab("currency")}>{t("localization.currency", "Currency")}</button>
         </div>
         <label className="localization-search">
