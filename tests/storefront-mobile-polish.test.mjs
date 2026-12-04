@@ -71,7 +71,7 @@ test("mobile quick navigation stays visible on product pages above the sticky pu
 
 test("mobile quick navigation has home, all plush, and category links", () => {
     const header = read("src/components/layout/site-header.tsx");
-    const styles = read("src/app/storefront.css") + read("src/app/theme-parity-polish.css");
+    const styles = read("src/app/storefront.css") + read("src/app/theme-parity.css") + read("src/app/theme-parity-polish.css");
     const navStart = header.indexOf('<nav className="mobile-tab-bar"');
     const navEnd = header.indexOf("</nav>", navStart);
     const nav = header.slice(navStart, navEnd);
@@ -84,7 +84,10 @@ test("mobile quick navigation has home, all plush, and category links", () => {
     const ponyoGlyph = header.slice(header.indexOf("function PonyoGlyph"), header.indexOf("function useWishlistCount"));
     assert.match(ponyoGlyph, /fill="none"/);
     assert.match(ponyoGlyph, /stroke="currentColor"/);
+    assert.match(ponyoGlyph, /strokeWidth="3"/);
+    assert.doesNotMatch(ponyoGlyph, /<circle|M22 29/);
     assert.doesNotMatch(ponyoGlyph, /fill="#[a-f0-9]{3,}/i);
+    assert.match(styles, /\.mobile-tab-bar \.tab-icon--all\s*\{[^}]*color:\s*#a58551;/);
 });
 
 test("desktop navigation opens from the hamburger without a persistent second row", () => {

@@ -18,6 +18,7 @@ function loadTranslations(path, name) {
 }
 const translations = loadTranslations("src/locales/storefront-translations.ts", "storefrontTranslations");
 const appTranslations = loadTranslations("src/locales/app-translations.ts", "appTranslations");
+const pagesTranslations = loadTranslations("src/locales/pages-ui-translations.ts", "pagesUiTranslations");
 const authTranslations = loadTranslations("src/locales/auth-translations.ts", "authTranslations");
 const contactTranslations = loadTranslations("src/locales/contact-translations.ts", "contactTranslations");
 const supportedMessages = Object.fromEntries(["en", "ja", "ko"].map((locale) => {
@@ -112,16 +113,57 @@ test("shared keys fill gaps in both app-owned and reference locale dictionaries"
     }
 });
 
-test("eight prepared size keys preserve measurements and natural Japanese/Korean labels", () => {
-    const suffixes = ["small", "medium", "large", "xl", "under_25", "range_medium", "range_large", "range_xl"];
+test("eight prepared size keys preserve measurements and localized Giant labels", () => {
+    const suffixes = ["small", "medium", "large", "giant", "under_25", "range_medium", "range_large", "range_giant"];
     assert.deepEqual(sharedKeys.filter((key) => key.startsWith("home.size.")), suffixes.map((key) => `home.size.${key}`).sort());
     for (const locale of locales) {
-        for (const [key, numbers] of Object.entries({ under_25: ["25"], range_medium: ["25", "45"], range_large: ["45", "70"], range_xl: ["70"] })) {
+        for (const [key, numbers] of Object.entries({ under_25: ["25"], range_medium: ["25", "45"], range_large: ["45", "70"], range_giant: ["70"] })) {
             assert.deepEqual(translations[locale][`home.size.${key}`].match(/\d+/g), numbers, `${locale}:${key}`);
         }
     }
     assert.deepEqual(suffixes.slice(0, 4).map((key) => translations.ja[`home.size.${key}`]), ["小さめ", "ふつう", "大きめ", "特大"]);
     assert.deepEqual(suffixes.slice(0, 4).map((key) => translations.ko[`home.size.${key}`]), ["소형", "중형", "대형", "특대형"]);
+});
+
+test("Giant labels and current Giant product names use localized terminology", () => {
+    const giantSlugs = [
+        "penguin-pal-giant",
+        "clementine-fox-xl",
+        "cloud-lamb-giant",
+        "elephant-friend-xl",
+        "clover-frog-giant",
+        "clover-turtle-xl",
+        "penguin-dream-xl",
+        "bluebell-bunny-giant",
+        "sunny-carrot-giant",
+    ];
+    const pageKeys = [
+        "pages.about.intro",
+        "pages.about.cta_domina",
+        "pages.faq.sizes_a1",
+        "pages.faq.sizes_q2",
+        "pages.faq.sizes_a2",
+        "pages.domina.catalog_eyebrow",
+        "pages.domina.catalog_title",
+        "pages.domina.size_giant",
+        "pages.domina.filter_aria",
+        "cart.giant",
+    ];
+    for (const locale of ["ja", "ko"]) {
+        assert.ok(appTranslations[locale]["shop.category.giant_plush"]);
+        assert.ok(appTranslations[locale]["shop.size.giant"]);
+        for (const value of Object.values(appTranslations[locale])) {
+            assert.doesNotMatch(value, /\bGiant\b/, `${locale} app copy`);
+        }
+        for (const slug of giantSlugs) {
+            const name = appTranslations[locale][`product.names.${slug}`];
+            assert.ok(name, `${locale}: product.names.${slug}`);
+            assert.doesNotMatch(name, /\bGiant\b/, `${locale}: ${slug}`);
+        }
+        for (const key of pageKeys) {
+            assert.doesNotMatch(pagesTranslations[locale][key], /\bGiant\b/, `${locale}: ${key}`);
+        }
+    }
 });
 
 test("prepared journal/account keys map to existing English UI rather than invented features", () => {
@@ -210,6 +252,39 @@ test("active static copy has local English, Japanese, and Korean messages", () =
             assert.ok(translated.trim(), `${locale} has blank ${key}`);
             assert.notEqual(translated, english, `${locale} is using English copy for ${key}`);
         }
+    }
+});
+
+test("shop metadata, category labels, and mixed-category arrivals are localized in every storefront locale", () => {
+    const locales = ["en", "id", "ja", "ko", "zh-CN", "es"];
+    const requiredKeys = [
+        "shop.metadata.title",
+        "shop.metadata.description",
+        "shop.description.default",
+        "shop.category.plush_toys",
+        "shop.category.giant_plush",
+        "shop.category.home",
+        "shop.category.oversized",
+        "shop.category.oversized_soft_objects",
+        "home.shelf.new_sub",
+        "home.v2.new_sub",
+        "home.image_alt.carousel.new",
+    ];
+
+    for (const locale of locales) {
+        for (const key of requiredKeys) {
+            assert.ok(appTranslations[locale]?.[key]?.trim(), `${locale} is missing ${key}`);
+        }
+        assert.equal(
+            appTranslations[locale]["shop.category.oversized"],
+            appTranslations[locale]["shop.category.giant_plush"],
+            `${locale} legacy oversized label should resolve to Giant`,
+        );
+        assert.equal(
+            appTranslations[locale]["shop.category.oversized_soft_objects"],
+            appTranslations[locale]["shop.category.home"],
+            `${locale} legacy soft-objects label should resolve to Home`,
+        );
     }
 });
 

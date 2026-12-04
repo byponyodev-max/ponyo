@@ -82,12 +82,13 @@ def _description(group: str, name: str, kind: str) -> str:
 def _product(group: str, row: list, index: int) -> dict:
     supplier_kind = group
     if group in {"plush", "giant"}:
-        name, kind, color = row[:3]
-        size = row[3] if group == "plush" else "XL"
+        source_name, kind, color = row[:3]
+        name = re.sub(r"\s+XL$", " Giant", source_name, flags=re.IGNORECASE)
+        size = row[3] if group == "plush" else "Giant"
         dimensions = row[4] if group == "plush" else row[3]
         category, product_type = (
             ("Collectible Plush", "Plush") if group == "plush"
-            else ("Giant Plush", "XL Plush")
+            else ("Giant Plush", "Giant Plush")
         )
         tags = ["demo", group, kind]
     else:
@@ -98,8 +99,8 @@ def _product(group: str, row: list, index: int) -> dict:
             tags.append("character")
         category = "Home"
 
-    slug = _slug(name)
-    maker_slug, maker = _maker_for(name)
+    slug = _slug(source_name if group in {"plush", "giant"} else name)
+    maker_slug, maker = _maker_for(source_name if group in {"plush", "giant"} else name)
     if group == "plush":
         category = "Plush"
     elif group == "giant":

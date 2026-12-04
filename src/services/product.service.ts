@@ -92,17 +92,18 @@ function artToneFor(color: string): NonNullable<Product["artTone"]> {
 }
 
 function previewProduct(group: DemoGroup, row: string[], index: number): Product {
-	const [name = "", kind = "", color = "", rawSize = "", rawDimensions = ""] = row;
-	const size = group === "giant" ? "XL" : rawSize;
+	const [sourceName = "", kind = "", color = "", rawSize = "", rawDimensions = ""] = row;
+	const name = sourceName.replace(/\s+XL$/i, " Giant");
+	const size = group === "giant" ? "Giant" : rawSize;
 	const dimensions = group === "giant" ? rawSize : rawDimensions;
 	const categoryName = group === "plush" ? "Plush" : group === "giant" ? "Giant" : "Home";
 	const productType =
-		group === "plush" ? "Plush" : group === "giant" ? "XL Plush" : homeProductTypes[kind];
+		group === "plush" ? "Plush" : group === "giant" ? "Giant Plush" : homeProductTypes[kind];
 	const tags = ["demo", group, kind];
 	if (group === "home" && kind === "cushion") tags.push("character");
-	const productSlug = slugify(name);
+	const productSlug = slugify(sourceName);
 	const image = `/images/catalog/demo-seed/${productSlug}.webp?v=${demoCatalogImageCacheVersion}`;
-	const maker = makerFor(name);
+	const maker = makerFor(sourceName);
 	const description =
 		group === "plush"
 			? `${name} is a soft character plush with a rounded shape and stitched details.`

@@ -249,7 +249,7 @@ async def test_product_fields_translate_cache_and_keep_english_and_brand_names(t
             assert result["materials"] == f"{locale}:Cotton and polyester"
             assert result["dimensions"] == f"{locale}:18 cm"
             assert result["dispatchTime"] == f"{locale}:Ships in 3 days"
-            assert result["sizeTier"] == f"{locale}:Small"
+            assert result["sizeTier"] == "Small"
             assert result["imageAlt"] == f"{locale}:Cream bunny with a blue bow"
             assert result["images"][0]["alt"] == f"{locale}:Cream bunny with a blue bow"
             assert result["galleryImages"][0]["alt"] == f"{locale}:Cream bunny with a blue bow"

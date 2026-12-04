@@ -28,6 +28,13 @@ test("legacy categories normalize to the three canonical storefront categories",
 
 test("product classification prioritizes Home over size and legacy Giant tags", () => {
 	assert.equal(categories.getProductCategorySlug({
+		categoryName: "Bunnies",
+		categorySlug: "bunnies",
+		productType: "Plush",
+		tags: [],
+		size: "Giant",
+	}), "giant");
+	assert.equal(categories.getProductCategorySlug({
 		categoryName: "Cats",
 		categorySlug: "cats",
 		productType: "Plush",
@@ -36,15 +43,15 @@ test("product classification prioritizes Home over size and legacy Giant tags", 
 	assert.equal(categories.getProductCategorySlug({
 		categoryName: "Giant plush",
 		categorySlug: "oversized",
-		productType: "XL Plush",
+		productType: "Giant Plush",
 		tags: ["domina-xl"],
-		size: "XL",
+		size: "Giant",
 	}), "giant");
 	assert.equal(categories.getProductCategorySlug({
 		categoryName: "Soft Furniture",
 		categorySlug: "soft-furniture",
-		productType: "XL Plush",
+		productType: "Giant Plush",
 		tags: ["domina-xl"],
-		size: "XL",
+		size: "Giant",
 	}), "home");
 });

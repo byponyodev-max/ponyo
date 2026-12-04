@@ -64,20 +64,21 @@ export function getProductCategorySlug(
   if (/\b(cushions?|pillows?|chairs?|beds?|seating|furniture|wall|decor|home|soft objects?)\b/.test(text)) return "home";
 
   const normalizedSlug = normalizeProductCategorySlug(legacySlug);
-  if (normalizedSlug === "giant" || isDominaXLProduct(product)) return "giant";
+  if (normalizedSlug === "giant" || isGiantProduct(product)) return "giant";
   return "plush";
 }
 
-export function isDominaXLProduct(
+export function isGiantProduct(
   product: Pick<Product, "tags" | "sizeTier" | "size" | "productType" | "categoryName">,
 ) {
   const size = (product.sizeTier ?? product.size ?? "").trim().toLowerCase();
   const productType = (product.productType ?? "").trim().toLowerCase();
   const categoryName = product.categoryName.trim().toLowerCase();
 
-  return product.tags?.some((tag) => tag.toLowerCase() === "domina-xl")
+  return product.tags?.some((tag) => ["giant", "domina-xl"].includes(tag.toLowerCase()))
+    || size.startsWith("giant")
     || size.startsWith("xl")
-    || /\bxl\b/.test(productType)
+    || /\b(?:giant|xl)\b/.test(productType)
     || categoryName.includes("giant")
     || categoryName.includes("oversized");
 }

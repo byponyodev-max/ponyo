@@ -58,6 +58,25 @@ test("catalog filters dismiss outside and with Escape without navigation", () =>
 	assert.match(source, /event\.currentTarget\.open = false/);
 });
 
+test("category collections hide redundant category and stock filters but preserve the category", () => {
+	const source = read("../src/components/product/catalog-filter-panel.tsx");
+	assert.match(source, /\{category && <input type="hidden" name="category" value=\{category\} \/>}/);
+	assert.match(source, /\{!category && <label htmlFor="catalog-category-filter">/);
+	assert.match(source, /\{!category && <label className="catalog-stock-filter">/);
+	assert.match(source, /<label htmlFor="catalog-animal-filter">/);
+	assert.match(source, /<label htmlFor="catalog-size-filter">/);
+	assert.match(source, /<legend>\{t\("shop\.filter\.price_range", "Price range"\)\}<\/legend>/);
+});
+
+test("the Giant collection hides the size filter", () => {
+	const source = read("../src/components/product/catalog-filter-panel.tsx");
+	const shopPage = read("../src/app/shop/page.tsx");
+	assert.match(source, /\{category !== "giant" && <label htmlFor="catalog-size-filter">/);
+	assert.match(source, /\["Giant", "shop\.size\.giant"\]/);
+	assert.match(source, /\["Small", "shop\.size\.small"\][\s\S]*\["Medium", "shop\.size\.medium"\][\s\S]*\["Large", "shop\.size\.large"\][\s\S]*\["Giant", "shop\.size\.giant"\]/);
+	assert.match(shopPage, /category === "giant" \? "" : requestedSize/);
+});
+
 test("homepage size guide maps decorative jellyfish tones and keeps the art non-interactive", () => {
 	const source = read("../src/app/page.tsx");
 	const css = read("../src/app/home-size-spotlight.css");

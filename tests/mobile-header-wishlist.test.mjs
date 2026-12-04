@@ -20,17 +20,17 @@ const baseStyles = readFileSync(
 );
 
 test("one sticky header keeps mobile controls in one row and exposes preferences in the menu", () => {
-	assert.match(header, /className="mobile-menu-preferences"><LocalizationPicker \/><\/div>/);
+	assert.match(header, /<MenuPreferences className="mobile-menu-preferences" \/>/);
 	assert.match(header, /mobile-help-links">[\s\S]*?href="\/collections\/all\?view=wishlist"/);
 	assert.match(header, /<header\s+className="store-header"\s+id="site-header"/);
 	assert.doesNotMatch(header, /smart-header|smartHeaderVisible|pinCompactHeader/);
 	assert.doesNotMatch(header, /className="store-announcement"|className="store-ticker"|DeliveryRegionBanner/);
 	assert.match(header, /desktopMenuOpen/);
 	assert.match(header, /desktop-menu-featured/);
-	assert.match(header, /className="desktop-header-localization"><LocalizationPicker compact \/><\/div>\s*<Link href="\/collections\/all\?view=wishlist"/);
-	assert.doesNotMatch(header, /desktop-menu-preferences/);
+	assert.match(header, /<MenuPreferences className="desktop-menu-preferences" \/>/);
+	assert.match(header, /<LocalizationPicker menuTab="destination" \/>[\s\S]*<LocalizationPicker menuTab="language" \/>[\s\S]*<LocalizationPicker menuTab="currency" \/>/);
 	const mainHeader = header.split('<div className="store-header-main"')[1].split('className={`store-category-slot')[0];
-	assert.match(mainHeader, /<LocalizationPicker compact \/>/);
+	assert.doesNotMatch(mainHeader, /LocalizationPicker|desktop-header-localization/);
 	assert.match(header, /className=\{`store-category-slot\$\{desktopMenuOpen \?/);
 	assert.match(
 		header,

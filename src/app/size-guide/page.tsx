@@ -10,7 +10,7 @@ const sizeTiers = [
   { id: "small", size: "Small", min: 0, max: 25, rangeFallback: "Under 25 cm", title: "size.guide.small.title", range: "size.guide.small.range", feel: "size.guide.small.feel" },
   { id: "medium", size: "Medium", min: 25, max: 45, rangeFallback: "25–45 cm", title: "size.guide.medium.title", range: "size.guide.medium.range", feel: "size.guide.medium.feel" },
   { id: "large", size: "Large", min: 45, max: 70, rangeFallback: "45–70 cm", title: "size.guide.large.title", range: "size.guide.large.range", feel: "size.guide.large.feel" },
-  { id: "xl", size: "XL", min: 70, max: Number.POSITIVE_INFINITY, rangeFallback: "70+ cm", title: "size.guide.xl.title", range: "size.guide.xl.range", feel: "size.guide.xl.feel" },
+  { id: "giant", size: "Giant", min: 70, max: Number.POSITIVE_INFINITY, rangeFallback: "70+ cm", title: "size.guide.giant.title", range: "size.guide.giant.range", feel: "size.guide.giant.feel" },
 ] as const;
 
 function measuredCentimeters(dimensions?: string) {

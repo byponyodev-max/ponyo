@@ -509,6 +509,7 @@
 }
 
 .about-page .about-promise-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 18px;
 }
 
@@ -632,6 +633,7 @@
     }
 
     .about-page .about-promise-grid {
+        grid-template-columns: 1fr;
         gap: 12px;
     }
 

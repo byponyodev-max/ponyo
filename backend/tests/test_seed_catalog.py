@@ -2,6 +2,9 @@
 
 from app.seed import PRODUCT_COLORS, PRODUCTS, PRODUCT_STATUSES
 from app.demo_products import DEMO_MAKER_DATA
+from types import SimpleNamespace
+
+from app.demo_translations import DEMO_FIELD_TRANSLATIONS, DEMO_PRODUCT_TRANSLATIONS
 from app.media import storefront_image_url
 from app.product_categories import PRODUCT_CATEGORY_DEFINITIONS, product_category_slug
 from pathlib import Path
@@ -58,6 +61,41 @@ def test_demo_products_cover_all_root_categories():
         category = definitions[category_slug]
         roots.add(category.parent_slug or category.slug)
     assert roots == {"plush", "giant", "home"}
+
+
+def test_demo_translations_cover_every_live_catalog_color():
+    catalog_colors = set(PRODUCT_COLORS.values())
+    for locale in ("ja", "ko"):
+        translations = DEMO_FIELD_TRANSLATIONS[locale]["colors"]
+        assert catalog_colors <= translations.keys(), locale
+        assert all(translations[color].strip() and translations[color] != color for color in catalog_colors)
+
+
+def test_giant_demo_products_use_the_canonical_size_and_keep_asset_slugs():
+    product = next(item for item in PRODUCTS if item["slug"] == "clementine-fox-xl")
+    assert product["name"] == "Clementine Fox Giant"
+    assert product["size"] == "Giant"
+    assert product["type"] == "Giant Plush"
+    assert product["image"].endswith("/clementine-fox-xl.webp")
+
+
+def test_giant_demo_product_names_and_fallback_copy_translate_the_size_label():
+    for product in PRODUCTS:
+        if product["catalog_group"] != "giant" or "Giant" not in product["name"]:
+            continue
+        for locale, size_label in (("ja", "特大"), ("ko", "특대형")):
+            reviewed = DEMO_PRODUCT_TRANSLATIONS[locale][product["slug"]]
+            assert size_label in reviewed["name"]
+            assert "Giant" not in reviewed["name"]
+            localized = seed._demo_translation_copy(SimpleNamespace(
+                slug=product["slug"],
+                name=product["name"],
+                tags=product["tags"],
+                category_name=product["category"],
+                variants=[],
+            ), locale)
+            assert "Giant" not in localized["description"]
+            assert "Giant" not in localized["image_alt"]
 
 
 @pytest.mark.asyncio
@@ -213,6 +251,9 @@ async def test_seed_products_is_idempotent_without_replenishing_stock(monkeypatc
                 assert translation.fields["materials"]
                 assert translation.fields["makerStory"]
                 assert translation.fields["variants"][str(variant.id)]["title"] == expected_variant_title
+                assert "demo catalog" not in translation.description.lower()
+                assert "デモカタログ" not in translation.fields["imageAlt"]
+                assert "데모 카탈로그" not in translation.fields["imageAlt"]
     finally:
         await engine.dispose()
 

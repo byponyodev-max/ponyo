@@ -25,7 +25,7 @@ const shopKeys = [
 	"shop.category.designer_cushions", "shop.category.character_pillows", "shop.category.soft_furniture",
 	"shop.category.chairs", "shop.category.beds", "shop.category.seating", "shop.category.wall_decor",
 	"shop.size.small",
-	"shop.size.medium", "shop.size.large", "shop.size.xl", "shop.badge.rare", "shop.badge.premium",
+	"shop.size.medium", "shop.size.large", "shop.size.giant", "shop.badge.rare", "shop.badge.premium",
 	"shop.badge.new", "shop.filter.categories_aria",
 	"shop.filter.product_categories_aria", "shop.filter.products_aria", "shop.filter.active_aria",
 	"shop.filter.more_ways",
@@ -91,6 +91,25 @@ test("homepage shop-all CTA uses concise copy across translations", () => {
 	assert.equal(translations.es["home.marketplace.hero_cta_shop"], "Comprar todo");
 });
 
+test("English homepage aisle copy centers soft toys", () => {
+	const english = JSON.parse(readFileSync(new URL("../src/locales/en.default.json", import.meta.url), "utf8"));
+	assert.doesNotMatch(english.home.aisles.title, /character/i);
+	assert.match(english.home.aisles.sub, /soft toys at the heart of Ponyo/i);
+	assert.match(english.home.aisles.sub, /Giant plush/i);
+	assert.doesNotMatch(english.home.aisles.sub, /curated|collection/i);
+	assert.equal(translations.en["home.aisles.view_all"], "Explore all collections");
+});
+
+test("Ponyo brand copy keeps Home and future expansion plush-led", () => {
+	const english = JSON.parse(readFileSync(new URL("../src/locales/en.default.json", import.meta.url), "utf8"));
+	assert.equal(english.mp.hero_heading, "Rare, Premium, and Giant Plush");
+	assert.equal(english.mp.hero_heading_accent, "Found For You");
+	assert.match(english.mp.hero_body, /collectibles and plush-led home pieces/i);
+	assert.match(english.pg.about.intro, /curated destination for soft toys/i);
+	assert.match(english.mp.hero_body, /plush-led home pieces/i);
+	assert.match(english.pg.about.intro2, /hybrid soft toys and plush-led home pieces/i);
+});
+
 test("homepage carousel copy matches each featured category in every locale", () => {
 	const homeCarousel = readFileSync(new URL("../src/components/home/home-carousel.tsx", import.meta.url), "utf8");
 	const heroKeys = [
@@ -123,14 +142,19 @@ test("shop metadata, labels, filters, counts, and empty states are wired to tran
 		assert.ok(shopPage.includes(key), `shop page does not use ${key}`);
 	}
 	assert.doesNotMatch(shopPage, /shop\.badge\.(?:rare|premium|new)/);
-	for (const key of ["shop.filter.filters", "shop.filter.category", "shop.filter.price_range", "shop.filter.show_results", "shop.size.small", "shop.size.medium", "shop.size.large", "shop.size.xl"]) {
+	for (const key of ["shop.filter.filters", "shop.filter.category", "shop.filter.price_range", "shop.filter.show_results", "shop.size.small", "shop.size.medium", "shop.size.large", "shop.size.giant"]) {
 		assert.ok(filterPanel.includes(key), `filter panel does not use ${key}`);
 	}
+	assert.match(filterPanel, /t\("shop\.filter\.animal", "Animal"\)/);
+	assert.doesNotMatch(filterPanel, /showAnimalFilter/);
+	assert.match(filterPanel, /name="max"[^>]*placeholder="0"/);
 	for (const key of ["shop.sort.label", "shop.sort.current", "shop.sort.options_aria", "shop.sort.price_ascending"]) {
 		assert.ok(sortSelect.includes(key), `sort menu does not use ${key}`);
 	}
 	assert.match(shopPage, /<details className="collection-sidebar-details" open>/);
 	assert.match(shopPage, /<summary>\{t\("shop\.filter\.category"\)\}<\/summary>/);
+	assert.doesNotMatch(shopPage, /collection-mobile-chips/);
+	assert.match(collectionStyles, /\.collection-page \.all-filters\[open\]>\.all-filters-panel\s*\{[^}]*width: calc\(100vw - 26px\);[^}]*max-width: calc\(100vw - 26px\);/);
 	assert.match(collectionStyles, /@media \(min-width: 1024px\)[\s\S]*?grid-template-columns: repeat\(5, minmax\(0, 1fr\)\)/);
 	assert.match(collectionStyles, /\.collection-layout:has\(> \.collection-sidebar \.collection-sidebar-details:not\(\[open\]\)\)/);
 });
@@ -158,6 +182,18 @@ test("homepage shelf, category rail, marquee, and descriptive image alt text use
 	const introEnd = homePage.indexOf("</section>", introStart);
 	const categoryRail = homePage.indexOf('<nav className="home-category-rail"');
 	assert.ok(categoryRail > introStart && categoryRail < introEnd, "category rail should be integrated into the homepage intro");
+	const rainRegionStart = homePage.indexOf('<div className="home-sparkle-rain-region">');
+	const aislesStart = homePage.indexOf('<section className="marketplace-aisles store-container"');
+	const aislesEnd = homePage.indexOf("</section>", aislesStart);
+	const aislesSection = homePage.slice(aislesStart, aislesEnd);
+	const rainRegionEnd = homePage.lastIndexOf("</div>", aislesStart);
+	assert.match(homePage, /className="marketplace-aisles store-container" aria-labelledby="aisles-heading"/);
+	assert.match(aislesSection, /home\.aisles\.eyebrow/, "the aisle eyebrow should remain");
+	assert.match(aislesSection, /home\.aisles\.title/, "the aisle heading should be distinct from the homepage intro");
+	assert.match(aislesSection, /home\.aisles\.sub/, "the aisle description should be distinct from the homepage intro");
+	assert.match(aislesSection, /home\.aisles\.view_all/, "the view-all link should remain");
+	assert.ok(rainRegionStart < homePage.indexOf("<HomeSparkleRain />"), "the rain canvas should be inside its visual region");
+	assert.ok(rainRegionEnd > introEnd, "the rain region should contain the carousel and intro only");
 	assert.doesNotMatch(homePage, /<AnimalTabs\b/, "the Shop by animal section should not appear on the homepage");
 	assert.ok(homePage.includes("home-category-rail-heading"), "the category rail should have a visible heading");
 	assert.ok(homePage.includes("home-category-rail-divider"), "the category rail should connect visually to the intro");
@@ -183,9 +219,12 @@ test("homepage shelf, category rail, marquee, and descriptive image alt text use
 	assert.doesNotMatch(homeCarousel, /data-sparkle-end/);
 	assert.doesNotMatch(homePage, /data-sparkle-end/);
 	assert.doesNotMatch(sparkleRain, /data-sparkle-end|markerBounds/);
-	assert.match(sparkleRain, /effectBottom = height/);
-	assert.match(sparkleRain, /effectTop = Math\.min\(height, Math\.max\(0, headerBottom\)\)/);
-	assert.match(sparkleRain, /height = window\.innerHeight;\s*updateClipBounds\(\);/);
+	assert.match(homePolishStyles, /\.store-home \.home-sparkle-rain-region\s*\{[^}]*position:\s*relative;[^}]*isolation:\s*isolate;/);
+	assert.doesNotMatch(homePolishStyles, /\.store-home \.home-sparkle-rain-region\s*\{[^}]*overflow:\s*(?:clip|hidden)/);
+	assert.match(homePolishStyles, /\.home-sparkle-rain\s*\{[^}]*width:\s*100%;[^}]*height:\s*100%;[^}]*position:\s*absolute;[^}]*inset:\s*0;/);
+	assert.match(sparkleRain, /width = region\.clientWidth;\s*height = region\.clientHeight;/);
+	assert.match(sparkleRain, /const bounds = region\.getBoundingClientRect\(\);/);
+	assert.match(sparkleRain, /const isVisible = bounds\.bottom > 0 && bounds\.top < window\.innerHeight;/);
 	assert.match(sparkleRain, /context\.rect\(0,\s*effectTop,\s*width,\s*effectBottom - effectTop\)/);
 	assert.match(sparkleRain, /context\.clip\(\)/);
 	assert.match(sparkleRain, /particle\.y - particle\.radius > effectBottom/);
@@ -199,6 +238,11 @@ test("homepage shelf, category rail, marquee, and descriptive image alt text use
 	assert.match(animalTabs, /fillColumns=\{\[2,\s*3,\s*5,\s*5\]\}/);
 	assert.match(homePolishStyles, /@media \(min-width: 1024px\) and \(max-width: 1279px\) \{\s*\.animal-tabs-section \[role="tabpanel"\] \.product-grid \{\s*grid-template-columns:\s*repeat\(5,\s*minmax\(0,\s*1fr\)\)/s);
 	assert.match(homePolishStyles, /\.animal-tabs-section \[role="tabpanel"\] \.product-grid \{\s*grid-template-columns:\s*repeat\(5,\s*minmax\(0,\s*1fr\)\)/s);
+	const viewAllStyles = homePolishStyles.match(/\.marketplace-aisles-view-all\s*\{([^}]*)\}/)?.[1];
+	assert.ok(viewAllStyles, "the explore-all link should have a dedicated style");
+	assert.match(viewAllStyles, /padding:\s*0;/);
+	assert.match(viewAllStyles, /border:\s*0;/);
+	assert.match(viewAllStyles, /background:\s*transparent;/);
 	assert.match(homePolishStyles, /\.store-home \.marketplace-aisle \{[^}]*border-radius:\s*0\s*!important/s);
 	assert.match(homePolishStyles, /@media \(max-width: 767px\) \{[\s\S]*?\.store-home \.marketplace-aisles-grid>\.marketplace-aisle \{[^}]*min-height:\s*0;/);
 	assert.match(productGrid, /key: "drops"[\s\S]*key: "all"[\s\S]*key: "giant"/);

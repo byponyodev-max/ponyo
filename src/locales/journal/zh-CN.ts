@@ -11,7 +11,7 @@ export const articles: Record<string, JournalArticleTranslation> = {
 			'最棒的毛绒玩偶，总是被满满的爱包围。它们被拥抱、被带着四处走动、被当作坐垫，有时还会陪我们一起冒险。稍加照顾，就能让它们保持柔软蓬松，在未来的许多年里继续陪你拥抱。',
 			'开始之前，请务必先查看玩偶上的养护标签，以及商品页面中的养护说明。每只玩偶的制作方式各不相同，应以它自身的说明为准。下面这些温和、通用的日常方法，可以作为这些说明的补充。',
 		],
-		shopCollectionTitle: 'XL 好物',
+		shopCollectionTitle: 'Giant 好物',
 		sections: [
 			{
 				heading: '1. 定期让它恢复蓬松',
@@ -91,15 +91,15 @@ export const articles: Record<string, JournalArticleTranslation> = {
 	},
 	'go-big-or-go-home-how-to-choose-an-xl-plush-for-your-space': {
 		label: '尺寸指南',
-		title: '要抱就抱大的：如何为你的空间挑选 XL 毛绒玩偶',
+		title: '要抱就抱大的：如何为你的空间挑选 Giant 毛绒玩偶',
 		excerpt: '梦想拥有一只巨型毛绒玩偶，却不确定家里能否放得下？从适合窝在怀里的 70 cm 伙伴，到吸睛十足的 120 cm 大朋友，这份指南帮你选出适合房间的尺寸。',
 		imageAlt: '一只超大号兔子毛绒玩偶与一位人物并排展示，便于对比大小',
 		tags: ['巨型毛绒玩偶', '尺寸指南'],
 		introduction: [
 			'一只几乎和你一样大的毛绒玩偶，总有种神奇的魅力。它能把普通角落变成阅读小天地，把床变成一朵云，也能让一份礼物成为难忘的瞬间。不过，在爱上一只 120 cm 的大熊之前，最好先想好它要住在哪里。',
-			'这份简单指南，将帮你从 Ponyo 的巨型毛绒玩偶系列中，选出适合自己的 XL 玩偶。',
+			'这份简单指南，将帮你为自己的空间挑选合适的 Giant 毛绒玩偶。',
 		],
-		shopCollectionTitle: 'XL 好物',
+		shopCollectionTitle: 'Giant 好物',
 		sections: [
 			{
 				heading: '1. 先选位置，再选玩偶',
@@ -127,7 +127,7 @@ export const articles: Record<string, JournalArticleTranslation> = {
 			},
 			{
 				heading: '5. 还不确定？和小尺寸比一比',
-				paragraphs: ['许多 Ponyo 毛绒玩偶都有不止一种尺寸，你可以在商品页面上对比经典尺寸和 XL 版本。如果你很喜欢某个角色，但空间有限，小一号的它依然有同样可爱的脸，只是更省地方。'],
+				paragraphs: ['许多 Ponyo 毛绒玩偶都有不止一种尺寸，你可以在商品页面上对比 Large 和 Giant 版本。如果你很喜欢某个角色，但空间有限，小一号的它依然有同样可爱的脸，只是更省地方。'],
 			},
 			{
 				heading: '准备好迎接大朋友了吗？',

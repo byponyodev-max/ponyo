@@ -20,12 +20,45 @@ const productCategoryLinks = PRODUCT_CATEGORY_DEFINITIONS
     href: `/collections/${slug}`,
   }));
 
-const mainLinks = [
-  { title: "Discover", key: "home.header.discover", href: "/" },
-  { title: "Shop All", key: "home.footer.shop_all", href: "/collections/all" },
-  ...productCategoryLinks,
-  { title: "New Arrivals", key: "home.footer.new", href: "/collections/new-arrivals" },
+const discoveryLinks = [
+  {
+    title: "Discover",
+    key: "home.header.discover",
+    href: "/",
+  },
+  {
+    title: "Shop All",
+    key: "home.header.menu_shop_all_title",
+    href: "/collections/all",
+  },
 ];
+
+const newArrivalsLink = {
+  title: "New Arrivals",
+  key: "home.footer.new",
+  href: "/collections/new-arrivals",
+};
+
+type MenuLinkData = {
+  title: string;
+  key: string;
+  href: string;
+};
+type MenuTranslate = (key: string, fallback: string) => string;
+
+function MenuNavLink({ item, onNavigate, current, t }: {
+  item: MenuLinkData;
+  onNavigate: () => void;
+  current: boolean;
+  t: MenuTranslate;
+}) {
+  return (
+    <Link href={item.href} aria-current={current ? "page" : undefined} onClick={onNavigate}>
+      <strong>{t(item.key, item.title)}</strong>
+      <span className="menu-navigation-arrow" aria-hidden="true">›</span>
+    </Link>
+  );
+}
 
 const animalCategories = [
   { title: "Bears", href: "/collections/all?animal=bears", image: "/images/catalog/maker-bear.jpg" },
@@ -36,47 +69,24 @@ const animalCategories = [
   { title: "Puppies", href: "/collections/all?animal=puppies", image: "/images/catalog/maker-dog.jpg" },
 ];
 
-const collectibleCategories = animalCategories;
-
-function DesktopCollectiblesMenu({ onNavigate }: { onNavigate?: () => void } = {}) {
-  const { t } = useLocalization();
-  const pathname = usePathname();
-  const menu = useRef<HTMLDetailsElement>(null);
-
-  useEffect(() => {
-    if (menu.current) menu.current.open = false;
-  }, [pathname]);
-
-  return (
-    <details
-      ref={menu}
-      className="desktop-collectibles-menu"
-      onPointerEnter={(event) => { if (event.pointerType === "mouse") event.currentTarget.open = true; }}
-      onPointerLeave={(event) => { if (event.pointerType === "mouse") event.currentTarget.open = false; }}
-      onFocusCapture={(event) => { event.currentTarget.open = true; }}
-      onBlurCapture={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false; }}
-      onKeyDown={(event) => {
-        if (event.key === "Escape") {
-          event.preventDefault();
-          event.currentTarget.querySelector("summary")?.focus();
-          event.currentTarget.open = false;
-        }
-      }}
-    >
-      <summary>{t("home.aisles.animal_title", "Shop by animal")}</summary>
-      <div className="desktop-collectibles-panel">
-        {collectibleCategories.map((item) => <Link key={item.title} href={item.href} onClick={() => { if (menu.current) menu.current.open = false; onNavigate?.(); }}>
-          <Image src={item.image} alt="" width={44} height={44} />
-          <span>{t(`home.categories.${item.title === "Cute Characters" ? "characters" : item.title.toLowerCase()}`, item.title)}</span>
-          <span className="desktop-collectibles-arrow" aria-hidden="true">→</span>
-        </Link>)}
-      </div>
-    </details>
-  );
-}
-
 function JellyfishMark({ className = "" }: { className?: string }) {
   return <Image src="/images/ponyo-jellyfish-mark.png" alt="" width={64} height={64} className={className} />;
+}
+
+function MenuPreferences({ className }: { className: string }) {
+  const { t } = useLocalization();
+  return (
+    <section className={`menu-preferences ${className}`} aria-label={t("localization.preferences_heading", "Shopping preferences")}>
+      <div className="menu-preferences-heading">
+        <h2>{t("localization.preferences_heading", "Shopping preferences")}</h2>
+      </div>
+      <div className="menu-preferences-grid">
+        <LocalizationPicker menuTab="destination" />
+        <LocalizationPicker menuTab="language" />
+        <LocalizationPicker menuTab="currency" />
+      </div>
+    </section>
+  );
 }
 
 function BagGlyph() {
@@ -100,7 +110,7 @@ function CategoryGlyph() {
   return <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2c2.1 0 3.2 2.4 1.8 4.1L12 9.5l-1.8-2.2C8.8 5.6 9.9 3.2 12 3.2ZM20.8 12c0 2.1-2.4 3.2-4.1 1.8L14.5 12l2.2-1.8c1.7-1.4 4.1-.3 4.1 1.8ZM12 20.8c-2.1 0-3.2-2.4-1.8-4.1L12 14.5l1.8 2.2c1.4 1.7.3 4.1-1.8 4.1ZM3.2 12c0-2.1 2.4-3.2 4.1-1.8l2.2 1.8-2.2 1.8C5.6 15.2 3.2 14.1 3.2 12Z" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="#fffaf6"/></svg>;
 }
 function PonyoGlyph() {
-  return <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M12 28C12 15 20 6 32 6C44 6 52 15 52 28C52 33 48 36 44 36H20C16 36 12 33 12 28Z" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinejoin="round"/><circle cx="26" cy="23" r="2.6" fill="none" stroke="currentColor" strokeWidth="2.2"/><circle cx="38" cy="23" r="2.6" fill="none" stroke="currentColor" strokeWidth="2.2"/><path d="M22 29c1.4 1.6 3 1.6 4.4 0M19 38c0 4-2 6-2 10M27 38c0 5 2 7 0 12M35 38c0 5-1 7 1 12M43 38c0 4 2 6 1 10" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/></svg>;
+  return <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M12 29C12 17 21 8 32 8C43 8 52 17 52 29C52 33.4 48.4 37 44 37H20C15.6 37 12 33.4 12 29Z" fill="none" stroke="currentColor" strokeWidth="3" strokeLinejoin="round"/><path d="M20 40c0 4-2 6-2 10M28 40c0 5 1 7 0 12M36 40c0 5-1 7 0 12M44 40c0 4 2 6 2 10" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/></svg>;
 }
 
 function useWishlistCount() {
@@ -134,7 +144,6 @@ export function SiteHeader() {
   const menuDialog = useRef<HTMLDialogElement>(null);
   const cartDialog = useRef<HTMLDialogElement>(null);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [activeMenu, setActiveMenu] = useState<"root" | "collectibles">("root");
   const [desktopMenuOpen, setDesktopMenuOpen] = useState(false);
   const wishlistCount = useWishlistCount();
   const [bagOpen, setBagOpen] = useState(false);
@@ -230,7 +239,6 @@ export function SiteHeader() {
             }}
             onClick={() => {
               if (window.matchMedia("(max-width: 767px)").matches) {
-                setActiveMenu("root");
                 setMenuOpen(true);
               } else {
                 setDesktopMenuOpen(true);
@@ -249,7 +257,6 @@ export function SiteHeader() {
           </div>
           <StoreSearch />
           <div className="store-actions">
-            <div className="desktop-header-localization"><LocalizationPicker compact /></div>
             <Link href="/collections/all?view=wishlist" className="store-icon-button" aria-label={t("home.header.wishlist", `My Wishlist${wishlistCount ? `, ${wishlistCount} saved` : ""}`, { count: wishlistCount })}><HeartGlyph />{wishlistCount > 0 && <span className="wishlist-count">{wishlistCount}</span>}</Link>
             {storefrontFeatures.customerAccounts && <button type="button" className="store-icon-button account-icon-trigger" aria-label={t("home.header.profile", "My profile")} title={t("home.header.profile", "My profile")} onClick={openAccountDrawer}><PersonGlyph /></button>}
             {storefrontFeatures.commerce && <button className="store-icon-button bag-button" type="button" aria-label={t("home.header.cart", `Cart (${itemCount} items)`, { count: itemCount })} aria-expanded={bagOpen} onClick={() => setBagOpen(true)}><BagGlyph />{itemCount > 0 && <span className="bag-count">{itemCount}</span>}</button>}
@@ -263,46 +270,66 @@ export function SiteHeader() {
         >
         <div className="store-category-row">
           <nav className="store-navigation" aria-label={t("static.navigation.main", "Main navigation")}>
-            {mainLinks.map((item) => <Link key={item.href} href={item.href} aria-current={pathname === item.href ? "page" : undefined} onClick={() => setDesktopMenuOpen(false)}>{t(item.key, item.title)}</Link>)}
-            <DesktopCollectiblesMenu onNavigate={() => setDesktopMenuOpen(false)} />
+            <div className="menu-navigation-group">
+              <p>{t("home.header.menu_explore_title", "Explore")}</p>
+              {discoveryLinks.map((item) => <MenuNavLink key={item.href} item={item} current={pathname === item.href} onNavigate={() => setDesktopMenuOpen(false)} t={t} />)}
+            </div>
+            <div className="menu-navigation-group">
+              <p>{t("home.header.menu_collections_title", "Shop by collection")}</p>
+              {productCategoryLinks.map((item) => <MenuNavLink key={item.href} item={item} current={pathname === item.href} onNavigate={() => setDesktopMenuOpen(false)} t={t} />)}
+            </div>
+            <div className="menu-navigation-group menu-navigation-group--new">
+              <p>{t("home.header.menu_new_title", "New arrivals")}</p>
+              <MenuNavLink item={newArrivalsLink} current={pathname === newArrivalsLink.href} onNavigate={() => setDesktopMenuOpen(false)} t={t} />
+            </div>
           </nav>
-          <section className="desktop-menu-featured" aria-label={t("home.header.shop_by_type", "Shop by type")}>
-            <p>{t("home.header.shop_by_type", "Shop by type")}</p>
-            <div>{animalCategories.slice(0, 4).map((item) => <Link key={item.title} href={item.href} onClick={() => setDesktopMenuOpen(false)}><Image src={item.image} alt="" width={300} height={220} /><span>{t(`home.categories.${item.title === "Cute Characters" ? "characters" : item.title.toLowerCase()}`, item.title)}</span></Link>)}</div>
+          <section className="desktop-menu-featured" aria-label={t("home.aisles.animal_title", "Shop by animal")}>
+            <div className="desktop-menu-section-heading">
+              <p>{t("home.aisles.animal_title", "Shop by animal")}</p>
+            </div>
+            <div>{animalCategories.map((item) => <Link key={item.title} href={item.href} onClick={() => setDesktopMenuOpen(false)}><Image src={item.image} alt="" width={300} height={220} /><span>{t(`home.categories.${item.title.toLowerCase()}`, item.title)}</span></Link>)}</div>
           </section>
         </div>
+        <MenuPreferences className="desktop-menu-preferences" />
         </div>
       </header>
 
       <dialog ref={menuDialog} id="mobile-navigation-panel" className="mobile-menu-dialog" aria-labelledby="mobile-menu-title" onClose={() => setMenuOpen(false)} onClick={(event) => { if (event.target === menuDialog.current) setMenuOpen(false); }}>
         <div className="mobile-menu-sheet">
           <div className="mobile-menu-heading">
-            {activeMenu !== "root" && <button type="button" className="mobile-menu-back" onClick={() => setActiveMenu("root")} aria-label={t("general.back", "Back")}>‹ <span>{t("general.back", "Back")}</span></button>}
-            <strong id="mobile-menu-title">{activeMenu === "root" ? "PONYO" : t("home.aisles.animal_title", "Shop by animal")}</strong>
+            <strong id="mobile-menu-title">PONYO</strong>
             <button type="button" className="mobile-menu-close" onClick={() => setMenuOpen(false)} aria-label={t("general.close", "Close")}>×</button>
           </div>
           <div className="mobile-menu-content">
-            {activeMenu === "root" ? <>
-              <div className="mobile-menu-preferences"><LocalizationPicker /></div>
-              {storefrontFeatures.customerAccounts && <div className="mobile-account-card"><JellyfishMark /><div><strong>{customer ? t("home.header.welcome_back", `Welcome back, ${customer.firstName || "plush friend"}`, { name: customer.firstName || "" }) : t("home.header.welcome", "Welcome to Ponyo")}</strong><span>{customer?.email ?? t("home.header.find_friend", "Find a new forever plush.")}</span></div><button type="button" onClick={openAccountFromMenu}>{customer ? t("home.header.profile", "My profile") : t("home.header.sign_in", "Sign in")}</button></div>}
-              <p className="mobile-menu-label">{t("home.footer.shop", "Shop")}</p>
-              <nav className="mobile-primary-links" aria-label={t("static.navigation.shop_menu", "Shop menu")}>
-                {mainLinks.map((item) => <Link key={item.title} href={item.href} onClick={() => setMenuOpen(false)}>{t(item.key, item.title)}<span aria-hidden="true">›</span></Link>)}
-                <button type="button" onClick={() => setActiveMenu("collectibles")}>{t("home.aisles.animal_title", "Shop by animal")}<span aria-hidden="true">›</span></button>
-              </nav>
-              <p className="mobile-menu-label">{t("home.header.shop_by_type", "Shop by type")}</p>
+            {storefrontFeatures.customerAccounts && <div className="mobile-account-card"><JellyfishMark /><div><strong>{customer ? t("home.header.welcome_back", `Welcome back, ${customer.firstName || "plush friend"}`, { name: customer.firstName || "" }) : t("home.header.welcome", "Welcome to Ponyo")}</strong><span>{customer?.email ?? t("home.header.find_friend", "Find a new forever plush.")}</span></div><button type="button" onClick={openAccountFromMenu}>{customer ? t("home.header.profile", "My profile") : t("home.header.sign_in", "Sign in")}</button></div>}
+            <p className="mobile-menu-label">{t("home.header.menu_explore_title", "Explore")}</p>
+            <nav className="mobile-primary-links" aria-label={t("static.navigation.shop_menu", "Shop menu")}>
+              {discoveryLinks.map((item) => <MenuNavLink key={item.href} item={item} current={pathname === item.href} onNavigate={() => setMenuOpen(false)} t={t} />)}
+            </nav>
+            <p className="mobile-menu-label">{t("home.header.menu_collections_title", "Shop by collection")}</p>
+            <nav className="mobile-primary-links mobile-primary-links--collections" aria-label={t("home.header.menu_collections_title", "Shop by collection")}>
+              {productCategoryLinks.map((item) => <MenuNavLink key={item.href} item={item} current={pathname === item.href} onNavigate={() => setMenuOpen(false)} t={t} />)}
+            </nav>
+            <p className="mobile-menu-label">{t("home.header.menu_new_title", "New arrivals")}</p>
+            <nav className="mobile-primary-links">
+              <MenuNavLink item={newArrivalsLink} current={pathname === newArrivalsLink.href} onNavigate={() => setMenuOpen(false)} t={t} />
+            </nav>
+            <section className="mobile-animal-section" aria-label={t("home.aisles.animal_title", "Shop by animal")}>
+              <div className="mobile-menu-section-heading">
+                <p className="mobile-menu-label">{t("home.aisles.animal_title", "Shop by animal")}</p>
+              </div>
               <div className="mobile-category-tiles">{animalCategories.map((item) => <Link href={item.href} key={item.title} onClick={() => setMenuOpen(false)}><Image src={item.image} alt="" width={56} height={56} /><span>{t(`home.categories.${item.title === "Cute Characters" ? "characters" : item.title.toLowerCase()}`, item.title)}</span></Link>)}</div>
-              <Link className="mobile-domina-card" href="/collections/giant" onClick={() => setMenuOpen(false)}><Image src="/images/catalog/ponyo-3.png" alt="" width={68} height={68} /><span><b>{t("shop.category.giant_plush", "Giant")}</b><small>{t("home.header.giant_plush_range", "Giant plush from 70 to 120 cm")}</small></span><i>›</i></Link>
-              <p className="mobile-menu-label">{t("home.footer.support", "Help")}</p>
-              <nav className="mobile-help-links">{storefrontFeatures.commerce && <button type="button" onClick={() => { setMenuOpen(false); setBagOpen(true); }}><span>{t("cart.title", "Your cart")}</span><span className="mobile-help-link-meta">{itemCount > 0 && <b>{itemCount}</b>}<i aria-hidden="true">›</i></span></button>}<Link href="/collections/all?view=wishlist" onClick={() => setMenuOpen(false)}><span>♡ {t("home.header.wishlist", "My Wishlist")}</span>{wishlistCount > 0 && <b>{wishlistCount}</b>}</Link>{storefrontFeatures.plushJournal && <Link href="/blogs/news" onClick={() => setMenuOpen(false)}>{t("home.footer.journal", "The Plush Journal")}</Link>}<Link href="/pages/faq" onClick={() => setMenuOpen(false)}>{t("home.footer.faq", "FAQ & Shipping")}</Link><Link href="/pages/contact" onClick={() => setMenuOpen(false)}>{t("home.footer.contact", "Contact us")}</Link><Link href="/pages/about" onClick={() => setMenuOpen(false)}>{t("home.footer.about_link", "About Ponyo")}</Link></nav>
-            </> : <div className="mobile-submenu-grid">{animalCategories.map((item) => <Link href={item.href} key={item.title} onClick={() => setMenuOpen(false)}><Image src={item.image} alt="" width={40} height={40} />{t(`home.categories.${item.title === "Cute Characters" ? "characters" : item.title.toLowerCase()}`, item.title)}<span>›</span></Link>)}</div>}
+            </section>
+            <MenuPreferences className="mobile-menu-preferences" />
+            <p className="mobile-menu-label">{t("home.footer.support", "Help")}</p>
+            <nav className="mobile-help-links">{storefrontFeatures.commerce && <button type="button" onClick={() => { setMenuOpen(false); setBagOpen(true); }}><span>{t("cart.title", "Your cart")}</span><span className="mobile-help-link-meta">{itemCount > 0 && <b>{itemCount}</b>}<i aria-hidden="true">›</i></span></button>}<Link href="/collections/all?view=wishlist" onClick={() => setMenuOpen(false)}><span>♡ {t("home.header.wishlist", "My Wishlist")}</span>{wishlistCount > 0 && <b>{wishlistCount}</b>}</Link>{storefrontFeatures.plushJournal && <Link href="/blogs/news" onClick={() => setMenuOpen(false)}>{t("home.footer.journal", "The Plush Journal")}</Link>}<Link href="/pages/faq" onClick={() => setMenuOpen(false)}>{t("home.footer.faq", "FAQ & Shipping")}</Link><Link href="/pages/contact" onClick={() => setMenuOpen(false)}>{t("home.footer.contact", "Contact us")}</Link><Link href="/pages/about" onClick={() => setMenuOpen(false)}>{t("home.footer.about_link", "About Ponyo")}</Link></nav>
           </div>
         </div>
       </dialog>
 
       <nav className="mobile-tab-bar" aria-label={t("tabbar.label", "Quick navigation")}>
         <Link href="/" aria-current={pathname === "/" ? "page" : undefined}><span className="tab-icon">⌂</span><small>{t("tabbar.home", "Home")}</small></Link>
-        <Link href="/collections/all" className={isAllRoute ? "is-current" : ""} aria-current={isAllRoute ? "page" : undefined}><span className="tab-icon"><PonyoGlyph /></span><small>{t("tabbar.all", "All")}</small></Link>
+        <Link href="/collections/all" className={isAllRoute ? "is-current" : ""} aria-current={isAllRoute ? "page" : undefined}><span className="tab-icon tab-icon--all"><PonyoGlyph /></span><small>{t("tabbar.all", "All")}</small></Link>
         <Link href="/collections" className={isCategoryRoute ? "is-current" : ""} aria-current={isCategoryRoute ? "page" : undefined} aria-label={t("tabbar.categories", "Browse categories")}><span className="tab-icon"><CategoryGlyph /></span><small>{t("tabbar.categories", "Categories")}</small></Link>
       </nav>
 
@@ -310,7 +337,7 @@ export function SiteHeader() {
 
       {storefrontFeatures.commerce && <dialog ref={cartDialog} className="cart-drawer" aria-label={t("cart.title", "Shopping cart")} onClose={() => setBagOpen(false)} onClick={(event) => { if (event.target === cartDialog.current) setBagOpen(false); }}>
         <div className="cart-drawer-heading"><div><span className="eyebrow">{t("home.cart.kicker", "A little bundle of joy")}</span><h2>{t("cart.title", "Your cart")} <span>({itemCount})</span></h2></div><button type="button" className="store-icon-button" aria-label={t("general.close", "Close cart")} onClick={() => setBagOpen(false)}>×</button></div>
-        {cart.length === 0 ? <div className="cart-empty"><span>♡</span><p>{t("cart.empty", "Your cart is empty.")}</p><p>{t("home.cart.empty_body", "Find a rare, premium or giant plush friend to take home.")}</p><Link className="shop-button" href="/shop" onClick={() => setBagOpen(false)}>{t("cart.continue_shopping", "Continue shopping")}</Link>        <div className="cart-empty-links"><span>{t("home.cart.popular", "Shop by type")}</span><Link href="/collections/plush-toys">{t("shop.category.plush_toys", "Plush Toys")}</Link><Link href="/collections/oversized">{t("shop.category.oversized", "Oversized")}</Link><Link href="/collections/new-arrivals">{t("home.footer.new", "New Arrivals")}</Link></div></div> : <div className="cart-drawer-items">{cart.map((item) => {const itemName = t(`product.names.${item.slug}`, item.name); return <div className="cart-drawer-item" key={item.id}>{item.catalogId ? <Link className="cart-drawer-item-image" href={`/products/${item.catalogId}`} onClick={() => setBagOpen(false)}><CartDrawerImage src={item.image} alt={item.imageAlt} /></Link> : <span className="cart-drawer-item-image"><CartDrawerImage src={item.image} alt={item.imageAlt} /></span>}<div className="cart-drawer-item-info"><span>{item.maker}</span>{item.catalogId ? <Link href={`/products/${item.catalogId}`} onClick={() => setBagOpen(false)}>{itemName}</Link> : <span className="cart-drawer-item-title">{itemName}</span>}<strong className="cart-drawer-item-price">{formatPrice(item.price, item.currency)} <small>{t("cart.each", "each")}</small></strong><div className="cart-drawer-item-actions"><div className="cart-line-controls"><button type="button" aria-label={t("cart.decrease_item", `Decrease ${itemName} quantity`, { title: itemName })} disabled={item.qty <= 1} onClick={() => saveQuantity(item.id, item.qty - 1)}>−</button><span>{item.qty}</span><button type="button" aria-label={t("cart.increase_item", `Increase ${itemName} quantity`, { title: itemName })} onClick={() => saveQuantity(item.id, item.qty + 1)}>+</button></div><button type="button" className="cart-remove" onClick={() => removeCartItem(item.id)} aria-label={t("cart.remove", `Remove ${itemName}`, { title: itemName })} title={t("cart.remove_item", "Remove item")}><TrashGlyph /><span>{t("cart.remove_item", "Remove")}</span></button></div></div><b className="cart-drawer-item-total">{formatPrice(item.price * item.qty, item.currency)}</b></div>;})}</div>}
+        {cart.length === 0 ? <div className="cart-empty"><span>♡</span><p>{t("cart.empty", "Your cart is empty.")}</p><p>{t("home.cart.empty_body", "Find a rare, premium or giant plush friend to take home.")}</p><Link className="shop-button" href="/shop" onClick={() => setBagOpen(false)}>{t("cart.continue_shopping", "Continue shopping")}</Link>        <div className="cart-empty-links"><span>{t("home.cart.popular", "Shop by type")}</span><Link href="/collections/plush">{t("shop.category.plush_toys", "Plush")}</Link><Link href="/collections/giant">{t("shop.category.giant_plush", "Giant")}</Link><Link href="/collections/home">{t("shop.category.home", "Home")}</Link></div></div> : <div className="cart-drawer-items">{cart.map((item) => {const itemName = t(`product.names.${item.slug}`, item.name); return <div className="cart-drawer-item" key={item.id}>{item.catalogId ? <Link className="cart-drawer-item-image" href={`/products/${item.catalogId}`} onClick={() => setBagOpen(false)}><CartDrawerImage src={item.image} alt={item.imageAlt} /></Link> : <span className="cart-drawer-item-image"><CartDrawerImage src={item.image} alt={item.imageAlt} /></span>}<div className="cart-drawer-item-info"><span>{item.maker}</span>{item.catalogId ? <Link href={`/products/${item.catalogId}`} onClick={() => setBagOpen(false)}>{itemName}</Link> : <span className="cart-drawer-item-title">{itemName}</span>}<strong className="cart-drawer-item-price">{formatPrice(item.price, item.currency)} <small>{t("cart.each", "each")}</small></strong><div className="cart-drawer-item-actions"><div className="cart-line-controls"><button type="button" aria-label={t("cart.decrease_item", `Decrease ${itemName} quantity`, { title: itemName })} disabled={item.qty <= 1} onClick={() => saveQuantity(item.id, item.qty - 1)}>−</button><span>{item.qty}</span><button type="button" aria-label={t("cart.increase_item", `Increase ${itemName} quantity`, { title: itemName })} onClick={() => saveQuantity(item.id, item.qty + 1)}>+</button></div><button type="button" className="cart-remove" onClick={() => removeCartItem(item.id)} aria-label={t("cart.remove", `Remove ${itemName}`, { title: itemName })} title={t("cart.remove_item", "Remove item")}><TrashGlyph /><span>{t("cart.remove_item", "Remove")}</span></button></div></div><b className="cart-drawer-item-total">{formatPrice(item.price * item.qty, item.currency)}</b></div>;})}</div>}
         <div className="cart-drawer-footer"><div><span>{t("cart.subtotal", "Subtotal")}</span><strong>{formatPrice(subtotal, cart[0]?.currency ?? "JPY")}</strong></div><p>{t("cart.taxes_and_shipping_at_checkout", "Shipping and taxes are calculated at checkout.")}</p><Link className="shop-button shop-button-orange" href={cart.length ? "/cart" : "/collections/all"} onClick={() => setBagOpen(false)}>{cart.length ? t("cart.view_cart", "View cart") : t("cart.continue_shopping", "Continue shopping")}<b>→</b></Link></div>
       </dialog>}
     </>

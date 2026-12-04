@@ -27,7 +27,7 @@ export const journalArticles: JournalArticle[] = [
 		date: "2026-11-05",
 		author: "Ponyo",
 		tags: ["Care guide", "Giant plush", "Plush care"],
-		shopCollection: { slug: "domina-xl", title: "XL Goodies", matchTags: ["domina", "xl"] },
+		shopCollection: { slug: "domina-xl", title: "Giant Goodies", matchTags: ["domina", "xl"] },
 		introduction: [
 			"The best plush get loved a lot. They get hugged, carried around, sat on and sometimes taken on adventures. A little care keeps them soft, fluffy and ready for many more years of cuddles.",
 			"Before anything else: always check the care label on your plush and the care details on its product page. Every plush is made differently, and its own instructions come first. The tips below are gentle, general habits that work alongside them.",
@@ -73,17 +73,17 @@ export const journalArticles: JournalArticle[] = [
 		slug: "go-big-or-go-home-how-to-choose-an-xl-plush-for-your-space",
 		previousSlugs: ["choosing-an-xl-plush-for-your-space"],
 		label: "Size guide",
-		title: "Go Big or Go Home: How to Choose an XL Plush for Your Space",
+		title: "Go Big or Go Home: How to Choose a Giant Plush for Your Space",
 		excerpt: "Dreaming of a giant plush but not sure it will fit? Here is how to pick the right size for your room, from cosy 70 cm cuddlers to show-stopping 120 cm giants.",
 		image: "/images/catalog/ponyo-3.png",
 		imageAlt: "An oversized bunny plush shown beside a person for scale",
 		date: "2026-11-05",
 		author: "Ponyo",
 		tags: ["Giant plush", "Size guide"],
-		shopCollection: { slug: "domina-xl", title: "XL Goodies", matchTags: ["domina", "xl"] },
+		shopCollection: { slug: "domina-xl", title: "Giant Goodies", matchTags: ["domina", "xl"] },
 		introduction: [
 			"There is something magical about a plush that is almost as big as you are. A giant plush turns a corner into a reading nook, a bed into a cloud, and a gift into a moment nobody forgets. But before you fall in love with a 120 cm bear, it helps to know where it is going to live.",
-			"Here is our simple guide to choosing the right XL plush from Ponyo's Giant collection.",
+			"Here is our simple guide to choosing the right Giant plush for your space.",
 		],
 		sections: [
 			{ heading: "1. Start with the spot, not the plush", paragraphs: [
@@ -97,7 +97,7 @@ export const journalArticles: JournalArticle[] = [
 			] },
 			{ heading: "3. Think about how you will use it", paragraphs: ["Will it be a cuddle buddy, a backrest, a room decoration or a gift? For daily cuddling and lounging, go for a size you can easily lift and move. For decoration and photos, bigger is more fun. For gifts, think about the space the person has, not just how exciting the box will look."] },
 			{ heading: "4. Plan for moving day", paragraphs: ["Giant plush need a little planning when they arrive. Make sure the box can get through your door, up the stairs and into the room. Once unpacked, give your plush a gentle fluff so it settles into its full shape."] },
-			{ heading: "5. Not sure? Compare with the smaller sizes", paragraphs: ["Many Ponyo plush come in more than one size, so you can compare a classic size with its XL version on the product page. If you love a character but space is tight, a smaller size gives you the same face with a lighter footprint."] },
+			{ heading: "5. Not sure? Compare with the smaller sizes", paragraphs: ["Many Ponyo plush come in more than one size, so you can compare a Large size with its Giant version on the product page. If you love a character but space is tight, a smaller size gives you the same face with a lighter footprint."] },
 			{ heading: "Ready to go big?", paragraphs: ["Browse the Giant collection to meet our giant plush, or explore all plush to find the right size for you. Whatever you choose, there is always room for one more friend."] },
 		],
 	},

@@ -18,7 +18,7 @@ test("retired XL page redirects to Giant while Giant products use the canonical 
 	assert.match(page, /permanentRedirect\(`\/collections\/giant/);
 	assert.match(home, /getLocalizedProducts\("sort=newest&limit=100"\)/);
 	assert.match(home, /products\.filter\(\(product\) => getProductCategorySlug\(product\) === "giant"\)/);
-	assert.match(categories, /export function isDominaXLProduct/);
+	assert.match(categories, /export function isGiantProduct/);
 	assert.match(categories, /categoryName\.includes\("giant"\)/);
 });
 

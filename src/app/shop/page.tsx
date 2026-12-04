@@ -80,7 +80,8 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
   const minimum = parsePriceFilter(query.min ?? query["filter.v.price.gte"], 0);
   const maximum = parsePriceFilter(query.max ?? query["filter.v.price.lte"], Number.POSITIVE_INFINITY);
   const animal = first(query.animal) ?? "";
-  const size = first(query.size) ?? first(query["filter.p.m.ponyo.size_tier"]) ?? "";
+  const requestedSize = first(query.size) ?? first(query["filter.p.m.ponyo.size_tier"]) ?? "";
+  const size = category === "giant" ? "" : requestedSize.toLowerCase() === "xl" ? "Giant" : requestedSize;
   const availability = first(query["filter.v.availability"]) ?? "";
   const sort = first(query.sort_by) ?? (isNewArrivals ? "created-descending" : "best-selling");
   const productQuery = isNewArrivals
@@ -88,7 +89,7 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
     : search ? new URLSearchParams({ q: search, limit: "100" }).toString() : "";
   const localizedSize = (value: string) => {
     const key = value.toLowerCase();
-    return ["small", "medium", "large", "xl"].includes(key) ? t(`shop.size.${key}`) : value;
+    return ["small", "medium", "large", "giant"].includes(key) ? t(`shop.size.${key}`) : value;
   };
   const selectedAnimal = animalFilters.find((filter) => filter.slug === animal);
   const [products, categoryData] = await Promise.all([getLocalizedProducts(productQuery), getProductCategories()]);
@@ -97,9 +98,7 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
   const filtered = products.filter((product) => {
     const haystack = `${product.name} ${product.description} ${product.productType ?? ""} ${(product.tags ?? []).join(" ")}`.toLowerCase();
     const productSize = (product.sizeTier ?? product.size ?? "").toLowerCase();
-    const sizeMatches = !size || (size.toLowerCase() === "xl"
-      ? product.tags?.includes("domina-xl") || productSize === "xl"
-      : productSize.startsWith(size.toLowerCase()));
+    const sizeMatches = !size || productSize.startsWith(size.toLowerCase());
     return (isNewArrivals || matchesCategory(product, category))
       && (!search || haystack.includes(search.toLowerCase()))
       && product.priceAmount >= minimum && product.priceAmount <= maximum
@@ -147,6 +146,7 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
     const params = new URLSearchParams();
     for (const [key, value] of Object.entries(query)) {
       if (removedKeys.includes(key) || key === "page") continue;
+      if (category === "giant" && ["size", "filter.p.m.ponyo.size_tier"].includes(key)) continue;
       const entry = first(value);
       if (entry !== undefined) params.set(key, entry);
     }
@@ -189,13 +189,8 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
           <span className="collection-heading-eyebrow"><span aria-hidden="true">✦</span>PONYO · {t("home.footer.explore")}</span>
           <h1>{heading}</h1>
           <p>{description}</p>
-          <div className="collection-size-chips"><span>{t("shop.count.plush", { count: sorted.length })}</span>{["Small", "Medium", "Large", "XL"].map((tier) => <Link key={tier} href={`/collections/all?${new URLSearchParams({ ...(category ? { category } : {}), ...(animal ? { animal } : {}), size: tier }).toString()}`} className={size === tier ? "is-selected" : ""}>{localizedSize(tier)}</Link>)}</div>
         </div><div className="collection-heading-image"><Image src={collectionImage(category)} alt="" fill sizes="(max-width: 700px) 100vw, 45vw" priority /><span className="collection-heading-image-stamp" aria-hidden="true"><span>✦</span><strong>PONYO</strong><small>{t("home.footer.explore")}</small></span></div>
       </header>
-      <nav className="collection-mobile-chips" aria-label={t("shop.filter.categories_aria")}><Link href="/collections/all" aria-current={!category ? "page" : undefined}>{t("shop.category.all")}<small aria-label={t("shop.count.category", { count: products.length })}>{products.length}</small></Link>{rootCategories.map((item) => {
-        const count = categoryCount(item);
-        return <Link key={item.slug} href={`/collections/${item.slug}`} aria-current={category === item.slug ? "page" : undefined}>{categoryLabel(item)}<small aria-label={t("shop.count.category", { count })}>{count}</small></Link>;
-      })}</nav>
       <div className="collection-layout">
         <aside className="collection-sidebar">
           <details className="collection-sidebar-details" open>
@@ -219,7 +214,7 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
         </aside>
         <section className="collection-products" aria-label={t("shop.filter.products_aria")}>
           <div className="collection-toolbar">
-            <CatalogFilterPanel categories={filterCategories} category={category} animal={animal} showAnimalFilter={!category && !search} size={size} minimum={minimum} maximum={maximum} availability={availability} preservedQuery={preservedQuery} clearHref={clearFiltersUrl} />
+            <CatalogFilterPanel categories={filterCategories} category={category} animal={animal} size={size} minimum={minimum} maximum={maximum} availability={availability} preservedQuery={preservedQuery} clearHref={clearFiltersUrl} />
             <span className="collection-count">{t("shop.count.products", { count: sorted.length })}</span>
             <SortSelect value={sort} category={category} search={search} preservedFilters={{ ...(animal ? { animal } : {}), ...(minimum ? { min: String(minimum) } : {}), ...(Number.isFinite(maximum) ? { max: String(maximum) } : {}), ...(size ? { size } : {}), ...(availability ? { "filter.v.availability": availability } : {}) }} />
           </div>

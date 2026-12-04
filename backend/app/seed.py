@@ -10,7 +10,7 @@ from sqlalchemy.orm import selectinload
 from app.db import SessionLocal
 from app.models import Customer, Product, ProductTranslation, ProductVariant
 from app.config import settings
-from app.demo_translations import DEMO_FIELD_TRANSLATIONS, DEMO_MAKER_TRANSLATIONS
+from app.demo_translations import DEMO_FIELD_TRANSLATIONS, DEMO_MAKER_TRANSLATIONS, DEMO_PRODUCT_TRANSLATIONS
 from app.security import hash_password
 from app.storefront_data import link_demo_catalog
 from app.translations import _product_translation_entries, _set_nested, source_hash
@@ -18,8 +18,8 @@ from app.translations import _product_translation_entries, _set_nested, source_h
 from app.demo_products import PRODUCTS, PRODUCT_COLORS, PRODUCT_STATUSES
 
 _DEMO_CATEGORY_TRANSLATIONS = {
-    "ja": {"Plush": "ぬいぐるみ", "Giant": "大型ぬいぐるみ", "Home": "ホーム雑貨"},
-    "ko": {"Plush": "봉제 인형", "Giant": "대형 인형", "Home": "홈 데코"},
+    "ja": {"Plush": "ぬいぐるみ", "Giant": "特大ぬいぐるみ", "Home": "ホーム雑貨"},
+    "ko": {"Plush": "봉제 인형", "Giant": "초대형 인형", "Home": "홈 데코"},
 }
 _DEMO_TYPE_TRANSLATIONS = {
     "ja": {"Home Decor": "ホーム雑貨", "Rug": "ラグ", "Wall Hanging": "壁飾り", "Throw Blanket": "ブランケット"},
@@ -40,8 +40,8 @@ _DEMO_MATERIAL_TRANSLATIONS = {
     },
 }
 _DEMO_DISPATCH_TRANSLATIONS = {
-    "ja": "デモカタログ専用。配送は未確認です。",
-    "ko": "데모 카탈로그 전용이며 배송 정보는 확인되지 않았습니다.",
+    "ja": "配送情報は確認されていません。",
+    "ko": "배송 정보가 확인되지 않았습니다.",
 }
 _DEMO_MAKER_FALLBACKS = {
     "ja": {
@@ -66,15 +66,25 @@ def _demo_translation_copy(product: Product, locale: str) -> dict:
         (variant.options.get("Color") for variant in product.variants if (variant.options or {}).get("Color")),
         None,
     )
+    reviewed = DEMO_PRODUCT_TRANSLATIONS[locale].get(product.slug, {})
+    translated_name = reviewed.get("name", product.name)
+    if color and color not in DEMO_FIELD_TRANSLATIONS[locale]["colors"]:
+        raise ValueError(f"Missing reviewed demo color translation for {product.slug}: {color}")
+    translated_color = DEMO_FIELD_TRANSLATIONS[locale]["colors"].get(color, "") if color else ""
     if locale == "ja":
-        color_note = f"{color}を基調としたデザインです。" if color else ""
-        description = f"{product.name}は、Ponyoの{category}デモカタログ用商品です。{color_note}"
-        image_alt = f"{product.name}のデモカタログ画像。"
+        color_note = f"{translated_color}を基調としたデザインです。" if translated_color else ""
+        description = reviewed.get("description") or f"{translated_name}は、Ponyoの{category}コレクションの一品です。{color_note}"
+        image_alt = reviewed.get("image_alt") or f"{translated_name}の商品画像。"
     else:
-        color_note = f"{color} 색상을 중심으로 디자인했습니다." if color else ""
-        description = f"{product.name}은(는) Ponyo {category} 데모 카탈로그용 상품입니다. {color_note}"
-        image_alt = f"{product.name} 데모 카탈로그 이미지입니다."
-    return {"name": product.name, "description": description.strip(), "image_alt": image_alt, "group": group}
+        color_note = f"{translated_color} 색상을 중심으로 디자인했습니다." if translated_color else ""
+        description = reviewed.get("description") or f"Ponyo {category} 컬렉션의 제품입니다. {color_note}"
+        image_alt = reviewed.get("image_alt") or f"{translated_name} 상품 이미지입니다."
+    return {
+        "name": translated_name,
+        "description": description.strip(),
+        "image_alt": image_alt,
+        "group": group,
+    }
 
 
 def _reviewed_demo_fields(product: Product, locale: str) -> dict:

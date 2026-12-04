@@ -10,6 +10,9 @@ from pydantic import AnyHttpUrl, BaseModel, ConfigDict, EmailStr, Field, field_v
 from app.shipping import SUPPORTED_SHIPPING_COUNTRIES
 
 
+PRODUCT_SIZE_TIERS = ("Small", "Medium", "Large", "Giant")
+
+
 class VariantOut(BaseModel):
     id: str
     sku: str
@@ -628,6 +631,18 @@ class SupplierProductSubmissionCreate(BaseModel):
     productType: str | None = Field(default=None, max_length=100)
     sizeTier: str | None = Field(default=None, max_length=40)
     dimensions: str | None = Field(default=None, max_length=80)
+
+    @field_validator("sizeTier", mode="before")
+    @classmethod
+    def empty_size_tier_is_unset(cls, value: object) -> object:
+        return None if isinstance(value, str) and not value.strip() else value
+
+    @field_validator("sizeTier")
+    @classmethod
+    def validate_size_tier(cls, value: str | None) -> str | None:
+        if value is not None and value not in PRODUCT_SIZE_TIERS:
+            raise ValueError(f"sizeTier must be one of: {', '.join(PRODUCT_SIZE_TIERS)}.")
+        return value
 
 
 class AdminOnboardingDecision(BaseModel):

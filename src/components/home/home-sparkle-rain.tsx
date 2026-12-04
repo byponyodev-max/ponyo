@@ -24,12 +24,13 @@ export function HomeSparkleRain() {
 
   useEffect(() => {
     const canvas = canvasRef.current;
+    const region = canvas?.parentElement;
     const context = canvas?.getContext("2d");
-    if (!canvas || !context || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!canvas || !region || !context || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     let width = 0;
     let height = 0;
-    let effectTop = 0;
+    const effectTop = 0;
     let effectBottom = 0;
     let pixelRatio = 1;
     const particles: Particle[] = [];
@@ -39,12 +40,6 @@ export function HomeSparkleRain() {
     const isMobile = window.matchMedia("(max-width: 767px)").matches;
     const particleCount = isMobile ? 140 : 320;
     const frameInterval = isMobile ? 1000 / 30 : 1000 / 45;
-
-    const updateClipBounds = () => {
-      const headerBottom = document.getElementById("site-header")?.getBoundingClientRect().bottom ?? 0;
-      effectTop = Math.min(height, Math.max(0, headerBottom));
-      effectBottom = height;
-    };
 
     const makeParticle = (fromTop: boolean): Particle => {
       const isStar = Math.random() < 0.32;
@@ -69,9 +64,9 @@ export function HomeSparkleRain() {
 
     const resize = () => {
       pixelRatio = Math.min(window.devicePixelRatio || 1, isMobile ? 1.25 : 1.5);
-      width = window.innerWidth;
-      height = window.innerHeight;
-      updateClipBounds();
+      width = region.clientWidth;
+      height = region.clientHeight;
+      effectBottom = height;
       canvas.width = width * pixelRatio;
       canvas.height = height * pixelRatio;
       context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
@@ -154,10 +149,11 @@ export function HomeSparkleRain() {
     };
 
     const updateVisibility = () => {
-      updateClipBounds();
-      canvas.style.opacity = effectBottom > effectTop ? "1" : "0";
+      const bounds = region.getBoundingClientRect();
+      const isVisible = bounds.bottom > 0 && bounds.top < window.innerHeight;
+      canvas.style.opacity = isVisible ? "1" : "0";
 
-      if (effectBottom <= effectTop || document.hidden) stop();
+      if (!isVisible || document.hidden) stop();
       else start();
     };
 
@@ -167,7 +163,8 @@ export function HomeSparkleRain() {
     };
 
     resize();
-    canvas.style.opacity = "1";
+    const regionObserver = new ResizeObserver(handleResize);
+    regionObserver.observe(region);
     window.addEventListener("resize", handleResize, { passive: true });
     window.addEventListener("scroll", updateVisibility, { passive: true });
     document.addEventListener("visibilitychange", updateVisibility);
@@ -175,6 +172,7 @@ export function HomeSparkleRain() {
 
     return () => {
       stop();
+      regionObserver.disconnect();
       window.removeEventListener("resize", handleResize);
       window.removeEventListener("scroll", updateVisibility);
       document.removeEventListener("visibilitychange", updateVisibility);

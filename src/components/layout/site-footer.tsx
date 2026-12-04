@@ -87,7 +87,7 @@ export function SiteFooter() {
               <span className="footer-brand-mark"><Jellyfish size={28} /></span>
               <Link href="/" className="footer-wordmark">PONYO</Link>
             </div>
-            <p>{t("home.footer.about", "A curated, multi-brand plush marketplace for rare finds, premium plushies and XL goodies. ♡")}</p>
+            <p>{t("home.footer.about", "A home for soft toys—from little character companions to Giant plush, with plush-led pieces for your space. ♡")}</p>
           </div>
           {footerGroups.map((group) => (
             <nav className="footer-column" key={group.title} aria-label={t(group.titleKey, group.title)}>

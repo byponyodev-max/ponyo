@@ -10,7 +10,6 @@ type CatalogFilterPanelProps = {
   categories: Array<{ title: string; key: string; slug: string; parentTitle?: string }>;
   category: string;
   animal: string;
-  showAnimalFilter: boolean;
   size: string;
   minimum: number;
   maximum: number;
@@ -19,10 +18,16 @@ type CatalogFilterPanelProps = {
   clearHref: string;
 };
 
-export function CatalogFilterPanel({ categories, category, animal, showAnimalFilter, size, minimum, maximum, availability, preservedQuery, clearHref }: CatalogFilterPanelProps) {
+export function CatalogFilterPanel({ categories, category, animal, size, minimum, maximum, availability, preservedQuery, clearHref }: CatalogFilterPanelProps) {
   const { t } = useLocalization();
   const detailsRef = useRef<HTMLDetailsElement>(null);
   const [isOpen, setIsOpen] = useState(false);
+  const sizeTiers = [
+    ["Small", "shop.size.small"],
+    ["Medium", "shop.size.medium"],
+    ["Large", "shop.size.large"],
+    ["Giant", "shop.size.giant"],
+  ] as const;
 
   useEffect(() => {
     function dismissOutside(event: PointerEvent) {
@@ -52,26 +57,27 @@ export function CatalogFilterPanel({ categories, category, animal, showAnimalFil
       <div className="all-filters-panel">
         <form action="/shop" method="get" className="catalog-filter-form">
           {Object.entries(preservedQuery).map(([name, value]) => <input key={name} type="hidden" name={name} value={value} />)}
+          {category && <input type="hidden" name="category" value={category} />}
           <h2>{t("shop.filter.refine", "Refine your finds")}</h2>
-          <label htmlFor="catalog-category-filter">{t("shop.filter.category", "Category")}
-            <PonyoSelect
-              id="catalog-category-filter"
-              name="category"
-              defaultValue={category}
-              label={t("shop.filter.category", "Category")}
-              searchable={categories.length > 8}
-              searchPlaceholder={t("general.search", "Search")}
-              emptyMessage={t("localization.no_matches", "No matches yet. Try another search.")}
-              options={[
-                { value: "", label: t("shop.filter.all", "All plush") },
-                ...categories.map((item) => ({
-                  value: item.slug,
-                  label: `${item.parentTitle ? `${item.parentTitle} · ` : ""}${t(`shop.category.${item.key}`, item.title)}`,
-                })),
-              ]}
-            />
-          </label>
-          {showAnimalFilter && <label htmlFor="catalog-animal-filter">{t("shop.filter.animal", "Animal")}
+          {!category && <label htmlFor="catalog-category-filter">{t("shop.filter.category", "Category")}
+              <PonyoSelect
+                id="catalog-category-filter"
+                name="category"
+                defaultValue={category}
+                label={t("shop.filter.category", "Category")}
+                searchable={categories.length > 8}
+                searchPlaceholder={t("general.search", "Search")}
+                emptyMessage={t("localization.no_matches", "No matches yet. Try another search.")}
+                options={[
+                  { value: "", label: t("shop.filter.all", "All plush") },
+                  ...categories.map((item) => ({
+                    value: item.slug,
+                    label: `${item.parentTitle ? `${item.parentTitle} · ` : ""}${t(`shop.category.${item.key}`, item.title)}`,
+                  })),
+                ]}
+              />
+            </label>}
+          <label htmlFor="catalog-animal-filter">{t("shop.filter.animal", "Animal")}
             <PonyoSelect
               id="catalog-animal-filter"
               name="animal"
@@ -82,8 +88,8 @@ export function CatalogFilterPanel({ categories, category, animal, showAnimalFil
                 ...animalFilters.map((item) => ({ value: item.slug, label: t(item.key, item.name) })),
               ]}
             />
-          </label>}
-          <label htmlFor="catalog-size-filter">{t("shop.filter.size", "Size")}
+          </label>
+          {category !== "giant" && <label htmlFor="catalog-size-filter">{t("shop.filter.size", "Size")}
             <PonyoSelect
               id="catalog-size-filter"
               name="size"
@@ -91,23 +97,18 @@ export function CatalogFilterPanel({ categories, category, animal, showAnimalFil
               label={t("shop.filter.size", "Size")}
               options={[
                 { value: "", label: t("shop.filter.any_size", "Any size") },
-                ...[
-                ["Small", "shop.size.small"],
-                ["Medium", "shop.size.medium"],
-                ["Large", "shop.size.large"],
-                ["XL", "shop.size.xl"],
-                ].map(([tier, key]) => ({ value: tier, label: t(key, tier) })),
+                ...sizeTiers.map(([tier, key]) => ({ value: tier, label: t(key, tier) })),
               ]}
             />
-          </label>
+          </label>}
           <fieldset>
             <legend>{t("shop.filter.price_range", "Price range")}</legend>
             <div className="catalog-price-fields">
               <label>{t("shop.filter.from", "From")} ¥<input type="number" name="min" min="0" defaultValue={minimum || ""} placeholder="0" /></label>
-              <label>{t("shop.filter.to", "To")} ¥<input type="number" name="max" min="0" defaultValue={Number.isFinite(maximum) ? maximum : ""} placeholder={t("shop.filter.no_limit", "No limit")} /></label>
+              <label>{t("shop.filter.to", "To")} ¥<input type="number" name="max" min="0" defaultValue={Number.isFinite(maximum) ? maximum : ""} placeholder="0" /></label>
             </div>
           </fieldset>
-          <label className="catalog-stock-filter"><input type="checkbox" name="filter.v.availability" value="1" defaultChecked={availability === "1"} /> {t("shop.filter.in_stock_only", "In stock only")}</label>
+          {!category && <label className="catalog-stock-filter"><input type="checkbox" name="filter.v.availability" value="1" defaultChecked={availability === "1"} /> {t("shop.filter.in_stock_only", "In stock only")}</label>}
           <div className="catalog-filter-actions"><button type="submit">{t("shop.filter.show_results", "Show results")} <span aria-hidden="true">→</span></button><Link href={clearHref}>{t("shop.filter.clear", "Clear filters")}</Link></div>
         </form>
       </div>

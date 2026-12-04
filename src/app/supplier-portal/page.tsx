@@ -396,7 +396,7 @@ export default function SupplierPortalPage() {
 						<label>Initial production capacity<input name="productionCapacity" type="number" min="0" step="1" required /></label>
 						<label>Minimum order quantity<input name="minimumOrderQuantity" type="number" min="1" step="1" required /></label>
 						<label>Lead time · days<input name="leadTimeDays" type="number" min="0" step="1" required /></label>
-						<label>Size tier<input name="sizeTier" maxLength={40} placeholder="e.g. Small, Medium, XL" /></label>
+						<label>Size tier<select name="sizeTier" defaultValue=""><option value="">Select a size tier</option><option>Small</option><option>Medium</option><option>Large</option><option>Giant</option></select></label>
 						<label>Dimensions<input name="dimensions" maxLength={80} placeholder="e.g. 30 × 20 × 15 cm" /></label>
 						<label className="sp-product-submission-wide">Product photos<input name="images" type="file" accept="image/jpeg,image/png,image/webp" multiple required /><small>Upload 1–4 JPEG, PNG, or WebP photos, up to 5 MB each.</small></label>
 						<button className="sp-primary-button sp-product-submission-wide" type="submit" disabled={submittingProduct || !submissionCategoryId}>{submittingProduct ? "Submitting product…" : "Submit product for review"}<span aria-hidden="true">↗</span></button>

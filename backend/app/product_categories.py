@@ -45,7 +45,7 @@ def product_category_slug(
     ):
         return "home"
     if (
-        (size_tier or "").lower() == "xl"
+        (size_tier or "").lower() in {"xl", "giant"}
         or "giant" in tag_set
         or "domina-xl" in tag_set
         or re.search(r"\b(?:xl|giant|oversized)\b", text)

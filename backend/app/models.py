@@ -704,6 +704,10 @@ class SupplierProductSubmission(Base):
         CheckConstraint("production_capacity >= 0", name="ck_supplier_product_submissions_capacity"),
         CheckConstraint("minimum_order_quantity > 0", name="ck_supplier_product_submissions_minimum"),
         CheckConstraint("lead_time_days >= 0", name="ck_supplier_product_submissions_lead_time"),
+        CheckConstraint(
+            "size_tier IS NULL OR size_tier IN ('Small', 'Medium', 'Large', 'Giant')",
+            name="ck_supplier_product_submissions_size_tier",
+        ),
         UniqueConstraint("product_id", name="uq_supplier_product_submissions_product"),
     )
 

@@ -106,16 +106,26 @@ async def test_root_category_filters_keep_plush_and_giant_separate(test_client):
     giant, _ = await add_product(sessions, slug="category-giant")
     async with sessions() as db:
         giant_product = await db.get(Product, giant)
+        giant_product.name = "Clover Turtle XL"
         giant_product.category_name = "Giant"
-        giant_product.size_tier = "XL"
-        giant_product.tags = ["domina-xl"]
+        giant_product.size_tier = "Giant"
+        giant_product.tags = ["giant"]
         await link_demo_catalog(db)
         await db.commit()
 
     plush = await get_data(client, category="plush")
     giant_products = await get_data(client, category="giant")
+    giant_size_products = await get_data(client, size="Giant")
     assert {row["id"] for row in plush} == {str(bunny), str(bear)}
     assert [row["id"] for row in giant_products] == [str(giant)]
+    assert [row["id"] for row in giant_size_products] == [str(giant)]
+    assert giant_products[0]["name"] == "Clover Turtle Giant"
+
+
+async def test_removed_xl_size_filter_is_rejected(discovery_catalog):
+    client, *_ = discovery_catalog
+    response = await client.get("/v1/products", params={"size": "XL"})
+    assert response.status_code == 422
 
 
 @pytest.mark.parametrize("sort", [

@@ -97,9 +97,9 @@ function renderPicker(language, currency, rateStatus = "ready", handlers = {}, c
 	return {
 		state,
 		get retries() { return retries; },
-		render(compact = false) {
+		render(compact = false, menuTab) {
 			stateIndex = 0;
-			return picker.LocalizationPicker({ compact });
+			return picker.LocalizationPicker({ compact, menuTab });
 		},
 	};
 }
@@ -223,6 +223,26 @@ test("destination options show their currency and update the saved delivery mark
 	destinationOptions.find((option) => text(option).includes("South Korea")).props.onClick();
 	assert.equal(selectedDestination, "KR");
 	assert.equal(picker.state[0], false);
+});
+
+test("menu preference triggers open directly on their matching destination, language, or currency tab", () => {
+	for (const menuTab of ["destination", "language", "currency"]) {
+		const picker = renderPicker("ja", "JPY");
+		const trigger = nodes(picker.render(false, menuTab)).find(
+			(node) => node.type === "button" && node.props.className.includes("localization-menu-setting"),
+		);
+		assert.ok(trigger);
+		assert.equal(trigger.props["aria-label"], undefined);
+		assert.match(text(trigger), new RegExp(menuTab === "destination" ? "Delivery destination" : menuTab === "language" ? "Language" : "Currency"));
+		trigger.props.onClick();
+		assert.equal(picker.state[0], true);
+		assert.equal(picker.state[1], menuTab);
+
+		const selectedTab = nodes(picker.render(false, menuTab)).find(
+			(node) => node.props?.role === "tab" && node.props["aria-selected"],
+		);
+		assert.equal(text(selectedTab).toLowerCase(), menuTab);
+	}
 });
 
 test("currency conversion recovers after temporary rate API failures", async () => {

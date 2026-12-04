@@ -2188,6 +2188,7 @@
 }
 
 .sp-product-submission-form input:not([type="file"]),
+.sp-product-submission-form select,
 .sp-product-submission-form textarea {
     width: 100%;
     min-height: 48px;

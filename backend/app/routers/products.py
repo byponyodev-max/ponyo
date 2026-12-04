@@ -11,7 +11,7 @@ from app.db import get_db
 from app.media import storefront_image_url
 from app.models import Brand, Customer, Order, OrderItem, OutboxEvent, Product, ProductCategory, ProductInterest, ProductReservation, ProductReview, ProductTranslation, ProductVariant, ProductWaitlistEntry, utc_now
 from app.catalog_stock import available_quantities, sellable_variant
-from app.schemas import ProductInterestRequest, ProductOut, ProductReservationRequest, ProductReviewCreate, ProductWaitlistRequest, VariantOut
+from app.schemas import PRODUCT_SIZE_TIERS, ProductInterestRequest, ProductOut, ProductReservationRequest, ProductReviewCreate, ProductWaitlistRequest, VariantOut
 from app.security import get_current_customer, get_optional_customer, require_csrf
 from app.rate_limit import enforce_rate_limit
 from app.translations import TRANSLATION_LOCALES, TranslationUnavailableError, get_product_translation
@@ -34,6 +34,9 @@ async def product_by_id(product_id: UUID, db: AsyncSession) -> Product:
 def product_response(product: Product, translation: ProductTranslation | None = None, quantities: dict | None = None) -> ProductOut:
     translated_fields = translation.fields if translation and translation.fields else {}
     has_maker_profile = bool(product.brand and product.brand.maker_story)
+    name = translation.name if translation else product.name
+    if product.size_tier and product.size_tier.casefold() == "giant" and name.casefold().endswith(" xl"):
+        name = f"{name[:-3]} Giant"
 
     def localized(path: tuple[str, ...], fallback):
         value = _get_nested(translated_fields, path)
@@ -63,7 +66,7 @@ def product_response(product: Product, translation: ProductTranslation | None = 
         id=str(product.id),
         sku=product.sku,
         slug=product.slug,
-        name=translation.name if translation else product.name,
+        name=name,
         description=translation.description if translation else product.description,
         priceAmount=default_variant.priceAmount if default_variant else product.price_amount,
         compareAtAmount=default_variant.compareAtAmount if default_variant else product.compare_at_amount,
@@ -102,7 +105,7 @@ def product_response(product: Product, translation: ProductTranslation | None = 
         image=storefront_image_url(product.images[0].url if product.images else product.image_url),
         imageAlt=localized(("imageAlts", str(product.images[0].id)), product.images[0].alt) if product.images else localized(("imageAlt",), product.image_alt),
         tags=product.tags or [],
-        sizeTier=localized(("sizeTier",), product.size_tier),
+        sizeTier=product.size_tier,
         dimensions=localized(("dimensions",), product.dimensions),
         dispatchTime=localized(("dispatchTime",), product.dispatch_time),
         variantId=str(default_variant.id) if default_variant else None,
@@ -164,7 +167,14 @@ async def list_products(
     if min_price is not None and max_price is not None and min_price > max_price:
         raise HTTPException(422, "Minimum price must not exceed maximum price.")
     if size:
-        query = query.where(Product.size_tier.ilike(size.strip()))
+        requested_size = size.strip().casefold()
+        canonical_size = next(
+            (tier for tier in PRODUCT_SIZE_TIERS if tier.casefold() == requested_size),
+            None,
+        )
+        if canonical_size is None:
+            raise HTTPException(422, "Unsupported size tier.")
+        query = query.where(Product.size_tier.ilike(canonical_size))
     variant_price = select(func.min(ProductVariant.price_amount)).where(
         ProductVariant.product_id == Product.id,
         sellable_variant(),

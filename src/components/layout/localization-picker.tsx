@@ -8,13 +8,14 @@ type PickerTab = "language" | "destination" | "currency";
 
 const countryCodes: Record<string, string> = { "United Kingdom": "GB", Spain: "ES", Indonesia: "ID", Japan: "JP", "South Korea": "KR", China: "CN", "United States": "US", "Euro area": "EU", Australia: "AU", Canada: "CA" };
 
-export function LocalizationPicker({ compact = false }: { compact?: boolean }) {
+export function LocalizationPicker({ compact = false, menuTab }: { compact?: boolean; menuTab?: PickerTab }) {
   const { language, currency, country, languages, currencies, rates, rateStatus, refreshRates, setLanguage, setCurrency, setDeliveryCountry, t } = useLocalization();
   const [open, setOpen] = useState(false);
-  const [tab, setTab] = useState<PickerTab>("language");
+  const [tab, setTab] = useState<PickerTab>(menuTab ?? "language");
   const [query, setQuery] = useState("");
   const wrapper = useRef<HTMLDivElement>(null);
   const selectedCurrency = currencies.find((item) => item.code === currency) ?? currencies[0];
+  const selectedLanguage = languages.find((item) => item.code === language)?.label ?? language;
   const destinations = useMemo(
     () => deliveryCountries.map((item) => ({ ...item, label: regionName(item.code, language, item.label) })),
     [language],
@@ -23,7 +24,16 @@ export function LocalizationPicker({ compact = false }: { compact?: boolean }) {
   const displayCountry = (country: string) => regionName(countryCodes[country] ?? "", language, country);
   const selectedCurrencyName = currencyName(selectedCurrency.code, language, selectedCurrency.label);
   const selectedCountryName = regionName(selectedCountry.code, language, selectedCountry.label);
-
+  const menuSettingTitle = menuTab === "destination"
+    ? t("localization.destination", "Delivery destination")
+    : menuTab === "language"
+      ? t("localization.language", "Language")
+      : t("localization.currency", "Currency");
+  const menuSettingValue = menuTab === "destination"
+    ? selectedCountryName
+    : menuTab === "language"
+      ? selectedLanguage
+      : `${selectedCurrency.symbol} ${selectedCurrency.code}`;
   const filteredLanguages = useMemo(() => {
     const search = query.trim().toLocaleLowerCase();
     if (!search) return languages;
@@ -65,27 +75,39 @@ export function LocalizationPicker({ compact = false }: { compact?: boolean }) {
   }
 
   return (
-    <div className={`localization-picker${compact ? " is-compact" : ""}`} ref={wrapper}>
+    <div className={`localization-picker${compact ? " is-compact" : ""}${menuTab ? " is-menu-setting" : ""}`} ref={wrapper}>
       <button
         type="button"
-        className="store-localization-trigger"
-        aria-label={t("localization.change_preferences", `Destination ${selectedCountryName}, currency ${selectedCurrencyName}. Change language, destination or currency`, { destination: selectedCountryName, currency: selectedCurrencyName })}
+        className={`store-localization-trigger${menuTab ? " localization-menu-setting" : ""}`}
+        aria-label={menuTab ? undefined : t("localization.change_preferences", `Destination ${selectedCountryName}, currency ${selectedCurrencyName}. Change language, destination or currency`, { destination: selectedCountryName, currency: selectedCurrencyName })}
         aria-expanded={open}
         aria-haspopup="dialog"
-        onClick={() => setOpen((value) => !value)}
+        onClick={() => {
+          if (menuTab) {
+            setTab(menuTab);
+            setQuery("");
+            setOpen(true);
+          } else {
+            setOpen((value) => !value);
+          }
+        }}
       >
-        {compact ? <svg className="localization-globe-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" strokeWidth="1.6" /><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg> : <>
+        {menuTab ? <span className="localization-menu-setting-copy">
+          <span>{menuSettingTitle}</span>
+          <b>{menuSettingValue}</b>
+        </span> : compact ? <svg className="localization-globe-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" strokeWidth="1.6" /><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg> : <>
           <span className="localization-trigger-country"><b>{selectedCountry.code}</b></span>
           <i aria-hidden="true">·</i>
           <span className="localization-trigger-currency"><b><span className="localization-currency-symbol">{selectedCurrency.symbol}</span> {selectedCurrency.code}</b></span>
           <svg className="localization-chevron" viewBox="0 0 12 12" aria-hidden="true"><path d="m2 4 4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
         </>}
+        {menuTab && <svg className="localization-chevron" viewBox="0 0 12 12" aria-hidden="true"><path d="m2 4 4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>}
       </button>
 
       {open && <section className="localization-popover" role="dialog" aria-label={t("localization.form_label", "Language and currency preferences")}>
         <div className="localization-popover-heading">
           <span className="localization-sparkle" aria-hidden="true">✦</span>
-          <div><strong>{t("localization.form_label", "Make it yours")}</strong><small>{t("localization.country_region_currency", "Choose language, destination and currency")}</small></div>
+          <div><strong>{t("localization.form_label", "Make it yours")}</strong></div>
           <button type="button" className="localization-close" aria-label={t("general.close", "Close preferences")} onClick={() => setOpen(false)}>×</button>
         </div>
         <div className="localization-tabs" role="tablist" aria-label={t("localization.form_label", "Language and currency preferences")}>

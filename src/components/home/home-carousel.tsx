@@ -52,10 +52,10 @@ const slides: HomeCarouselSlide[] = [
     key: "home",
     categorySlug: "home",
     kickerKey: "home.slides.home_eyebrow",
-    kicker: "COZY HOME FINDS",
+    kicker: "PLUSH-LED HOME FINDS",
     title: "Home",
     descriptionKey: "home.slides.home_body",
-    description: "Soft, playful comforts for your space.",
+    description: "Bring plush-led comforts and soft details to your favorite spaces.",
     actionKey: "home.slides.home_cta",
     action: "Shop Home",
     href: "/collections/home",
@@ -127,7 +127,7 @@ export function HomeCarousel() {
     <section className="store-hero-carousel" aria-label={t("home.slides.label", "Featured collections")} aria-roledescription="carousel">
       <div className="store-hero-track" ref={trackRef} onScroll={markActive} onTouchStart={stop} onTouchEnd={restart}>
         {slides.map((slide, index) => <div className="store-hero-slide" key={slide.key} role="group" aria-roledescription="slide" aria-label={`${index + 1} / ${slides.length}`}>
-          <Image className="store-hero-image" src={slide.image} alt={slide.categorySlug ? t(productCategoryTranslationKey(slide.categorySlug), slide.title) : t("home.image_alt.carousel.new", "New plush discoveries")} fill priority={index === 0} quality={90} sizes="(min-width: 1400px) 1400px, 100vw" />
+          <Image className="store-hero-image" src={slide.image} alt={slide.categorySlug ? t(productCategoryTranslationKey(slide.categorySlug), slide.title) : t("home.image_alt.carousel.new", "New Ponyo discoveries")} fill priority={index === 0} quality={90} sizes="(min-width: 1400px) 1400px, 100vw" />
           <div className="store-hero-overlay" aria-hidden="true" />
           <div className="store-hero-copy" aria-live={index === active ? "polite" : undefined}>
             <span className="store-hero-kicker">{t(slide.kickerKey, slide.kicker)}</span><h2>{slide.categorySlug ? t(productCategoryTranslationKey(slide.categorySlug), slide.title) : t("home.slides.discoveries_title", slide.title)}</h2><p>{t(slide.descriptionKey, slide.description)}</p><Link className="store-hero-action" href={slide.href}>{t(slide.actionKey, slide.action)}</Link>

@@ -11,7 +11,7 @@ export const articles: Record<string, JournalArticleTranslation> = {
 			'Boneka plush terbaik adalah yang sering disayangi. Mereka dipeluk, dibawa ke mana-mana, diduduki, dan terkadang diajak bertualang. Sedikit perawatan akan menjaganya tetap lembut, mengembang, dan siap menemani pelukan selama bertahun-tahun lagi.',
 			'Sebelum melakukan apa pun, selalu periksa label perawatan pada bonekamu dan petunjuk perawatan di halaman produknya. Setiap boneka dibuat dengan cara berbeda, jadi petunjuk khususnya harus diutamakan. Tips di bawah ini adalah kebiasaan perawatan umum yang lembut untuk melengkapi petunjuk tersebut.',
 		],
-		shopCollectionTitle: 'Pilihan Istimewa XL',
+		shopCollectionTitle: 'Pilihan Istimewa Giant',
 		sections: [
 			{
 				heading: '1. Kembalikan bentuknya secara rutin',
@@ -91,15 +91,15 @@ export const articles: Record<string, JournalArticleTranslation> = {
 	},
 	'go-big-or-go-home-how-to-choose-an-xl-plush-for-your-space': {
 		label: 'Panduan ukuran',
-		title: 'Sekalian yang Besar: Cara Memilih Boneka Plush XL untuk Ruanganmu',
+		title: 'Sekalian yang Besar: Cara Memilih Boneka Plush Giant untuk Ruanganmu',
 		excerpt: 'Memimpikan boneka raksasa, tetapi belum yakin akan muat? Inilah cara memilih ukuran yang tepat untuk kamarmu, dari teman peluk nyaman berukuran 70 cm hingga raksasa 120 cm yang mencuri perhatian.',
 		imageAlt: 'Boneka kelinci berukuran sangat besar di samping seseorang sebagai perbandingan ukuran',
 		tags: ['Boneka plush raksasa', 'Panduan ukuran'],
 		introduction: [
 			'Ada sesuatu yang ajaib dari boneka plush yang hampir sebesar dirimu. Boneka raksasa mengubah sudut ruangan menjadi pojok baca, tempat tidur menjadi awan, dan hadiah menjadi momen yang tak terlupakan. Namun, sebelum jatuh hati pada beruang 120 cm, ada baiknya kamu tahu di mana ia akan tinggal.',
-			'Berikut panduan sederhana kami untuk memilih boneka XL yang tepat dari koleksi Jumbo Ponyo.',
+			'Berikut panduan sederhana kami untuk memilih boneka Giant yang tepat dari koleksi Ponyo.',
 		],
-		shopCollectionTitle: 'Pilihan Istimewa XL',
+		shopCollectionTitle: 'Pilihan Istimewa Giant',
 		sections: [
 			{
 				heading: '1. Mulai dari tempatnya, bukan bonekanya',
@@ -127,7 +127,7 @@ export const articles: Record<string, JournalArticleTranslation> = {
 			},
 			{
 				heading: '5. Masih ragu? Bandingkan dengan ukuran yang lebih kecil',
-				paragraphs: ['Banyak boneka Ponyo tersedia dalam lebih dari satu ukuran, jadi kamu bisa membandingkan ukuran klasik dengan versi XL-nya di halaman produk. Jika kamu menyukai suatu karakter tetapi ruangmu terbatas, ukuran yang lebih kecil menghadirkan wajah yang sama tanpa memakan banyak tempat.'],
+				paragraphs: ['Banyak boneka Ponyo tersedia dalam lebih dari satu ukuran, jadi kamu bisa membandingkan ukuran Large dengan versi Giant di halaman produk. Jika kamu menyukai suatu karakter tetapi ruangmu terbatas, ukuran yang lebih kecil menghadirkan wajah yang sama tanpa memakan banyak tempat.'],
 			},
 			{
 				heading: 'Siap memilih yang besar?',

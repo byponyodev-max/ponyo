@@ -27,10 +27,10 @@ const headingFont = Libre_Baskerville({ subsets: ["latin"], weight: ["700"], var
 
 export const metadata: Metadata = {
   title: {
-    default: "Ponyo — Your World of Cuteness",
+    default: "Ponyo — Soft Toys, Collectibles & Home",
     template: "%s | Ponyo",
   },
-  description: "Rare finds, premium favorites, and giant plush companions—hand-picked for you.",
+  description: "Discover character soft toys from makers you love, from small plush companions to Giant plush, plus plush-led pieces for your space.",
   icons: {
     icon: "/images/ponyo-jellyfish-mark.png",
     shortcut: "/images/ponyo-jellyfish-mark.png",

@@ -3,7 +3,7 @@ from uuid import UUID
 
 import pytest
 from PIL import Image
-from pydantic import SecretStr
+from pydantic import SecretStr, ValidationError
 from sqlalchemy import select
 from sqlalchemy import select
 
@@ -22,9 +22,29 @@ from app.models import (
     SupplierOffer,
     SupplierProductSubmission,
 )
+from app.schemas import SupplierProductSubmissionCreate
 from test_api import add_product, csrf_token, seed_customer_session, test_client
 
 pytestmark = pytest.mark.asyncio
+
+
+async def test_supplier_size_tier_uses_only_the_four_canonical_values():
+    payload = {
+        "categoryId": UUID("00000000-0000-0000-0000-000000000001"),
+        "name": "Pocket Moon Plush",
+        "description": "A small handmade plush for collectors and thoughtful gifts.",
+        "materials": "Cotton and recycled filling",
+        "currency": "JPY",
+        "costAmount": 1000,
+        "productionCapacity": 12,
+        "minimumOrderQuantity": 2,
+        "leadTimeDays": 14,
+    }
+    for size_tier in ("Small", "Medium", "Large", "Giant"):
+        assert SupplierProductSubmissionCreate(**payload, sizeTier=size_tier).sizeTier == size_tier
+    assert SupplierProductSubmissionCreate(**payload, sizeTier="").sizeTier is None
+    with pytest.raises(ValidationError):
+        SupplierProductSubmissionCreate(**payload, sizeTier="XL")
 
 
 async def create_supplier_listing(client, factory):

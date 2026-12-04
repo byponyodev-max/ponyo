@@ -11,7 +11,7 @@ export const articles: Record<string, JournalArticleTranslation> = {
 			'Los mejores peluches reciben mucho cariño. Los abrazamos, los llevamos de un lado a otro, nos sentamos sobre ellos y, a veces, nos acompañan en nuestras aventuras. Un poco de cuidado los mantiene suaves, esponjosos y listos para muchos más años de abrazos.',
 			'Antes de nada: consulta siempre la etiqueta de cuidados de tu peluche y las indicaciones de su página de producto. Cada peluche está hecho de una manera distinta, y sus propias instrucciones tienen prioridad. Los consejos que siguen son hábitos generales y delicados que complementan esas indicaciones.',
 		],
-		shopCollectionTitle: 'Tesoros XL',
+		shopCollectionTitle: 'Tesoros Giant',
 		sections: [
 			{
 				heading: '1. Ahueca tu peluche con regularidad',
@@ -91,15 +91,15 @@ export const articles: Record<string, JournalArticleTranslation> = {
 	},
 	'go-big-or-go-home-how-to-choose-an-xl-plush-for-your-space': {
 		label: 'Guía de tamaños',
-		title: 'A lo grande: cómo elegir un peluche XL para tu espacio',
+		title: 'A lo grande: cómo elegir un peluche Giant para tu espacio',
 		excerpt: '¿Sueñas con un peluche gigante, pero no sabes si tendrás sitio? Te ayudamos a elegir el tamaño adecuado para tu habitación, desde acogedores compañeros de abrazos de 70 cm hasta imponentes gigantes de 120 cm.',
 		imageAlt: 'Un peluche de conejo gigante junto a una persona para mostrar su tamaño',
 		tags: ['Peluches gigantes', 'Guía de tamaños'],
 		introduction: [
 			'Hay algo mágico en un peluche que es casi tan grande como tú. Un peluche gigante convierte una esquina en un rincón de lectura, una cama en una nube y un regalo en un momento inolvidable. Pero antes de enamorarte de un oso de 120 cm, conviene saber dónde va a vivir.',
-			'Esta es nuestra sencilla guía para elegir el peluche XL adecuado de la colección gigante de Ponyo.',
+			'Esta es nuestra sencilla guía para elegir el peluche Giant adecuado para tu espacio.',
 		],
-		shopCollectionTitle: 'Tesoros XL',
+		shopCollectionTitle: 'Tesoros Giant',
 		sections: [
 			{
 				heading: '1. Empieza por el sitio, no por el peluche',
@@ -127,7 +127,7 @@ export const articles: Record<string, JournalArticleTranslation> = {
 			},
 			{
 				heading: '5. ¿Tienes dudas? Compara con los tamaños más pequeños',
-				paragraphs: ['Muchos peluches de Ponyo están disponibles en varios tamaños, así que puedes comparar el tamaño clásico con su versión XL en la página del producto. Si te encanta un personaje, pero tienes poco espacio, un tamaño más pequeño te ofrece la misma carita ocupando menos sitio.'],
+				paragraphs: ['Muchos peluches de Ponyo están disponibles en varios tamaños, así que puedes comparar el tamaño Large con su versión Giant en la página del producto. Si te encanta un personaje, pero tienes poco espacio, un tamaño más pequeño te ofrece la misma carita ocupando menos sitio.'],
 			},
 			{
 				heading: '¿Todo listo para ir a lo grande?',

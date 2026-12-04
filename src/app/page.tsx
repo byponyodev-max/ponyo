@@ -29,7 +29,7 @@ const images = {
   chick: "/images/catalog/maker-chick.jpg",
   bear: "/images/catalog/maker-bear.jpg",
   dog: "/images/catalog/maker-dog.jpg",
-  xlCat: "/images/catalog/ponyo-11.png",
+  giantCat: "/images/catalog/ponyo-11.png",
 };
 
 const sizeGuideJellyfish = [
@@ -91,10 +91,10 @@ export default async function Home() {
   const aisles = parentCategories.map((category) => {
     const categoryProducts = products.filter((product) => getProductCategorySlug(product) === category.slug);
     const description = category.slug === "giant"
-      ? "Room-filling plush for big hugs."
+      ? "Room-filling soft toys, made for big hugs."
       : category.slug === "home"
-        ? "Soft comforts and playful accents for home."
-        : "A soft new friend for every day.";
+        ? "Plush-led comforts and soft furniture for home."
+        : "Character soft toys and plush friends for everyday.";
     return {
       slug: category.slug,
       title: categoryLabel(category),
@@ -109,41 +109,43 @@ export default async function Home() {
 
   return (
     <SiteFrame className="store-home">
-      <HomeSparkleRain />
-      <HomeCarousel />
+      <div className="home-sparkle-rain-region">
+        <HomeSparkleRain />
+        <HomeCarousel />
 
-      <section className="home-marketplace-intro" aria-labelledby="home-hero-heading">
-        <span className="home-marketplace-jellyfish home-marketplace-jellyfish--left" aria-hidden="true"><JellyfishArtwork id="marketplace-jellyfish-left" tone="silver" direction={-1} /></span>
-        <span className="home-marketplace-jellyfish home-marketplace-jellyfish--right" aria-hidden="true"><JellyfishArtwork id="marketplace-jellyfish-right" tone="gold" direction={1} /></span>
-        <span className="home-marketplace-eyebrow"><LocalizedText translationKey="home.marketplace.hero_eyebrow" fallback={locale.mp.hero_eyebrow} /></span>
-        <h1 id="home-hero-heading"><LocalizedText as="span" translationKey="home.marketplace.hero_heading" fallback={locale.mp.hero_heading} /> <span><LocalizedText translationKey="home.marketplace.hero_heading_accent" fallback={locale.mp.hero_heading_accent} /></span></h1>
-        <p><LocalizedText translationKey="home.marketplace.hero_body" fallback={locale.mp.hero_body} /></p>
-        <div className="home-marketplace-actions">
-          <Link href="/collections/all"><LocalizedText translationKey="home.marketplace.hero_cta_shop" fallback="Shop all" /></Link>
-        </div>
-        <nav className="home-category-rail" aria-label={t("home.category_rail.aria_label")}>
-          <div className="home-category-rail-divider" aria-hidden="true"><span>✦</span></div>
-          <div className="home-category-rail-card">
-            <span className="home-category-rail-jellyfish home-category-rail-jellyfish--left" aria-hidden="true"><JellyfishArtwork id="home-category-rail-gold" tone="gold" direction={1} /></span>
-            <span className="home-category-rail-jellyfish home-category-rail-jellyfish--right" aria-hidden="true"><JellyfishArtwork id="home-category-rail-silver" tone="silver" direction={-1} /></span>
-            <div className="home-category-rail-heading">
-              <strong><LocalizedText translationKey="home.category_rail.title" fallback="Find your kind of plush" /></strong>
-            </div>
-            <ul>{aisles.map((category) => <li key={category.slug}><Link href={category.href}><Image src={category.image} alt="" width={56} height={56} /><span>{category.title}</span></Link></li>)}</ul>
+        <section className="home-marketplace-intro" aria-labelledby="home-hero-heading">
+          <span className="home-marketplace-jellyfish home-marketplace-jellyfish--left" aria-hidden="true"><JellyfishArtwork id="marketplace-jellyfish-left" tone="silver" direction={-1} /></span>
+          <span className="home-marketplace-jellyfish home-marketplace-jellyfish--right" aria-hidden="true"><JellyfishArtwork id="marketplace-jellyfish-right" tone="gold" direction={1} /></span>
+          <span className="home-marketplace-eyebrow"><LocalizedText translationKey="home.marketplace.hero_eyebrow" fallback={locale.mp.hero_eyebrow} /></span>
+          <h1 id="home-hero-heading"><LocalizedText as="span" translationKey="home.marketplace.hero_heading" fallback={locale.mp.hero_heading} /> <span><LocalizedText translationKey="home.marketplace.hero_heading_accent" fallback={locale.mp.hero_heading_accent} /></span></h1>
+          <p><LocalizedText translationKey="home.marketplace.hero_body" fallback={locale.mp.hero_body} /></p>
+          <div className="home-marketplace-actions">
+            <Link href="/collections/all"><LocalizedText translationKey="home.marketplace.hero_cta_shop" fallback="Shop all" /></Link>
           </div>
-        </nav>
-      </section>
+          <nav className="home-category-rail" aria-label={t("home.category_rail.aria_label")}>
+            <div className="home-category-rail-divider" aria-hidden="true"><span>✦</span></div>
+            <div className="home-category-rail-card">
+              <span className="home-category-rail-jellyfish home-category-rail-jellyfish--left" aria-hidden="true"><JellyfishArtwork id="home-category-rail-gold" tone="gold" direction={1} /></span>
+              <span className="home-category-rail-jellyfish home-category-rail-jellyfish--right" aria-hidden="true"><JellyfishArtwork id="home-category-rail-silver" tone="silver" direction={-1} /></span>
+              <div className="home-category-rail-heading">
+                <strong><LocalizedText translationKey="home.category_rail.title" fallback="Discover your Ponyo world" /></strong>
+              </div>
+              <ul>{aisles.map((category) => <li key={category.slug}><Link href={category.href}><Image src={category.image} alt="" width={56} height={56} /><span>{category.title}</span></Link></li>)}</ul>
+            </div>
+          </nav>
+        </section>
+      </div>
 
       <section className="marketplace-aisles store-container" aria-labelledby="aisles-heading">
-        <header><div><span className="marketplace-aisles-eyebrow"><LocalizedText translationKey="home.aisles.eyebrow" fallback="A little something for everyone" /></span><h2 id="aisles-heading"><LocalizedText as="span" translationKey="home.aisles.title" fallback="Shop every kind of plush" /></h2><p><LocalizedText translationKey="home.aisles.sub" fallback="Rare finds, premium plushies and XL goodies, all in one place." /></p></div><Link href="/collections/all" className="marketplace-aisles-view-all"><LocalizedText translationKey="home.aisles.view_all" fallback="Explore all plush" /> <span aria-hidden="true">→</span></Link></header>
+        <header><div><span className="marketplace-aisles-eyebrow"><LocalizedText translationKey="home.aisles.eyebrow" fallback="A little something for everyone" /></span><h2 id="aisles-heading"><LocalizedText as="span" translationKey="home.aisles.title" fallback="Find your next favourite" /></h2><p><LocalizedText translationKey="home.aisles.sub" fallback="Everyday softness, room-filling statements, and little accents for home." /></p></div><Link href="/collections/all" className="marketplace-aisles-view-all"><LocalizedText translationKey="home.aisles.view_all" fallback="Explore all collections" /> <span aria-hidden="true">→</span></Link></header>
         <div className="marketplace-aisles-grid">{aisles.map((aisle) => <AisleCard key={aisle.title} {...aisle} />)}</div>
       </section>
 
-      <ProductShelf className="home-live-shelf" id="new-arrivals" eyebrow="Just landed" title="Just landed" description="The newest plush on Ponyo. Swipe to see them all." products={arrivals} href="/collections/new-arrivals" linkLabel="See all →" rail compact />
+      <ProductShelf className="home-live-shelf" id="new-arrivals" eyebrow="Just landed" title="Just landed" description="Discover the latest soft toys, from little companions to Giant plush." products={arrivals} href="/collections/new-arrivals" linkLabel="See all →" rail compact />
 
       <section className="lifestyle-break">
         <Image src="/images/catalog/ponyo-6.png" alt={t("home.image_alt.lifestyle")} fill sizes="100vw" />
-        <div><span aria-hidden="true">🧸</span><h2><LocalizedText translationKey="home.lifestyle.title" fallback="Every plush has a story. Find yours." /></h2><Link href="/shop"><LocalizedText translationKey="home.lifestyle.cta" fallback="Shop all →" /></Link></div>
+        <div><span aria-hidden="true">🧸</span><h2><LocalizedText translationKey="home.lifestyle.title" fallback="Soft toys that make a space yours." /></h2><Link href="/shop"><LocalizedText translationKey="home.lifestyle.cta" fallback="Explore all collections →" /></Link></div>
       </section>
 
       <section className="size-guide store-container" id="sizes">
@@ -173,7 +175,7 @@ export default async function Home() {
             { name: "Small", range: "Under 25 cm", rangeKey: "under_25", image: images.chick, size: "Small" },
             { name: "Medium", range: "25–45 cm", rangeKey: "range_medium", image: images.bear, size: "Medium" },
             { name: "Large", range: "45–70 cm", rangeKey: "range_large", image: images.dog, size: "Large" },
-            { name: "XL", range: "70 cm +", rangeKey: "range_xl", image: images.xlCat, size: "XL" },
+            { name: "Giant", range: "70 cm +", rangeKey: "range_giant", image: images.giantCat, size: "Giant" },
           ].map((tile) => <Link className={`size-guide-tile size-guide-tile--${tile.name.toLowerCase()}`} href={`/collections/all?filter.p.m.ponyo.size_tier=${tile.size}`} key={tile.name}><span><Image src={tile.image} alt={t("home.size.image_alt", { size: t(`shop.size.${tile.name.toLowerCase()}`) })} fill sizes="(max-width: 640px) 30vw, 265px" /></span><strong><LocalizedText translationKey={`shop.size.${tile.name.toLowerCase()}`} fallback={tile.name} /></strong><small><LocalizedText translationKey={`home.size.${tile.rangeKey}`} fallback={tile.range} /></small></Link>)}
         </div>
         <Link className="size-guide-full-link" href="/size-guide"><LocalizedText translationKey="product.proof.size_guide" fallback="Explore the full size guide" /> <span aria-hidden="true">→</span></Link>

@@ -135,7 +135,7 @@ export default async function CollectionsPage() {
 						{ name: t("static.collections.size.small"), key: "Small", range: t("static.collections.size.small_range") },
 						{ name: t("static.collections.size.medium"), key: "Medium", range: t("static.collections.size.medium_range") },
 						{ name: t("static.collections.size.large"), key: "Large", range: t("static.collections.size.large_range") },
-						{ name: t("static.collections.size.xl"), key: "XL", range: t("static.collections.size.xl_range") },
+						{ name: t("static.collections.size.giant"), key: "Giant", range: t("static.collections.size.giant_range") },
 					].map((size) => <Link href={`/collections/all?size=${size.key}`} key={size.key}><span>{size.name}</span><small>{size.range}</small><b aria-hidden="true">→</b></Link>)}</div>
 				</section>
 
