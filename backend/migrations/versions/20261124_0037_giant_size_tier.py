@@ -1,7 +1,7 @@
 """Replace the XL size tier with Giant."""
 
 import copy
-from alembic import op
+from alembic import context, op
 import sqlalchemy as sa
 
 
@@ -101,8 +101,13 @@ def upgrade() -> None:
             "WHERE lower(trim(product_type)) = 'xl plush'"
         )
     )
-    _convert_json_sizes(connection, "product_translations", "fields", "Giant")
-    _convert_variant_sizes(connection, "Giant")
+    if context.is_offline_mode():
+        op.execute(
+            "-- WARNING: JSON and variant size backfill requires this revision to run online."
+        )
+    else:
+        _convert_json_sizes(connection, "product_translations", "fields", "Giant")
+        _convert_variant_sizes(connection, "Giant")
     op.create_check_constraint(
         "ck_supplier_product_submissions_size_tier",
         "supplier_product_submissions",
@@ -136,5 +141,10 @@ def downgrade() -> None:
             "WHERE lower(trim(product_type)) = 'giant plush'"
         )
     )
-    _convert_json_sizes(connection, "product_translations", "fields", "XL")
-    _convert_variant_sizes(connection, "XL")
+    if context.is_offline_mode():
+        op.execute(
+            "-- WARNING: JSON and variant size backfill requires this revision to run online."
+        )
+    else:
+        _convert_json_sizes(connection, "product_translations", "fields", "XL")
+        _convert_variant_sizes(connection, "XL")
