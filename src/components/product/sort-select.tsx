@@ -42,7 +42,7 @@ export function SortSelect({ value, category, search, action = "/shop", preserve
   }, []);
 
   return (
-    <form className="sort-select-form" action={action} method="get" onSubmit={() => setIsOpen(false)}>
+    <form className="sort-select-form" action={action} method="get">
       {category && <input type="hidden" name="category" value={category} />}
       {search && <input type="hidden" name="q" value={search} />}
       {Object.entries(preservedFilters).map(([name, value]) => <input key={name} type="hidden" name={name} value={value} />)}

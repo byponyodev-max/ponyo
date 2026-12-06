@@ -22,7 +22,7 @@ const categoryAliases: Record<string, string> = {
   "domina-xl": "giant",
 };
 
-const animalSlugs = new Set(["bears", "bunnies", "cats", "pandas", "penguins", "puppies"]);
+const animalSlugs = new Set(["bears", "bunnies", "cats", "dogs", "foxes", "pandas", "penguins", "puppies"]);
 
 function queryString(query: Query) {
   const params = new URLSearchParams();
@@ -49,5 +49,8 @@ export default async function CollectionAliasPage({ params, searchParams }: { pa
     permanentRedirect(`/collections/all?${params.toString()}`);
   }
   if (slug === "characters") permanentRedirect(`/collections/all${queryString(query)}`);
-  return ShopPage({ searchParams: Promise.resolve({ ...query, category: slug === "all" ? query.category : slug }) });
+  return ShopPage({
+    searchParams: Promise.resolve({ ...query, category: slug === "all" ? query.category : slug }),
+    action: `/collections/${slug}`,
+  });
 }

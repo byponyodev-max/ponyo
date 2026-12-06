@@ -130,7 +130,7 @@ export function StoreSearch({ compactHeader = false }: { compactHeader?: boolean
     <div ref={rootRef} className={`store-search-root${open ? " is-search-open" : ""}${compactOpen ? " is-compact-search-open" : ""}`}>
       {compactOpen && <button type="button" className="predictive-search-backdrop" aria-label={t("static.search.close", "Close search")} onClick={closeSearch} />}
       <button ref={triggerRef} className="store-search-trigger" type="button" onClick={() => openSearch(compactHeader)} aria-label={t("search.products_heading", "Search products")} aria-expanded={open}>
-        <span>{t("home.header.search_placeholder", "Find soft toys, characters & plush-led home pieces…")}</span><span className="store-search-trigger-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" strokeWidth="1.7"/><path d="m15.2 15.2 4.8 4.8" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"/></svg></span>
+        <span>{t("home.header.search_placeholder", "Find soft toys, characters & cozy home accents…")}</span><span className="store-search-trigger-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" strokeWidth="1.7"/><path d="m15.2 15.2 4.8 4.8" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"/></svg></span>
       </button>
       {open && <div className="predictive-search-popover" role="dialog" aria-label={t("search.title", "Search Ponyo")}>
         <form action="/search" method="get" className="predictive-search-form" role="search" onSubmit={(event) => { event.preventDefault(); router.push(`/search?q=${encodeURIComponent(query)}`); closeSearch(); }}>

@@ -93,10 +93,15 @@ test("cookie notice docks at the bottom without a backdrop or rounded corners", 
 	assert.match(dockStyles, /box-shadow:\s*0 -8px 24px/);
 	assert.match(dockStyles, /border-radius:\s*0/);
 	assert.match(dockStyles, /\.cookie-consent-actions button\s*\{[^}]*border-radius:\s*999px/s);
+	assert.match(dockStyles, /\.cookie-consent-actions button\s*\{[^}]*min-width:\s*96px;[^}]*min-height:\s*48px;/);
+	assert.match(dockStyles, /\.cookie-consent-copy\s*\{[^}]*padding-right:\s*52px;/);
+	assert.match(dockStyles, /@media \(max-width: 767px\)[\s\S]*?\.cookie-consent-actions\s*\{[^}]*position:\s*static;[^}]*justify-content:\s*center;[^}]*padding-inline:\s*0;/);
+	assert.match(dockStyles, /\.cookie-consent-actions button:not\(\.cookie-consent-close\)\s*\{[^}]*flex:\s*1 1 0;[^}]*min-height:\s*46px;/);
+	assert.match(dockStyles, /\.cookie-consent-actions \.cookie-consent-close\s*\{[^}]*position:\s*absolute;[^}]*top:\s*10px;[^}]*right:\s*12px;/);
 	assert.match(dockStyles, /\.cookie-consent-mark\s*\{[^}]*width:\s*58px/);
 	assert.match(dockStyles, /\.cookie-consent-mark-image\s*\{[^}]*width:\s*48px/);
 	assert.match(dockStyles, /translateY\(100%\)/);
 	assert.match(source, /className="cookie-consent-mark"/);
-	assert.match(source, /src="\/images\/ponyo-jellyfish-mark\.png"/);
+	assert.match(source, /src="\/ponyo-jellyfish\.png"/);
 	assert.match(source, /mobileTabBar\?\.getBoundingClientRect\(\)\.height/);
 });

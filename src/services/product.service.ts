@@ -25,7 +25,21 @@ type DemoGroup = "plush" | "giant" | "home";
 const demoCatalogImageCacheVersion = "2";
 const productApiPageSize = 100;
 const demoCatalog = demoCatalogJson as DemoCatalog;
+const demoCatalogProductCount = demoCatalog.plush.length + demoCatalog.giant.length + demoCatalog.home.length;
+const demoCatalogNewestPublishedAt = Date.now();
 const makerSlugs = Object.keys(demoCatalog.makers);
+
+function previewPublishedAt(group: DemoGroup, index: number) {
+	const groupOffset = group === "plush"
+		? 0
+		: group === "giant"
+			? demoCatalog.plush.length
+			: demoCatalog.plush.length + demoCatalog.giant.length;
+	const catalogOrder = groupOffset + index;
+	const ageInDays = demoCatalogProductCount - catalogOrder - 1;
+	return new Date(demoCatalogNewestPublishedAt - ageInDays * 24 * 60 * 60 * 1000).toISOString();
+}
+
 const homeProductTypes: Record<string, string> = {
 	seating: "Seating",
 	cushion: "Character Cushion",
@@ -147,7 +161,7 @@ function previewProduct(group: DemoGroup, row: string[], index: number): Product
 		reservationsOpen: true,
 		productionStatus: "collecting",
 		isExampleData: true,
-		publishedAt: "2026-11-05T15:00:00+09:00",
+		publishedAt: previewPublishedAt(group, index),
 	};
 }
 

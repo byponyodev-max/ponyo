@@ -11,6 +11,7 @@ import { LocalizationPicker } from "@/components/layout/localization-picker";
 import { useLocalization } from "@/components/layout/localization-provider";
 import { useCustomerSession } from "@/components/layout/customer-session-provider";
 import { storefrontFeatures } from "@/lib/storefront-features";
+import { animalFilters } from "@/lib/product-animals";
 import { PRODUCT_CATEGORY_DEFINITIONS, productCategoryTranslationKey } from "@/lib/product-categories";
 
 const productCategoryLinks = PRODUCT_CATEGORY_DEFINITIONS
@@ -39,6 +40,12 @@ const newArrivalsLink = {
   href: "/collections/new-arrivals",
 };
 
+const collectionsIndexLink = {
+  title: "Categories",
+  key: "tabbar.categories",
+  href: "/collections",
+};
+
 type MenuLinkData = {
   title: string;
   key: string;
@@ -60,17 +67,12 @@ function MenuNavLink({ item, onNavigate, current, t }: {
   );
 }
 
-const animalCategories = [
-  { title: "Bears", href: "/collections/all?animal=bears", image: "/images/catalog/maker-bear.jpg" },
-  { title: "Bunnies", href: "/collections/all?animal=bunnies", image: "/images/catalog/maker-bunny.jpg" },
-  { title: "Cats", href: "/collections/all?animal=cats", image: "/images/catalog/maker-cat.jpg" },
-  { title: "Pandas", href: "/collections/all?animal=pandas", image: "/images/catalog/ponyo-12.png" },
-  { title: "Penguins", href: "/collections/all?animal=penguins", image: "/images/catalog/maker-penguin.jpg" },
-  { title: "Puppies", href: "/collections/all?animal=puppies", image: "/images/catalog/maker-dog.jpg" },
-];
+const animalCategories = animalFilters.flatMap((item) => item.image
+  ? [{ title: item.name, href: `/collections/all?animal=${item.slug}`, image: item.image }]
+  : []);
 
 function JellyfishMark({ className = "" }: { className?: string }) {
-  return <Image src="/images/ponyo-jellyfish-mark.png" alt="" width={64} height={64} className={className} />;
+  return <Image src="/ponyo-jellyfish.png" alt="" width={64} height={64} className={className} />;
 }
 
 function MenuPreferences({ className }: { className: string }) {
@@ -98,7 +100,7 @@ function TrashGlyph() {
 function CartDrawerImage({ src, alt }: { src: string; alt: string }) {
   const [imageSource, setImageSource] = useState(src);
   return <img src={imageSource} alt={alt} // eslint-disable-line @next/next/no-img-element
-    onError={() => { if (imageSource !== "/images/plushies-home-2.png") setImageSource("/images/plushies-home-2.png"); }} />;
+    onError={() => { if (imageSource !== "/images/plushies-home.png") setImageSource("/images/plushies-home.png"); }} />;
 }
 function HeartGlyph() {
   return <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.8c0 5-8.8 11-8.8 11s-8.8-6-8.8-11A4.6 4.6 0 0 1 12 6.3a4.6 4.6 0 0 1 8.8 2.5Z" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round"/></svg>;
@@ -252,12 +254,11 @@ export function SiteHeader() {
             </span>
           </button>
           <div className="store-brand-group">
-            <Link href="/" className="store-logo-mark" aria-hidden="true" tabIndex={-1}><Image src="/images/ponyo-jellyfish-mark.png" alt="" width={40} height={40} className="store-logo-image" /></Link>
+            <Link href="/" className="store-logo-mark" aria-hidden="true" tabIndex={-1}><Image src="/ponyo-jellyfish.png" alt="" width={40} height={40} className="store-logo-image" /></Link>
             <Link href="/" className="store-logo" aria-label={t("home.header.home", "Ponyo home")}>PONYO</Link>
           </div>
           <StoreSearch />
           <div className="store-actions">
-            <Link href="/collections/all?view=wishlist" className="store-icon-button" aria-label={t("home.header.wishlist", `My Wishlist${wishlistCount ? `, ${wishlistCount} saved` : ""}`, { count: wishlistCount })}><HeartGlyph />{wishlistCount > 0 && <span className="wishlist-count">{wishlistCount}</span>}</Link>
             {storefrontFeatures.customerAccounts && <button type="button" className="store-icon-button account-icon-trigger" aria-label={t("home.header.profile", "My profile")} title={t("home.header.profile", "My profile")} onClick={openAccountDrawer}><PersonGlyph /></button>}
             {storefrontFeatures.commerce && <button className="store-icon-button bag-button" type="button" aria-label={t("home.header.cart", `Cart (${itemCount} items)`, { count: itemCount })} aria-expanded={bagOpen} onClick={() => setBagOpen(true)}><BagGlyph />{itemCount > 0 && <span className="bag-count">{itemCount}</span>}</button>}
           </div>
@@ -276,6 +277,7 @@ export function SiteHeader() {
             </div>
             <div className="menu-navigation-group">
               <p>{t("home.header.menu_collections_title", "Shop by collection")}</p>
+              <MenuNavLink item={collectionsIndexLink} current={pathname === collectionsIndexLink.href} onNavigate={() => setDesktopMenuOpen(false)} t={t} />
               {productCategoryLinks.map((item) => <MenuNavLink key={item.href} item={item} current={pathname === item.href} onNavigate={() => setDesktopMenuOpen(false)} t={t} />)}
             </div>
             <div className="menu-navigation-group menu-navigation-group--new">
@@ -290,7 +292,18 @@ export function SiteHeader() {
             <div>{animalCategories.map((item) => <Link key={item.title} href={item.href} onClick={() => setDesktopMenuOpen(false)}><Image src={item.image} alt="" width={300} height={220} /><span>{t(`home.categories.${item.title.toLowerCase()}`, item.title)}</span></Link>)}</div>
           </section>
         </div>
-        <MenuPreferences className="desktop-menu-preferences" />
+        <div className="desktop-menu-footer">
+          <MenuPreferences className="desktop-menu-preferences" />
+          <nav className="desktop-menu-help-links" aria-label={t("home.footer.support", "Help")}>
+            <p className="desktop-menu-help-label">{t("home.footer.support", "Help")}</p>
+            {storefrontFeatures.commerce && <button type="button" onClick={() => { setDesktopMenuOpen(false); setBagOpen(true); }}><BagGlyph /><span>{t("cart.title", "Your cart")}</span>{itemCount > 0 && <b>{itemCount}</b>}</button>}
+            <Link href="/collections/all?view=wishlist" onClick={() => setDesktopMenuOpen(false)}><HeartGlyph /><span>{t("home.header.wishlist", "My Wishlist")}</span>{wishlistCount > 0 && <b>{wishlistCount}</b>}</Link>
+            {storefrontFeatures.plushJournal && <Link href="/blogs/news" onClick={() => setDesktopMenuOpen(false)}>{t("home.footer.journal", "The Plush Journal")}</Link>}
+            <Link href="/pages/faq" onClick={() => setDesktopMenuOpen(false)}>{t("home.footer.faq", "FAQ & Shipping")}</Link>
+            <Link href="/pages/contact" onClick={() => setDesktopMenuOpen(false)}>{t("home.footer.contact", "Contact us")}</Link>
+            <Link href="/pages/about" onClick={() => setDesktopMenuOpen(false)}>{t("home.footer.about_link", "About Ponyo")}</Link>
+          </nav>
+        </div>
         </div>
       </header>
 
@@ -318,7 +331,7 @@ export function SiteHeader() {
               <div className="mobile-menu-section-heading">
                 <p className="mobile-menu-label">{t("home.aisles.animal_title", "Shop by animal")}</p>
               </div>
-              <div className="mobile-category-tiles">{animalCategories.map((item) => <Link href={item.href} key={item.title} onClick={() => setMenuOpen(false)}><Image src={item.image} alt="" width={56} height={56} /><span>{t(`home.categories.${item.title === "Cute Characters" ? "characters" : item.title.toLowerCase()}`, item.title)}</span></Link>)}</div>
+              <div className="mobile-category-tiles">{animalCategories.map((item) => <Link href={item.href} key={item.title} onClick={() => setMenuOpen(false)}><Image src={item.image} alt="" width={56} height={56} /><span>{t(`home.categories.${item.title.toLowerCase()}`, item.title)}</span></Link>)}</div>
             </section>
             <MenuPreferences className="mobile-menu-preferences" />
             <p className="mobile-menu-label">{t("home.footer.support", "Help")}</p>

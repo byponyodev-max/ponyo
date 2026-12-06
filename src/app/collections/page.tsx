@@ -3,42 +3,26 @@ import Image from "next/image";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { SiteFrame } from "@/components/layout/site-frame";
-import { ProductGrid } from "@/components/product/product-grid";
+import { CollectionsAvailabilitySections } from "@/components/collections/collections-availability-sections";
 import { getLocalizedProducts, getProductCategories } from "@/services/localized-products.server";
-import { getProductCategorySlug, orderProductCategories, PRODUCT_CATEGORY_ROOT_SLUGS, productCategoryTranslationKey, selectBalancedNewArrivals } from "@/lib/product-categories";
-import { animalFilters, matchesAnimal } from "@/lib/product-animals";
+import { getProductCategorySlug, orderProductCategories, PRODUCT_CATEGORY_ROOT_SLUGS, productCategoryTranslationKey } from "@/lib/product-categories";
+import { animalFilters } from "@/lib/product-animals";
 import type { ProductCategory } from "@/services/ponyo-api.client";
 import type { Product } from "@/types/product";
 
 const categoryFallbackImages: Record<string, string> = {
-	plush: "/images/categories/plush-toys.png",
-	giant: "/images/categories/oversized.png",
-	home: "/images/categories/soft-furniture.png",
+	plush: "/images/categories/collections/plush.png",
+	giant: "/images/categories/collections/giant.png",
+	home: "/images/categories/collections/home.png",
 };
 
-const animalCollections = [
-	{ titleKey: "static.collections.animal.bears", slug: "bears", tag: "bear", fallback: "/images/catalog/maker-bear.jpg" },
-	{ titleKey: "static.collections.animal.bunnies", slug: "bunnies", tag: "bunny", fallback: "/images/catalog/maker-bunny.jpg" },
-	{ titleKey: "static.collections.animal.cats", slug: "cats", tag: "cat", fallback: "/images/catalog/maker-cat.jpg" },
-	{ titleKey: "static.collections.animal.pandas", slug: "pandas", tag: "panda", fallback: "/images/catalog/ponyo-12.png" },
-	{ titleKey: "static.collections.animal.puppies", slug: "puppies", tag: "puppy", fallback: "/images/catalog/maker-dog.jpg" },
-	{ titleKey: "static.collections.animal.penguins", slug: "penguins", tag: "penguin", fallback: "/images/catalog/maker-penguin.jpg" },
-] as const;
-
-function productsForTag(products: Product[], tag: string) {
-	const slugByTag: Record<string, string> = {
-		bear: "bears",
-		bunny: "bunnies",
-		cat: "cats",
-		panda: "pandas",
-		puppy: "puppies",
-		penguin: "penguins",
-	};
-	const filter = animalFilters.find((item) => item.slug === slugByTag[tag]);
-	return products.filter((product) => filter
-		? matchesAnimal(product, filter.tags)
-		: product.tags?.some((item) => item.toLowerCase() === tag) || product.categoryName.toLowerCase() === tag);
-}
+const animalCollections = animalFilters.flatMap((animal) => animal.image
+	? [{
+		titleKey: `static.collections.animal.${animal.slug}`,
+		slug: animal.slug,
+		image: animal.image,
+	}]
+	: []);
 
 function productsForCategory(products: Product[], category: ProductCategory) {
 	return products.filter((product) => getProductCategorySlug(product) === category.slug);
@@ -60,16 +44,13 @@ export default async function CollectionsPage() {
 		const key = productCategoryTranslationKey(category.slug);
 		return t.has(key) ? t(key) : category.name;
 	};
-	const heroImages = products.filter((product) => Boolean(product.image)).slice(0, 2);
-	const newArrivals = selectBalancedNewArrivals(products, 20);
-	const featuredProducts = newArrivals.slice(0, 4);
 	const featuredCards = [
 		...categories.map((category) => {
 			const matching = productsForCategory(products, category);
 			return {
 				slug: category.slug,
 				href: `/collections/${category.slug}`,
-				image: categoryFallbackImages[category.slug] ?? matching[0]?.image ?? "/images/catalog/ponyo-5.png",
+				image: categoryFallbackImages[category.slug] ?? matching[0]?.image ?? "/images/ponyo-plushies.png",
 				eyebrow: t("static.collections.featured.eyebrow"),
 				title: categoryLabel(category),
 				description: category.slug === "giant"
@@ -77,17 +58,15 @@ export default async function CollectionsPage() {
 					: category.slug === "home"
 						? "Soft comforts and playful accents for home."
 						: "A soft new friend for every day.",
-				count: matching.length,
 			};
 		}),
 		{
 			slug: "new-arrivals",
 			href: "/collections/new-arrivals",
-			image: newArrivals[0]?.image ?? "/images/catalog/strawberry-mushroom-plush.webp",
+			image: "/images/categories/collections/new-arrival.png",
 			eyebrow: t("static.collections.feature.new.eyebrow"),
 			title: t("static.collections.feature.new.title"),
 			description: t("static.collections.feature.new.body"),
-			count: newArrivals.length,
 		},
 	];
 	return (
@@ -103,9 +82,8 @@ export default async function CollectionsPage() {
 							<a className="collections-size-link" href="#shop-by-size">{t("static.collections.hero.shop_size")} <span aria-hidden="true">↓</span></a>
 						</div>
 					</div>
-					<div className="collections-landing-hero-bubble" aria-hidden="true"><Image src="/images/catalog/maker-penguin.jpg" alt="" fill priority sizes="(max-width: 767px) 68px, 132px" /></div>
-					<div className="collections-landing-hero-art" aria-hidden="true"><span className="collections-landing-orbit"/><Image src={heroImages[0]?.image ?? "/images/plushies-home-2.png"} alt="" fill sizes="(max-width: 767px) 34vw, 320px" priority/><span className="collections-landing-stamp">{t("static.collections.hero.stamp")}</span></div>
 				</header>
+				<div className="collections-landing-divider" aria-hidden="true"><span>✦</span></div>
 
 				<section className="collections-featured" aria-labelledby="collections-featured-title">
 					<div className="collections-section-heading"><div><p className="eyebrow">{t("static.collections.featured.eyebrow")}</p><h2 id="collections-featured-title">{t("static.collections.featured.title")}</h2><p>{t("static.collections.featured.body")}</p></div><Link href="/collections/all">{t("static.collections.featured.view_all")} <span aria-hidden="true">→</span></Link></div>
@@ -113,7 +91,7 @@ export default async function CollectionsPage() {
 						return <Link className={`collections-feature-card collections-feature-card--${collection.slug}`} href={collection.href} key={collection.slug}>
 							<Image src={collection.image} alt="" fill quality={90} sizes="(max-width: 767px) 48vw, 16vw" />
 							<span className="collections-feature-shade" />
-							<span className="collections-feature-copy"><small>{collection.eyebrow}</small><strong>{collection.title}</strong><span>{collection.description}</span><b>{t(collection.count === 1 ? "static.collections.count.one" : "static.collections.count.other", { count: collection.count })} <i aria-hidden="true">→</i></b></span>
+							<span className="collections-feature-copy"><small>{collection.eyebrow}</small><strong>{collection.title}</strong><span>{collection.description}</span><b><span>{t("static.collections.explore")}</span><i aria-hidden="true">→</i></b></span>
 						</Link>;
 					})}</div>
 				</section>
@@ -121,10 +99,9 @@ export default async function CollectionsPage() {
 				<section className="collections-animal-section" aria-labelledby="collections-animal-title">
 					<div className="collections-section-heading"><div><p className="eyebrow">{t("static.collections.animals.eyebrow")}</p><h2 id="collections-animal-title">{t("static.collections.animals.title")}</h2><p>{t("static.collections.animals.body")}</p></div></div>
 					<div className="collections-animal-grid">{animalCollections.map((collection) => {
-						const matching = productsForTag(products, collection.tag);
 						return <Link href={`/collections/all?animal=${collection.slug}`} key={collection.slug} className="collections-animal-card">
-							<span className="collections-animal-image"><Image src={matching[0]?.image ?? collection.fallback} alt="" fill sizes="(max-width: 600px) 42vw, 150px" /></span>
-							<span className="collections-animal-copy"><strong>{t(collection.titleKey)}</strong><small>{matching.length ? t(matching.length === 1 ? "static.collections.count.one" : "static.collections.count.other", { count: matching.length }) : t("static.collections.explore")}</small></span><b aria-hidden="true">→</b>
+							<span className="collections-animal-image"><Image src={collection.image} alt="" fill sizes="(max-width: 600px) 42vw, 150px" /></span>
+							<span className="collections-animal-copy"><strong>{t(collection.titleKey)}</strong><small>{t("static.collections.explore")}</small></span><b aria-hidden="true">→</b>
 						</Link>;
 					})}</div>
 				</section>
@@ -139,7 +116,7 @@ export default async function CollectionsPage() {
 					].map((size) => <Link href={`/collections/all?size=${size.key}`} key={size.key}><span>{size.name}</span><small>{size.range}</small><b aria-hidden="true">→</b></Link>)}</div>
 				</section>
 
-				{featuredProducts.length > 0 && <section className="collections-new-arrivals" aria-labelledby="collections-arrivals-title"><div className="collections-section-heading"><div><p className="eyebrow">{t("static.collections.arrivals.eyebrow")}</p><h2 id="collections-arrivals-title">{t("static.collections.arrivals.title")}</h2></div><Link href="/collections/new-arrivals">{t("static.collections.arrivals.link")} <span aria-hidden="true">→</span></Link></div><ProductGrid products={featuredProducts} compact /></section>}
+				<CollectionsAvailabilitySections products={products} />
 			</div>
 		</SiteFrame>
 	);

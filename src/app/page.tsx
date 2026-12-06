@@ -5,18 +5,21 @@ import { HomeCarousel } from "@/components/home/home-carousel";
 import { HomeSparkleRain } from "@/components/home/home-sparkle-rain";
 import { JellyfishArtwork } from "@/components/home/jellyfish-artwork";
 import { ProductShelf } from "@/components/product/product-shelf";
+import { cookies, headers } from "next/headers";
 import { getLocalizedProducts, getProductCategories } from "@/services/localized-products.server";
 import { LocalizedPrice, LocalizedText } from "@/components/layout/localization-provider";
 import { getTranslations } from "next-intl/server";
 import type { Product } from "@/types/product";
 import { getProductCategorySlug, orderProductCategories, PRODUCT_CATEGORY_ROOT_SLUGS, productCategoryTranslationKey, selectBalancedNewArrivals } from "@/lib/product-categories";
+import { filterProductsByCountryAvailability } from "@/lib/product-shipping";
+import { resolveRegionCountry } from "@/lib/localization-options";
 import type { ProductCategory } from "@/services/ponyo-api.client";
 import locale from "@/locales/en.default.json";
 
-const categoryImages: Record<string, { card: string; hero: string }> = {
-  plush: { card: "/images/categories/plush-toys.png", hero: "/images/home-hero/plush-hero.png" },
-  giant: { card: "/images/categories/oversized.png", hero: "/images/home-hero/giant-hero.png" },
-  home: { card: "/images/categories/soft-furniture.png", hero: "/images/home-hero/home-hero.png" },
+const categoryImages: Record<string, { card: string }> = {
+  plush: { card: "/images/categories/plush.png" },
+  giant: { card: "/images/categories/giant.png" },
+  home: { card: "/images/categories/home.png" },
 };
 
 const aisleProductOrder: Record<string, readonly string[]> = {
@@ -26,20 +29,20 @@ const aisleProductOrder: Record<string, readonly string[]> = {
 };
 
 const images = {
-  chick: "/images/catalog/maker-chick.jpg",
-  bear: "/images/catalog/maker-bear.jpg",
-  dog: "/images/catalog/maker-dog.jpg",
-  giantCat: "/images/catalog/ponyo-11.png",
+  small: "/images/mascots/animal/puppy.png",
+  medium: "/images/mascots/animal/bear.png",
+  large: "/images/mascots/animal/dog.png",
+  giant: "/images/mascots/animal/fox.png",
 };
 
 const sizeGuideJellyfish = [
-  { className: "size-guide-hero-jellyfish--left", tone: "blue", direction: 1, delay: "-1.2s", duration: "7.2s" },
+  { className: "size-guide-hero-jellyfish--left", tone: "silver", direction: 1, delay: "-1.2s", duration: "7.2s" },
   { className: "size-guide-hero-jellyfish--right", tone: "gold", direction: -1, delay: "-3.8s", duration: "8.4s" },
   { className: "size-guide-hero-jellyfish--upper-left", tone: "silver", direction: 1, delay: "-4.9s", duration: "6.5s" },
-  { className: "size-guide-hero-jellyfish--upper-right", tone: "blue", direction: -1, delay: "-2.1s", duration: "9.1s" },
+  { className: "size-guide-hero-jellyfish--upper-right", tone: "silver", direction: -1, delay: "-2.1s", duration: "9.1s" },
   { className: "size-guide-hero-jellyfish--middle-left", tone: "silver", direction: 1, delay: "-5.7s", duration: "8.8s" },
   { className: "size-guide-hero-jellyfish--middle-right", tone: "gold", direction: -1, delay: "-3.2s", duration: "7.7s" },
-  { className: "size-guide-hero-jellyfish--lower-left", tone: "blue", direction: 1, delay: "-6.3s", duration: "9.6s" },
+  { className: "size-guide-hero-jellyfish--lower-left", tone: "silver", direction: 1, delay: "-6.3s", duration: "9.6s" },
   { className: "size-guide-hero-jellyfish--lower-right", tone: "silver", direction: -1, delay: "-.6s", duration: "6.9s" },
 ] as const;
 
@@ -76,8 +79,14 @@ function AisleCard({ title, description, href, products }: { title: string; desc
 }
 
 export default async function Home() {
-  const t = await getTranslations();
-  const [products, categoryData] = await Promise.all([getLocalizedProducts("sort=newest&limit=100"), getProductCategories()]);
+  const [t, cookieStore, requestHeaders] = await Promise.all([getTranslations(), cookies(), headers()]);
+  const country = resolveRegionCountry(
+    cookieStore.get("ponyo-country")?.value,
+    [requestHeaders.get("cf-ipcountry"), requestHeaders.get("x-vercel-ip-country")],
+    requestHeaders.get("accept-language"),
+  );
+  const [catalogProducts, categoryData] = await Promise.all([getLocalizedProducts("sort=newest&limit=100"), getProductCategories()]);
+  const products = filterProductsByCountryAvailability(catalogProducts, country, "available");
   const productCategories = orderProductCategories(categoryData);
   const categoryLabel = (category: ProductCategory) => {
     const key = productCategoryTranslationKey(category.slug);
@@ -90,20 +99,15 @@ export default async function Home() {
   const arrivals = selectBalancedNewArrivals(products, 20);
   const aisles = parentCategories.map((category) => {
     const categoryProducts = products.filter((product) => getProductCategorySlug(product) === category.slug);
-    const description = category.slug === "giant"
-      ? "Room-filling soft toys, made for big hugs."
-      : category.slug === "home"
-        ? "Plush-led comforts and soft furniture for home."
-        : "Character soft toys and plush friends for everyday.";
+    const description = t(`home.aisles.card_description.${category.slug}`);
     return {
       slug: category.slug,
       title: categoryLabel(category),
       description,
       href: `/collections/${category.slug}`,
       products: selectAisleProducts(category.slug, categoryProducts),
-      image: categoryImages[category.slug]?.card ?? categoryProducts[0]?.image ?? "/images/catalog/ponyo-5.png",
+      image: categoryImages[category.slug]?.card ?? categoryProducts[0]?.image ?? "/images/ponyo-plushies.png",
       imageAlt: "",
-      heroImage: categoryImages[category.slug]?.hero ?? categoryProducts[0]?.image ?? "/images/catalog/ponyo-6.png",
     };
   });
 
@@ -114,8 +118,6 @@ export default async function Home() {
         <HomeCarousel />
 
         <section className="home-marketplace-intro" aria-labelledby="home-hero-heading">
-          <span className="home-marketplace-jellyfish home-marketplace-jellyfish--left" aria-hidden="true"><JellyfishArtwork id="marketplace-jellyfish-left" tone="silver" direction={-1} /></span>
-          <span className="home-marketplace-jellyfish home-marketplace-jellyfish--right" aria-hidden="true"><JellyfishArtwork id="marketplace-jellyfish-right" tone="gold" direction={1} /></span>
           <span className="home-marketplace-eyebrow"><LocalizedText translationKey="home.marketplace.hero_eyebrow" fallback={locale.mp.hero_eyebrow} /></span>
           <h1 id="home-hero-heading"><LocalizedText as="span" translationKey="home.marketplace.hero_heading" fallback={locale.mp.hero_heading} /> <span><LocalizedText translationKey="home.marketplace.hero_heading_accent" fallback={locale.mp.hero_heading_accent} /></span></h1>
           <p><LocalizedText translationKey="home.marketplace.hero_body" fallback={locale.mp.hero_body} /></p>
@@ -141,10 +143,10 @@ export default async function Home() {
         <div className="marketplace-aisles-grid">{aisles.map((aisle) => <AisleCard key={aisle.title} {...aisle} />)}</div>
       </section>
 
-      <ProductShelf className="home-live-shelf" id="new-arrivals" eyebrow="Just landed" title="Just landed" description="Discover the latest soft toys, from little companions to Giant plush." products={arrivals} href="/collections/new-arrivals" linkLabel="See all →" rail compact />
+      <ProductShelf className="home-live-shelf" id="new-arrivals" eyebrow="JUST LANDED" title="Just landed" description="Discover the latest soft toys, from little companions to Giant plush." products={arrivals} href="/collections/new-arrivals" linkLabel="See all →" rail compact />
 
       <section className="lifestyle-break">
-        <Image src="/images/catalog/ponyo-6.png" alt={t("home.image_alt.lifestyle")} fill sizes="100vw" />
+        <Image src="/images/ponyo-homepage.png" alt={t("home.image_alt.lifestyle")} fill sizes="100vw" />
         <div><span aria-hidden="true">🧸</span><h2><LocalizedText translationKey="home.lifestyle.title" fallback="Soft toys that make a space yours." /></h2><Link href="/shop"><LocalizedText translationKey="home.lifestyle.cta" fallback="Explore all collections →" /></Link></div>
       </section>
 
@@ -166,17 +168,17 @@ export default async function Home() {
           <h2><LocalizedText translationKey="home.size.title" fallback="How big is big?" /></h2>
           <p><LocalizedText translationKey="home.size.sub" fallback="From pocket pals to room-filling giants. Tap a size to shop it." /></p>
         </header>
-          <div className="size-guide-tiles">
+        <div className="size-guide-tiles">
           <div className="size-guide-light" aria-hidden="true" />
           <div className="size-guide-mobile-jellyfish" aria-hidden="true">
-            {sizeGuideJellyfish.slice(0, 3).map((jellyfish, index) => <span key={jellyfish.tone} className={`size-guide-hero-jellyfish size-guide-mobile-jellyfish--${index + 1}`} style={{ animationDelay: jellyfish.delay, animationDuration: jellyfish.duration }}><JellyfishArtwork id={`size-guide-mobile-${jellyfish.tone}`} tone={jellyfish.tone} direction={jellyfish.direction} /></span>)}
+            {sizeGuideJellyfish.slice(0, 3).map((jellyfish, index) => <span key={jellyfish.className} className={`size-guide-hero-jellyfish size-guide-mobile-jellyfish--${index + 1}`} style={{ animationDelay: jellyfish.delay, animationDuration: jellyfish.duration }}><JellyfishArtwork id={`size-guide-mobile-${jellyfish.className}`} tone={jellyfish.tone} direction={jellyfish.direction} /></span>)}
           </div>
           {[
-            { name: "Small", range: "Under 25 cm", rangeKey: "under_25", image: images.chick, size: "Small" },
-            { name: "Medium", range: "25–45 cm", rangeKey: "range_medium", image: images.bear, size: "Medium" },
-            { name: "Large", range: "45–70 cm", rangeKey: "range_large", image: images.dog, size: "Large" },
-            { name: "Giant", range: "70 cm +", rangeKey: "range_giant", image: images.giantCat, size: "Giant" },
-          ].map((tile) => <Link className={`size-guide-tile size-guide-tile--${tile.name.toLowerCase()}`} href={`/collections/all?filter.p.m.ponyo.size_tier=${tile.size}`} key={tile.name}><span><Image src={tile.image} alt={t("home.size.image_alt", { size: t(`shop.size.${tile.name.toLowerCase()}`) })} fill sizes="(max-width: 640px) 30vw, 265px" /></span><strong><LocalizedText translationKey={`shop.size.${tile.name.toLowerCase()}`} fallback={tile.name} /></strong><small><LocalizedText translationKey={`home.size.${tile.rangeKey}`} fallback={tile.range} /></small></Link>)}
+            { name: "Small", range: "Under 25 cm", rangeKey: "under_25", image: images.small, size: "Small" },
+            { name: "Medium", range: "25–45 cm", rangeKey: "range_medium", image: images.medium, size: "Medium" },
+            { name: "Large", range: "45–70 cm", rangeKey: "range_large", image: images.large, size: "Large" },
+            { name: "Giant", range: "70 cm +", rangeKey: "range_giant", image: images.giant, size: "Giant" },
+          ].map((tile) => <Link className={`size-guide-tile size-guide-tile--${tile.name.toLowerCase()}${tile.name === "Giant" ? " size-guide-tile--xl" : ""}`} href={`/collections/all?filter.p.m.ponyo.size_tier=${tile.size}`} key={tile.name}><span><Image src={tile.image} alt={t("home.size.image_alt", { size: t(`shop.size.${tile.name.toLowerCase()}`) })} fill sizes="(max-width: 640px) 30vw, 265px" /></span><strong><LocalizedText translationKey={`shop.size.${tile.name.toLowerCase()}`} fallback={tile.name} /></strong><small><LocalizedText translationKey={`home.size.${tile.rangeKey}`} fallback={tile.range} /></small></Link>)}
         </div>
         <Link className="size-guide-full-link" href="/size-guide"><LocalizedText translationKey="product.proof.size_guide" fallback="Explore the full size guide" /> <span aria-hidden="true">→</span></Link>
       </section>

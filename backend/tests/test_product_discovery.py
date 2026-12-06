@@ -336,9 +336,9 @@ async def test_images_are_position_ordered_and_vendor_urls_are_safe(test_client)
     for identifier in [str(product_id), "test-bunny"]:
         images = await get_data(client, f"/v1/products/{identifier}/images")
         assert images == [
-            {"id": str(image_ids[0]), "url": "/images/catalog/maker-bunny.jpg", "alt": "Bunny first", "position": 1},
-            {"id": str(image_ids[1]), "url": "/images/catalog/maker-bear.jpg", "alt": "Bear second", "position": 4},
-            {"id": str(image_ids[2]), "url": "/images/catalog/ponyo-2.png", "alt": "Fallback", "position": 8},
+            {"id": str(image_ids[0]), "url": "/images/mascots/animal/bunny.png", "alt": "Bunny first", "position": 1},
+            {"id": str(image_ids[1]), "url": "/images/mascots/animal/bear.png", "alt": "Bear second", "position": 4},
+            {"id": str(image_ids[2]), "url": "/images/ponyo-plushies.png", "alt": "Fallback", "position": 8},
         ]
         detail = await get_data(client, f"/v1/products/{identifier}")
         assert detail["image"] == images[0]["url"]
@@ -351,7 +351,7 @@ async def test_images_without_rows_use_safe_legacy_fallback(test_client):
     client, sessions = test_client
     product_id, _ = await add_product(sessions)
     assert await get_data(client, f"/v1/products/{product_id}/images") == [
-        {"id": None, "url": "/images/catalog/ponyo-2.png", "alt": "Bunny", "position": 0},
+        {"id": None, "url": "/images/ponyo-plushies.png", "alt": "Bunny", "position": 0},
     ]
 
 

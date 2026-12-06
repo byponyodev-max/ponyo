@@ -38,7 +38,7 @@ async def add_variant(cart_db, *, stock=10, active=True, published=True, currenc
     async with cart_db() as db:
         product = Product(
             slug=uuid4().hex, name="Current toy", price_amount=9999,
-            image_url="/images/catalog/ponyo-2.png", image_alt="Current image",
+            image_url="/images/ponyo-plushies.png", image_alt="Current image",
             supplier_name="Public maker", published=published,
         )
         db.add(product)
@@ -93,7 +93,7 @@ async def test_public_no_csrf_exact_current_price_contract(client, cart_db):
     assert data == {
         "items": [{
             "variantId": str(variant_id), "productId": str(product_id), "quantity": 2,
-            "name": "Current toy", "image": "/images/catalog/ponyo-2.png",
+            "name": "Current toy", "image": "/images/ponyo-plushies.png",
             "imageAlt": "Current image", "maker": "Public maker", "slug": slug,
             "priceAmount": 1500, "currency": "JPY", "availableQuantity": 10,
             "availability": "available", "issues": ["price_changed"], "priceChanged": True,
@@ -121,12 +121,12 @@ async def test_public_brand_and_gallery_media(client, cart_db):
         product = await db.get(Product, product_id)
         product.brand_id = brand.id
         db.add_all([
-            ProductImage(product_id=product_id, url="/images/catalog/ponyo-3.png", alt="Later", sort_order=2),
-            ProductImage(product_id=product_id, url="/images/catalog/ponyo-5.png", alt="First", sort_order=1),
+            ProductImage(product_id=product_id, url="/images/ponyo-homepage.png", alt="Later", sort_order=2),
+            ProductImage(product_id=product_id, url="/images/ponyo-plushies.png", alt="First", sort_order=1),
         ])
         await db.commit()
     line = (await validate(client, payload(variant_id)))["items"][0]
-    assert (line["maker"], line["image"], line["imageAlt"]) == ("Catalog brand", "/images/catalog/ponyo-5.png", "First")
+    assert (line["maker"], line["image"], line["imageAlt"]) == ("Catalog brand", "/images/ponyo-plushies.png", "First")
 
 
 @pytest.mark.parametrize("kind", ["inactive", "unpublished", "missing"])

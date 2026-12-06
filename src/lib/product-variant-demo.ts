@@ -1,6 +1,6 @@
 import type { Product, ProductVariant } from "@/types/product";
 
-const demoBunnyPinkImage = "/images/catalog/maker-pink-bunny.jpg";
+const demoBunnyPinkImage = "/images/mascots/animal/bunny.png";
 
 /** Local UI fixture only; replace it with supplier variant media once real data is available. */
 export function withProductVariantDemo(product: Product): Product {

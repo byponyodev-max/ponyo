@@ -79,7 +79,7 @@ export function CookieConsentBanner({ initialConsent, initialAnalyticsConsent = 
 		<div className="cookie-consent-layer">
 			<aside ref={bannerRef} className={`cookie-consent-banner${isLeaving ? " is-leaving" : ""}`} role="region" aria-labelledby="cookie-consent-title" aria-describedby="cookie-consent-description" aria-live="polite">
 				<div className="cookie-consent-mark" aria-hidden="true">
-					<Image className="cookie-consent-mark-image" src="/images/ponyo-jellyfish-mark.png" alt="" width={48} height={48} />
+					<Image className="cookie-consent-mark-image" src="/ponyo-jellyfish.png" alt="" width={48} height={48} />
 				</div>
 				<div className="cookie-consent-copy">
 					<strong id="cookie-consent-title">{t("cookies.title", "Cookies")}</strong>

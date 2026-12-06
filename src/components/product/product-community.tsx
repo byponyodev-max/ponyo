@@ -192,7 +192,7 @@ export function ProductWaitlistForm({ productId, productName }: { productId: str
       <span className="product-waitlist-lineup-glow" />
       <span className="product-waitlist-lineup-spark product-waitlist-lineup-spark--one">✦</span>
       <span className="product-waitlist-lineup-spark product-waitlist-lineup-spark--two">✧</span>
-      <Image src="/images/waiting-list-transparent.png" alt="" fill loading="eager" unoptimized sizes="(max-width: 767px) 100vw, 560px" />
+      <Image src="/images/ponyo-plushies.png" alt="" fill loading="eager" unoptimized sizes="(max-width: 767px) 100vw, 560px" />
     </div>
   </section>
   <div className="product-waitlist-side-art" aria-hidden="true">
@@ -212,7 +212,7 @@ export function ProductWaitlistForm({ productId, productName }: { productId: str
         <circle className="product-waitlist-constellation-dot" cx="337" cy="145" r="2.5" />
         <circle className="product-waitlist-constellation-dot" cx="489" cy="113" r="1.7" />
       </svg>
-      <Image src="/images/waiting-list-transparent.png" alt="" fill loading="eager" unoptimized sizes="(max-width: 767px) 100vw, 680px" />
+      <Image src="/images/ponyo-plushies.png" alt="" fill loading="eager" unoptimized sizes="(max-width: 767px) 100vw, 680px" />
     </div>
   </div>
   </div>;

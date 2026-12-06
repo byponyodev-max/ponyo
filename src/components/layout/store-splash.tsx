@@ -28,7 +28,7 @@ export function StoreSplash() {
   return (
   <div ref={splashRef} className="store-splash" role="status" aria-label={t("home.splash.label", "Welcome to Ponyo")}>
       <div className="store-splash-content">
-        <Image className="store-splash-jellyfish" src="/images/ponyo-jellyfish-mark.png" alt="" width={96} height={96} priority />
+        <Image className="store-splash-jellyfish" src="/ponyo-jellyfish.png" alt="" width={96} height={96} priority />
         <strong>PONYO</strong>
         <span>{t("home.announcement", "Meet your next forever plush.")}</span>
       </div>

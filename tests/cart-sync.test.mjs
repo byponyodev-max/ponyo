@@ -49,7 +49,7 @@ function unavailable(variantId, qty, productId = "p1", currency = "JPY") {
   return line(variantId, qty, {
     id: variantId, catalogId: productId, slug: productId,
     name: "Unavailable product", maker: "Ponyo", price: 0, currency,
-    image: "/images/catalog/ponyo-2.png", imageAlt: "Unavailable product",
+    image: "/images/ponyo-plushies.png", imageAlt: "Unavailable product",
     availability: "unavailable", availableQuantity: 0, validationIssue: "product_unavailable",
   });
 }

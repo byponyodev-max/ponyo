@@ -34,7 +34,6 @@ def test_catalog_has_101_unique_products_and_excludes_lineup_images():
     assert set(PRODUCT_STATUSES) == slugs
     assert all("/catalog/lineup/" not in product["image"] for product in PRODUCTS)
     public = Path(__file__).resolve().parents[2] / "public"
-    assert (public / "images/catalog/lineup/mochi-cloud.png").is_file()
     assert len({product["image"] for product in PRODUCTS}) == len(PRODUCTS)
     assert all((public / product["image"].lstrip("/")).is_file() for product in PRODUCTS)
     resolved_images = [storefront_image_url(product["image"]) for product in PRODUCTS]
@@ -111,7 +110,7 @@ async def test_seed_unpublishes_replaced_demo_products(monkeypatch, tmp_path):
                 slug="legacy-lineup-product",
                 name="Legacy lineup product",
                 price_amount=10000,
-                image_url="/images/catalog/lineup/mochi-cloud.png",
+                image_url="/images/ponyo-plushies.png",
                 tags=["demo"],
                 is_demo=True,
                 published=True,
@@ -122,7 +121,7 @@ async def test_seed_unpublishes_replaced_demo_products(monkeypatch, tmp_path):
             product = await db.scalar(select(Product).where(Product.slug == "legacy-lineup-product"))
             assert product is not None
             assert product.published is False
-            assert product.image_url == "/images/catalog/lineup/mochi-cloud.png"
+            assert product.image_url == "/images/ponyo-plushies.png"
     finally:
         await engine.dispose()
 
@@ -276,7 +275,7 @@ async def test_explicit_production_seed_replaces_catalog_without_deleting_histor
                 slug=current_item["slug"],
                 name="Old catalog name",
                 price_amount=100,
-                image_url="/images/ponyo-2.png",
+                image_url="/images/ponyo-plushies.png",
                 category=legacy_category,
                 category_name="Collectible Plush",
                 published=True,
@@ -286,7 +285,7 @@ async def test_explicit_production_seed_replaces_catalog_without_deleting_histor
                 slug="retired-production-demo",
                 name="Retired demo product",
                 price_amount=100,
-                image_url="/images/ponyo-2.png",
+                image_url="/images/ponyo-plushies.png",
                 published=True,
                 is_demo=False,
             )

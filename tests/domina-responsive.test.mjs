@@ -22,7 +22,7 @@ test("retired XL page redirects to Giant while Giant products use the canonical 
 	assert.match(categories, /categoryName\.includes\("giant"\)/);
 });
 
-test("Just Landed mixes the newest products across all categories without requiring a tag", () => {
+test("Just Landed remains on the homepage and new-arrivals route, not the categories landing", () => {
 	const home = read("../src/app/page.tsx");
 	const collections = read("../src/app/collections/page.tsx");
 	const shop = read("../src/app/shop/page.tsx");
@@ -30,7 +30,7 @@ test("Just Landed mixes the newest products across all categories without requir
 	const categories = read("../src/lib/product-categories.ts");
 	assert.match(home, /getLocalizedProducts\("sort=newest&limit=100"\)/);
 	assert.match(home, /const arrivals = selectBalancedNewArrivals\(products, 20\)/);
-	assert.match(collections, /const newArrivals = selectBalancedNewArrivals\(products, 20\)/);
+	assert.doesNotMatch(collections, /selectBalancedNewArrivals|newArrivals|collections-arrivals-title/);
 	assert.match(shop, /const productQuery = isNewArrivals\s*\?\s*"sort=newest&limit=100"/);
 	assert.match(shop, /const arrivalProducts = isNewArrivals \? selectBalancedNewArrivals\(filtered, 20\) : filtered/);
 	assert.match(categories, /export function selectBalancedNewArrivals/);
@@ -68,7 +68,8 @@ test("sorting supports repeated trigger, outside pointer, focus dismissal and Es
 	assert.match(source, /!menu\.contains\(event\.target\)/);
 	assert.match(source, /event\.key === "Escape"/);
 	assert.match(source, /focus\(\{ preventScroll: true \}\)/);
-	assert.match(source, /onSubmit=\{\(\) => setIsOpen\(false\)\}/);
+	assert.doesNotMatch(source, /onSubmit=\{\(\) => setIsOpen\(false\)\}/);
+	assert.match(source, /action=\{action\}/);
 	assert.match(source, /type="submit" name="sort_by" value=\{option.value\}/);
 	assert.match(source, /aria-expanded=\{isOpen\}/);
 	assert.match(

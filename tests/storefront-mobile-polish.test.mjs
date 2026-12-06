@@ -107,6 +107,6 @@ test("iPad collections landing uses spacious product cards and balances the last
     const styles = read("src/app/collection-theme.css");
     const tabletLayout = styles.slice(styles.indexOf("@media (min-width: 768px) and (max-width: 1023px)"));
     assert.match(tabletLayout, /\.collections-landing\s*\{[^}]*width:\s*calc\(100% - 48px\);/);
-    assert.match(tabletLayout, /\.collections-new-arrivals \.product-grid\s*\{[^}]*grid-template-columns:\s*repeat\(2, minmax\(0, 1fr\)\);/);
+    assert.match(tabletLayout, /\.collections-unavailable \.product-grid\s*\{[^}]*grid-template-columns:\s*repeat\(2, minmax\(0, 1fr\)\);/);
     assert.match(tabletLayout, /\.collections-animal-card:last-child:nth-child\(odd\)\s*\{[^}]*grid-column:\s*2;/);
 });

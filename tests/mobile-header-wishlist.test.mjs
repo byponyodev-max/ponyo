@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 
 const header = readFileSync(
@@ -18,6 +18,17 @@ const baseStyles = readFileSync(
 	new URL("../src/app/theme-parity.css", import.meta.url),
 	"utf8",
 );
+const layout = readFileSync(
+	new URL("../src/app/layout.tsx", import.meta.url),
+	"utf8",
+);
+
+test("browser tab uses the official Ponyo jellyfish icon instead of the default favicon", () => {
+	assert.match(layout, /icons:\s*\{\s*icon:\s*"\/ponyo-jellyfish\.png",\s*shortcut:\s*"\/ponyo-jellyfish\.png"/s);
+	assert.match(layout, /apple:\s*"\/ponyo-jellyfish\.png"/);
+	assert.equal(existsSync(new URL("../src/app/favicon.ico", import.meta.url)), false);
+	assert.equal(existsSync(new URL("../public/ponyo-jellyfish.png", import.meta.url)), true);
+});
 
 test("one sticky header keeps mobile controls in one row and exposes preferences in the menu", () => {
 	assert.match(header, /<MenuPreferences className="mobile-menu-preferences" \/>/);
@@ -31,6 +42,8 @@ test("one sticky header keeps mobile controls in one row and exposes preferences
 	assert.match(header, /<LocalizationPicker menuTab="destination" \/>[\s\S]*<LocalizationPicker menuTab="language" \/>[\s\S]*<LocalizationPicker menuTab="currency" \/>/);
 	const mainHeader = header.split('<div className="store-header-main"')[1].split('className={`store-category-slot')[0];
 	assert.doesNotMatch(mainHeader, /LocalizationPicker|desktop-header-localization/);
+	assert.doesNotMatch(mainHeader, /view=wishlist/);
+	assert.match(header, /desktop-menu-help-links[\s\S]*?href="\/collections\/all\?view=wishlist"/);
 	assert.match(header, /className=\{`store-category-slot\$\{desktopMenuOpen \?/);
 	assert.match(
 		header,
@@ -38,11 +51,11 @@ test("one sticky header keeps mobile controls in one row and exposes preferences
 	);
 	assert.match(
 		header,
-		/<Link href="\/" className="store-logo-mark" aria-hidden="true" tabIndex=\{-1\}><Image src="\/images\/ponyo-jellyfish-mark\.png" alt="" width=\{40\} height=\{40\} className="store-logo-image" \/><\/Link>\s*<Link href="\/" className="store-logo" aria-label=\{t\("home\.header\.home", "Ponyo home"\)\}>PONYO<\/Link>/,
+		/<Link href="\/" className="store-logo-mark" aria-hidden="true" tabIndex=\{-1\}><Image src="\/ponyo-jellyfish\.png" alt="" width=\{40\} height=\{40\} className="store-logo-image" \/><\/Link>\s*<Link href="\/" className="store-logo" aria-label=\{t\("home\.header\.home", "Ponyo home"\)\}>PONYO<\/Link>/,
 	);
 	assert.match(
 		header,
-		/function JellyfishMark\(\{ className = "" \}: \{ className\?: string \}\) \{\s*return <Image src="\/images\/ponyo-jellyfish-mark\.png"/,
+		/function JellyfishMark\(\{ className = "" \}: \{ className\?: string \}\) \{\s*return <Image src="\/ponyo-jellyfish\.png"/,
 	);
 	assert.match(baseStyles, /\.store-header\s*\{[^}]*position:\s*sticky;[^}]*top:\s*0;/s);
 	assert.match(
@@ -82,7 +95,9 @@ test("one sticky header keeps mobile controls in one row and exposes preferences
 		styles,
 		/\.store-header \.store-header-main\s*\{[^}]*grid-template-areas:\s*"menu brand search actions";/s,
 	);
-	assert.match(styles, /grid-template-columns:\s*48px max-content minmax\(200px, 1fr\) max-content;/);
+	assert.match(styles, /grid-template-columns:\s*48px minmax\(0, 1fr\) 48px max-content;/);
+	assert.match(styles, /\.store-header \.store-category-slot\.is-open \.store-navigation\s*\{[^}]*display:\s*grid !important;[^}]*grid-template-columns:\s*repeat\(3, minmax\(0, 1fr\)\);/s);
+	assert.match(styles, /\.store-header \.store-category-slot\.is-open \.menu-navigation-group\s*\{[^}]*flex-wrap:\s*wrap;/s);
 	assert.match(styles, /\.store-header-main \.store-logo\s*\{\s*font-size:\s*32px;/);
 	assert.match(styles, /\.store-header-main \.store-logo\s*\{\s*font-size:\s*26px;/);
 	assert.match(styles, /\.store-header \.store-header-main \.store-logo\s*\{\s*font-size:\s*28px;/);
@@ -92,18 +107,19 @@ test("one sticky header keeps mobile controls in one row and exposes preferences
 	assert.match(styles, /width:\s*min\(1680px, calc\(100% - 64px\)\)/);
 	assert.match(styles, /background:\s*#faf7f4/);
 	assert.match(styles, /color:\s*#3f302b/);
-	assert.match(styles, /grid-template-columns:\s*minmax\(170px, 230px\) minmax\(0, 1fr\)/);
+	assert.match(styles, /grid-template-columns:\s*minmax\(190px, 250px\) minmax\(0, 1fr\)/);
 	assert.match(
 		styles,
 		/\.store-header-main \.store-actions\s*\{\s*display: none !important;/,
 	);
 });
 
-test("desktop search is wider and mobile search results fill the viewport", () => {
+test("desktop header uses the mobile search icon and search results still fill the viewport", () => {
 	assert.match(
 		styles,
-		/\.store-header \.store-header-main \.store-search-trigger\s*\{\s*width:\s*100%;\s*max-width:\s*680px;/,
+		/\.store-header \.store-header-main \.store-search-trigger\s*\{\s*width:\s*48px;\s*min-width:\s*48px;\s*height:\s*48px;/,
 	);
+	assert.match(styles, /\.store-header \.store-header-main \.store-search-trigger>span:first-child\s*\{\s*display:\s*none;/);
 	assert.match(
 		search,
 		/setCompactOpen\(fromCompactHeader \|\| compactHeader \|\| window\.matchMedia\("\(max-width: 767px\)"\)\.matches\)/,

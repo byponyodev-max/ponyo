@@ -74,7 +74,7 @@ export function AccountPasswordResetForm() {
   return (
     <main className="account-auth-page auth-studio">
       <section className="account-auth-card" aria-labelledby="reset-password-title">
-        <Link href="/" className="account-auth-brand" aria-label={t("account.auth.home", "Ponyo home")}><span><Image src="/images/ponyo-jellyfish-mark.png" alt="" width={30} height={30} /></span><strong>PONYO</strong></Link>
+        <Link href="/" className="account-auth-brand" aria-label={t("account.auth.home", "Ponyo home")}><span><Image src="/ponyo-jellyfish.png" alt="" width={30} height={30} /></span><strong>PONYO</strong></Link>
         <div className="account-auth-heading">
           <span className="account-auth-eyebrow">{t("account.auth.reset_eyebrow", "A FRESH START")}</span>
           <h1 id="reset-password-title">{t("account.auth.new_password_title", "Choose a new password")}</h1>
@@ -107,7 +107,7 @@ export function AccountPasswordResetForm() {
         <Link className="account-auth-back" href="/">{t("account.auth.continue_shopping", "← Continue shopping")}</Link>
       </section>
       <aside className="account-auth-aside" aria-label={t("account.auth.benefits", "Ponyo account benefits")}>
-        <Image className="account-auth-aside-mascot" src="/images/ponyo-jellyfish-mark.png" alt="" width={68} height={68} />
+        <Image className="account-auth-aside-mascot" src="/ponyo-jellyfish.png" alt="" width={68} height={68} />
         <p>{t("account.auth.benefits_eyebrow", "LITTLE FINDS. LASTING JOY.")}</p>
         <h2>{t("account.auth.benefits_title", "A soft spot for your favorites.")}</h2>
         <ul><li>{t("account.auth.benefit_wishlist", "Keep a wishlist close")}</li><li>{t("account.auth.benefit_orders", "Review your order history")}</li><li>{t("account.auth.benefit_discover", "Find your next forever plush")}</li></ul>

@@ -144,7 +144,7 @@ export function CartSync() {
             maker: "Ponyo",
             price: 0,
             currency: remote.currency,
-            image: "/images/catalog/ponyo-2.png",
+            image: "/images/ponyo-plushies.png",
             imageAlt: "Unavailable product",
             qty: item.quantity,
             availability: "unavailable" as const,

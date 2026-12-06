@@ -125,10 +125,16 @@ load("../src/components/product/product-card.tsx", {
 });
 
 const {
+	filterProductsByCountryAvailability,
 	getProductShippingStatus,
+	isProductAvailableForCountry,
 	isProductUnavailableForCountry,
 	sortProductsByDelivery,
-} = load("../src/lib/product-shipping.ts");
+} = load("../src/lib/product-shipping.ts", {
+	"@/lib/storefront-features": {
+		storefrontFeatures: { productReservations: true },
+	},
+});
 
 test("delivery sorting keeps the full catalog and prioritizes deliverable products stably", () => {
 	const products = [
@@ -157,6 +163,50 @@ test("unavailable products include stock-outs and destination mismatches, not un
 		...base,
 		availability: "needs_confirmation",
 	}, "JP"), false);
+});
+
+test("country availability separates confirmed deliverable products from unavailable and unconfirmed products", () => {
+	const products = [
+		{ id: "jp", availability: "available", shippingCountries: ["JP"] },
+		{ id: "kr", availability: "available", shippingCountries: ["KR"] },
+		{ id: "unknown", availability: "available", shippingCountries: null },
+		{ id: "sold-out", availability: "unavailable", shippingCountries: ["JP"] },
+	];
+	assert.deepEqual(
+		Array.from(filterProductsByCountryAvailability(products, "JP", "available"), ({ id }) => id),
+		["jp"],
+	);
+	assert.deepEqual(
+		Array.from(filterProductsByCountryAvailability(products, "JP", "unavailable"), ({ id }) => id),
+		["kr", "sold-out"],
+	);
+});
+
+test("open reservations are destination-available without enabling checkout inventory", () => {
+	const products = [
+		{ id: "jp-open", availability: "unavailable", availabilityStatus: "Coming Soon", reservationsOpen: true, shippingCountries: ["JP"] },
+		{ id: "kr-open", availability: "unavailable", availabilityStatus: "Coming Soon", reservationsOpen: true, shippingCountries: ["KR"] },
+		{ id: "jp-closed", availability: "unavailable", reservationsOpen: false, shippingCountries: ["JP"] },
+		{ id: "unknown", availability: "unavailable", reservationsOpen: true, shippingCountries: null },
+	];
+	assert.equal(isProductAvailableForCountry(products[0], "JP"), true);
+	assert.deepEqual(
+		Array.from(filterProductsByCountryAvailability(products, "JP", "available"), ({ id }) => id),
+		["jp-open"],
+	);
+	assert.deepEqual(
+		Array.from(filterProductsByCountryAvailability(products, "JP", "unavailable"), ({ id }) => id),
+		["kr-open", "jp-closed", "unknown"],
+	);
+});
+
+test("homepage product sections only use products deliverable to the selected destination", () => {
+	const homePage = read("../src/app/page.tsx");
+	assert.match(homePage, /resolveRegionCountry\(/);
+	assert.match(homePage, /filterProductsByCountryAvailability\(catalogProducts, country, "available"\)/);
+	assert.match(homePage, /const giantProducts = products\.filter/);
+	assert.match(homePage, /const arrivals = selectBalancedNewArrivals\(products,/);
+	assert.match(homePage, /const categoryProducts = products\.filter/);
 });
 
 test("category grids put unavailable products in a separately headed final group", () => {
@@ -292,7 +342,7 @@ test("product shelves keep unmapped copy without queuing an empty translation ke
 	calls.length = 0;
 	ProductShelf({
 		id: "new-arrivals",
-		eyebrow: "Just landed",
+		eyebrow: "JUST LANDED",
 		title: "Just landed",
 		description: "The newest plush on Ponyo.",
 		products: [],
@@ -357,7 +407,7 @@ test("product waitlist shows the lantern-lit waiting-list character panorama", (
 	assert.doesNotMatch(community, /product-waitlist-side-arrow/);
 	assert.match(
 		community,
-		/src="\/images\/waiting-list-transparent\.png" alt="" fill loading="eager" unoptimized/,
+		/src="\/images\/ponyo-plushies\.png" alt="" fill loading="eager" unoptimized/,
 	);
 	assert.match(
 		css,
@@ -418,7 +468,7 @@ test("product waitlist shows the lantern-lit waiting-list character panorama", (
 		css,
 		/@media \(prefers-reduced-motion: reduce\)\s*\{[^}]*\.product-waitlist-lineup img,[^}]*animation: none;/,
 	);
-	assert.ok(read("../public/images/waiting-list-transparent.png"));
+	assert.ok(read("../public/images/ponyo-plushies.png"));
 });
 
 test("home does not promote the retired Coming Soon notify shelf", () => {
@@ -471,7 +521,7 @@ test("mobile size guide has an edge-to-edge ticker and decorative jellyfish abov
 		page,
 		/className="size-guide-tiles">[\s\S]*className="size-guide-mobile-jellyfish" aria-hidden="true">[\s\S]*sizeGuideJellyfish\.slice\(0, 3\)/,
 	);
-	assert.match(page, /id=\{`size-guide-mobile-\$\{jellyfish\.tone\}`\}/);
+	assert.match(page, /id=\{`size-guide-mobile-\$\{jellyfish\.className\}`\}/);
 });
 
 test("footer has a themed image banner, animation, and social links", () => {
@@ -536,6 +586,11 @@ test("desktop size guide scales square portraits rather than clipping shallow he
 		/a\.size-guide-tile img\s*\{[^}]*object-fit: cover;[^}]*object-position: center;[^}]*transform: none;/,
 	);
 	const page = read("../src/app/page.tsx");
+	assert.ok(page.includes('tile.name === "Giant" ? " size-guide-tile--xl" : ""'));
+	assert.match(
+		css,
+		/\.store-home \.size-guide-tile--xl\s*\{[^}]*--size-portrait: 265px;/,
+	);
 	assert.ok(
 		page.includes("translationKey={`shop.size.${tile.name.toLowerCase()}`}"),
 	);

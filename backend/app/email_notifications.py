@@ -331,7 +331,7 @@ def _send_verification_email(email: str, verification_url: str) -> None:
 
     storefront_url = urlsplit(settings.storefront_base_url)
     logo_url = (
-        f"{settings.storefront_base_url.rstrip('/')}/images/ponyo-jellyfish-mark.png"
+        f"{settings.storefront_base_url.rstrip('/')}/ponyo-jellyfish.png"
         if storefront_url.scheme == "https" and storefront_url.netloc
         else None
     )

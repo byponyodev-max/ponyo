@@ -34,7 +34,7 @@ export default async function JournalPage({ params }: { params: Promise<{ handle
           <span className="journal-hero-note">{ui("heroNote")}</span>
         </div>
         <div className="journal-hero-image">
-          <Image src="/images/catalog/ponyo-2.png" alt={ui("heroAlt")} fill priority sizes="(min-width: 768px) 50vw, 100vw" />
+          <Image src="/images/ponyo-homepage.png" alt={ui("heroAlt")} fill priority sizes="(min-width: 768px) 50vw, 100vw" />
         </div>
       </section>
 

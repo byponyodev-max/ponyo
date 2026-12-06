@@ -113,7 +113,7 @@ async function AboutPage() {
   const t = await getTranslations();
   return <>
     <section className="content-page store-container about-page">
-      <div className="about-hero"><div><span className="about-eyebrow"><PageCopy id="about.eyebrow" fallback={about.eyebrow} /></span><h1><PageCopy as="span" id="about.heading" fallback={about.heading} /> <em><PageCopy as="span" id="about.heading_accent" fallback={about.heading_accent} /></em></h1><p><PageCopy as="span" id="about.intro" fallback={about.intro} /></p><p><PageCopy as="span" id="about.intro2" fallback={about.intro2} /></p><div className="about-actions"><Link className="shop-button shop-button-orange" href="/shop"><PageCopy id="about.cta_shop" fallback={about.cta_shop} /></Link><Link className="about-secondary-button" href="/collections/giant"><PageCopy id="about.cta_domina" fallback={about.cta_domina} /></Link></div></div><Image src="/images/catalog/ponyo-5.png" alt={t("pages.about.image_alt")} width={600} height={700} priority /></div>
+      <div className="about-hero"><div><span className="about-eyebrow"><PageCopy id="about.eyebrow" fallback={about.eyebrow} /></span><h1><PageCopy as="span" id="about.heading" fallback={about.heading} /> <em><PageCopy as="span" id="about.heading_accent" fallback={about.heading_accent} /></em></h1><p><PageCopy as="span" id="about.intro" fallback={about.intro} /></p><p><PageCopy as="span" id="about.intro2" fallback={about.intro2} /></p><div className="about-actions"><Link className="shop-button shop-button-orange" href="/shop"><PageCopy id="about.cta_shop" fallback={about.cta_shop} /></Link><Link className="about-secondary-button" href="/collections/giant"><PageCopy id="about.cta_domina" fallback={about.cta_domina} /></Link></div></div><Image src="/images/ponyo-plushies.png" alt={t("pages.about.image_alt")} width={600} height={700} priority /></div>
       <h2 className="about-section-title"><PageCopy id="about.promise_title" fallback={about.promise_title} /></h2><div className="about-promise-grid">{[["v1", about.v1_title, about.v1_body, "✧"], ["v2", about.v2_title, about.v2_body, "⌂"], ["v3", about.v3_title, about.v3_body, "◇"], ["v4", about.v4_title, about.v4_body, "♡"]].map(([key, title, body, icon]) => <article key={key}><span>{icon}</span><h3><PageCopy id={`about.${key}_title`} fallback={title} /></h3><p><PageCopy as="span" id={`about.${key}_body`} fallback={body} /></p></article>)}</div>
       <h2 className="about-section-title"><PageCopy id="about.size_title" fallback="Shop by size" /></h2><div className="about-size-grid">{sizeRows.map(([key, name, range, href]) => <Link href={href} key={key}><strong><PageCopy id={key === "giant" ? "domina.size_domina_giant" : `domina.size_${key}`} fallback={name} /></strong><span><PageCopy id={`domina.range_${key}`} fallback={range} /></span></Link>)}</div>
       <section className="about-closing"><h2><PageCopy id="about.closing_title" fallback={about.closing_title} /></h2><p><PageCopy as="span" id="about.closing_body" fallback={about.closing_body} /></p><Link className="shop-button shop-button-orange" href="/shop"><PageCopy id="about.cta_shop" fallback={about.cta_shop} /></Link></section>
@@ -144,36 +144,36 @@ function FaqPage() {
     </header>
     <div className="faq-page-content store-container">
       <div className="faq-service-notes" aria-labelledby="faq-service-label">
-      <PageCopy as="span" id="faq.service_aria" fallback="Helpful shopping information" className="sr-only" htmlId="faq-service-label" />
-      <article><span aria-hidden="true"><FaqIcon name="package" /></span><div><strong><PageCopy id="faq.packing" fallback="Thoughtful packing" /></strong><small><PageCopy as="span" id="faq.packing_body" fallback="Every plush is prepared with care." /></small></div></article>
-      <article><span aria-hidden="true"><FaqIcon name="pin" /></span><div><strong><PageCopy id="faq.delivery" fallback="Delivery, your way" /></strong><small><PageCopy as="span" id="faq.delivery_body" fallback="Options appear for your address at checkout." /></small></div></article>
-      <article><span aria-hidden="true"><FaqIcon name="sparkle" /></span><div><strong><PageCopy id="faq.support" fallback="Here when you need us" /></strong><small><PageCopy as="span" id="faq.support_body" fallback="Our team is happy to help." /></small></div></article>
-    </div>
-    <div className="faq-page-groups">{faqGroups.map((group) => <section id={`faq-${group.id}`} key={group.id} className={`faq-topic faq-topic--${group.id}`}>
-      <div className="faq-topic-heading"><span className="faq-topic-icon" aria-hidden="true"><FaqIcon name={group.id} /></span><div><span className="faq-topic-kicker"><PageCopy id="faq.guide_number" fallback="PONYO GUIDE · {{number}}" values={{ number: String(faqGroups.indexOf(group) + 1).padStart(2, "0") }} /></span><h2><PageCopy id={`faq.${group.id}_title`} fallback={group.title} /></h2></div><span className="faq-question-count"><PageCopy id="faq.answers" fallback="{{count}} answers" values={{ count: group.questions.length }} /></span></div>
-      {group.id === "shipping" && <div className="shipping-journey" aria-labelledby="faq-shipping-journey-label">
-        <PageCopy as="span" id="faq.shipping_journey_aria" fallback="How delivery information works" className="sr-only" htmlId="faq-shipping-journey-label" />
-        <article><span className="shipping-step-number">01</span><span className="shipping-step-icon" aria-hidden="true"><FaqIcon name="tag" /></span><div><strong><PageCopy id="faq.choose_plush" fallback="Choose your plush" /></strong><small><PageCopy as="span" id="faq.choose_plush_body" fallback="Check the dispatch time on its product page." /></small></div></article>
-        <span className="shipping-journey-connector" aria-hidden="true">······›</span>
-        <article><span className="shipping-step-number">02</span><span className="shipping-step-icon" aria-hidden="true"><FaqIcon name="pin" /></span><div><strong><PageCopy id="faq.delivery_options" fallback="See delivery options" /></strong><small><PageCopy as="span" id="faq.delivery_options_body" fallback="Enter your address to see availability and exact cost." /></small></div></article>
-        <span className="shipping-journey-connector" aria-hidden="true">······›</span>
-        <article><span className="shipping-step-number">03</span><span className="shipping-step-icon" aria-hidden="true"><FaqIcon name="package" /></span><div><strong><PageCopy id="faq.follow_order" fallback="Follow your order" /></strong><small><PageCopy as="span" id="faq.follow_order_body" fallback="We email a dispatch update, with tracking when available." /></small></div></article>
-      </div>}
-      <div className="faq-topic-questions">{group.questions.map(([questionKey, question, answerKey, answer], index) => <details key={questionKey} open={group.id === "ordering" && index === 0}><summary><span className="faq-question-text"><PageCopy as="span" id={`faq.${questionKey}`} fallback={question} /></span><span className="faq-toggle" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none"><path d="M10 4v12M4 10h12" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" /></svg></span></summary><p><PageCopy as="span" id={`faq.${answerKey}`} fallback={answer} /></p></details>)}</div>
-      {group.id === "sizes" && <div className="faq-size-table"><table><caption className="sr-only"><PageCopy as="span" id="faq.size_ranges" fallback="Ponyo plush size ranges" /></caption><tbody>{sizeRows.map(([key, name, range]) => <tr key={key}><th scope="row"><PageCopy id={key === "giant" ? "domina.size_domina_giant" : `domina.size_${key}`} fallback={name} /></th><td><PageCopy id={`domina.range_${key}`} fallback={range} /></td></tr>)}</tbody></table></div>}
-    </section>)}</div>
-    <section className="faq-contact-cta"><h2><PageCopy id="faq.contact_title" fallback={faq.contact_title} /></h2><p><PageCopy as="span" id="faq.contact_body" fallback={faq.contact_body} /></p><Link className="shop-button shop-button-orange" href="/pages/contact"><PageCopy id="faq.contact_cta" fallback={faq.contact_cta} /></Link></section>
+        <PageCopy as="span" id="faq.service_aria" fallback="Helpful shopping information" className="sr-only" htmlId="faq-service-label" />
+        <article><span aria-hidden="true"><FaqIcon name="package" /></span><div><strong><PageCopy id="faq.packing" fallback="Thoughtful packing" /></strong><small><PageCopy as="span" id="faq.packing_body" fallback="Every plush is prepared with care." /></small></div></article>
+        <article><span aria-hidden="true"><FaqIcon name="pin" /></span><div><strong><PageCopy id="faq.delivery" fallback="Delivery, your way" /></strong><small><PageCopy as="span" id="faq.delivery_body" fallback="Options appear for your address at checkout." /></small></div></article>
+        <article><span aria-hidden="true"><FaqIcon name="sparkle" /></span><div><strong><PageCopy id="faq.support" fallback="Here when you need us" /></strong><small><PageCopy as="span" id="faq.support_body" fallback="Our team is happy to help." /></small></div></article>
+      </div>
+      <div className="faq-page-groups">{faqGroups.map((group) => <section id={`faq-${group.id}`} key={group.id} className={`faq-topic faq-topic--${group.id}`}>
+        <div className="faq-topic-heading"><span className="faq-topic-icon" aria-hidden="true"><FaqIcon name={group.id} /></span><div><span className="faq-topic-kicker"><PageCopy id="faq.guide_number" fallback="PONYO GUIDE · {{number}}" values={{ number: String(faqGroups.indexOf(group) + 1).padStart(2, "0") }} /></span><h2><PageCopy id={`faq.${group.id}_title`} fallback={group.title} /></h2></div><span className="faq-question-count"><PageCopy id="faq.answers" fallback="{{count}} answers" values={{ count: group.questions.length }} /></span></div>
+        {group.id === "shipping" && <div className="shipping-journey" aria-labelledby="faq-shipping-journey-label">
+          <PageCopy as="span" id="faq.shipping_journey_aria" fallback="How delivery information works" className="sr-only" htmlId="faq-shipping-journey-label" />
+          <article><span className="shipping-step-number">01</span><span className="shipping-step-icon" aria-hidden="true"><FaqIcon name="tag" /></span><div><strong><PageCopy id="faq.choose_plush" fallback="Choose your plush" /></strong><small><PageCopy as="span" id="faq.choose_plush_body" fallback="Check the dispatch time on its product page." /></small></div></article>
+          <span className="shipping-journey-connector" aria-hidden="true">······›</span>
+          <article><span className="shipping-step-number">02</span><span className="shipping-step-icon" aria-hidden="true"><FaqIcon name="pin" /></span><div><strong><PageCopy id="faq.delivery_options" fallback="See delivery options" /></strong><small><PageCopy as="span" id="faq.delivery_options_body" fallback="Enter your address to see availability and exact cost." /></small></div></article>
+          <span className="shipping-journey-connector" aria-hidden="true">······›</span>
+          <article><span className="shipping-step-number">03</span><span className="shipping-step-icon" aria-hidden="true"><FaqIcon name="package" /></span><div><strong><PageCopy id="faq.follow_order" fallback="Follow your order" /></strong><small><PageCopy as="span" id="faq.follow_order_body" fallback="We email a dispatch update, with tracking when available." /></small></div></article>
+        </div>}
+        <div className="faq-topic-questions">{group.questions.map(([questionKey, question, answerKey, answer], index) => <details key={questionKey} open={group.id === "ordering" && index === 0}><summary><span className="faq-question-text"><PageCopy as="span" id={`faq.${questionKey}`} fallback={question} /></span><span className="faq-toggle" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none"><path d="M10 4v12M4 10h12" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" /></svg></span></summary><p><PageCopy as="span" id={`faq.${answerKey}`} fallback={answer} /></p></details>)}</div>
+        {group.id === "sizes" && <div className="faq-size-table"><table><caption className="sr-only"><PageCopy as="span" id="faq.size_ranges" fallback="Ponyo plush size ranges" /></caption><tbody>{sizeRows.map(([key, name, range]) => <tr key={key}><th scope="row"><PageCopy id={key === "giant" ? "domina.size_domina_giant" : `domina.size_${key}`} fallback={name} /></th><td><PageCopy id={`domina.range_${key}`} fallback={range} /></td></tr>)}</tbody></table></div>}
+      </section>)}</div>
+      <section className="faq-contact-cta"><h2><PageCopy id="faq.contact_title" fallback={faq.contact_title} /></h2><p><PageCopy as="span" id="faq.contact_body" fallback={faq.contact_body} /></p><Link className="shop-button shop-button-orange" href="/pages/contact"><PageCopy id="faq.contact_cta" fallback={faq.contact_cta} /></Link></section>
     </div>
   </div>;
 }
 
 function FaqIcon({ name }: { name: string }) {
   const common = { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.65, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
-  if (name === "ordering" || name === "package") return <svg {...common}><path d="m3.5 7 8.5-4 8.5 4v10L12 21l-8.5-4V7Z"/><path d="m3.8 7.2 8.2 4 8.2-4M12 11.2V21M8 5l8.2 4"/></svg>;
-  if (name === "shipping" || name === "pin") return <svg {...common}><path d="M3 6.5h11v11H3zM14 10h4l3 3v4h-7z"/><circle cx="7.5" cy="18" r="1.8"/><circle cx="17.5" cy="18" r="1.8"/><path d="M17 10v3h4"/></svg>;
-  if (name === "sizes" || name === "tag") return <svg {...common}><path d="M20 13 13 20l-9-9V4h7l9 9Z"/><circle cx="8" cy="8" r="1.2"/><path d="M13 7v4M11 9h4"/></svg>;
-  if (name === "care" || name === "sparkle") return <svg {...common}><path d="m12 3 1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7L12 3Z"/><path d="m19 15 .8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15ZM5 3l.7 1.8L7.5 5.5l-1.8.7L5 8l-.7-1.8-1.8-.7 1.8-.7L5 3Z"/></svg>;
-  return <svg {...common}><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H7l-4 2v-5.5A7.5 7.5 0 1 1 20 11.5Z"/><path d="M9.7 9a2.3 2.3 0 1 1 3.8 1.7c-1 .9-1.5 1.2-1.5 2.3M12 15.8h.01"/></svg>;
+  if (name === "ordering" || name === "package") return <svg {...common}><path d="m3.5 7 8.5-4 8.5 4v10L12 21l-8.5-4V7Z" /><path d="m3.8 7.2 8.2 4 8.2-4M12 11.2V21M8 5l8.2 4" /></svg>;
+  if (name === "shipping" || name === "pin") return <svg {...common}><path d="M3 6.5h11v11H3zM14 10h4l3 3v4h-7z" /><circle cx="7.5" cy="18" r="1.8" /><circle cx="17.5" cy="18" r="1.8" /><path d="M17 10v3h4" /></svg>;
+  if (name === "sizes" || name === "tag") return <svg {...common}><path d="M20 13 13 20l-9-9V4h7l9 9Z" /><circle cx="8" cy="8" r="1.2" /><path d="M13 7v4M11 9h4" /></svg>;
+  if (name === "care" || name === "sparkle") return <svg {...common}><path d="m12 3 1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7L12 3Z" /><path d="m19 15 .8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15ZM5 3l.7 1.8L7.5 5.5l-1.8.7L5 8l-.7-1.8-1.8-.7 1.8-.7L5 3Z" /></svg>;
+  return <svg {...common}><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H7l-4 2v-5.5A7.5 7.5 0 1 1 20 11.5Z" /><path d="M9.7 9a2.3 2.3 0 1 1 3.8 1.7c-1 .9-1.5 1.2-1.5 2.3M12 15.8h.01" /></svg>;
 }
 
 async function ContactPage() {
@@ -255,7 +255,7 @@ async function ContactPage() {
         <span className="contact-studio-eyebrow"><span aria-hidden="true">✦</span> <LocalizedText translationKey="contact.eyebrow" fallback="A LITTLE HELP, A LOT OF HEART" /></span>
         <h2 id="contact-intro-title"><LocalizedText translationKey="contact.title" fallback="How can we help?" /></h2>
         <p className="contact-studio-lead"><LocalizedText translationKey="contact.intro" fallback="Questions about an order, delivery, or finding a plush? You’re in the right place." /></p>
-        <div className="contact-team-note"><span className="contact-mascot" aria-hidden="true"><Image src="/images/ponyo-jellyfish-mark.png" alt="" width={64} height={64} /></span><div><h2><LocalizedText translationKey="contact.team" fallback="Real people. Thoughtful help." /></h2><p><LocalizedText translationKey="contact.team_body" fallback="Send the Ponyo team a note. We’ll reply to the email address you share." /></p></div></div>
+        <div className="contact-team-note"><span className="contact-mascot" aria-hidden="true"><Image src="/ponyo-jellyfish.png" alt="" width={64} height={64} /></span><div><h2><LocalizedText translationKey="contact.team" fallback="Real people. Thoughtful help." /></h2><p><LocalizedText translationKey="contact.team_body" fallback="Send the Ponyo team a note. We’ll reply to the email address you share." /></p></div></div>
         <div className="contact-help-links">
           <Link href="/pages/faq"><span className="contact-help-icon" aria-hidden="true">?</span><span><strong><LocalizedText translationKey="contact.faq" fallback="A quick answer might be waiting" /></strong><small><LocalizedText translationKey="contact.faq_body" fallback="Explore delivery, sizing, and care in our FAQs." /></small><b><LocalizedText translationKey="contact.faq_cta" fallback="Explore FAQs" /> <span aria-hidden="true">↗</span></b></span></Link>
         </div>
@@ -280,14 +280,14 @@ async function ContactPage() {
           <span className="contact-care-star contact-care-star--three">✦</span>
           <span className="contact-care-star contact-care-star--four">✧</span>
           <span className="contact-care-orbit" />
-          <div className="contact-care-jellyfish contact-care-jellyfish--friend"><Image src="/images/ponyo-jellyfish-mark.png" alt="" width={126} height={126} /></div>
-          <div className="contact-care-jellyfish contact-care-jellyfish--main"><Image src="/images/ponyo-jellyfish-mark.png" alt="" width={214} height={214} /></div>
+          <div className="contact-care-jellyfish contact-care-jellyfish--friend"><Image src="/ponyo-jellyfish.png" alt="" width={126} height={126} /></div>
+          <div className="contact-care-jellyfish contact-care-jellyfish--main"><Image src="/ponyo-jellyfish.png" alt="" width={214} height={214} /></div>
           <span className="contact-care-bubble contact-care-bubble--phone">☎</span>
           <span className="contact-care-bubble contact-care-bubble--email">✉</span>
           <span className="contact-care-note"><PageCopy id="contact.care_note" fallback="always here to listen" /> <span>♡</span></span>
         </div>
       </div>
-      </section>
+    </section>
   </div>;
 }
 
@@ -325,9 +325,9 @@ export default async function ContentPage({ params, searchParams }: { params: Pr
     const suffix = params.toString();
     permanentRedirect(`/collections/giant${suffix ? `?${suffix}` : ""}`);
   }
-  if (slug === "about") return <SiteFrame className="store-page"><AboutPage/></SiteFrame>;
-  if (slug === "faq") return <SiteFrame className="store-page"><FaqPage/></SiteFrame>;
-  if (slug === "contact") return <SiteFrame className="store-page"><ContactPage/></SiteFrame>;
+  if (slug === "about") return <SiteFrame className="store-page"><AboutPage /></SiteFrame>;
+  if (slug === "faq") return <SiteFrame className="store-page"><FaqPage /></SiteFrame>;
+  if (slug === "contact") return <SiteFrame className="store-page"><ContactPage /></SiteFrame>;
   if (slug === "partners") return <SiteFrame className="store-page"><PartnerPage /></SiteFrame>;
   if (legalDrafts[slug]) return <LegalDraftPage draft={legalDrafts[slug]} slug={slug} />;
   notFound();

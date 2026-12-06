@@ -107,6 +107,6 @@ function CartLineImage({ item }: { item: CartItem }) {
   const [source, setSource] = useState(item.image);
   return <img src={source} alt={item.imageAlt} // eslint-disable-line @next/next/no-img-element
     onError={() => {
-    if (source !== "/images/plushies-home-2.png") setSource("/images/plushies-home-2.png");
+    if (source !== "/images/plushies-home.png") setSource("/images/plushies-home.png");
   }} />;
 }

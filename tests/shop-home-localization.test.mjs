@@ -50,6 +50,8 @@ const homeKeys = [
 	"home.more_plush.title", "home.more_plush.sub", "home.domina_shelf.eyebrow",
 	"home.domina_shelf.title", "home.most_loved.eyebrow", "home.most_loved.title",
 	"home.most_loved.sub", "home.aisles.see_more_simple", "home.aisles.view_all",
+	"home.aisles.card_description.plush", "home.aisles.card_description.giant",
+	"home.aisles.card_description.home",
 	"home.aisles.empty_title", "home.aisles.empty", "home.aisles.wall_decor_sub",
 	"home.see_all", "home.see_all_short",
 	"home.category_rail.aria_label", "home.slides.choose_collection", "home.slides.label",
@@ -100,14 +102,47 @@ test("English homepage aisle copy centers soft toys", () => {
 	assert.equal(translations.en["home.aisles.view_all"], "Explore all collections");
 });
 
-test("Ponyo brand copy keeps Home and future expansion plush-led", () => {
+test("homepage aisle-card descriptions are localized for every app locale", () => {
+	const homePage = readFileSync(new URL("../src/app/page.tsx", import.meta.url), "utf8");
+	const messageLoader = readFileSync(new URL("../src/i18n/messages.ts", import.meta.url), "utf8");
+	const descriptionKeys = [
+		"home.aisles.card_description.plush",
+		"home.aisles.card_description.giant",
+		"home.aisles.card_description.home",
+	];
+	assert.match(homePage, /t\(`home\.aisles\.card_description\.\$\{category\.slug\}`\)/);
+	assert.doesNotMatch(homePage, /plush-led/i);
+	assert.match(messageLoader, /appTranslations/);
+	assert.match(messageLoader, /for \(const translations of supplementalTranslations\)/);
+
+	for (const language of ["en", "id", "ja", "ko", "zh-CN", "es"]) {
+		for (const key of descriptionKeys) {
+			const value = translations[language]?.[key];
+			assert.ok(value?.trim(), `${language} is missing ${key}`);
+			assert.doesNotMatch(value, /plush-led/i, `${language}:${key} has outdated copy`);
+			if (language !== "en") {
+				assert.notEqual(value, translations.en[key], `${language}:${key} still uses English`);
+			}
+		}
+	}
+	assert.match(translations.id["home.aisles.sub"], /Mainan lembut adalah inti Ponyo/);
+	assert.doesNotMatch(translations.id["home.aisles.sub"], /berbasis plush/i);
+});
+
+test("Ponyo brand copy keeps Home and future expansion centered on softness", () => {
 	const english = JSON.parse(readFileSync(new URL("../src/locales/en.default.json", import.meta.url), "utf8"));
+	const appTranslations = readFileSync(new URL("../src/locales/app-translations.ts", import.meta.url), "utf8");
+	const homePage = readFileSync(new URL("../src/app/page.tsx", import.meta.url), "utf8");
 	assert.equal(english.mp.hero_heading, "Rare, Premium, and Giant Plush");
 	assert.equal(english.mp.hero_heading_accent, "Found For You");
-	assert.match(english.mp.hero_body, /collectibles and plush-led home pieces/i);
+	assert.equal(english.home.slides.new_eyebrow, "JUST LANDED");
+	assert.match(english.mp.hero_body, /collectibles and cozy home accents/i);
 	assert.match(english.pg.about.intro, /curated destination for soft toys/i);
-	assert.match(english.mp.hero_body, /plush-led home pieces/i);
-	assert.match(english.pg.about.intro2, /hybrid soft toys and plush-led home pieces/i);
+	assert.match(english.pg.about.intro2, /hybrid soft toys and cozy home accents/i);
+	assert.doesNotMatch(english.mp.hero_body, /plush-led/i);
+	assert.doesNotMatch(english.pg.about.intro2, /plush-led/i);
+	assert.doesNotMatch(appTranslations, /plush-led/i);
+	assert.doesNotMatch(homePage, /plush-led/i);
 });
 
 test("homepage carousel copy matches each featured category in every locale", () => {
@@ -138,9 +173,16 @@ test("shop metadata, labels, filters, counts, and empty states are wired to tran
 	const sortSelect = readFileSync(new URL("../src/components/product/sort-select.tsx", import.meta.url), "utf8");
 	const collectionStyles = readFileSync(new URL("../src/app/collection-theme.css", import.meta.url), "utf8");
 	assert.match(shopPage, /export async function generateMetadata/);
-	for (const key of ["shop.metadata.title", "shop.heading.search", "shop.description.default", "shop.count.products", "shop.empty.title"]) {
+	for (const key of ["shop.metadata.title", "shop.heading.search", "shop.description.default", "shop.description.all", "shop.description.plush", "shop.description.giant", "shop.description.home", "shop.description.new_arrivals", "shop.count.products", "shop.empty.title"]) {
 		assert.ok(shopPage.includes(key), `shop page does not use ${key}`);
 	}
+	const collectionHeader = shopPage.match(/<header className=\{`collection-heading[\s\S]*?<\/header>/)?.[0] ?? "";
+	assert.ok(collectionHeader, "shop page does not render a collection header");
+	assert.match(collectionHeader, /<p>\{description\}<\/p>/, "collection header should render its descriptive copy");
+	const translations = readFileSync(new URL("../src/locales/app-translations.ts", import.meta.url), "utf8");
+	const defaultDescription = translations.match(/"shop\.description\.default": "([^"]+)"/)?.[1] ?? "";
+	assert.ok(defaultDescription, "shop description translation is missing");
+	assert.doesNotMatch(defaultDescription, /filter by|filter berdasarkan|絞り込|筛选|필터링/i);
 	assert.doesNotMatch(shopPage, /shop\.badge\.(?:rare|premium|new)/);
 	for (const key of ["shop.filter.filters", "shop.filter.category", "shop.filter.price_range", "shop.filter.show_results", "shop.size.small", "shop.size.medium", "shop.size.large", "shop.size.giant"]) {
 		assert.ok(filterPanel.includes(key), `filter panel does not use ${key}`);
@@ -202,9 +244,9 @@ test("homepage shelf, category rail, marquee, and descriptive image alt text use
 	assert.doesNotMatch(homePage, /New products in this category are coming soon/);
 	assert.match(homeStyles, /grid-template-columns:\s*repeat\(5,\s*minmax\(0,\s*1fr\)\)/);
 	assert.match(homePage, /t\("home\.size\.image_alt", \{ size: t\(`shop\.size\.\$\{tile\.name\.toLowerCase\(\)\}`\) \}\)/);
-	assert.match(homePage, /plush: \{ card: "[^"]+", hero: "\/images\/home-hero\/plush-hero\.png" \}/);
-	assert.match(homePage, /giant: \{ card: "[^"]+", hero: "\/images\/home-hero\/giant-hero\.png" \}/);
-	assert.match(homePage, /home: \{ card: "[^"]+", hero: "\/images\/home-hero\/home-hero\.png" \}/);
+	assert.match(homePage, /plush: \{ card: "\/images\/categories\/plush\.png" \}/);
+	assert.match(homePage, /giant: \{ card: "\/images\/categories\/giant\.png" \}/);
+	assert.match(homePage, /home: \{ card: "\/images\/categories\/home\.png" \}/);
 	assert.match(sparkleRain, /const particleCount = isMobile \? 140 : 320/);
 	assert.match(sparkleRain, /const isStar = Math\.random\(\) < 0\.32/);
 	assert.match(sparkleRain, /const colors = \["#aab3bf", "#dce1e7", "#b89045", "#e7c978"\]/);
@@ -228,7 +270,9 @@ test("homepage shelf, category rail, marquee, and descriptive image alt text use
 	assert.match(sparkleRain, /context\.rect\(0,\s*effectTop,\s*width,\s*effectBottom - effectTop\)/);
 	assert.match(sparkleRain, /context\.clip\(\)/);
 	assert.match(sparkleRain, /particle\.y - particle\.radius > effectBottom/);
-	assert.match(productAnimals, /tags: \["puppy", "dog", "corgi"\]/);
+	assert.match(productAnimals, /name: "Puppies"[^]*tags: \["puppy"\]/);
+	assert.match(productAnimals, /name: "Dogs"[^]*tags: \["dog", "corgi", "puppy"\]/);
+	assert.match(productAnimals, /name: "Foxes"[^]*tags: \["fox"\]/);
 	assert.match(productAnimals, /tags: \["bunny", "rabbit"\]/);
 	assert.match(productAnimals, /tags: \["cat", "kitten", "kitty"\]/);
 	assert.match(productAnimals, /name: "All animals", key: "shop\.category\.all", slug: "all", tags: \[\]/);
@@ -271,7 +315,7 @@ test("homepage shelf, category rail, marquee, and descriptive image alt text use
 	assert.match(collections, /giant: "\/images\/collection-headers\/giant-header\.jpg"/);
 	assert.match(collections, /home: "\/images\/collection-headers\/home-header\.jpg"/);
 	assert.match(collections, /"new-arrivals": "\/images\/collection-headers\/new-discoveries-header\.jpg"/);
-	assert.match(collections, /"new-arrival": "\/images\/collection-headers\/new-discoveries-header\.jpg"/);
+	assert.match(collections, /category === "new-arrival" \? "new-arrivals" : category/);
 	assert.match(productActions, /white-space:\s*normal/);
 	assert.match(productActions, /position:\s*absolute/);
 	assert.match(homeCarousel, /home\.slides\.choose_collection/);
