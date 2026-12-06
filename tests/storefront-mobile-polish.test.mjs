@@ -38,10 +38,13 @@ test("About Ponyo uses ornate gold accents throughout the page", () => {
 test("collection headers use an editorial eyebrow and retain their artwork on mobile", () => {
     const shop = read("src/app/shop/page.tsx");
     const styles = read("src/app/collection-theme.css");
+    const header = shop.match(/<header className=\{`collection-heading[\s\S]*?<\/header>/)?.[0] ?? "";
+    assert.ok(header, "collection header should exist");
+    assert.ok(header.indexOf('className="collection-heading-eyebrow"') < header.indexOf('<div className="collection-heading-copy">'));
     assert.match(shop, /className="collection-heading-eyebrow"/);
     assert.match(shop, /className="collection-heading-image-stamp"/);
     assert.match(shop, /collection-heading-image/);
-    assert.match(styles, /\.collection-heading-eyebrow\s*\{/);
+    assert.match(styles, /\.collection-heading-eyebrow\s*\{[^}]*position:\s*absolute;[^}]*top:\s*24px;[^}]*right:\s*28px;/);
     assert.match(styles, /@media \(max-width: 767px\)[\s\S]*?\.collection-page \.collection-heading-image\s*\{[^}]*display:\s*block;/);
     assert.match(styles, /\.collection-page \.collection-tone-cushions/);
     assert.match(styles, /\.collection-page \.collection-tone-soft-furniture/);
@@ -60,13 +63,13 @@ test("mobile product gallery meets the header and detail accordions have no whit
     assert.match(styles, /\.product-page \.product-details-accordion details,\s*\.product-page \.product-details-accordion details\[open\]\s*\{[^}]*background:\s*transparent;[^}]*box-shadow:\s*none;/);
 });
 
-test("mobile quick navigation stays visible on product pages above the sticky purchase bar", () => {
-    const themeStyles = read("src/app/theme-parity-polish.css");
+test("mobile reservation footer replaces global quick navigation on product pages", () => {
     const productStyles = read("src/app/maker-reservation.css");
-    assert.doesNotMatch(themeStyles, /body:has\(\.product-page\) \.mobile-tab-bar\s*\{\s*display:\s*none;/);
-    assert.match(productStyles, /body:has\(\.product-page\)\s*\{\s*padding-bottom:\s*calc\(67px \+ env\(safe-area-inset-bottom\)\);/);
-    assert.match(productStyles, /body:has\(\.product-page \.mobile-sticky-purchase\)\s*\{\s*padding-bottom:\s*calc\(134px \+ env\(safe-area-inset-bottom\)\);/);
-    assert.match(productStyles, /\.product-page \.mobile-sticky-purchase\s*\{\s*bottom:\s*67px;/);
+    const purchasePanel = read("src/components/product/product-purchase-panel.tsx");
+    assert.match(productStyles, /body:has\(\.product-page \.mobile-sticky-purchase--reservation\) \.mobile-tab-bar\s*\{\s*display:\s*none;/);
+    assert.match(productStyles, /body:has\(\.product-page \.mobile-sticky-purchase--reservation\)\s*\{\s*padding-bottom:\s*calc\(76px \+ env\(safe-area-inset-bottom\)\);/);
+    assert.match(productStyles, /\.product-page \.mobile-sticky-purchase--reservation\s*\{[^}]*bottom:\s*0;/);
+    assert.match(purchasePanel, /mobile-sticky-purchase--reservation[\s\S]*?static\.product\.home[\s\S]*?product\.action\.reserve_spot/);
 });
 
 test("mobile quick navigation has home, all plush, and category links", () => {
@@ -88,6 +91,20 @@ test("mobile quick navigation has home, all plush, and category links", () => {
     assert.doesNotMatch(ponyoGlyph, /<circle|M22 29/);
     assert.doesNotMatch(ponyoGlyph, /fill="#[a-f0-9]{3,}/i);
     assert.match(styles, /\.mobile-tab-bar \.tab-icon--all\s*\{[^}]*color:\s*#a58551;/);
+});
+
+test("mobile navigation footer uses a consistent espresso-and-gold finish", () => {
+    const styles = read("src/app/theme-parity-polish.css");
+    const footer = styles.slice(styles.lastIndexOf(".mobile-tab-bar {"));
+    assert.match(footer, /border-top-color:\s*#d7c69d;/);
+    assert.match(footer, /background:\s*linear-gradient\(180deg,\s*#fffdfa,\s*#f8f3e8\);/);
+    assert.match(footer, /mobile-tab-bar a\[aria-current="page"\][\s\S]*?color:\s*#493726;/);
+    assert.match(footer, /background:\s*linear-gradient\(90deg,\s*#d6c18a,\s*#9d7c40\);/);
+});
+
+test("home icon is slightly larger than the other mobile navigation icons", () => {
+    const styles = read("src/app/theme-parity-polish.css");
+    assert.match(styles, /\.mobile-tab-bar a:first-child \.tab-icon\s*\{[^}]*width:\s*26px;[^}]*height:\s*26px;[^}]*font-size:\s*26px;/);
 });
 
 test("desktop navigation opens from the hamburger without a persistent second row", () => {

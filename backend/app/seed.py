@@ -31,13 +31,37 @@ _DEMO_MATERIAL_TRANSLATIONS = {
         "Soft polyester fabric; plush filling; stitched details.": "柔らかなポリエステル生地、ふっくらした詰め物、縫製のディテール。",
         "Soft polyester fabric with a finished edge.": "縁を仕上げた柔らかなポリエステル生地。",
         "Upholstery fabric with cushioned filling.": "クッション材入りの張り地。",
+        "Polyester pile with a non-slip backing.": "滑り止め付き裏地を備えたポリエステルパイル。",
+        "Cotton fabric with embroidered details and a wooden dowel.": "刺しゅうを施した綿生地と木製バー。",
+        "Printed paper artwork with a lightweight wood frame.": "軽量な木製フレームに収めた印刷紙作品。",
+        "Metal frame with an acrylic or fabric shade.": "金属フレームとアクリルまたは布製シェード。",
+        "Wood composite face with a quartz movement.": "木質複合材の文字盤とクォーツ式ムーブメント。",
+        "Glass mirror with an engineered wood frame.": "エンジニアードウッド枠のガラス鏡。",
+        "Glazed ceramic.": "釉薬仕上げの陶器。",
+        "Glass bottle, fragrance oil, and natural reed sticks.": "ガラスボトル、フレグランスオイル、天然リードスティック。",
+        "Polyester fabric with an internal support frame.": "内部補強材入りのポリエステル生地。",
+        "Engineered wood with a water-based finish and metal hardware.": "水性塗装仕上げのエンジニアードウッドと金属金具。",
     },
     "ko": {
         "Soft polyester plush; polyester fiber fill; stitched details.": "부드러운 폴리에스터 인형 원단, 폴리에스터 충전재, 봉제 디테일.",
         "Soft polyester fabric; plush filling; stitched details.": "부드러운 폴리에스터 원단, 폭신한 충전재, 봉제 디테일.",
         "Soft polyester fabric with a finished edge.": "가장자리를 마감한 부드러운 폴리에스터 원단.",
         "Upholstery fabric with cushioned filling.": "쿠션 충전재를 넣은 가구용 패브릭.",
+        "Polyester pile with a non-slip backing.": "미끄럼 방지 뒷면이 있는 폴리에스터 파일 원단.",
+        "Cotton fabric with embroidered details and a wooden dowel.": "자수 장식 면 원단과 나무 봉.",
+        "Printed paper artwork with a lightweight wood frame.": "가벼운 나무 액자에 넣은 인쇄 종이 작품.",
+        "Metal frame with an acrylic or fabric shade.": "금속 프레임과 아크릴 또는 패브릭 갓.",
+        "Wood composite face with a quartz movement.": "목재 복합 소재 시계판과 쿼츠 무브먼트.",
+        "Glass mirror with an engineered wood frame.": "가공 목재 프레임의 유리 거울.",
+        "Glazed ceramic.": "유약 처리 도자기.",
+        "Glass bottle, fragrance oil, and natural reed sticks.": "유리병, 향 오일, 천연 리드 스틱.",
+        "Polyester fabric with an internal support frame.": "내부 지지 프레임이 있는 폴리에스터 원단.",
+        "Engineered wood with a water-based finish and metal hardware.": "수성 마감 가공 목재와 금속 하드웨어.",
     },
+}
+_DEMO_DIMENSION_TRANSLATIONS = {
+    "ja": {"Height": "高さ", "Width": "幅", "Depth": "奥行", "Length": "長さ", "Diameter": "直径"},
+    "ko": {"Height": "높이", "Width": "너비", "Depth": "깊이", "Length": "길이", "Diameter": "지름"},
 }
 _DEMO_DISPATCH_TRANSLATIONS = {
     "ja": "配送情報は確認されていません。",
@@ -100,7 +124,11 @@ def _reviewed_demo_fields(product: Product, locale: str) -> dict:
         elif field == "sizeTier":
             translated = fields["sizes"].get(source, source)
         elif field == "dimensions":
-            translated = source
+            translated = re.sub(
+                r"\b(Height|Width|Depth|Length|Diameter)\b",
+                lambda match: _DEMO_DIMENSION_TRANSLATIONS[locale][match.group(0)],
+                source,
+            )
         elif field == "dispatchTime":
             translated = _DEMO_DISPATCH_TRANSLATIONS[locale]
         elif field == "materials":
@@ -249,6 +277,9 @@ async def seed_products(*, allow_production: bool = False) -> None:
                     size_tier=item["size"],
                     dimensions=item["dimensions"],
                     materials=item["materials"],
+                    weight_grams=item["weight_grams"],
+                    edition_count=item["edition_count"],
+                    estimated_delivery_date=item["estimated_delivery_date"],
                     dispatch_time="Demo destination set for catalog preview; shipping not confirmed",
                     only_at_ponyo=False,
                     reservations_open=True,
@@ -277,9 +308,9 @@ async def seed_products(*, allow_production: bool = False) -> None:
                 product.size_tier = item["size"]
                 product.dimensions = item["dimensions"]
                 product.materials = item["materials"]
-                product.weight_grams = None
-                product.edition_count = None
-                product.estimated_delivery_date = None
+                product.weight_grams = item["weight_grams"]
+                product.edition_count = item["edition_count"]
+                product.estimated_delivery_date = item["estimated_delivery_date"]
                 product.only_at_ponyo = False
                 product.dispatch_time = "Demo destination set for catalog preview; shipping not confirmed"
                 product.is_demo = True

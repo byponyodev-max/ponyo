@@ -85,16 +85,102 @@ function productPrice(group: DemoGroup, kind: string, index: number) {
 	return 6000 + (index % 6) * 1800;
 }
 
-function productMaterials(group: DemoGroup, kind: string): string | undefined {
+function productMaterials(group: DemoGroup, kind: string): string {
 	if (group === "plush" || group === "giant") {
 		return "Soft polyester plush; polyester fiber fill; stitched details.";
 	}
 	if (kind === "cushion") return "Soft polyester fabric; plush filling; stitched details.";
 	if (kind === "throw") return "Soft polyester fabric with a finished edge.";
-	if (["seating", "shelf", "storage", "table", "cabinet"].includes(kind)) {
-		return "Upholstery fabric with cushioned filling.";
+	if (kind === "seating") return "Upholstery fabric with cushioned filling.";
+	const materials: Record<string, string> = {
+		rug: "Polyester pile with a non-slip backing.",
+		"wall-hanging": "Cotton fabric with embroidered details and a wooden dowel.",
+		"wall-art": "Printed paper artwork with a lightweight wood frame.",
+		lamp: "Metal frame with an acrylic or fabric shade.",
+		clock: "Wood composite face with a quartz movement.",
+		mirror: "Glass mirror with an engineered wood frame.",
+		vase: "Glazed ceramic.",
+		diffuser: "Glass bottle, fragrance oil, and natural reed sticks.",
+		shelf: "Engineered wood with a water-based finish and metal hardware.",
+		storage: "Polyester fabric with an internal support frame.",
+		table: "Engineered wood with a water-based finish and metal hardware.",
+		cabinet: "Engineered wood with a water-based finish and metal hardware.",
+	};
+	return materials[kind] ?? "Polyester fabric with an internal support frame.";
+}
+
+function centimeters(value: string) {
+	const match = /\d+/.exec(value);
+	if (!match) throw new Error(`Demo product dimensions must contain a measurement: ${value}`);
+	return Number(match[0]);
+}
+
+function productDimensions(group: DemoGroup, kind: string, name: string, value: string) {
+	const size = centimeters(value);
+	if (group !== "home") return `Height ${size} × Width ${Math.round(size * 0.62)} × Depth ${Math.round(size * 0.48)} cm`;
+	if (kind === "cushion") return `Width ${size} × Height ${size} × Depth ${Math.max(8, Math.round(size * 0.28))} cm`;
+	if (kind === "throw") return `Width ${size} × Length ${Math.round(size * 1.15)} cm`;
+	if (kind === "rug") return `Width ${size} × Length ${Math.round(size * (name.toLowerCase().includes("oval") ? 0.67 : 0.9))} cm`;
+	if (kind === "wall-hanging" || kind === "wall-art") return `Width ${size} × Height ${Math.round(size * 1.2)} cm`;
+	if (kind === "lamp") return `Height ${size} × Diameter ${Math.round(size * 0.58)} cm`;
+	if (kind === "clock") return `Diameter ${size} cm`;
+	if (kind === "mirror") return `Height ${size} × Width ${Math.round(size * 0.75)} cm`;
+	if (kind === "vase") return `Height ${size} × Diameter ${Math.round(size * 0.5)} cm`;
+	if (kind === "diffuser") return `Height ${size} × Diameter ${Math.max(6, Math.round(size * 0.32))} cm`;
+	if (kind === "storage") return `Height ${size} × Width ${Math.round(size * 0.9)} × Depth ${Math.round(size * 0.9)} cm`;
+	if (kind === "shelf") return `Height ${size} × Width ${Math.round(size * 1.6)} × Depth ${Math.round(size * 0.5)} cm`;
+	if (kind === "table") return `Width ${size} × Height ${Math.round(size * 0.55)} × Depth ${Math.round(size * 0.7)} cm`;
+	if (kind === "cabinet") return `Height ${size} × Width ${Math.round(size * 0.75)} × Depth ${Math.round(size * 0.4)} cm`;
+	if (kind === "seating") {
+		if (name.toLowerCase().includes("sofa")) return `Width ${size} × Height ${Math.round(size * 0.62)} × Depth ${Math.round(size * 0.68)} cm`;
+		if (["pouf", "ottoman", "stool"].some((word) => name.toLowerCase().includes(word))) return `Height ${size} × Diameter ${Math.round(size * 1.15)} cm`;
+		if (name.toLowerCase().includes("floor seat")) return `Width ${size} × Height ${Math.round(size * 0.45)} × Depth ${Math.round(size * 0.75)} cm`;
+		if (name.toLowerCase().includes("bean bag")) return `Height ${size} × Width ${Math.round(size * 0.9)} × Depth ${Math.round(size * 0.9)} cm`;
+		return `Height ${size} × Width ${Math.round(size * 0.82)} × Depth ${Math.round(size * 0.82)} cm`;
 	}
-	return undefined;
+	return `Height ${size} × Width ${Math.round(size * 0.7)} × Depth ${Math.round(size * 0.5)} cm`;
+}
+
+function productWeightGrams(group: DemoGroup, kind: string, name: string, value: string) {
+	const size = centimeters(value);
+	if (group === "plush") return 50 + size * 7;
+	if (group === "giant") return size * 32;
+	if (kind === "cushion") return 250 + size * 18;
+	if (kind === "throw") return 450 + size * 7;
+	if (kind === "rug") return 500 + size * 25;
+	if (kind === "wall-hanging" || kind === "wall-art") return 250 + size * 12;
+	if (kind === "lamp") return 350 + size * 25;
+	if (kind === "clock") return 300 + size * 20;
+	if (kind === "mirror") return 700 + size * 45;
+	if (kind === "vase") return 500 + size * 35;
+	if (kind === "diffuser") return 200 + size * 15;
+	if (kind === "storage") return 400 + size * 35;
+	if (kind === "shelf") return 2500 + size * 60;
+	if (kind === "table") return 3500 + size * 85;
+	if (kind === "cabinet") return 6500 + size * 100;
+	if (kind === "seating") {
+		if (name.toLowerCase().includes("sofa")) return size * 140;
+		if (name.toLowerCase().includes("chair")) return size * 105;
+		if (name.toLowerCase().includes("bean bag")) return size * 70;
+		if (name.toLowerCase().includes("floor seat")) return size * 45;
+		if (["pouf", "ottoman", "stool"].some((word) => name.toLowerCase().includes(word))) return size * 55;
+		return 1800 + size * 35;
+	}
+	return 300 + size * 15;
+}
+
+function productEditionCount(group: DemoGroup, index: number) {
+	if (group === "giant") return 60 + (index % 8) * 10;
+	if (group === "plush") return 240 + (index % 10) * 20;
+	return 100 + (index % 10) * 25;
+}
+
+function productEstimatedDeliveryDate(index: number) {
+	const now = new Date();
+	const monthIndex = now.getUTCMonth() + 3 + (index % 4);
+	const year = now.getUTCFullYear() + Math.floor(monthIndex / 12);
+	const month = monthIndex % 12;
+	return new Date(Date.UTC(year, month, 1)).toISOString().slice(0, 10);
 }
 
 function artToneFor(color: string): NonNullable<Product["artTone"]> {
@@ -109,7 +195,8 @@ function previewProduct(group: DemoGroup, row: string[], index: number): Product
 	const [sourceName = "", kind = "", color = "", rawSize = "", rawDimensions = ""] = row;
 	const name = sourceName.replace(/\s+XL$/i, " Giant");
 	const size = group === "giant" ? "Giant" : rawSize;
-	const dimensions = group === "giant" ? rawSize : rawDimensions;
+	const rawMeasurement = group === "giant" ? rawSize : rawDimensions;
+	const dimensions = productDimensions(group, kind, name, rawMeasurement);
 	const categoryName = group === "plush" ? "Plush" : group === "giant" ? "Giant" : "Home";
 	const productType =
 		group === "plush" ? "Plush" : group === "giant" ? "Giant Plush" : homeProductTypes[kind];
@@ -157,6 +244,9 @@ function previewProduct(group: DemoGroup, row: string[], index: number): Product
 		galleryImages: [{ src: image, alt: name }],
 		artTone: artToneFor(color),
 		materials: productMaterials(group, kind),
+		weightGrams: productWeightGrams(group, kind, name, rawMeasurement),
+		editionCount: productEditionCount(group, index),
+		estimatedDeliveryDate: productEstimatedDeliveryDate(index),
 		onlyAtPonyo: false,
 		reservationsOpen: true,
 		productionStatus: "collecting",

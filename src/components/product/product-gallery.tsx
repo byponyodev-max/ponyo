@@ -3,18 +3,25 @@
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocalization } from "@/components/layout/localization-provider";
+import { saveWishlist, useWishlistHandles } from "@/lib/wishlist";
 
 export type ProductGalleryImage = { src: string; alt: string };
 
-export function ProductGallery({ title, images }: { title: string; images: ProductGalleryImage[] }) {
+export function ProductGallery({ title, images, productSlug }: { title: string; images: ProductGalleryImage[]; productSlug: string }) {
   const { t } = useLocalization();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
   const [variantImages, setVariantImages] = useState<ProductGalleryImage[] | null>(null);
   const [zoomOpen, setZoomOpen] = useState(false);
+  const savedHandles = useWishlistHandles();
+  const saved = savedHandles.includes(productSlug);
   const media = variantImages ?? images;
   const current = media[active];
+
+  function toggleWishlist() {
+    saveWishlist(saved ? savedHandles.filter((slug) => slug !== productSlug) : [productSlug, ...savedHandles]);
+  }
 
   useEffect(() => {
     const onVariantChange = (event: Event) => {
@@ -56,14 +63,17 @@ export function ProductGallery({ title, images }: { title: string; images: Produ
 
   return <>
     <div className="product-gallery">
-      <div ref={trackRef} className="product-gallery-track" role="region" aria-label={t("static.product.gallery.photos", "{{title}} photos", { title })} onScroll={(event) => {
-        const element = event.currentTarget;
-        const index = Math.round(element.scrollLeft / Math.max(1, element.clientWidth));
-        setActive(Math.min(index, media.length - 1));
-      }}>
-        {media.map((image, index) => <div className="product-gallery-slide" key={`${image.src}-${index}`}><button type="button" className="product-gallery-zoom" aria-label={t("static.product.gallery.show", "Show image {{number}}", { number: index + 1 })} onClick={() => openAt(index)}><Image src={image.src} alt={image.alt || title} fill priority={index === 0} sizes="(min-width: 1280px) 480px, (min-width: 1024px) 440px, (min-width: 768px) 42vw, calc(100vw - 34px)" /></button></div>)}
+      <div className="product-gallery-stage">
+        <div ref={trackRef} className="product-gallery-track" role="region" aria-label={t("static.product.gallery.photos", "{{title}} photos", { title })} onScroll={(event) => {
+          const element = event.currentTarget;
+          const index = Math.round(element.scrollLeft / Math.max(1, element.clientWidth));
+          setActive(Math.min(index, media.length - 1));
+        }}>
+          {media.map((image, index) => <div className="product-gallery-slide" key={`${image.src}-${index}`}><button type="button" className="product-gallery-zoom" aria-label={t("static.product.gallery.show", "Show image {{number}}", { number: index + 1 })} onClick={() => openAt(index)}><Image src={image.src} alt={image.alt || title} fill priority={index === 0} sizes="(min-width: 1280px) 480px, (min-width: 1024px) 440px, (min-width: 768px) 42vw, calc(100vw - 34px)" /></button></div>)}
+        </div>
+        <span className="product-gallery-count" aria-live="polite">{active + 1} / {media.length}</span>
+        <button type="button" className={`product-gallery-wishlist${saved ? " is-saved" : ""}`} aria-label={saved ? t("product.action.remove_saved", "Remove from wishlist") : t("product.action.save", "Save to wishlist")} aria-pressed={saved} onClick={toggleWishlist}>{saved ? "♥" : "♡"}</button>
       </div>
-      <span className="product-gallery-count" aria-live="polite">{active + 1} / {media.length}</span>
       {media.length > 1 && <div className="product-gallery-thumbnails" role="group" aria-label={t("static.product.gallery.choose", "Choose product image")}>{media.map((image, index) => <button key={`${image.src}-thumb`} type="button" aria-label={t("static.product.gallery.show", "Show image {{number}}", { number: index + 1 })} aria-pressed={active === index} onClick={() => selectImage(index)}><Image src={image.src} alt="" width={64} height={64} /></button>)}</div>}
       <p className="product-image-caption"><span>♡</span> {t("static.product.gallery.caption", "A new forever friend")}</p>
     </div>

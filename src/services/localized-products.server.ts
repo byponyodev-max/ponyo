@@ -4,7 +4,7 @@ import { cookies } from "next/headers";
 import { getProductById, getProducts } from "@/services/product.service";
 import { requestAppTranslations, type AppTranslationEntry } from "@/services/app-translations.server";
 import { PONYO_API_BASE_URL, type ProductCategory } from "@/services/ponyo-api.client";
-import { previewTranslatableFields, reviewedPreviewTranslations } from "@/services/preview-product-translations";
+import { previewTranslatableFields, reviewedPreviewTranslations, translateGeneratedProductField } from "@/services/preview-product-translations";
 import type { Product } from "@/types/product";
 import { getProductCategorySlug, PRODUCT_CATEGORY_DEFINITIONS } from "@/lib/product-categories";
 
@@ -53,7 +53,10 @@ async function localizePreviewProducts(products: Product[], locale: string) {
 		const reviewed = reviewedTranslations[product.slug] ?? {};
 		for (const field of previewTranslatableFields) {
 			const key = `preview.product.${product.slug}.${field}`;
-			const value = reviewed[field] || translated[key];
+			const source = product[field];
+			const value = reviewed[field]
+				|| translated[key]
+				|| (typeof source === "string" ? translateGeneratedProductField(field, source, locale) : undefined);
 			if (value) Object.assign(localized, { [field]: value });
 		}
 		if (product.galleryImages) {

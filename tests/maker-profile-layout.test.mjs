@@ -13,7 +13,7 @@ test("maker profile keeps its monogram, fixed luxury palette, and full-bleed res
   assert.doesNotMatch(page, /maker-profile-hero--/);
   assert.doesNotMatch(page, /maker-profile-portrait-image/);
   assert.doesNotMatch(page, /import Image from "next\/image"/);
-  assert.match(page, /JellyfishArtwork id="maker-profile-silver" tone="silver"/);
+  assert.doesNotMatch(page, /JellyfishArtwork id="maker-profile-silver" tone="silver"/);
   assert.match(page, /JellyfishArtwork id="maker-profile-gold" tone="gold"/);
   assert.match(page, /maker-profile-stats/);
   assert.match(page, /className="maker-profile-detail-number"/);

@@ -25,7 +25,7 @@ export function LocalizationPicker({ compact = false, menuTab }: { compact?: boo
   const selectedCurrencyName = currencyName(selectedCurrency.code, language, selectedCurrency.label);
   const selectedCountryName = regionName(selectedCountry.code, language, selectedCountry.label);
   const menuSettingTitle = menuTab === "destination"
-    ? t("localization.destination", "Delivery destination")
+    ? t("localization.destination", "Destination")
     : menuTab === "language"
       ? t("localization.language", "Language")
       : t("localization.currency", "Currency");
@@ -86,7 +86,7 @@ export function LocalizationPicker({ compact = false, menuTab }: { compact?: boo
           if (menuTab) {
             setTab(menuTab);
             setQuery("");
-            setOpen(true);
+            setOpen((value) => !value);
           } else {
             setOpen((value) => !value);
           }

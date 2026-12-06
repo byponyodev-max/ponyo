@@ -137,7 +137,6 @@ function FaqPage() {
         <span className="faq-art-spark faq-art-spark--two">✧</span>
         <span className="faq-art-centerpiece"><JellyfishArtwork id="faq-hero-center" tone="gold" direction={1} /></span>
         <span className="faq-art-icon"><FaqIcon name="help" /></span>
-        <span className="faq-jellyfish faq-jellyfish--gold"><JellyfishArtwork id="faq-hero-gold" tone="gold" direction={1} /></span>
         <span className="faq-jellyfish faq-jellyfish--gold-secondary"><JellyfishArtwork id="faq-hero-gold-secondary" tone="gold" direction={-1} /></span>
         <span className="faq-art-caption"><PageCopy id="faq.hero_art" fallback="A little help, a lot of heart." /></span>
       </div>

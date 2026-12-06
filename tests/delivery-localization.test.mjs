@@ -256,14 +256,15 @@ test("location modal keeps the sign-in action in markup but hidden during phase 
 	assert.match(source, /delivery\.sign_in_addresses/);
 });
 
-test("reservation action displays the active destination and currency beside the button", () => {
+test("reservation action keeps destination gating without showing shipping or currency labels", () => {
 	const source = readFileSync(
 		new URL("../src/components/product/product-purchase-panel.tsx", import.meta.url),
 		"utf8",
 	);
-	assert.match(
-		source,
-		/className="product-reservation-cta-row"[\s\S]*?product-waitlist-cta[\s\S]*?className="product-reservation-market"/,
-	);
-	assert.match(source, /currency: preferredCurrency/);
+	assert.match(source, /shippingStatus === "deliverable"[\s\S]*?product\.reservationsOpen[\s\S]*?href="#product-reservation"/);
+	assert.match(source, /!storefrontFeatures\.productReservations && <p className=\{`product-destination-status/);
+	assert.doesNotMatch(source, /product-reservation-market|product\.shipping\.destination_currency/);
+	assert.doesNotMatch(source, /static\.product\.reservation_note/);
+	assert.match(source, /const hideOpenReservationStatus = storefrontFeatures\.productReservations && shippingStatus === "deliverable" && product\.reservationsOpen/);
+	assert.match(source, /\{!hideOpenReservationStatus && <div><dt>\{t\("product\.details\.availability"/);
 });

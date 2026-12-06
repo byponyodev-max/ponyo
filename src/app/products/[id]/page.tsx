@@ -8,7 +8,6 @@ import { ProductPurchasePanel } from "@/components/product/product-purchase-pane
 import { ProductActionPanel, ProductReviews } from "@/components/product/product-community";
 import { ProductGrid } from "@/components/product/product-grid";
 import { ProductGallery } from "@/components/product/product-gallery";
-import { JellyfishArtwork } from "@/components/home/jellyfish-artwork";
 import { withProductVariantDemo } from "@/lib/product-variant-demo";
 import { getLocalizedProductById, getLocalizedProducts } from "@/services/localized-products.server";
 import { selectRelatedProducts } from "@/lib/related-products";
@@ -51,29 +50,15 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
   const related = selectRelatedProducts(products, product);
   const hasWaitlist = product.availability === "unavailable"
     || ["Coming Soon", "Waitlist", "Unavailable"].includes(product.availabilityStatus ?? "");
-  const makerName = product.makerName;
+  const makerName = product.makerName?.trim() || product.supplierName;
   const makerStory = [product.makerStory, product.makerPhilosophy, product.makerProcess].filter(Boolean).join(" ") || null;
-  const sizeAndWeight = Array.from(new Set([
-    product.sizeTier,
-    product.size,
-    product.dimensions,
-    product.weightGrams !== null && product.weightGrams !== undefined ? `${product.weightGrams} g` : null,
-  ].filter(Boolean))).join(" · ");
-  const proofFacts = [
-    { key: "story", labelKey: "product.proof.story", label: "Maker story", mark: "❝", value: makerStory },
-    { key: "maker", labelKey: "product.proof.maker", label: "Maker", mark: "♡", value: makerName },
-    { key: "materials", labelKey: "product.proof.materials", label: "Materials", mark: "✿", value: product.materials },
-    { key: "size", labelKey: "product.proof.size_weight", label: "Size & weight", mark: "↔", value: sizeAndWeight || null },
-    { key: "edition", labelKey: "product.proof.edition", label: "Edition", mark: "✦", value: product.editionCount ? `${product.editionCount}` : null },
-    { key: "delivery", labelKey: "product.proof.delivery", label: "Estimated delivery", mark: "☼", value: product.estimatedDeliveryDate ?? product.dispatchTime },
-  ];
 
   return (
     <SiteFrame className="store-page product-page">
       <section className="product-detail-layout">
         <div className="product-gallery-column">
           <div className="product-gallery-hero" id="product-gallery-top">
-            <ProductGallery title={product.name} images={productImages} />
+            <ProductGallery title={product.name} images={productImages} productSlug={product.slug} />
             {product.onlyAtPonyo && <span className="product-gallery-approval-badge">
               <span className="product-gallery-approval-star" aria-hidden="true">★</span>
               <span className="product-gallery-approval-copy">
@@ -82,26 +67,10 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
               </span>
             </span>}
           </div>
-          <section className="product-proof product-proof-in-gallery" aria-labelledby="product-proof-title">
-            <div className="product-proof-heading">
-              <span className="product-proof-seal" aria-hidden="true">✦</span>
-              <div>
-                <p className="eyebrow"><LocalizedText translationKey="product.proof.eyebrow" fallback="A CLOSER LOOK" /></p>
-                <h2 id="product-proof-title"><LocalizedText translationKey="product.proof.title" fallback="The details behind this plush" /></h2>
-                <p><LocalizedText translationKey="product.proof.intro" fallback="Maker and product details, gathered in one place." /></p>
-              </div>
-            </div>
-            <dl className="product-proof-grid">
-              {proofFacts.map((fact) => <div className={`product-proof-fact product-proof-fact--${fact.key}`} key={fact.key}>
-                <dt><span className="product-proof-fact-mark" aria-hidden="true">{fact.mark}</span><LocalizedText translationKey={fact.labelKey} fallback={fact.label} /></dt>
-                <dd>{fact.value || <LocalizedText translationKey="product.proof.not_provided" fallback="Not provided by the maker yet." />}</dd>
-              </div>)}
-            </dl>
-            <Link className="product-proof-size-guide" href="/size-guide"><LocalizedText translationKey="product.proof.size_guide" fallback="Explore the Ponyo Size Guide" /> <span aria-hidden="true">→</span></Link>
-          </section>
         </div>
-        <div className="product-detail-copy"><ProductPurchasePanel product={displayProduct} />{storefrontFeatures.commerce && <p className="product-payment-caption"><LocalizedText as="span" translationKey="pages.product.payment_caption" fallback="Secure checkout powered by Ponyo." /></p>}{(storefrontFeatures.productReservations || hasWaitlist || product.reservationsOpen) && <ProductActionPanel productId={product.id} productName={product.name} shippingCountries={product.shippingCountries} reservationsOpen={product.reservationsOpen === true} reservationDeadline={product.reservationDeadline} productionStatus={product.productionStatus} />}</div>
+        <div className="product-detail-copy"><ProductPurchasePanel product={displayProduct} />{storefrontFeatures.commerce && <p className="product-payment-caption"><LocalizedText as="span" translationKey="pages.product.payment_caption" fallback="Secure checkout powered by Ponyo." /></p>}</div>
       </section>
+      {(storefrontFeatures.productReservations || hasWaitlist || product.reservationsOpen) && <ProductActionPanel productId={product.id} productName={product.name} shippingCountries={product.shippingCountries} reservationsOpen={product.reservationsOpen === true} reservationDeadline={product.reservationDeadline} productionStatus={product.productionStatus} />}
       {product.makerSlug && <Link className="product-brand-story" href={`/makers/${encodeURIComponent(product.makerSlug)}`}>
         <span className="product-brand-story-seal" aria-hidden="true">✧</span>
         <div className="product-brand-story-copy">
@@ -111,12 +80,6 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
         </div>
         <div className="product-brand-story-actions">
           <span className="product-brand-story-link"><LocalizedText translationKey="product.proof.visit_maker" fallback="Meet the maker" /> <span aria-hidden="true">→</span></span>
-          <div className="product-brand-story-art" aria-hidden="true">
-            <span className="product-brand-story-jellyfish product-brand-story-jellyfish--silver"><JellyfishArtwork id="product-maker-silver" tone="silver" direction={1} /></span>
-            <span className="product-brand-story-jellyfish product-brand-story-jellyfish--gold"><JellyfishArtwork id="product-maker-gold" tone="gold" direction={-1} /></span>
-            <span className="product-brand-story-sparkle product-brand-story-sparkle--one">✦</span>
-            <span className="product-brand-story-sparkle product-brand-story-sparkle--two">✧</span>
-          </div>
         </div>
       </Link>}
       {storefrontFeatures.productReviews && <ProductReviews productId={product.id} />}

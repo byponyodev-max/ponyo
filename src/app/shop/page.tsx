@@ -9,7 +9,6 @@ import { SortSelect } from "@/components/product/sort-select";
 import { CatalogFilterPanel } from "@/components/product/catalog-filter-panel";
 import { getLocalizedProducts, getProductCategories } from "@/services/localized-products.server";
 import { getProductCategorySlug, normalizeProductCategorySlug, orderProductCategories, productCategoryTranslationKey, selectBalancedNewArrivals } from "@/lib/product-categories";
-import { JellyfishArtwork } from "@/components/home/jellyfish-artwork";
 import { parsePriceFilter } from "@/lib/price-filter";
 import { animalFilters, matchesAnimal } from "@/lib/product-animals";
 import { sortProductsByOption } from "@/lib/product-sort.mjs";
@@ -184,12 +183,12 @@ export default async function ShopPage({ searchParams, action = "/shop" }: { sea
   return (
     <SiteFrame className="store-page collection-page">
       <header className={`collection-heading collection-tone-${category || "all"}`}>
+        <span className="collection-heading-eyebrow"><span aria-hidden="true">✦</span>PONYO · {t("home.footer.explore")}</span>
         <div className="collection-heading-copy">
-          <span className="collection-heading-eyebrow"><span aria-hidden="true">✦</span>PONYO · {t("home.footer.explore")}</span>
           <h1>{heading}</h1>
           <p>{description}</p>
         </div>
-        <div className="collection-heading-image"><Image src={collectionImage(category)} alt="" fill sizes="(max-width: 700px) 100vw, 45vw" priority /><span className="collection-heading-ornament" aria-hidden="true"><JellyfishArtwork id="collection-heading-gold-jellyfish" tone="gold" direction={-1} /></span><span className="collection-heading-image-stamp" aria-hidden="true"><span>✦</span><strong>PONYO</strong><small>{t("home.footer.explore")}</small></span></div>
+        <div className="collection-heading-image"><Image src={collectionImage(category)} alt="" fill sizes="(max-width: 700px) 100vw, 45vw" priority /><span className="collection-heading-image-stamp" aria-hidden="true"><span>✦</span><strong>PONYO</strong><small>{t("home.footer.explore")}</small></span></div>
       </header>
       <div className="collection-layout">
         <aside className="collection-sidebar">

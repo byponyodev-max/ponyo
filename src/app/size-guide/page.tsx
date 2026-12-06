@@ -7,29 +7,30 @@ import { getTranslations } from "next-intl/server";
 import { JellyfishArtwork } from "@/components/home/jellyfish-artwork";
 
 const sizeTiers = [
-  { id: "small", size: "Small", min: 0, max: 25, rangeFallback: "Under 25 cm", title: "size.guide.small.title", range: "size.guide.small.range", feel: "size.guide.small.feel" },
-  { id: "medium", size: "Medium", min: 25, max: 45, rangeFallback: "25–45 cm", title: "size.guide.medium.title", range: "size.guide.medium.range", feel: "size.guide.medium.feel" },
-  { id: "large", size: "Large", min: 45, max: 70, rangeFallback: "45–70 cm", title: "size.guide.large.title", range: "size.guide.large.range", feel: "size.guide.large.feel" },
-  { id: "giant", size: "Giant", min: 70, max: Number.POSITIVE_INFINITY, rangeFallback: "70+ cm", title: "size.guide.giant.title", range: "size.guide.giant.range", feel: "size.guide.giant.feel" },
+  { id: "small", size: "Small", image: "/images/size/small.png", min: 0, max: 25, rangeFallback: "Under 25 cm", title: "size.guide.small.title", range: "size.guide.small.range", feel: "size.guide.small.feel" },
+  { id: "medium", size: "Medium", image: "/images/size/medium.png", min: 25, max: 45, rangeFallback: "25–<45 cm", title: "size.guide.medium.title", range: "size.guide.medium.range", feel: "size.guide.medium.feel" },
+  { id: "large", size: "Large", image: "/images/size/large.png", min: 45, max: 70, rangeFallback: "45–<70 cm", title: "size.guide.large.title", range: "size.guide.large.range", feel: "size.guide.large.feel" },
+  { id: "giant", size: "Giant", image: "/images/size/giant.png", min: 70, max: Number.POSITIVE_INFINITY, rangeFallback: "70+ cm", title: "size.guide.giant.title", range: "size.guide.giant.range", feel: "size.guide.giant.feel" },
 ] as const;
 
-function measuredCentimeters(dimensions?: string) {
-  const match = dimensions?.match(/(\d+(?:\.\d+)?)\s*cm/i);
-  return match ? Number(match[1]) : null;
+function largestSideCentimeters(dimensions?: string) {
+  if (!dimensions || !/\bcm\b/i.test(dimensions)) return null;
+  const values = dimensions.match(/\d+(?:[.,]\d+)?/g);
+  return values?.length
+    ? Math.max(...values.map((value) => Number(value.replace(",", "."))))
+    : null;
 }
 
 export default async function SizeGuidePage() {
   const [products, t] = await Promise.all([getLocalizedProducts(), getTranslations()]);
+  const plushProducts = products.filter((product) => product.categorySlug === "plush" || product.categorySlug === "giant");
   const examples = sizeTiers.map((tier) => {
-    const matches = products
-      .map((product) => ({ product, centimeters: measuredCentimeters(product.dimensions) }))
+    const matches = plushProducts
+      .map((product) => ({ product, centimeters: largestSideCentimeters(product.dimensions) }))
       .filter(({ centimeters }) => centimeters !== null && centimeters >= tier.min && centimeters < tier.max)
       .sort((left, right) => (left.centimeters ?? 0) - (right.centimeters ?? 0));
     return matches[0]?.product ?? null;
   });
-  const heroExample = examples[3] ?? examples.find(Boolean) ?? products[0] ?? null;
-  const heroCentimeters = heroExample ? measuredCentimeters(heroExample.dimensions) : null;
-
   return (
     <SiteFrame className="store-page size-guide-page">
       <header className="size-guide-page-hero store-container">
@@ -45,15 +46,9 @@ export default async function SizeGuidePage() {
         <div className="size-guide-page-hero-art">
           <span className="size-guide-page-hero-halo" aria-hidden="true" />
           <span className="size-guide-page-hero-ruler" aria-hidden="true"><i /><i /><i /><i /><i /></span>
-          {heroExample && <div className="size-guide-page-hero-product">
-            <Image src={heroExample.image} alt={heroExample.imageAlt} fill sizes="(max-width: 700px) 80vw, 38vw" />
-          </div>}
-          {heroExample && <div className="size-guide-page-hero-caption">
-            <span><LocalizedText translationKey="size.guide.example" fallback="Catalog example" /></span>
-            <strong>{heroExample.name}</strong>
-            {heroCentimeters && <small>{heroCentimeters} cm</small>}
-          </div>}
-          <span className="size-guide-page-jellyfish size-guide-page-jellyfish--silver" aria-hidden="true"><JellyfishArtwork id="size-guide-page-silver" tone="silver" direction={1} /></span>
+          <div className="size-guide-page-hero-product">
+            <Image src="/images/size/hero.png" alt="" fill sizes="(max-width: 700px) 80vw, 38vw" />
+          </div>
           <span className="size-guide-page-jellyfish size-guide-page-jellyfish--gold" aria-hidden="true"><JellyfishArtwork id="size-guide-page-gold" tone="gold" direction={-1} /></span>
           <span className="size-guide-page-sparkle size-guide-page-sparkle--one" aria-hidden="true">✦</span>
           <span className="size-guide-page-sparkle size-guide-page-sparkle--two" aria-hidden="true">✧</span>
@@ -72,12 +67,12 @@ export default async function SizeGuidePage() {
         <div className="size-guide-page-cards">
           {sizeTiers.map((tier, index) => {
             const example = examples[index];
-            const centimeters = example ? measuredCentimeters(example.dimensions) : null;
+            const centimeters = example ? largestSideCentimeters(example.dimensions) : null;
             return <article className={`size-guide-page-card size-guide-page-card--${tier.id}`} key={tier.id}>
               <div className="size-guide-page-card-visual">
                 <span className="size-guide-page-card-index" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
                 <span className="size-guide-page-measure"><LocalizedText translationKey={tier.range} fallback={tier.rangeFallback} /></span>
-                {example ? <Image className="size-guide-page-reference" src={example.image} alt={example.imageAlt} width={480} height={480} sizes="(max-width: 560px) 85vw, (max-width: 900px) 42vw, 24vw" /> : <span className="size-guide-page-no-photo"><LocalizedText translationKey="size.guide.no_example" fallback="There is no product in this size range in the current catalog yet." /></span>}
+                <Image className="size-guide-page-reference" src={tier.image} alt="" width={480} height={480} sizes="(max-width: 560px) 85vw, (max-width: 900px) 42vw, 24vw" />
                 <span className="size-guide-page-photo-ruler" aria-hidden="true"><i /><i /><i /><i /><i /></span>
               </div>
               <div className="size-guide-page-card-copy">
@@ -85,7 +80,7 @@ export default async function SizeGuidePage() {
                 <strong><LocalizedText translationKey={tier.range} fallback={tier.rangeFallback} /></strong>
                 <p><LocalizedText translationKey={tier.feel} fallback="Check the listed dimensions on each product." /></p>
                 {example ? <Link className="size-guide-page-example" href={`/products/${encodeURIComponent(example.id)}`}>
-                  <span><small><LocalizedText translationKey="size.guide.example" fallback="Catalog example" /></small><strong>{example.name}</strong><small>{centimeters ? `${centimeters} cm` : tier.rangeFallback}</small></span>
+                  <span><small><LocalizedText translationKey="size.guide.example" fallback="Catalog example" /></small><strong>{example.name}</strong><small>{centimeters ? <><LocalizedText translationKey="size.guide.longest_side" fallback="Longest side" />: {centimeters} cm</> : tier.rangeFallback}</small></span>
                   <span aria-hidden="true">→</span>
                 </Link> : <p className="size-guide-page-no-example"><LocalizedText translationKey="size.guide.no_example" fallback="There is no product in this size range in the current catalog yet." /></p>}
                 <Link className="size-guide-page-shop-link" href={`/shop?size=${encodeURIComponent(tier.size)}`}>

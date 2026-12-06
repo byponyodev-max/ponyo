@@ -19,7 +19,7 @@ test("delivery information hero fills the viewport while FAQ content stays in a 
 	const ponyoFaqTheme = collectionCss.slice(collectionCss.lastIndexOf(".faq-page {"));
 	assert.match(page, /function FaqPage\(\) \{\s*return <div className="faq-page">\s*<header className="faq-page-header">/);
 	assert.match(page, /<div className="faq-page-content store-container">/);
-	assert.match(page, /faq-jellyfish--gold"><JellyfishArtwork id="faq-hero-gold" tone="gold"/);
+	assert.doesNotMatch(page, /faq-jellyfish--gold"><JellyfishArtwork id="faq-hero-gold" tone="gold"/);
 	assert.match(page, /faq-jellyfish--gold-secondary"><JellyfishArtwork id="faq-hero-gold-secondary" tone="gold"/);
 	assert.match(page, /faq-art-centerpiece"><JellyfishArtwork id="faq-hero-center" tone="gold"/);
 	assert.match(css, /\.faq-art-centerpiece\s*\{[^}]*top:\s*50%;[^}]*left:\s*50%;/s);

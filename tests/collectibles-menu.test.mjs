@@ -34,20 +34,14 @@ const styles = readFileSync(
   new URL("../src/app/theme-parity-polish.css", import.meta.url),
   "utf8",
 );
-const baseStyles = readFileSync(
-  new URL("../src/app/theme-parity.css", import.meta.url),
-  "utf8",
-);
-
-test("desktop menu puts discovery and the three collections before animal browsing and preferences", () => {
+test("desktop menu keeps collection browsing and preferences without animal tiles", () => {
   const navigation = header.indexOf('<nav className="store-navigation"');
-  const featuredAnimals = header.indexOf('<section className="desktop-menu-featured"');
   const preferences = header.indexOf('<MenuPreferences className="desktop-menu-preferences" />');
 
   assert.ok(navigation >= 0);
-  assert.ok(featuredAnimals > navigation);
-  assert.ok(preferences > featuredAnimals);
-  const desktopNavigation = header.slice(navigation, featuredAnimals);
+  assert.ok(preferences > navigation);
+  assert.doesNotMatch(header, /desktop-menu-featured|animalCategories|Shop by animal/);
+  const desktopNavigation = header.slice(navigation, header.indexOf('<div className="desktop-menu-footer">'));
   assert.deepEqual(
     [...categories.matchAll(/\{ slug: "(plush|giant|home)", name: "(?:Plush|Giant|Home)" \}/g)].map(([, slug]) => slug),
     ["plush", "giant", "home"],
@@ -61,42 +55,42 @@ test("desktop menu puts discovery and the three collections before animal browsi
   assert.match(header, /key: "home\.header\.menu_shop_all_title"/);
 });
 
-test("mobile menu places category browsing and animal shortcuts before separate preferences", () => {
+test("mobile menu keeps category browsing and preferences without animal tiles", () => {
   const collections = header.indexOf('className="mobile-primary-links mobile-primary-links--collections"');
-  const animals = header.indexOf('<section className="mobile-animal-section"');
   const preferences = header.indexOf('<MenuPreferences className="mobile-menu-preferences" />');
 
   assert.ok(collections >= 0);
-  assert.ok(animals > collections);
-  assert.ok(preferences > animals);
+  assert.ok(preferences > collections);
+  assert.doesNotMatch(header, /mobile-animal-section|mobile-category-tiles/);
   assert.match(header, /<LocalizationPicker menuTab="destination" \/>/);
   assert.match(header, /<LocalizationPicker menuTab="language" \/>/);
   assert.match(header, /<LocalizationPicker menuTab="currency" \/>/);
   assert.match(styles, /\.store-header \.store-category-slot\.is-open \.store-category-row > \.store-navigation\s*\{[^}]*display:\s*grid !important;/s);
   assert.match(styles, /\.store-header \.store-category-row\s*\{\s*width: min\(1680px, calc\(100% - 64px\)\);[^}]*padding-bottom:\s*0;/s);
-  assert.match(styles, /\.store-header \.store-category-slot\.is-open \.desktop-menu-featured > div\s*\{\s*grid-template-columns: repeat\(4, minmax\(0, 1fr\)\)/s);
-  assert.match(styles, /\.store-header \.store-category-slot\.is-open \.desktop-menu-featured > div > a\s*\{[^}]*min-height:\s*52px;[^}]*flex-direction:\s*row;/s);
   assert.match(
     styles.slice(styles.lastIndexOf("@media (min-width: 768px) and (max-width: 1099px)")),
     /grid-template-columns: repeat\(4, minmax\(0, 1fr\)\)/,
   );
   assert.match(styles, /\.store-header \.store-category-row\s*\{[^}]*display:\s*flex;[^}]*flex-direction:\s*column;/s);
   assert.match(styles, /\.store-header \.store-category-slot\.is-open \.store-navigation\s*\{[^}]*order:\s*0;/s);
-  assert.match(styles, /\.store-header \.store-category-slot\.is-open \.desktop-menu-featured\s*\{[^}]*order:\s*1;/s);
   assert.match(styles, /\.desktop-menu-footer \.desktop-menu-preferences \.localization-menu-setting\s*\{[^}]*height:\s*58px;[^}]*min-height:\s*58px;/s);
   assert.match(styles, /\.desktop-menu-footer \.desktop-menu-preferences \.localization-menu-setting-copy > span\s*\{[^}]*white-space:\s*nowrap;/s);
   assert.match(styles, /\.mobile-menu-preferences \.menu-preferences-grid\s*\{[^}]*grid-template-columns:\s*minmax\(0, 1fr\);/s);
   assert.match(styles, /\.menu-navigation-group > a:focus-visible/);
   assert.match(styles, /\.mobile-primary-links--collections\s*\{[^}]*border:\s*0;[^}]*background:\s*transparent;[^}]*box-shadow:\s*none;/s);
-  assert.match(styles, /\.mobile-category-tiles a\s*\{[^}]*border:\s*0;[^}]*border-radius:\s*0;[^}]*background:\s*transparent;[^}]*box-shadow:\s*none;/s);
-  assert.match(baseStyles, /\.mobile-category-tiles\s*\{[^}]*grid-template-columns:\s*repeat\(4,\s*minmax\(0,\s*1fr\)\);/s);
-  assert.match(styles, /\.mobile-category-tiles a:nth-child\(4n \+ 2\),[\s\S]*?\.mobile-category-tiles a:nth-child\(4n \+ 4\)/);
-  assert.match(styles, /\.mobile-category-tiles a:nth-child\(n \+ 5\)/);
   assert.match(styles, /\.mobile-menu-preferences \.localization-menu-setting\s*\{[^}]*min-height:\s*44px;[^}]*border:\s*0;[^}]*border-bottom:\s*1px solid #eee3da;[^}]*background:\s*transparent;/s);
   assert.match(styles, /\.mobile-menu-label::after/);
 });
 
-test("animal shortcuts lead to filtered All results without legacy Domina or Oversized menu entries", () => {
+test("mobile menu uses restrained gold accents for headings, active links, and preferences", () => {
+  assert.match(styles, /\.mobile-menu-dialog \.mobile-menu-heading::after\s*\{[^}]*linear-gradient\(90deg, #c6a24f/);
+  assert.match(styles, /\.mobile-menu-dialog \.mobile-menu-label::before\s*\{[^}]*content:\s*"✦"/);
+  assert.match(styles, /\.mobile-menu-dialog \.mobile-primary-links > a\[aria-current="page"\]\s*\{[^}]*inset 3px 0 #c6a24f/);
+  assert.match(styles, /\.mobile-menu-dialog \.mobile-primary-links--collections\s*\{[^}]*border-color:\s*#e5d2a4/);
+  assert.match(styles, /\.mobile-menu-dialog \.mobile-menu-preferences \.localization-menu-setting\[aria-expanded="true"\]\s*\{[^}]*border-color:\s*#c6a24f/);
+});
+
+test("animal filters retain their product catalog data without legacy Domina or Oversized entries", () => {
   const slugs = [...animalFilters.matchAll(/slug: "(bears|bunnies|cats|dogs|foxes|pandas|penguins|puppies)"/g)].map(([, slug]) => slug);
   const images = [...animalFilters.matchAll(/image: "(\/images\/mascots\/animal\/[^"]+)"/g)].map(([, image]) => image);
   assert.deepEqual(slugs, ["bears", "bunnies", "cats", "dogs", "foxes", "pandas", "penguins", "puppies"]);
@@ -140,12 +134,10 @@ test("animal shortcuts lead to filtered All results without legacy Domina or Ove
   assert.match(collectionTheme, /@media \(min-width: 768px\) and \(max-width: 1023px\)\s*\{[\s\S]*?\.collections-landing\s*\{[^}]*margin-block:\s*0 56px;/);
   assert.match(collectionTheme, /@media \(min-width: 1200px\)\s*\{[\s\S]*?\.collections-landing\s*\{[^}]*margin-top:\s*0;/);
   assert.doesNotMatch(collectionTheme, /\.collections-landing-hero-(?:art|bubble)|\.collections-landing-stamp/);
-  assert.match(header, /const animalCategories = animalFilters\.flatMap/);
   assert.match(collectionsPage, /animalFilters\.flatMap/);
   assert.match(collectionsPage, /Image src=\{collection\.image\}/);
   assert.match(animalTabs, /Image src=\{tab\.image\}/);
   assert.match(collectionAliases, /new Set\(\["bears", "bunnies", "cats", "dogs", "foxes", "pandas", "penguins", "puppies"\]\)/);
-  assert.match(styles, /\.store-header \.store-category-slot\.is-open \.desktop-menu-featured > div\s*\{[^}]*grid-template-columns: repeat\(4, minmax\(0, 1fr\)\)/s);
   assert.match(header, /PRODUCT_CATEGORY_DEFINITIONS/);
   assert.match(header, /href="\/collections\/plush"/);
   assert.match(header, /href="\/collections\/giant"/);

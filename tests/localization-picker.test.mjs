@@ -4,6 +4,38 @@ import { test } from "node:test";
 import vm from "node:vm";
 import ts from "typescript";
 
+test("mobile menu localization popovers expand below their trigger in document flow", () => {
+	const styles = readFileSync(
+		new URL("../src/app/theme-parity-polish.css", import.meta.url),
+		"utf8",
+	);
+	assert.match(
+		styles,
+		/\.mobile-menu-preferences \.localization-popover\s*\{[^}]*position:\s*static;[^}]*max-height:\s*min\(520px,\s*calc\(100dvh - 180px\)\);[^}]*transform:\s*none;/s,
+	);
+});
+
+test("menu localization dropdown uses a refined palette and scrolls without clipping", () => {
+	const styles = readFileSync(
+		new URL("../src/app/theme-parity-polish.css", import.meta.url),
+		"utf8",
+	);
+	const mobilePopover = styles.slice(
+		styles.lastIndexOf(".mobile-menu-preferences .localization-popover"),
+	);
+
+	assert.match(
+		styles,
+		/\.menu-preferences \.localization-popover\s*\{[^}]*background:\s*linear-gradient\(155deg,\s*#fffdfa,\s*#f8f4eb\)/s,
+	);
+	assert.match(
+		styles,
+		/\.menu-preferences \.localization-option:hover,[\s\S]*?background:\s*#f5efdf/,
+	);
+	assert.match(mobilePopover, /position:\s*static/);
+	assert.match(mobilePopover, /overflow-y:\s*auto/);
+});
+
 const compile = (path, imports = {}) => {
 	const source = readFileSync(new URL(path, import.meta.url), "utf8");
 	const context = {
@@ -233,15 +265,28 @@ test("menu preference triggers open directly on their matching destination, lang
 		);
 		assert.ok(trigger);
 		assert.equal(trigger.props["aria-label"], undefined);
-		assert.match(text(trigger), new RegExp(menuTab === "destination" ? "Delivery destination" : menuTab === "language" ? "Language" : "Currency"));
+		assert.match(text(trigger), new RegExp(menuTab === "destination" ? "Destination" : menuTab === "language" ? "Language" : "Currency"));
 		trigger.props.onClick();
 		assert.equal(picker.state[0], true);
 		assert.equal(picker.state[1], menuTab);
 
-		const selectedTab = nodes(picker.render(false, menuTab)).find(
+		let tree = picker.render(false, menuTab);
+		const selectedTab = nodes(tree).find(
 			(node) => node.props?.role === "tab" && node.props["aria-selected"],
 		);
 		assert.equal(text(selectedTab).toLowerCase(), menuTab);
+
+		const openTrigger = nodes(tree).find(
+			(node) => node.type === "button" && node.props.className.includes("localization-menu-setting"),
+		);
+		assert.equal(openTrigger.props["aria-expanded"], true);
+		openTrigger.props.onClick();
+		assert.equal(picker.state[0], false);
+		tree = picker.render(false, menuTab);
+		const closedTrigger = nodes(tree).find(
+			(node) => node.type === "button" && node.props.className.includes("localization-menu-setting"),
+		);
+		assert.equal(closedTrigger.props["aria-expanded"], false);
 	}
 });
 

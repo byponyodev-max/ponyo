@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { SiteFrame } from "@/components/layout/site-frame";
 import { LocalizedText } from "@/components/layout/localization-provider";
@@ -64,7 +63,6 @@ export default function ForMakersPage() {
         <span className="maker-hero-sparkle maker-hero-sparkle--four">✧</span>
         <span className="maker-hero-sparkle maker-hero-sparkle--five">✦</span>
         <span className="maker-hero-sparkle maker-hero-sparkle--six">✧</span>
-        <Image className="maker-hero-jellyfish" src="/ponyo-jellyfish.png" alt="" width={72} height={72} />
         <span className="maker-hero-stamp"><LocalizedText translationKey="static.maker.stamp" fallback="MADE WITH INTENTION" /></span>
         <span className="maker-hero-caption"><LocalizedText translationKey="static.maker.caption" fallback="A place for your next chapter" /></span>
       </div>

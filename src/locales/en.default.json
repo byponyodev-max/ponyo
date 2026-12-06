@@ -253,7 +253,7 @@
     "localization": {
         "form_label": "Shopping preferences",
         "language": "Language",
-        "destination": "Delivery destination",
+        "destination": "Destination",
         "currency": "Currency",
         "preferences_heading": "Shopping preferences",
         "country_region_currency": "Choose your destination, language, and currency.",

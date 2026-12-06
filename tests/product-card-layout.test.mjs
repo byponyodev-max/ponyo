@@ -69,20 +69,10 @@ test("the detail page passes six-item selection to its recommendations grid usin
 	);
 });
 
-test("the detail page shows maker-supplied facts and only shows the exclusivity badge when verified", () => {
+test("the detail page removes the proof section but keeps maker links and verified exclusivity", () => {
 	const page = read("../src/app/products/[id]/page.tsx");
 	const makerPage = read("../src/app/makers/[slug]/page.tsx");
-	assert.match(page, /const proofFacts = \[/);
-	for (const proof of [
-		"maker",
-		"story",
-		"materials",
-		"size",
-		"edition",
-		"delivery",
-	]) {
-		assert.match(page, new RegExp(`key: "${proof}"`));
-	}
+	assert.doesNotMatch(page, /product-proof-in-gallery|const proofFacts = \[/);
 	assert.match(page, /\{product\.onlyAtPonyo && <span className="product-gallery-approval-badge">/);
 	assert.match(page, /className="product-gallery-approval-star" aria-hidden="true">★/);
 	assert.match(
@@ -373,9 +363,22 @@ test("product cards omit reserve actions while retaining full-card product navig
 test("wishlist controls are removed from cards and remain on product details", () => {
 	const cardSource = read("../src/components/product/product-card.tsx");
 	const purchasePanel = read("../src/components/product/product-purchase-panel.tsx");
+	const gallery = read("../src/components/product/product-gallery.tsx");
+	const page = read("../src/app/products/[id]/page.tsx");
 	assert.doesNotMatch(cardSource, /wishlist-toggle|saveWishlist|useWishlistHandles/);
-	assert.match(purchasePanel, /className=\{`product-save\$\{saved \? " is-saved" : ""\}`\}/);
-	assert.match(purchasePanel, /onClick=\{toggleWishlist\}/);
+	assert.doesNotMatch(purchasePanel, /useWishlistHandles|product-save/);
+	assert.match(gallery, /className=\{`product-gallery-wishlist\$\{saved \? " is-saved" : ""\}`\}/);
+	assert.match(gallery, /aria-label=\{saved \? t\("product\.action\.remove_saved", "Remove from wishlist"\) : t\("product\.action\.save", "Save to wishlist"\)\}/);
+	assert.match(gallery, /onClick=\{toggleWishlist\}/);
+	assert.match(page, /<ProductGallery title=\{product\.name\} images=\{productImages\} productSlug=\{product\.slug\} \/>/);
+});
+
+test("reservable variant options stay selectable while reservations are open", () => {
+	const purchasePanel = read("../src/components/product/product-purchase-panel.tsx");
+	const availabilityLogic = purchasePanel.match(/const unavailable = ([\s\S]*?);\n\s*const colorStyle/)?.[1];
+	assert.ok(availabilityLogic, "variant availability logic is present");
+	assert.match(availabilityLogic, /variant\.availability !== "unavailable"/);
+	assert.match(availabilityLogic, /storefrontFeatures\.productReservations && product\.reservationsOpen/);
 });
 
 test("product card navigation targets the exclusive badge at the top of the gallery", () => {

@@ -19,6 +19,61 @@ export type PreviewTranslationCatalog = Record<
 	Partial<Record<PreviewTranslatableField | "categoryName", string>>
 >;
 
+const generatedMaterialTranslations = {
+	ja: {
+		"Soft polyester plush; polyester fiber fill; stitched details.": "柔らかなポリエステル製ぬいぐるみ生地、ポリエステル綿、縫製のディテール。",
+		"Soft polyester fabric; plush filling; stitched details.": "柔らかなポリエステル生地、ふっくらした詰め物、縫製のディテール。",
+		"Soft polyester fabric with a finished edge.": "縁を仕上げた柔らかなポリエステル生地。",
+		"Upholstery fabric with cushioned filling.": "クッション材入りの張り地。",
+		"Polyester pile with a non-slip backing.": "滑り止め付き裏地を備えたポリエステルパイル。",
+		"Cotton fabric with embroidered details and a wooden dowel.": "刺しゅうを施した綿生地と木製バー。",
+		"Printed paper artwork with a lightweight wood frame.": "軽量な木製フレームに収めた印刷紙作品。",
+		"Metal frame with an acrylic or fabric shade.": "金属フレームとアクリルまたは布製シェード。",
+		"Wood composite face with a quartz movement.": "木質複合材の文字盤とクォーツ式ムーブメント。",
+		"Glass mirror with an engineered wood frame.": "エンジニアードウッド枠のガラス鏡。",
+		"Glazed ceramic.": "釉薬仕上げの陶器。",
+		"Glass bottle, fragrance oil, and natural reed sticks.": "ガラスボトル、フレグランスオイル、天然リードスティック。",
+		"Polyester fabric with an internal support frame.": "内部補強材入りのポリエステル生地。",
+		"Engineered wood with a water-based finish and metal hardware.": "水性塗装仕上げのエンジニアードウッドと金属金具。",
+	},
+	ko: {
+		"Soft polyester plush; polyester fiber fill; stitched details.": "부드러운 폴리에스터 인형 원단, 폴리에스터 충전재, 봉제 디테일.",
+		"Soft polyester fabric; plush filling; stitched details.": "부드러운 폴리에스터 원단, 폭신한 충전재, 봉제 디테일.",
+		"Soft polyester fabric with a finished edge.": "가장자리를 마감한 부드러운 폴리에스터 원단.",
+		"Upholstery fabric with cushioned filling.": "쿠션 충전재를 넣은 가구용 패브릭.",
+		"Polyester pile with a non-slip backing.": "미끄럼 방지 뒷면이 있는 폴리에스터 파일 원단.",
+		"Cotton fabric with embroidered details and a wooden dowel.": "자수 장식 면 원단과 나무 봉.",
+		"Printed paper artwork with a lightweight wood frame.": "가벼운 나무 액자에 넣은 인쇄 종이 작품.",
+		"Metal frame with an acrylic or fabric shade.": "금속 프레임과 아크릴 또는 패브릭 갓.",
+		"Wood composite face with a quartz movement.": "목재 복합 소재 시계판과 쿼츠 무브먼트.",
+		"Glass mirror with an engineered wood frame.": "가공 목재 프레임의 유리 거울.",
+		"Glazed ceramic.": "유약 처리 도자기.",
+		"Glass bottle, fragrance oil, and natural reed sticks.": "유리병, 향 오일, 천연 리드 스틱.",
+		"Polyester fabric with an internal support frame.": "내부 지지 프레임이 있는 폴리에스터 원단.",
+		"Engineered wood with a water-based finish and metal hardware.": "수성 마감 가공 목재와 금속 하드웨어.",
+	},
+} as const;
+
+const generatedDimensionTerms = {
+	ja: { Height: "高さ", Width: "幅", Depth: "奥行", Length: "長さ", Diameter: "直径" },
+	ko: { Height: "높이", Width: "너비", Depth: "깊이", Length: "길이", Diameter: "지름" },
+} as const;
+
+export function translateGeneratedProductField(
+	field: PreviewTranslatableField,
+	value: string,
+	locale: "ja" | "ko",
+) {
+	if (field === "materials") return generatedMaterialTranslations[locale][value as keyof typeof generatedMaterialTranslations.ja];
+	if (field === "dimensions") {
+		return value.replace(
+			/\b(Height|Width|Depth|Length|Diameter)\b/g,
+			(term) => generatedDimensionTerms[locale][term as keyof typeof generatedDimensionTerms.ja],
+		);
+	}
+	return undefined;
+}
+
 export const reviewedPreviewTranslations: Record<
 	"ja" | "ko",
 	PreviewTranslationCatalog
@@ -65,7 +120,8 @@ export const reviewedPreviewTranslations: Record<
 			color: "青と白",
 			size: "スモール · 25cm",
 			sizeTier: "Small",
-			dimensions: "25cm",
+			dimensions: "高さ 27 × 幅 17 × 奥行 13 cm",
+			materials: "柔らかなポリエステル製ぬいぐるみ生地、ポリエステル綿、縫製のディテール。",
 			imageAlt: "青と白の、丸いペンギンのぬいぐるみ",
 		},
 		"good-things-ahead-kitty": {
@@ -178,7 +234,8 @@ export const reviewedPreviewTranslations: Record<
 			color: "クリーム色と黄色",
 			size: "ミディアム · 38cm",
 			sizeTier: "Medium",
-			dimensions: "38cm",
+			dimensions: "幅 40 × 高さ 40 × 奥行 11 cm",
+			materials: "柔らかなポリエステル生地、ふっくらした詰め物、縫製のディテール。",
 			imageAlt: "明るい黄色の中心がある、クリーム色のデイジー型クッション",
 		},
 		"mallow-cloud-sofa": {
@@ -246,7 +303,8 @@ export const reviewedPreviewTranslations: Record<
 			color: "파란색과 흰색",
 			size: "소형 · 25cm",
 			sizeTier: "Small",
-			dimensions: "25cm",
+			dimensions: "높이 27 × 너비 17 × 깊이 13 cm",
+			materials: "부드러운 폴리에스터 인형 원단, 폴리에스터 충전재, 봉제 디테일.",
 			imageAlt: "파란색과 흰색의 동그란 펭귄 인형",
 		},
 		"good-things-ahead-kitty": {
@@ -359,7 +417,8 @@ export const reviewedPreviewTranslations: Record<
 			color: "크림색과 노란색",
 			size: "중형 · 38cm",
 			sizeTier: "Medium",
-			dimensions: "38cm",
+			dimensions: "너비 40 × 높이 40 × 깊이 11 cm",
+			materials: "부드러운 폴리에스터 원단, 폭신한 충전재, 봉제 디테일.",
 			imageAlt: "선명한 노란색 중심이 있는 크림색 데이지 모양 쿠션",
 		},
 		"mallow-cloud-sofa": {

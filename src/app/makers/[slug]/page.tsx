@@ -57,7 +57,6 @@ export default async function MakerProfilePage({ params }: { params: Promise<{ s
         <div className="maker-profile-portrait">
           <span className="maker-profile-monogram" aria-label={`${maker.name} maker mark`}>{makerInitial}<i aria-hidden="true">✦</i></span>
         </div>
-        <span className="maker-profile-jellyfish maker-profile-jellyfish--silver" aria-hidden="true"><JellyfishArtwork id="maker-profile-silver" tone="silver" direction={1} /></span>
         <span className="maker-profile-jellyfish maker-profile-jellyfish--gold" aria-hidden="true"><JellyfishArtwork id="maker-profile-gold" tone="gold" direction={-1} /></span>
         <span className="maker-profile-sparkle maker-profile-sparkle--one" aria-hidden="true">✦</span>
         <span className="maker-profile-sparkle maker-profile-sparkle--two" aria-hidden="true">✧</span>

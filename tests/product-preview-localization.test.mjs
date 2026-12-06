@@ -180,6 +180,23 @@ test("the products API searches localized Japanese and Korean product text", asy
 	}
 });
 
+test("generated product specs remain complete and localized when automatic translation is unavailable", async () => {
+	for (const locale of ["ja", "ko"]) {
+		const service = loadProductsRoute();
+		const response = await service.GET(new Request(`http://localhost/api/products?locale=${locale}`));
+		const payload = await response.json();
+		assert.equal(response.status, 200);
+		assert.equal(payload.data.length, service.productService.storefrontPreviewProducts.length);
+		for (const source of service.productService.storefrontPreviewProducts) {
+			const localized = payload.data.find((product) => product.id === source.id);
+			assert.ok(source.dimensions && source.materials);
+			assert.ok(source.weightGrams > 0 && source.editionCount > 0 && source.estimatedDeliveryDate);
+			assert.notEqual(localized.dimensions, source.dimensions, `${locale} dimensions missing for ${source.slug}`);
+			assert.notEqual(localized.materials, source.materials, `${locale} materials missing for ${source.slug}`);
+		}
+	}
+});
+
 test("English preview data stays unchanged and configured backend products bypass preview translations", async () => {
 	const englishService = loadProductsRoute();
 	const englishResponse = await englishService.GET(new Request("http://localhost/api/products?locale=en"));

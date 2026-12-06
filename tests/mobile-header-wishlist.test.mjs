@@ -37,7 +37,6 @@ test("one sticky header keeps mobile controls in one row and exposes preferences
 	assert.doesNotMatch(header, /smart-header|smartHeaderVisible|pinCompactHeader/);
 	assert.doesNotMatch(header, /className="store-announcement"|className="store-ticker"|DeliveryRegionBanner/);
 	assert.match(header, /desktopMenuOpen/);
-	assert.match(header, /desktop-menu-featured/);
 	assert.match(header, /<MenuPreferences className="desktop-menu-preferences" \/>/);
 	assert.match(header, /<LocalizationPicker menuTab="destination" \/>[\s\S]*<LocalizationPicker menuTab="language" \/>[\s\S]*<LocalizationPicker menuTab="currency" \/>/);
 	const mainHeader = header.split('<div className="store-header-main"')[1].split('className={`store-category-slot')[0];

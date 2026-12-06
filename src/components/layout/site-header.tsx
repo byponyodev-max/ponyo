@@ -11,7 +11,6 @@ import { LocalizationPicker } from "@/components/layout/localization-picker";
 import { useLocalization } from "@/components/layout/localization-provider";
 import { useCustomerSession } from "@/components/layout/customer-session-provider";
 import { storefrontFeatures } from "@/lib/storefront-features";
-import { animalFilters } from "@/lib/product-animals";
 import { PRODUCT_CATEGORY_DEFINITIONS, productCategoryTranslationKey } from "@/lib/product-categories";
 
 const productCategoryLinks = PRODUCT_CATEGORY_DEFINITIONS
@@ -66,10 +65,6 @@ function MenuNavLink({ item, onNavigate, current, t }: {
     </Link>
   );
 }
-
-const animalCategories = animalFilters.flatMap((item) => item.image
-  ? [{ title: item.name, href: `/collections/all?animal=${item.slug}`, image: item.image }]
-  : []);
 
 function JellyfishMark({ className = "" }: { className?: string }) {
   return <Image src="/ponyo-jellyfish.png" alt="" width={64} height={64} className={className} />;
@@ -285,12 +280,6 @@ export function SiteHeader() {
               <MenuNavLink item={newArrivalsLink} current={pathname === newArrivalsLink.href} onNavigate={() => setDesktopMenuOpen(false)} t={t} />
             </div>
           </nav>
-          <section className="desktop-menu-featured" aria-label={t("home.aisles.animal_title", "Shop by animal")}>
-            <div className="desktop-menu-section-heading">
-              <p>{t("home.aisles.animal_title", "Shop by animal")}</p>
-            </div>
-            <div>{animalCategories.map((item) => <Link key={item.title} href={item.href} onClick={() => setDesktopMenuOpen(false)}><Image src={item.image} alt="" width={300} height={220} /><span>{t(`home.categories.${item.title.toLowerCase()}`, item.title)}</span></Link>)}</div>
-          </section>
         </div>
         <div className="desktop-menu-footer">
           <MenuPreferences className="desktop-menu-preferences" />
@@ -327,12 +316,6 @@ export function SiteHeader() {
             <nav className="mobile-primary-links">
               <MenuNavLink item={newArrivalsLink} current={pathname === newArrivalsLink.href} onNavigate={() => setMenuOpen(false)} t={t} />
             </nav>
-            <section className="mobile-animal-section" aria-label={t("home.aisles.animal_title", "Shop by animal")}>
-              <div className="mobile-menu-section-heading">
-                <p className="mobile-menu-label">{t("home.aisles.animal_title", "Shop by animal")}</p>
-              </div>
-              <div className="mobile-category-tiles">{animalCategories.map((item) => <Link href={item.href} key={item.title} onClick={() => setMenuOpen(false)}><Image src={item.image} alt="" width={56} height={56} /><span>{t(`home.categories.${item.title.toLowerCase()}`, item.title)}</span></Link>)}</div>
-            </section>
             <MenuPreferences className="mobile-menu-preferences" />
             <p className="mobile-menu-label">{t("home.footer.support", "Help")}</p>
             <nav className="mobile-help-links">{storefrontFeatures.commerce && <button type="button" onClick={() => { setMenuOpen(false); setBagOpen(true); }}><span>{t("cart.title", "Your cart")}</span><span className="mobile-help-link-meta">{itemCount > 0 && <b>{itemCount}</b>}<i aria-hidden="true">›</i></span></button>}<Link href="/collections/all?view=wishlist" onClick={() => setMenuOpen(false)}><span>♡ {t("home.header.wishlist", "My Wishlist")}</span>{wishlistCount > 0 && <b>{wishlistCount}</b>}</Link>{storefrontFeatures.plushJournal && <Link href="/blogs/news" onClick={() => setMenuOpen(false)}>{t("home.footer.journal", "The Plush Journal")}</Link>}<Link href="/pages/faq" onClick={() => setMenuOpen(false)}>{t("home.footer.faq", "FAQ & Shipping")}</Link><Link href="/pages/contact" onClick={() => setMenuOpen(false)}>{t("home.footer.contact", "Contact us")}</Link><Link href="/pages/about" onClick={() => setMenuOpen(false)}>{t("home.footer.about_link", "About Ponyo")}</Link></nav>

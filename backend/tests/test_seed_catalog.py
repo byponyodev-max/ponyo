@@ -17,6 +17,7 @@ from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 from sqlalchemy.orm import selectinload
 
 from app import seed
+from app.seed import _DEMO_MATERIAL_TRANSLATIONS
 from app.models import (
     Base, Customer, MakerApplication, MakerOnboarding, Product, ProductImage,
     ProductCategory, ProductTranslation, ProductVariant, Supplier,
@@ -40,6 +41,11 @@ def test_catalog_has_101_unique_products_and_excludes_lineup_images():
     assert len(set(resolved_images)) == len(PRODUCTS)
     assert all((public / urlsplit(image).path.lstrip("/")).is_file() for image in resolved_images)
     assert {product["catalog_group"] for product in PRODUCTS} == {"plush", "giant", "home"}
+    assert all(product["dimensions"] and product["materials"] for product in PRODUCTS)
+    assert all(product["weight_grams"] > 0 and product["edition_count"] > 0 for product in PRODUCTS)
+    assert all(product["estimated_delivery_date"].isoformat() for product in PRODUCTS)
+    for locale in ("ja", "ko"):
+        assert {product["materials"] for product in PRODUCTS} <= _DEMO_MATERIAL_TRANSLATIONS[locale].keys()
     shipping = [product["shipping_countries"] for product in PRODUCTS]
     assert all(len(countries) == 1 and countries[0] in {"JP", "KR"} for countries in shipping)
     assert sum(countries == ["JP"] for countries in shipping) == 51
@@ -193,6 +199,19 @@ async def test_seed_products_is_idempotent_without_replenishing_stock(monkeypatc
             for model in (Product, ProductVariant, ProductImage, SupplierOffer, SupplierInventory):
                 assert await db.scalar(select(func.count()).select_from(model)) == 101
             assert await db.scalar(select(func.count()).select_from(ProductTranslation)) == 202
+            all_products = (await db.scalars(select(Product))).all()
+            translations = (await db.scalars(select(ProductTranslation))).all()
+            assert all(
+                item.dimensions and item.materials and item.weight_grams > 0
+                and item.edition_count > 0 and item.estimated_delivery_date
+                for item in all_products
+            )
+            products_by_id = {item.id: item for item in all_products}
+            assert all(
+                row.fields.get("dimensions") != products_by_id[row.product_id].dimensions
+                and row.fields.get("materials") != products_by_id[row.product_id].materials
+                for row in translations
+            )
             assert await db.scalar(select(func.count()).select_from(Product).where(Product.is_demo.is_(True))) == 101
             assert await db.scalar(select(func.count()).select_from(MakerApplication)) == 5
             assert await db.scalar(select(func.count()).select_from(MakerOnboarding)) == 5
@@ -219,9 +238,9 @@ async def test_seed_products_is_idempotent_without_replenishing_stock(monkeypatc
             ))
             assert xl_image.url == xl_product.image_url == "/images/catalog/demo-seed/penguin-pal-giant.webp"
             assert xl_product.shipping_countries in (["JP"], ["KR"])
-            assert product.weight_grams is None
-            assert product.edition_count is None
-            assert product.estimated_delivery_date is None
+            assert product.weight_grams > 0
+            assert product.edition_count > 0
+            assert product.estimated_delivery_date is not None
             assert product.only_at_ponyo is False
             assert product.brand.is_demo is True
             assert "fictional" in product.brand.maker_story.lower()
@@ -249,10 +268,26 @@ async def test_seed_products_is_idempotent_without_replenishing_stock(monkeypatc
                 assert translation.fields["categoryName"] == expected_category
                 assert translation.fields["materials"]
                 assert translation.fields["makerStory"]
+                assert translation.fields["dimensions"]
+                assert translation.fields["materials"]
                 assert translation.fields["variants"][str(variant.id)]["title"] == expected_variant_title
                 assert "demo catalog" not in translation.description.lower()
                 assert "デモカタログ" not in translation.fields["imageAlt"]
                 assert "데모 카탈로그" not in translation.fields["imageAlt"]
+            shelf = await db.scalar(
+                select(Product)
+                .options(
+                    selectinload(Product.category),
+                    selectinload(Product.images),
+                    selectinload(Product.variants),
+                    selectinload(Product.brand),
+                )
+                .where(Product.slug == "cloud-cubbies-shelf")
+            )
+            for locale in ("ja", "ko"):
+                translation = await get_product_translation(shelf, locale, db)
+                assert translation.fields["dimensions"] != shelf.dimensions
+                assert translation.fields["materials"] != shelf.materials
     finally:
         await engine.dispose()
 

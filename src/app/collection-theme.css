@@ -1524,15 +1524,25 @@
 
 .collection-heading-eyebrow {
     width: fit-content;
+    position: absolute;
+    top: 24px;
+    right: 28px;
+    z-index: 3;
+    padding: 8px 12px;
     display: flex;
     align-items: center;
     gap: 8px;
+    border: 1px solid rgb(169 132 75 / 36%);
+    border-radius: 999px;
+    background: rgb(255 250 240 / 94%);
+    box-shadow: 0 5px 16px rgb(54 37 25 / 12%);
     color: #80602e;
     font-size: 9px;
     font-weight: 900;
     letter-spacing: .24em;
     line-height: 1.4;
     text-transform: uppercase;
+    white-space: nowrap;
 }
 
 .collection-heading-eyebrow>span {
@@ -1582,23 +1592,6 @@
     color: #f5e5c4;
     text-align: center;
     transform: rotate(7deg);
-}
-
-.collection-heading-ornament {
-    width: clamp(132px, 18vw, 220px);
-    aspect-ratio: 420 / 260;
-    position: absolute;
-    z-index: 2;
-    top: 14px;
-    right: 12px;
-    opacity: .48;
-    pointer-events: none;
-    filter: drop-shadow(0 3px 10px rgb(75 49 24 / 24%));
-}
-
-.collection-heading-ornament svg {
-    width: 100%;
-    height: 100%;
 }
 
 .collection-heading-image-stamp>span {
@@ -1766,11 +1759,13 @@
     }
 
     .collection-page .collection-heading-copy {
-        padding: 25px 22px 20px;
+        padding: 52px 22px 20px;
     }
 
     .collection-heading-eyebrow {
-        margin-bottom: 12px;
+        top: 12px;
+        right: 12px;
+        padding: 6px 9px;
         font-size: 9px;
     }
 
@@ -1959,11 +1954,6 @@
     filter: drop-shadow(0 0 18px rgb(194 147 74 / 18%)) drop-shadow(0 14px 22px rgb(4 7 15 / 35%));
 }
 
-.faq-page .faq-jellyfish--gold {
-    top: 4%;
-    right: 0;
-}
-
 .faq-page .faq-jellyfish--gold-secondary {
     bottom: 1%;
     left: -3%;
@@ -2051,11 +2041,6 @@
 }
 
 @media (max-width: 760px) {
-    .faq-page .faq-jellyfish--gold {
-        top: -9%;
-        right: 3%;
-    }
-
     .faq-page .faq-jellyfish--gold-secondary {
         bottom: -7%;
         left: 2%;

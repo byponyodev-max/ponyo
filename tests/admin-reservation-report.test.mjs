@@ -99,26 +99,26 @@ test("product detail layout has refined desktop spacing and compact mobile panel
   assert.match(productDetailStyles, /\.product-page \.product-detail-copy \{[^}]*border-top: 3px solid #c6a24f/);
   assert.match(productDetailStyles, /@media \(max-width: 767px\) \{[\s\S]*?\.product-page \.product-detail-copy \{[^}]*width: calc\(100% - 24px\)/);
   assert.match(productDetailStyles, /@media \(max-width: 767px\) \{[\s\S]*?\.product-page \.product-reservation \{[^}]*scroll-margin-top: 88px/);
-  assert.match(productDetailStyles, /\.product-proof-in-gallery \.product-proof-fact--story \{[^}]*grid-column: 1 \/ -1/);
-  assert.match(productDetailStyles, /\.product-page \.product-proof-in-gallery \{[\s\S]*?linear-gradient\(145deg, #35101f, #4a1427 58%, #32121f\)/);
-  assert.match(productDetailStyles, /\.product-proof-in-gallery \.product-proof-fact \{[\s\S]*?border-color: rgb\(243 212 134 \/ 38%\);[\s\S]*?background: rgb\(255 247 236 \/ 5%\)/);
-  assert.match(productDetailStyles, /\.product-proof-in-gallery \.product-proof-fact--delivery \{[\s\S]*?background: linear-gradient\(105deg, #f3d486/);
-  assert.match(productDetailStyles, /\.product-proof-in-gallery \.product-proof-fact--delivery dt \{[^}]*color: #51232a;/);
-  assert.match(productDetailStyles, /\.product-page \.product-proof-size-guide \{[\s\S]*?background: linear-gradient\(110deg, #f3d486, #dfb75e\);[\s\S]*?color: #35101f;/);
   assert.match(productDetailStyles, /\.product-page \.product-add-button,[\s\S]*?border: 1px solid #e7c56e;[\s\S]*?border-radius: 999px/);
   assert.match(productDetailStyles, /\.product-page \.product-details-accordion dl \{[^}]*grid-template-columns: minmax\(0, 1fr\);[^}]*border-top: 1px solid #d6b458/);
   assert.match(productDetailStyles, /@media \(max-width: 767px\) \{[\s\S]*?\.product-page \.product-details-accordion dl \{[^}]*grid-template-columns: minmax\(0, 1fr\);[^}]*border-top: 1px solid #d6b458/);
   assert.match(productDetailStyles, /@media \(max-width: 767px\) \{[\s\S]*?\.product-page \.product-details-accordion dl div \{[^}]*border: 0;[^}]*border-bottom: 1px solid rgb\(198 162 79 \/ 42%\);[^}]*border-radius: 0/);
-  assert.match(productDetailPage, /JellyfishArtwork id="product-maker-silver" tone="silver"/);
-  assert.match(productDetailPage, /JellyfishArtwork id="product-maker-gold" tone="gold"/);
+  assert.doesNotMatch(productDetailPage, /JellyfishArtwork|product-brand-story-art|product-brand-story-jellyfish/);
+  assert.doesNotMatch(productDetailStyles, /product-jellyfish-float|product-sparkle-twinkle/);
   assert.match(productDetailStyles, /@keyframes product-exclusive-glow/);
-  assert.match(productDetailStyles, /@keyframes product-jellyfish-float/);
-  assert.match(productDetailStyles, /\.product-page \.product-brand-story \{[^}]*grid-template-columns: 58px minmax\(0, 1fr\) auto/);
+  assert.match(productDetailStyles, /\.product-page \.product-brand-story \{[^}]*grid-template-columns: 54px minmax\(0, 1fr\) auto/);
+  assert.match(productDetailStyles, /\.product-page \.product-brand-story \{[^}]*border-left: 3px solid #b99245/);
   assert.match(productDetailStyles, /\.product-page \.product-brand-story-actions \{[^}]*display: flex/);
   assert.match(productDetailStyles, /\.product-page \.product-brand-story-copy > p:not\(\.eyebrow\) \{[^}]*-webkit-line-clamp: 3/);
-  assert.match(productDetailStyles, /@media \(prefers-reduced-motion: reduce\) \{[\s\S]*?\.product-brand-story-jellyfish,[\s\S]*?animation: none;/);
   assert.doesNotMatch(productDetailPage, /product-gallery-jellyfish/);
   assert.match(productPurchasePanel, /<details><summary>\{t\("product\.details\.title"/);
+});
+
+test("product reservation form uses restrained premium detailing", () => {
+  assert.match(productDetailStyles, /\.product-page #product-reservation\s*\{[^}]*border-top: 3px solid #d0b266;[^}]*linear-gradient\(135deg, #30231d, #4b372a 52%, #30231d\)/);
+  assert.match(productDetailStyles, /\.product-page #product-reservation \.product-review-submit\s*\{[^}]*background: linear-gradient\(135deg, #dfc783, #c2a15c\);/);
+  assert.match(productDetailStyles, /\.product-page #product-reservation \.product-review-submit::after\s*\{\s*display: none;/);
+  assert.match(productDetailStyles, /\.product-page \.product-reservation\s*\{[^}]*margin: 60px auto 40px;/);
 });
 
 test("storefront keeps reservation progress without showing the target status message", () => {
