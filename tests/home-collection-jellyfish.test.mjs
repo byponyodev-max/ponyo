@@ -53,10 +53,10 @@ test("three Ponyo jellyfish float on separate homepage paths without blocking co
 	assert.match(home, /className="home-jellyfish-float-field" aria-hidden="true"/);
 	assert.equal([...home.matchAll(/src="\/ponyo-jellyfish\.svg"/g)].length, 3);
 	assert.match(styles, /\.store-home \.home-jellyfish-float-field\s*\{[^}]*position:\s*fixed;[^}]*pointer-events:\s*none;/s);
-	assert.match(styles, /\.home-jellyfish-floater--friend\s*\{[^}]*animation:\s*home-jellyfish-roam-friend/);
-	assert.match(styles, /\.home-jellyfish-floater--tiny\s*\{[^}]*animation:\s*home-jellyfish-roam-tiny/);
-	assert.match(styles, /@keyframes home-jellyfish-roam\s*\{[\s\S]*translate3d\(5vw, 15vh[\s\S]*translate3d\(82vw, 37vh[\s\S]*translate3d\(12vw, 79vh/);
-	assert.match(styles, /@keyframes home-jellyfish-roam-friend\s*\{[\s\S]*translate3d\(86vw, 14vh[\s\S]*translate3d\(18vw, 49vh/);
-	assert.match(styles, /@keyframes home-jellyfish-roam-tiny\s*\{[\s\S]*translate3d\(13vw, 81vh[\s\S]*translate3d\(88vw, 55vh/);
+	assert.match(styles, /\.home-jellyfish-floater--friend\s*\{[^}]*opacity:\s*\.42;[^}]*home-jellyfish-roam-friend 53s ease-in-out -31s infinite;/);
+	assert.match(styles, /\.home-jellyfish-floater--tiny\s*\{[^}]*opacity:\s*\.3;[^}]*home-jellyfish-roam-tiny 71s ease-in-out -45s infinite;/);
+	assert.match(styles, /@keyframes home-jellyfish-roam\s*\{[\s\S]*translate3d\(6vw, 17vh[\s\S]*translate3d\(88vw, 23vh[\s\S]*translate3d\(18vw, 29vh/);
+	assert.match(styles, /@keyframes home-jellyfish-roam-friend\s*\{[\s\S]*translate3d\(87vw, 44vh[\s\S]*translate3d\(12vw, 55vh/);
+	assert.match(styles, /@keyframes home-jellyfish-roam-tiny\s*\{[\s\S]*translate3d\(13vw, 72vh[\s\S]*translate3d\(88vw, 84vh/);
 	assert.match(styles, /@media \(prefers-reduced-motion: reduce\)[\s\S]*?\.store-home \.home-jellyfish-float-field\s*\{[^}]*display:\s*none;/s);
 });

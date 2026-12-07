@@ -73,6 +73,8 @@ test("Best Sellers is a six-item P0 preview below the lifestyle banner with rose
 	assert.match(homeStyles, /\.store-home #best-sellers \.product-grid\s*\{[^}]*grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)/s);
 	assert.match(homeStyles, /@media \(min-width: 768px\)\s*\{\s*\.store-home #best-sellers \.product-grid\s*\{[^}]*repeat\(4,\s*minmax\(0,\s*1fr\)\)/s);
 	assert.match(homeStyles, /\.store-home #domina-products \.section-title\s*\{[^}]*color:\s*#91621b !important;[^}]*font-family:\s*var\(--font-italianno\),\s*cursive !important;/s);
+	assert.match(homeStyles, /\.store-home #domina-products \.section-title::after\s*\{[^}]*width:\s*64px;[^}]*linear-gradient\(/s);
+	assert.match(homeStyles, /\.store-home #domina-products \.section-sub\s*\{[^}]*max-width:\s*44ch;[^}]*margin:\s*9px auto 0;[^}]*font-size:\s*14px;[^}]*text-align:\s*center;/s);
 	assert.match(homeStyles, /\.store-home #domina-products \.view-all\s*\{[^}]*border:\s*1px solid #d5bd8d;[^}]*background:\s*linear-gradient\(135deg,\s*#fffaf0,\s*#f3e6ca\)/s);
 	assert.match(homeStyles, /@media \(min-width: 1024px\)\s*\{\s*\.store-home > \.lifestyle-break:not\(\.home-character-story\)\s*\{[^}]*min-height:\s*clamp\(430px, 26vw, 500px\);/s);
 });
