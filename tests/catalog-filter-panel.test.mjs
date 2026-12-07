@@ -77,8 +77,8 @@ test("the Giant collection hides the size filter", () => {
 	assert.match(shopPage, /category === "giant" \? "" : requestedSize/);
 });
 
-test("homepage size guide maps decorative jellyfish tones and keeps the art non-interactive", () => {
-	const source = read("../src/app/page.tsx");
+test("size guide page maps decorative jellyfish tones and keeps the art non-interactive", () => {
+	const source = read("../src/app/size-guide/page.tsx");
 	const css = read("../src/app/home-size-spotlight.css");
 	const sizeGuide = /const sizeGuideJellyfish = \[([\s\S]*?)\] as const/.exec(source)?.[1];
 	assert.ok(sizeGuide);
