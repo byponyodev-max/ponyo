@@ -36,6 +36,8 @@ export function ProductShelf({
   const { t } = useLocalization();
   const localeKeys = id === "new-arrivals"
     ? { eyebrow: "home.shelf.new_eyebrow", title: "home.v2.new_title", description: "home.v2.new_sub" }
+    : id === "best-sellers"
+      ? { eyebrow: "home.best_sellers.eyebrow", title: "home.best_sellers.title", description: "home.best_sellers.sub" }
     : id === "coming-soon"
       ? { eyebrow: "home.shelf.coming_soon_eyebrow", title: "home.shelf.coming_soon_title", description: "home.shelf.coming_soon_sub" }
     : id === "more-plush"
@@ -48,7 +50,7 @@ export function ProductShelf({
   const localizedTitle = localeKeys ? t(localeKeys.title, title) : title;
   const localizedDescription = description && localeKeys?.description ? t(localeKeys.description, description) : description;
   const localizedEyebrow = eyebrow && localeKeys?.eyebrow ? t(localeKeys.eyebrow, eyebrow) : eyebrow;
-  const linkKey = id === "new-arrivals" || id === "more-plush" || id === "domina-products" || id === "most-loved" ? "home.v2.see_all" : id === "coming-soon" ? "home.shelf.coming_soon_link" : "home.see_all";
+  const linkKey = id === "new-arrivals" || id === "best-sellers" || id === "more-plush" || id === "domina-products" || id === "most-loved" ? "home.v2.see_all" : id === "coming-soon" ? "home.shelf.coming_soon_link" : "home.see_all";
   const localizedLinkLabel = t(linkKey, linkLabel);
   return (
     <section id={id} className={`home-product-shelf container ${className}`.trim()}>

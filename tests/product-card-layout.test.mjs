@@ -196,7 +196,7 @@ test("homepage product sections only use products deliverable to the selected de
 	assert.match(homePage, /filterProductsByCountryAvailability\(catalogProducts, country, "available"\)/);
 	assert.match(homePage, /const giantProducts = products\.filter/);
 	assert.match(homePage, /const arrivals = selectBalancedNewArrivals\(products,/);
-	assert.match(homePage, /const categoryProducts = products\.filter/);
+	assert.doesNotMatch(homePage, /const categoryProducts = products\.filter/);
 });
 
 test("category grids put unavailable products in a separately headed final group", () => {
@@ -332,8 +332,8 @@ test("product shelves keep unmapped copy without queuing an empty translation ke
 	calls.length = 0;
 	ProductShelf({
 		id: "new-arrivals",
-		eyebrow: "JUST LANDED",
-		title: "Just landed",
+		eyebrow: "FRESH FINDS, CHOSEN WITH CARE",
+		title: "New Discoveries",
 		description: "The newest plush on Ponyo.",
 		products: [],
 		linkLabel: "See all →",
@@ -342,6 +342,22 @@ test("product shelves keep unmapped copy without queuing an empty translation ke
 		"home.v2.new_title",
 		"home.v2.new_sub",
 		"home.shelf.new_eyebrow",
+		"home.v2.see_all",
+	]);
+
+	calls.length = 0;
+	ProductShelf({
+		id: "best-sellers",
+		eyebrow: "PONYO FAVORITES",
+		title: "Best Sellers",
+		description: "Curated preview picks.",
+		products: [],
+		linkLabel: "See all →",
+	});
+	assert.deepEqual(calls.map(({ key }) => key), [
+		"home.best_sellers.title",
+		"home.best_sellers.sub",
+		"home.best_sellers.eyebrow",
 		"home.v2.see_all",
 	]);
 });
@@ -480,12 +496,14 @@ test("home does not promote the retired Coming Soon notify shelf", () => {
 });
 
 test("size guide keeps large jellyfish and Domina quote outside the size tiles", () => {
-	const page = read("../src/app/page.tsx");
+	const home = read("../src/app/page.tsx");
+	const page = read("../src/app/size-guide/page.tsx");
 	const headerJellyfish = page.indexOf("{sizeGuideJellyfish.map");
 	const tiles = page.indexOf('<div className="size-guide-tiles">');
 	assert.ok(headerJellyfish >= 0 && tiles > headerJellyfish);
 	assert.ok(page.includes('className="domina-quote-marquee"'));
 	assert.ok(page.includes('className="size-guide-light"'));
+	assert.doesNotMatch(home, /size-guide-tiles|size-guide-promo|domina-quote-marquee/);
 });
 
 test("homepage intro omits the plush lineup while the footer keeps its plush image", () => {
@@ -509,7 +527,7 @@ test("homepage intro omits the plush lineup while the footer keeps its plush ima
 
 test("mobile size guide has an edge-to-edge ticker and decorative jellyfish above the portraits", () => {
 	const css = read("../src/app/home-size-spotlight.css");
-	const page = read("../src/app/page.tsx");
+	const page = read("../src/app/size-guide/page.tsx");
 	const mobile = css.split("@media (max-width: 767px)")[1];
 	assert.match(
 		mobile,
@@ -588,7 +606,7 @@ test("desktop size guide scales square portraits rather than clipping shallow he
 		css,
 		/a\.size-guide-tile img\s*\{[^}]*object-fit: cover;[^}]*object-position: center;[^}]*transform: none;/,
 	);
-	const page = read("../src/app/page.tsx");
+	const page = read("../src/app/size-guide/page.tsx");
 	assert.ok(page.includes('tile.name === "Giant" ? " size-guide-tile--xl" : ""'));
 	assert.match(
 		css,

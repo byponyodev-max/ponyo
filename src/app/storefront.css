@@ -39,6 +39,109 @@
     flex: 0 0 auto;
 }
 
+.campaign-announcement {
+    position: relative;
+    z-index: 21;
+    min-height: 34px;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    border: 0;
+    border-radius: 0;
+    background: linear-gradient(90deg, #f8f3e9, #f2e8d6 52%, #f8f3e9);
+    color: #4a352d;
+}
+
+.campaign-announcement__viewport {
+    width: 100%;
+    overflow: hidden;
+}
+
+.campaign-announcement__track {
+    width: max-content;
+    display: flex;
+    animation: ponyo-announcement-scroll 38s linear infinite;
+}
+
+.campaign-announcement__group {
+    min-width: 100vw;
+    padding-inline: clamp(18px, 4vw, 64px);
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    gap: clamp(20px, 3vw, 44px);
+    white-space: nowrap;
+}
+
+.campaign-announcement__item {
+    display: inline-flex;
+    align-items: center;
+    gap: clamp(16px, 2vw, 28px);
+    font-family: var(--serif);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .12em;
+    line-height: 1;
+    text-transform: uppercase;
+}
+
+.campaign-announcement__separator {
+    color: #a77c37;
+    font-size: 12px;
+}
+
+.campaign-announcement__static,
+.campaign-announcement__sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+@keyframes ponyo-announcement-scroll {
+    to {
+        transform: translateX(-50%);
+    }
+}
+
+@media (max-width: 767px) {
+    .campaign-announcement {
+        min-height: 30px;
+    }
+
+    .campaign-announcement__item {
+        font-size: 9px;
+        letter-spacing: .08em;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .campaign-announcement__viewport {
+        display: none;
+    }
+
+    .campaign-announcement__static {
+        position: static;
+        width: 100%;
+        height: auto;
+        margin: 0;
+        padding: 6px 12px;
+        overflow: visible;
+        clip: auto;
+        font-family: var(--serif);
+        font-size: 11px;
+        letter-spacing: .04em;
+        line-height: 1.35;
+        text-align: center;
+        white-space: normal;
+    }
+}
+
 .store-header {
     position: relative;
     z-index: 20;

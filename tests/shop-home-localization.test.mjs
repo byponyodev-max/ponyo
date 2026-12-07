@@ -14,6 +14,18 @@ vm.runInNewContext(
 );
 const translations = context.exports.appTranslations;
 
+const seasonalCampaignNames = ["spring", "summer", "autumn", "winter", "halloween", "christmas"];
+
+function assertSeasonalImageAssets(seasonalHero) {
+	for (const season of seasonalCampaignNames) {
+		assert.ok(seasonalHero.includes(`import ${season}Desktop from "../../../public/images/seasonal-hero/desktop/${season}.png";`));
+		assert.ok(seasonalHero.includes(`import ${season}Mobile from "../../../public/images/seasonal-hero/mobile/${season}.png";`));
+		assert.ok(seasonalHero.includes(`${season}: { desktop: ${season}Desktop, mobile: ${season}Mobile }`));
+	}
+	assert.match(seasonalHero, /src: images\.desktop/);
+	assert.match(seasonalHero, /src: images\.mobile/);
+}
+
 const shopKeys = [
 	"shop.metadata.title", "shop.metadata.description", "shop.heading.all", "shop.heading.search",
 	"shop.description.default", "shop.description.premium", "shop.category.all", "shop.category.bears",
@@ -43,16 +55,16 @@ const shopKeys = [
 	"shop.empty.cta",
 ];
 const homeKeys = [
+	"home.header.announcement_stage_zero",
 	"home.shelf.new_eyebrow", "home.shelf.new_title", "home.shelf.new_sub",
 	"home.shelf.trending_eyebrow", "home.shelf.trending_title", "home.shelf.trending_sub",
 	"home.shelf.coming_soon_eyebrow", "home.shelf.coming_soon_title", "home.shelf.coming_soon_sub",
 	"home.shelf.coming_soon_link", "home.v2.new_title", "home.v2.new_sub", "home.v2.see_all",
+	"home.best_sellers.eyebrow", "home.best_sellers.title", "home.best_sellers.sub",
+	"home.character_story.title", "home.character_story.cta", "home.image_alt.character_story",
 	"home.more_plush.title", "home.more_plush.sub", "home.domina_shelf.eyebrow",
 	"home.domina_shelf.title", "home.most_loved.eyebrow", "home.most_loved.title",
-	"home.most_loved.sub", "home.aisles.see_more_simple", "home.aisles.view_all",
-	"home.aisles.card_description.plush", "home.aisles.card_description.giant",
-	"home.aisles.card_description.home",
-	"home.aisles.empty_title", "home.aisles.empty", "home.aisles.wall_decor_sub",
+	"home.most_loved.sub",
 	"home.see_all", "home.see_all_short",
 	"home.category_rail.aria_label", "home.slides.choose_collection", "home.slides.label",
 	"home.slides.plush_eyebrow", "home.slides.plush_body", "home.slides.plush_cta",
@@ -63,6 +75,12 @@ const homeKeys = [
 	"home.size.image_alt", "home.image_alt.carousel.xl",
 	"home.image_alt.carousel.premium", "home.image_alt.carousel.new",
 	"home.image_alt.carousel.collectibles",
+	"home.seasonal.cta",
+	...["spring", "summer", "autumn", "winter", "halloween", "christmas"].flatMap((season) => [
+		`home.seasonal.${season}.eyebrow`,
+		`home.seasonal.${season}.title`,
+		`home.seasonal.${season}.body`,
+	]),
 ];
 
 test("shop and homepage copy has reviewed English, Japanese, and Korean entries", () => {
@@ -81,52 +99,64 @@ test("shop and homepage copy has reviewed English, Japanese, and Korean entries"
 	assert.match(translations.ja["home.size.image_alt"], /\{size\}/);
 });
 
-test("homepage shop-all CTA uses concise copy across translations", () => {
-	const homePage = readFileSync(new URL("../src/app/page.tsx", import.meta.url), "utf8");
-	const english = readFileSync(new URL("../src/locales/en.default.json", import.meta.url), "utf8");
-	assert.match(homePage, /translationKey="home\.marketplace\.hero_cta_shop" fallback="Shop all"/);
-	assert.match(english, /"hero_cta_shop": "Shop all"/);
-	assert.equal(translations.id["home.marketplace.hero_cta_shop"], "Belanja semua");
-	assert.equal(translations.ja["home.marketplace.hero_cta_shop"], "すべての商品を見る");
-	assert.equal(translations.ko["home.marketplace.hero_cta_shop"], "모든 상품 보기");
-	assert.equal(translations["zh-CN"]["home.marketplace.hero_cta_shop"], "选购全部商品");
-	assert.equal(translations.es["home.marketplace.hero_cta_shop"], "Comprar todo");
-});
-
-test("English homepage aisle copy centers soft toys", () => {
-	const english = JSON.parse(readFileSync(new URL("../src/locales/en.default.json", import.meta.url), "utf8"));
-	assert.doesNotMatch(english.home.aisles.title, /character/i);
-	assert.match(english.home.aisles.sub, /soft toys at the heart of Ponyo/i);
-	assert.match(english.home.aisles.sub, /Giant plush/i);
-	assert.doesNotMatch(english.home.aisles.sub, /curated|collection/i);
-	assert.equal(translations.en["home.aisles.view_all"], "Explore all collections");
-});
-
-test("homepage aisle-card descriptions are localized for every app locale", () => {
-	const homePage = readFileSync(new URL("../src/app/page.tsx", import.meta.url), "utf8");
-	const messageLoader = readFileSync(new URL("../src/i18n/messages.ts", import.meta.url), "utf8");
-	const descriptionKeys = [
-		"home.aisles.card_description.plush",
-		"home.aisles.card_description.giant",
-		"home.aisles.card_description.home",
-	];
-	assert.match(homePage, /t\(`home\.aisles\.card_description\.\$\{category\.slug\}`\)/);
-	assert.doesNotMatch(homePage, /plush-led/i);
-	assert.match(messageLoader, /appTranslations/);
-	assert.match(messageLoader, /for \(const translations of supplementalTranslations\)/);
-
+test("seasonal homepage CTA uses localized collection copy", () => {
+	const seasonalHero = readFileSync(new URL("../src/components/home/seasonal-campaign-hero.tsx", import.meta.url), "utf8");
+	assert.match(seasonalHero, /t\("home\.seasonal\.cta", "Discover the collection"\)/);
 	for (const language of ["en", "id", "ja", "ko", "zh-CN", "es"]) {
-		for (const key of descriptionKeys) {
-			const value = translations[language]?.[key];
-			assert.ok(value?.trim(), `${language} is missing ${key}`);
-			assert.doesNotMatch(value, /plush-led/i, `${language}:${key} has outdated copy`);
-			if (language !== "en") {
-				assert.notEqual(value, translations.en[key], `${language}:${key} still uses English`);
-			}
-		}
+		assert.ok(translations[language]?.["home.seasonal.cta"]?.trim(), `${language} is missing the seasonal CTA`);
 	}
-	assert.match(translations.id["home.aisles.sub"], /Mainan lembut adalah inti Ponyo/);
-	assert.doesNotMatch(translations.id["home.aisles.sub"], /berbasis plush/i);
+});
+
+test("stage-zero announcement is localized and respects reduced motion", () => {
+	const siteHeader = readFileSync(new URL("../src/components/layout/site-header.tsx", import.meta.url), "utf8");
+	const storefrontStyles = readFileSync(new URL("../src/app/storefront.css", import.meta.url), "utf8");
+	for (const language of ["en", "id", "ja", "ko", "zh-CN", "es"]) {
+		assert.ok(
+			translations[language]?.["home.header.announcement_stage_zero"]?.trim(),
+			`${language} is missing the stage-zero announcement`,
+		);
+	}
+	assert.match(siteHeader, /const isHomepage = pathname === "\/"/);
+	assert.match(siteHeader, /\{isHomepage && \(\s*<div\s+className="campaign-announcement"/);
+	assert.match(siteHeader, /home\.header\.announcement_stage_zero/);
+	assert.match(storefrontStyles, /\.campaign-announcement\s*\{[^}]*border:\s*0;[^}]*border-radius:\s*0;/);
+	assert.doesNotMatch(storefrontStyles, /\.campaign-announcement\s*\{[^}]*border-bottom:\s*1px/);
+	assert.match(storefrontStyles, /@keyframes ponyo-announcement-scroll/);
+	assert.match(storefrontStyles, /@media \(prefers-reduced-motion: reduce\)[\s\S]*campaign-announcement__viewport/);
+});
+
+test("New Discoveries copy is warm and localized for every app locale", () => {
+	const english = JSON.parse(readFileSync(new URL("../src/locales/en.default.json", import.meta.url), "utf8"));
+	assert.equal(english.home.new_arrivals.title, "New Discoveries");
+	assert.equal(translations.en["home.v2.new_title"], "New Discoveries");
+	assert.match(translations.en["home.v2.new_sub"], /plush friends and cozy finds/);
+	for (const language of ["en", "id", "ja", "ko", "zh-CN", "es"]) {
+		assert.ok(translations[language]?.["home.shelf.new_eyebrow"]?.trim(), `${language} is missing the New Discoveries eyebrow`);
+		assert.ok(translations[language]?.["home.v2.new_title"]?.trim(), `${language} is missing the New Discoveries title`);
+		assert.ok(translations[language]?.["home.v2.new_sub"]?.trim(), `${language} is missing the New Discoveries description`);
+	}
+});
+
+test("Best Sellers clearly identifies its P0 products as temporary curated picks", () => {
+	const homePage = readFileSync(new URL("../src/app/page.tsx", import.meta.url), "utf8");
+	assert.match(homePage, /const bestSellerPreview = \["plush", "giant"\]\.flatMap\(\(category\) =>\s*products\.filter\(\(product\) => getProductCategorySlug\(product\) === category\)\.slice\(0, 3\),\s*\)/);
+	assert.match(homePage, /id="best-sellers"[^>]*description="A few curated favorites for now\. Sales rankings are coming as Ponyo grows\."/);
+	for (const language of ["en", "id", "ja", "ko", "zh-CN", "es"]) {
+		assert.ok(translations[language]?.["home.best_sellers.title"]?.trim(), `${language} is missing the Best Sellers title`);
+		assert.match(translations[language]?.["home.best_sellers.sub"] ?? "", /ranking|peringkat|ランキング|순위|排名/i, `${language} explains the temporary ranking state`);
+	}
+});
+
+test("the homepage story banner has localized copy and descriptive image text", () => {
+	const homePage = readFileSync(new URL("../src/app/page.tsx", import.meta.url), "utf8");
+	assert.match(homePage, /Image src="\/images\/ponyo-homepage-3\.png" alt=\{t\("home\.image_alt\.character_story"\)\}/);
+	assert.match(homePage, /<LocalizedText translationKey="home\.character_story\.title"/);
+	assert.match(homePage, /<LocalizedText translationKey="home\.character_story\.cta"/);
+	for (const language of ["en", "id", "ja", "ko", "zh-CN", "es"]) {
+		assert.ok(translations[language]?.["home.character_story.title"]?.trim(), `${language} is missing the banner title`);
+		assert.ok(translations[language]?.["home.character_story.cta"]?.trim(), `${language} is missing the banner CTA`);
+		assert.ok(translations[language]?.["home.image_alt.character_story"]?.trim(), `${language} is missing the banner alt text`);
+	}
 });
 
 test("Ponyo brand copy keeps Home and future expansion centered on softness", () => {
@@ -135,7 +165,7 @@ test("Ponyo brand copy keeps Home and future expansion centered on softness", ()
 	const homePage = readFileSync(new URL("../src/app/page.tsx", import.meta.url), "utf8");
 	assert.equal(english.mp.hero_heading, "Rare, Premium, and Giant Plush");
 	assert.equal(english.mp.hero_heading_accent, "Found For You");
-	assert.equal(english.home.slides.new_eyebrow, "JUST LANDED");
+	assert.equal(english.home.new_arrivals.title, "New Discoveries");
 	assert.match(english.mp.hero_body, /collectibles and cozy home accents/i);
 	assert.match(english.pg.about.intro, /curated destination for soft toys/i);
 	assert.match(english.pg.about.intro2, /hybrid soft toys and cozy home accents/i);
@@ -145,26 +175,29 @@ test("Ponyo brand copy keeps Home and future expansion centered on softness", ()
 	assert.doesNotMatch(homePage, /plush-led/i);
 });
 
-test("homepage carousel copy matches each featured category in every locale", () => {
-	const homeCarousel = readFileSync(new URL("../src/components/home/home-carousel.tsx", import.meta.url), "utf8");
-	const heroKeys = [
-		"home.slides.plush_eyebrow", "home.slides.plush_body", "home.slides.plush_cta",
-		"home.slides.giant_eyebrow", "home.slides.giant_body", "home.slides.giant_cta",
-		"home.slides.home_eyebrow", "home.slides.home_body", "home.slides.home_cta",
+test("seasonal homepage campaign copy and art direction are localized", () => {
+	const seasonalHero = readFileSync(new URL("../src/components/home/seasonal-campaign-hero.tsx", import.meta.url), "utf8");
+	const campaignKeys = [
+		"home.seasonal.cta",
+		...["spring", "summer", "autumn", "winter", "halloween", "christmas"].flatMap((season) => [
+			`home.seasonal.${season}.eyebrow`,
+			`home.seasonal.${season}.title`,
+			`home.seasonal.${season}.body`,
+		]),
 	];
 	for (const language of ["en", "id", "ja", "ko", "zh-CN", "es"]) {
-		for (const key of heroKeys) {
+		for (const key of campaignKeys) {
 			assert.ok(translations[language]?.[key]?.trim(), `${language} is missing ${key}`);
 		}
 	}
-	assert.equal(translations.en["home.slides.plush_cta"], "Shop Plush");
-	assert.equal(translations.en["home.slides.giant_cta"], "Shop Giant");
-	assert.equal(translations.en["home.slides.home_cta"], "Shop Home");
-	assert.match(homeCarousel, /kickerKey: "home\.slides\.plush_eyebrow"/);
-	assert.match(homeCarousel, /descriptionKey: "home\.slides\.giant_body"/);
-	assert.match(homeCarousel, /actionKey: "home\.slides\.home_cta"/);
-	assert.match(homeCarousel, /aria-label=\{t\("home\.slides\.label", "Featured collections"\)\}/);
-	assert.doesNotMatch(homeCarousel, /shop\.description\.default|home\.footer\.shop_all/);
+	assert.notEqual(translations.en["home.seasonal.summer.title"], translations.es["home.seasonal.summer.title"]);
+	assert.match(seasonalHero, /getSeasonalCampaign\(new Date\(\)\)/);
+	assertSeasonalImageAssets(seasonalHero);
+	assert.match(seasonalHero, /media="\(max-width: 767px\)"/);
+	assert.match(seasonalHero, /home\.seasonal\.\$\{campaign\}\.title/);
+	assert.match(seasonalHero, /href="\/collections\/all"/);
+	assert.doesNotMatch(seasonalHero, /seasonal-campaign-preview|previewCampaign|seasonalCampaignKeys/);
+	assert.doesNotMatch(seasonalHero, /process\.env\.NODE_ENV/);
 });
 
 test("shop metadata, labels, filters, counts, and empty states are wired to translations", () => {
@@ -201,12 +234,13 @@ test("shop metadata, labels, filters, counts, and empty states are wired to tran
 	assert.match(collectionStyles, /\.collection-layout:has\(> \.collection-sidebar \.collection-sidebar-details:not\(\[open\]\)\)/);
 });
 
-test("homepage shelf, category rail, marquee, and descriptive image alt text use localized keys", () => {
+test("homepage New Discoveries shelf and size guide use localized keys", () => {
 	const homePage = readFileSync(new URL("../src/app/page.tsx", import.meta.url), "utf8");
+	const sizeGuidePage = readFileSync(new URL("../src/app/size-guide/page.tsx", import.meta.url), "utf8");
 	const homeStyles = readFileSync(new URL("../src/app/theme-parity.css", import.meta.url), "utf8");
 	const homePolishStyles = readFileSync(new URL("../src/app/theme-parity-polish.css", import.meta.url), "utf8");
 	const siteHeader = readFileSync(new URL("../src/components/layout/site-header.tsx", import.meta.url), "utf8");
-	const homeCarousel = readFileSync(new URL("../src/components/home/home-carousel.tsx", import.meta.url), "utf8");
+	const seasonalHero = readFileSync(new URL("../src/components/home/seasonal-campaign-hero.tsx", import.meta.url), "utf8");
 	const animalTabs = readFileSync(new URL("../src/components/home/animal-tabs.tsx", import.meta.url), "utf8");
 	const productAnimals = readFileSync(new URL("../src/lib/product-animals.ts", import.meta.url), "utf8");
 	const productGrid = readFileSync(new URL("../src/components/product/product-grid.tsx", import.meta.url), "utf8");
@@ -214,51 +248,37 @@ test("homepage shelf, category rail, marquee, and descriptive image alt text use
 	const shelf = readFileSync(new URL("../src/components/product/product-shelf.tsx", import.meta.url), "utf8");
 	const productActions = readFileSync(new URL("../src/app/product-card-actions.css", import.meta.url), "utf8");
 	const collections = readFileSync(new URL("../src/app/shop/page.tsx", import.meta.url), "utf8");
-	for (const key of ["home.category_rail.aria_label", "home.size.marquee_label", "home.size.marquee_big_hugs", "home.image_alt.lifestyle", "home.size.image_alt"]) {
-		assert.ok(homePage.includes(key), `homepage does not use ${key}`);
+	for (const key of ["home.size.marquee_label", "home.size.marquee_big_hugs", "home.size.image_alt"]) {
+		assert.ok(sizeGuidePage.includes(key), `size guide does not use ${key}`);
 	}
-	for (const key of ["home.aisles.empty_title", "home.aisles.empty", "home.aisles.view_all", "home.aisles.see_more_simple"]) {
-		assert.ok(homePage.includes(key), `homepage does not use ${key}`);
-	}
-	const introStart = homePage.indexOf('<section className="home-marketplace-intro"');
-	const introEnd = homePage.indexOf("</section>", introStart);
-	const categoryRail = homePage.indexOf('<nav className="home-category-rail"');
-	assert.ok(categoryRail > introStart && categoryRail < introEnd, "category rail should be integrated into the homepage intro");
+	assert.ok(homePage.includes("home.image_alt.lifestyle"), "homepage lifestyle image alt text is localized");
 	const rainRegionStart = homePage.indexOf('<div className="home-sparkle-rain-region">');
-	const aislesStart = homePage.indexOf('<section className="marketplace-aisles store-container"');
-	const aislesEnd = homePage.indexOf("</section>", aislesStart);
-	const aislesSection = homePage.slice(aislesStart, aislesEnd);
-	const rainRegionEnd = homePage.lastIndexOf("</div>", aislesStart);
-	assert.match(homePage, /className="marketplace-aisles store-container" aria-labelledby="aisles-heading"/);
-	assert.match(aislesSection, /home\.aisles\.eyebrow/, "the aisle eyebrow should remain");
-	assert.match(aislesSection, /home\.aisles\.title/, "the aisle heading should be distinct from the homepage intro");
-	assert.match(aislesSection, /home\.aisles\.sub/, "the aisle description should be distinct from the homepage intro");
-	assert.match(aislesSection, /home\.aisles\.view_all/, "the view-all link should remain");
-	assert.ok(rainRegionStart < homePage.indexOf("<HomeSparkleRain />"), "the rain canvas should be inside its visual region");
-	assert.ok(rainRegionEnd > introEnd, "the rain region should contain the carousel and intro only");
+	const seasonalHeroStart = homePage.indexOf("<SeasonalCampaignHero");
+	const discoveriesShelfStart = homePage.indexOf('<ProductShelf className="home-live-shelf" id="new-arrivals"');
+	assert.ok(seasonalHeroStart > rainRegionStart && discoveriesShelfStart > seasonalHeroStart, "New Discoveries should follow the seasonal hero");
+	assert.doesNotMatch(homePage, /marketplace-aisles|AisleCard|selectAisleProducts|getProductCategories|categoryData/);
+	assert.doesNotMatch(homePage, /home-marketplace-intro|home-category-rail/, "the campaign hero should not have a second intro or category panel");
 	assert.doesNotMatch(homePage, /<AnimalTabs\b/, "the Shop by animal section should not appear on the homepage");
-	assert.ok(homePage.includes("home-category-rail-heading"), "the category rail should have a visible heading");
-	assert.ok(homePage.includes("home-category-rail-divider"), "the category rail should connect visually to the intro");
 	assert.doesNotMatch(homePage, /className="domina-band"/);
 	assert.doesNotMatch(homePage, /className="quick-faq store-container"/);
 	assert.doesNotMatch(homePage, /New products in this category are coming soon/);
 	assert.match(homeStyles, /grid-template-columns:\s*repeat\(5,\s*minmax\(0,\s*1fr\)\)/);
-	assert.match(homePage, /t\("home\.size\.image_alt", \{ size: t\(`shop\.size\.\$\{tile\.name\.toLowerCase\(\)\}`\) \}\)/);
-	assert.match(homePage, /plush: \{ card: "\/images\/categories\/plush\.png" \}/);
-	assert.match(homePage, /giant: \{ card: "\/images\/categories\/giant\.png" \}/);
-	assert.match(homePage, /home: \{ card: "\/images\/categories\/home\.png" \}/);
-	assert.match(sparkleRain, /const particleCount = isMobile \? 140 : 320/);
-	assert.match(sparkleRain, /const isStar = Math\.random\(\) < 0\.32/);
-	assert.match(sparkleRain, /const colors = \["#aab3bf", "#dce1e7", "#b89045", "#e7c978"\]/);
-	assert.match(sparkleRain, /const radius = isStar \? 3\.2 \+ Math\.random\(\) \* 1\.5 : 1\.2 \+ Math\.random\(\)/);
+	assert.match(sizeGuidePage, /t\("home\.size\.image_alt", \{ size: t\(`shop\.size\.\$\{tile\.name\.toLowerCase\(\)\}`\) \}\)/);
+	assert.match(homePage, /const arrivals = selectBalancedNewArrivals\(products, 6\)/);
+	assert.match(seasonalHero, /<HomeSparkleRain season=\{campaign\} \/>/);
+	assert.match(sparkleRain, /getSeasonalParticleTheme\(season\)/);
+	assert.match(sparkleRain, /data-season=\{season\}/);
 	assert.match(sparkleRain, /y: fromTop\s*\? effectTop - radius - Math\.random\(\) \* 8\s*: effectTop \+ Math\.random\(\) \* Math\.max\(1, effectBottom - effectTop\)/);
-	assert.match(sparkleRain, /for \(let point = 0; point < 8; point \+= 1\)/);
-	assert.doesNotMatch(sparkleRain, /isStreak|context\.stroke\(\)|context\.strokeStyle/);
-	assert.doesNotMatch(sparkleRain, /#a9c8e6/i);
-	assert.doesNotMatch(sparkleRain, /rgba\(169,\s*200,\s*230/i);
-	assert.match(sparkleRain, /context\.shadowColor = particle\.color;/);
+	assert.match(sparkleRain, /function drawSnowflake/);
+	assert.match(sparkleRain, /function drawMapleLeaf/);
+	assert.match(sparkleRain, /function drawSakuraBlossom/);
+	assert.match(sparkleRain, /function drawBat/);
+	assert.match(sparkleRain, /prefersReducedMotion/);
+	assert.match(sparkleRain, /\}, \[season\]\);/);
+	assert.doesNotMatch(homePolishStyles, /\.home-sparkle-rain\s*\{[^}]*display:\s*none/);
+	assert.doesNotMatch(homePolishStyles, /\.seasonal-campaign-preview/);
 	assert.doesNotMatch(animalTabs, /data-sparkle-end/);
-	assert.doesNotMatch(homeCarousel, /data-sparkle-end/);
+	assert.doesNotMatch(seasonalHero, /data-sparkle-end/);
 	assert.doesNotMatch(homePage, /data-sparkle-end/);
 	assert.doesNotMatch(sparkleRain, /data-sparkle-end|markerBounds/);
 	assert.match(homePolishStyles, /\.store-home \.home-sparkle-rain-region\s*\{[^}]*position:\s*relative;[^}]*isolation:\s*isolate;/);
@@ -282,20 +302,10 @@ test("homepage shelf, category rail, marquee, and descriptive image alt text use
 	assert.match(animalTabs, /fillColumns=\{\[2,\s*3,\s*5,\s*5\]\}/);
 	assert.match(homePolishStyles, /@media \(min-width: 1024px\) and \(max-width: 1279px\) \{\s*\.animal-tabs-section \[role="tabpanel"\] \.product-grid \{\s*grid-template-columns:\s*repeat\(5,\s*minmax\(0,\s*1fr\)\)/s);
 	assert.match(homePolishStyles, /\.animal-tabs-section \[role="tabpanel"\] \.product-grid \{\s*grid-template-columns:\s*repeat\(5,\s*minmax\(0,\s*1fr\)\)/s);
-	const viewAllStyles = homePolishStyles.match(/\.marketplace-aisles-view-all\s*\{([^}]*)\}/)?.[1];
-	assert.ok(viewAllStyles, "the explore-all link should have a dedicated style");
-	assert.match(viewAllStyles, /padding:\s*0;/);
-	assert.match(viewAllStyles, /border:\s*0;/);
-	assert.match(viewAllStyles, /background:\s*transparent;/);
-	assert.match(homePolishStyles, /\.store-home \.marketplace-aisle \{[^}]*border-radius:\s*0\s*!important/s);
-	assert.match(homePolishStyles, /@media \(max-width: 767px\) \{[\s\S]*?\.store-home \.marketplace-aisles-grid>\.marketplace-aisle \{[^}]*min-height:\s*0;/);
 	assert.match(productGrid, /key: "drops"[\s\S]*key: "all"[\s\S]*key: "giant"/);
-	assert.doesNotMatch(homePage, /home\.size\.\$\{tile\.name\.toLowerCase\(\)\}/);
-	assert.match(homeCarousel, /key: "plush"[\s\S]*image: "\/images\/home-hero\/plush-hero\.png"/);
-	assert.match(homeCarousel, /key: "giant"[\s\S]*image: "\/images\/home-hero\/giant-hero\.png"/);
-	assert.match(homeCarousel, /key: "home"[\s\S]*image: "\/images\/home-hero\/home-hero\.png"/);
-	assert.match(homeCarousel, /key: "new"[\s\S]*image: "\/images\/home-hero\/new-discoveries-hero\.png"/);
-	assert.match(homePage, /home\.size\.title/);
+	assert.doesNotMatch(sizeGuidePage, /home\.size\.\$\{tile\.name\.toLowerCase\(\)\}/);
+	assertSeasonalImageAssets(seasonalHero);
+	assert.match(sizeGuidePage, /home\.size\.title/);
 	assert.match(siteHeader, /import \{ StoreSearch \} from "@\/components\/layout\/store-search"/);
 	assert.match(siteHeader, /<StoreSearch \/>/);
 	assert.match(homePage, /products\.filter\(\(product\) => getProductCategorySlug\(product\) === "giant"\)\.slice\(0, 6\)/);
@@ -318,7 +328,7 @@ test("homepage shelf, category rail, marquee, and descriptive image alt text use
 	assert.match(collections, /category === "new-arrival" \? "new-arrivals" : category/);
 	assert.match(productActions, /white-space:\s*normal/);
 	assert.match(productActions, /position:\s*absolute/);
-	assert.match(homeCarousel, /home\.slides\.choose_collection/);
+	assert.match(seasonalHero, /home\.seasonal\.cta/);
 	assert.doesNotMatch(siteHeader, /className="(?:smart-)?domina-link"/);
 	assert.match(shelf, /home\.most_loved\.eyebrow/);
 });

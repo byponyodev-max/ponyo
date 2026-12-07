@@ -13,6 +13,24 @@ const sizeTiers = [
   { id: "giant", size: "Giant", image: "/images/size/giant.png", min: 70, max: Number.POSITIVE_INFINITY, rangeFallback: "70+ cm", title: "size.guide.giant.title", range: "size.guide.giant.range", feel: "size.guide.giant.feel" },
 ] as const;
 
+const sizeGuideImages = {
+  small: "/images/mascots/animal/puppy.png",
+  medium: "/images/mascots/animal/bear.png",
+  large: "/images/mascots/animal/dog.png",
+  giant: "/images/mascots/animal/fox.png",
+};
+
+const sizeGuideJellyfish = [
+  { className: "size-guide-hero-jellyfish--left", tone: "silver", direction: 1, delay: "-1.2s", duration: "7.2s" },
+  { className: "size-guide-hero-jellyfish--right", tone: "gold", direction: -1, delay: "-3.8s", duration: "8.4s" },
+  { className: "size-guide-hero-jellyfish--upper-left", tone: "silver", direction: 1, delay: "-4.9s", duration: "6.5s" },
+  { className: "size-guide-hero-jellyfish--upper-right", tone: "silver", direction: -1, delay: "-2.1s", duration: "9.1s" },
+  { className: "size-guide-hero-jellyfish--middle-left", tone: "silver", direction: 1, delay: "-5.7s", duration: "8.8s" },
+  { className: "size-guide-hero-jellyfish--middle-right", tone: "gold", direction: -1, delay: "-3.2s", duration: "7.7s" },
+  { className: "size-guide-hero-jellyfish--lower-left", tone: "silver", direction: 1, delay: "-6.3s", duration: "9.6s" },
+  { className: "size-guide-hero-jellyfish--lower-right", tone: "silver", direction: -1, delay: "-.6s", duration: "6.9s" },
+] as const;
+
 function largestSideCentimeters(dimensions?: string) {
   if (!dimensions || !/\bcm\b/i.test(dimensions)) return null;
   const values = dimensions.match(/\d+(?:[.,]\d+)?/g);
@@ -54,6 +72,41 @@ export default async function SizeGuidePage() {
           <span className="size-guide-page-sparkle size-guide-page-sparkle--two" aria-hidden="true">✧</span>
         </div>
       </header>
+
+      <div className="store-home">
+        <section className="size-guide store-container" id="sizes">
+          <header>
+            <div className="domina-quote-marquee" aria-label={t("home.size.marquee_label")}>
+              <div className="domina-quote-track" aria-hidden="true">
+                <span>GIANT PLUSH <i>✦</i> {t("home.size.marquee_big_hugs")} <i>✦</i> {t("home.size.marquee_up_to")} <i>✦</i> <LocalizedText translationKey="home.size.domina_quote" fallback="A little more room for wonder" /></span>
+                <span>GIANT PLUSH <i>✦</i> {t("home.size.marquee_big_hugs")} <i>✦</i> {t("home.size.marquee_up_to")} <i>✦</i> <LocalizedText translationKey="home.size.domina_quote" fallback="A little more room for wonder" /></span>
+              </div>
+            </div>
+            <Link className="size-guide-promo" href="/collections/giant">
+              <span className="size-guide-promo-mark" aria-hidden="true">✦</span>
+              <span className="size-guide-promo-copy"><strong><LocalizedText translationKey="home.size.domina_promo_title" fallback="Explore Giant Plush" /></strong><small><LocalizedText translationKey="home.size.domina_promo_body" fallback="Room-filling plush · up to 120 cm" /></small></span>
+              <span className="size-guide-promo-link"><LocalizedText translationKey="home.size.domina_promo_link" fallback="Explore" /> <span aria-hidden="true">→</span></span>
+            </Link>
+            {sizeGuideJellyfish.map((jellyfish) => <span key={jellyfish.className} className={`size-guide-hero-jellyfish ${jellyfish.className}`} style={{ animationDelay: jellyfish.delay, animationDuration: jellyfish.duration }} aria-hidden="true"><JellyfishArtwork id={jellyfish.className.replaceAll(" ", "-")} tone={jellyfish.tone} direction={jellyfish.direction} /></span>)}
+            <span className="size-guide-eyebrow"><LocalizedText translationKey="home.size.eyebrow" fallback="THE PONYO SIZE GUIDE" /></span>
+            <h2><LocalizedText translationKey="home.size.title" fallback="How big is big?" /></h2>
+            <p><LocalizedText translationKey="home.size.sub" fallback="From pocket pals to room-filling giants. Tap a size to shop it." /></p>
+          </header>
+          <div className="size-guide-tiles">
+            <div className="size-guide-light" aria-hidden="true" />
+            <div className="size-guide-mobile-jellyfish" aria-hidden="true">
+              {sizeGuideJellyfish.slice(0, 3).map((jellyfish, index) => <span key={jellyfish.className} className={`size-guide-hero-jellyfish size-guide-mobile-jellyfish--${index + 1}`} style={{ animationDelay: jellyfish.delay, animationDuration: jellyfish.duration }}><JellyfishArtwork id={`size-guide-mobile-${jellyfish.className}`} tone={jellyfish.tone} direction={jellyfish.direction} /></span>)}
+            </div>
+            {[
+              { name: "Small", range: "Under 25 cm", rangeKey: "under_25", image: sizeGuideImages.small, size: "Small" },
+              { name: "Medium", range: "25–45 cm", rangeKey: "range_medium", image: sizeGuideImages.medium, size: "Medium" },
+              { name: "Large", range: "45–70 cm", rangeKey: "range_large", image: sizeGuideImages.large, size: "Large" },
+              { name: "Giant", range: "70 cm +", rangeKey: "range_giant", image: sizeGuideImages.giant, size: "Giant" },
+            ].map((tile) => <Link className={`size-guide-tile size-guide-tile--${tile.name.toLowerCase()}${tile.name === "Giant" ? " size-guide-tile--xl" : ""}`} href={`/collections/all?filter.p.m.ponyo.size_tier=${tile.size}`} key={tile.name}><span><Image src={tile.image} alt={t("home.size.image_alt", { size: t(`shop.size.${tile.name.toLowerCase()}`) })} fill sizes="(max-width: 640px) 30vw, 265px" /></span><strong><LocalizedText translationKey={`shop.size.${tile.name.toLowerCase()}`} fallback={tile.name} /></strong><small><LocalizedText translationKey={`home.size.${tile.rangeKey}`} fallback={tile.range} /></small></Link>)}
+          </div>
+          <Link className="size-guide-full-link" href="#size-guide-scale-title"><LocalizedText translationKey="size.guide.scale.title" fallback="Compare the size ranges" /> <span aria-hidden="true">→</span></Link>
+        </section>
+      </div>
 
       <section className="size-guide-page-scale store-container" aria-labelledby="size-guide-scale-title">
         <div className="size-guide-page-section-heading">

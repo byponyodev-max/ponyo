@@ -22,14 +22,27 @@ test("retired XL page redirects to Giant while Giant products use the canonical 
 	assert.match(categories, /categoryName\.includes\("giant"\)/);
 });
 
-test("Just Landed remains on the homepage and new-arrivals route, not the categories landing", () => {
+test("New Discoveries is a six-item homepage grid while new-arrivals keeps its own route", () => {
 	const home = read("../src/app/page.tsx");
+	const homeStyles = read("../src/app/theme-parity-polish.css");
 	const collections = read("../src/app/collections/page.tsx");
 	const shop = read("../src/app/shop/page.tsx");
 	const products = read("../src/services/product.service.ts");
 	const categories = read("../src/lib/product-categories.ts");
+	const discoveriesShelf = home.match(/<ProductShelf[^>]*id="new-arrivals"[^>]*\/>/)?.[0] ?? "";
 	assert.match(home, /getLocalizedProducts\("sort=newest&limit=100"\)/);
-	assert.match(home, /const arrivals = selectBalancedNewArrivals\(products, 20\)/);
+	assert.match(home, /const arrivals = selectBalancedNewArrivals\(products, 6\)/);
+	assert.match(discoveriesShelf, /title="New Discoveries"/);
+	assert.doesNotMatch(discoveriesShelf, /\brail\b/);
+	assert.doesNotMatch(home, /marketplace-aisles|AisleCard|selectAisleProducts|getProductCategories|categoryData/);
+	assert.match(homeStyles, /\.store-home #new-arrivals \.product-grid\s*\{[^}]*grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)/s);
+	assert.match(homeStyles, /\.store-home #new-arrivals \.section-head>div\s*\{[^}]*align-items:\s*center;[^}]*text-align:\s*center;/s);
+	assert.match(homeStyles, /\.store-home #new-arrivals \.section-title\s*\{[^}]*color:\s*#91621b !important;[^}]*font-family:\s*var\(--font-italianno\),\s*cursive !important;[^}]*font-weight:\s*600;[^}]*-webkit-text-stroke:\s*\.35px #91621b;/s);
+	assert.equal((homeStyles.match(/^\.store-home #new-arrivals \.section-title\s*\{/gm) ?? []).length, 1);
+	assert.match(homeStyles, /\.store-home #new-arrivals \.section-title::before\s*\{[^}]*width:\s*5px;[^}]*transform:\s*translateX\(-50%\) rotate\(45deg\);/s);
+	assert.match(homeStyles, /\.store-home #new-arrivals \.section-title::after\s*\{[^}]*width:\s*64px;[^}]*linear-gradient\(/s);
+	assert.match(homeStyles, /\.store-home #new-arrivals \.section-sub\s*\{[^}]*margin:\s*9px auto 0;/s);
+	assert.match(homeStyles, /\.store-home #new-arrivals \.view-all\s*\{[^}]*grid-column:\s*2;[^}]*justify-self:\s*end;[^}]*font-family:\s*var\(--serif\)/s);
 	assert.doesNotMatch(collections, /selectBalancedNewArrivals|newArrivals|collections-arrivals-title/);
 	assert.match(shop, /const productQuery = isNewArrivals\s*\?\s*"sort=newest&limit=100"/);
 	assert.match(shop, /const arrivalProducts = isNewArrivals \? selectBalancedNewArrivals\(filtered, 20\) : filtered/);
@@ -39,10 +52,28 @@ test("Just Landed remains on the homepage and new-arrivals route, not the catego
 	assert.match(products, /sort=newest[\s\S]*?storefrontPreviewProducts\]\.reverse\(\)\.slice\(0, limit\)/);
 });
 
-test("homepage category cards feature clean Giant plush and varied Home goods", () => {
+test("Best Sellers is a six-item P0 preview below the lifestyle banner with rose-gold script styling", () => {
 	const home = read("../src/app/page.tsx");
-	assert.match(home, /giant: \["cloud-lamb-giant", "clover-turtle-xl"\]/);
-	assert.match(home, /home: \["daisy-flower-cushion", "moon-and-star-throw"\]/);
+	const homeStyles = read("../src/app/theme-parity-polish.css");
+	const lifestyle = home.indexOf('<section className="lifestyle-break">');
+	const bestSellers = home.indexOf('id="best-sellers"');
+	assert.ok(bestSellers > lifestyle, "Best Sellers follows the lifestyle banner");
+	assert.match(home, /const bestSellerPreview = \["plush", "giant"\]\.flatMap\(\(category\) =>\s*products\.filter\(\(product\) => getProductCategorySlug\(product\) === category\)\.slice\(0, 3\),\s*\)/);
+	assert.match(home, /id="best-sellers"[^>]*title="Best Sellers"/);
+	assert.match(home, /const giantProducts = products\.filter\(\(product\) => getProductCategorySlug\(product\) === "giant"\)\.slice\(0, 6\)/);
+	assert.match(home, /const arrivals = selectBalancedNewArrivals\(products, 6\)/);
+	const storyStart = home.indexOf("home-character-story");
+	const giantShelfStart = home.indexOf('id="domina-products"');
+	assert.ok(storyStart > bestSellers && giantShelfStart > storyStart, "the story banner sits between Best Sellers and Giant Plush");
+	assert.match(home, /Image src="\/images\/ponyo-homepage-3\.png"/);
+	assert.match(home, /home\.character_story\.title/);
+	assert.match(home, /home\.character_story\.cta/);
+	assert.match(homeStyles, /\.store-home #best-sellers \.section-title\s*\{[^}]*color:\s*#a64e68 !important;[^}]*font-family:\s*var\(--font-italianno\),\s*cursive !important;[^}]*font-weight:\s*600;[^}]*-webkit-text-stroke:\s*\.35px #a64e68;/s);
+	assert.match(homeStyles, /\.store-home #best-sellers \.section-title::after\s*\{[^}]*linear-gradient\([^}]*#bb7180[^}]*#c49a5b/s);
+	assert.match(homeStyles, /\.store-home #best-sellers \.product-grid\s*\{[^}]*grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)/s);
+	assert.match(homeStyles, /@media \(min-width: 768px\)\s*\{\s*\.store-home #best-sellers \.product-grid\s*\{[^}]*repeat\(4,\s*minmax\(0,\s*1fr\)\)/s);
+	assert.match(homeStyles, /\.store-home #domina-products \.section-title\s*\{[^}]*color:\s*#91621b !important;[^}]*font-family:\s*var\(--font-italianno\),\s*cursive !important;/s);
+	assert.match(homeStyles, /\.store-home #domina-products \.view-all\s*\{[^}]*border:\s*1px solid #d5bd8d;[^}]*background:\s*linear-gradient\(135deg,\s*#fffaf0,\s*#f3e6ca\)/s);
 });
 
 test("sorting supports repeated trigger, outside pointer, focus dismissal and Escape", () => {

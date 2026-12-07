@@ -6,6 +6,13 @@ const page = readFileSync(new URL("../src/app/size-guide/page.tsx", import.meta.
 const styles = readFileSync(new URL("../src/app/maker-reservation.css", import.meta.url), "utf8");
 const translations = readFileSync(new URL("../src/locales/static-ui-translations.ts", import.meta.url), "utf8");
 
+test("homepage size showcase lives on the size guide and links to detailed comparisons", () => {
+	const home = readFileSync(new URL("../src/app/page.tsx", import.meta.url), "utf8");
+	assert.match(page, /<div className="store-home">\s*<section className="size-guide store-container" id="sizes">/s);
+	assert.match(page, /href="#size-guide-scale-title"/);
+	assert.doesNotMatch(home, /size-guide-tiles|size-guide-promo|domina-quote-marquee/);
+});
+
 test("size guide uses its supplied illustrations and keeps its lower-left gold accent", () => {
   assert.match(page, /Image src="\/images\/size\/hero\.png" alt="" fill/);
   assert.match(page, /image: "\/images\/size\/small\.png"/);

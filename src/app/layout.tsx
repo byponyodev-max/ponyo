@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { cookies, headers } from "next/headers";
-import { Libre_Baskerville, Nunito_Sans } from "next/font/google";
+import { Italianno, Libre_Baskerville, Nunito_Sans } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { CookieConsentBanner } from "@/components/layout/cookie-consent-banner";
 import { LocalizationProvider } from "@/components/layout/localization-provider";
@@ -24,6 +24,7 @@ import "./maker-reservation.css";
 
 const bodyFont = Nunito_Sans({ subsets: ["latin"], variable: "--font-nunito", display: "swap" });
 const headingFont = Libre_Baskerville({ subsets: ["latin"], weight: ["700"], variable: "--font-libre-baskerville", display: "swap" });
+const displayFont = Italianno({ subsets: ["latin"], weight: "400", variable: "--font-italianno", display: "swap" });
 
 export const metadata: Metadata = {
   title: {
@@ -62,7 +63,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   const initialMarketingConsent = cookieStore.get("ponyo-marketing-consent")?.value === "1";
   return (
     <html lang={initialLanguage} className="h-full antialiased">
-      <body className={`min-h-full ${bodyFont.variable} ${headingFont.variable}`}>
+      <body className={`min-h-full ${bodyFont.variable} ${headingFont.variable} ${displayFont.variable}`}>
         <NextIntlClientProvider>
           <LocalizationProvider adminPortal={isAdminPortal} initialLanguage={initialLanguage} initialCurrency={initialCurrency} initialCountry={initialCountry} initialDeliveryNoticeDismissed={initialDeliveryNoticeDismissed}>
             <CustomerSessionProvider>

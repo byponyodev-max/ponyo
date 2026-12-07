@@ -146,6 +146,11 @@ export function SiteHeader() {
   const [bagOpen, setBagOpen] = useState(false);
   const itemCount = cart.reduce((total, item) => total + item.qty, 0);
   const subtotal = cart.reduce((total, item) => total + item.price * item.qty, 0);
+  const announcement = t(
+    "home.header.announcement_stage_zero",
+    "A softer world is taking shape — welcome to Ponyo.",
+  );
+  const isHomepage = pathname === "/";
   const isTopPicksRoute = pathname.startsWith("/collections/premium");
   const isForYouRoute = pathname.startsWith("/collections/new-arrivals");
   const isAllRoute = pathname === "/collections/all";
@@ -206,6 +211,30 @@ export function SiteHeader() {
 
   return (
     <>
+      {isHomepage && (
+        <div
+          className="campaign-announcement"
+          role="region"
+          aria-label={t("home.announce_label", "Announcement")}
+        >
+          <span className="campaign-announcement__sr-only">{announcement}</span>
+          <div className="campaign-announcement__static" aria-hidden="true">{announcement}</div>
+          <div className="campaign-announcement__viewport" aria-hidden="true">
+            <div className="campaign-announcement__track">
+              {[0, 1].map((copy) => (
+                <div className="campaign-announcement__group" key={copy}>
+                  {[0, 1, 2].map((item) => (
+                    <span className="campaign-announcement__item" key={item}>
+                      <span>{announcement}</span>
+                      <span className="campaign-announcement__separator">✦</span>
+                    </span>
+                  ))}
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
       <header
         className="store-header"
         id="site-header"
