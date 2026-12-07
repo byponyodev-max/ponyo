@@ -12,6 +12,7 @@ import { useLocalization } from "@/components/layout/localization-provider";
 import { useCustomerSession } from "@/components/layout/customer-session-provider";
 import { storefrontFeatures } from "@/lib/storefront-features";
 import { PRODUCT_CATEGORY_DEFINITIONS, productCategoryTranslationKey } from "@/lib/product-categories";
+import { animalFilters } from "@/lib/product-animals";
 
 const productCategoryLinks = PRODUCT_CATEGORY_DEFINITIONS
   .map(({ slug, name }) => ({
@@ -51,6 +52,49 @@ type MenuLinkData = {
   href: string;
 };
 type MenuTranslate = (key: string, fallback: string) => string;
+type DesktopNavigationItem = {
+  id: string;
+  item: MenuLinkData;
+  submenu?: MenuLinkData[];
+  personalized?: boolean;
+};
+
+const desktopNavigationItems: DesktopNavigationItem[] = [
+  {
+    id: "explore-all",
+    item: { title: "Explore All", key: "home.header.menu_shop_all_title", href: "/collections/all" },
+  },
+  { id: "new-arrivals", item: { ...newArrivalsLink, title: "New" } },
+  {
+    id: "animals",
+    item: { title: "Animals", key: "home.header.desktop_animals", href: "/collections/plush" },
+    submenu: animalFilters.slice(1).map(({ name, key, slug }) => ({
+      title: name,
+      key,
+      href: `/collections/all?animal=${slug}`,
+    })),
+  },
+  {
+    id: "accessories",
+    item: { title: "Accessories", key: "home.header.desktop_accessories", href: "/collections/home" },
+    submenu: [
+      { title: "Giant", key: "shop.category.giant_plush", href: "/collections/giant" },
+      { title: "Home", key: "shop.category.home", href: "/collections/home" },
+      { title: "Cushions", key: "shop.category.cushions", href: "/collections/all?category=home&type=Character%20Cushion" },
+      { title: "Throw Blankets", key: "home.header.accessory_blankets", href: "/collections/all?category=home&type=Throw%20Blanket" },
+      { title: "Seating", key: "shop.category.seating", href: "/collections/all?category=home&type=Seating" },
+      { title: "Rugs", key: "home.header.accessory_rugs", href: "/collections/all?category=home&type=Rug" },
+      { title: "Wall Hangings", key: "home.header.accessory_wall_hangings", href: "/collections/all?category=home&type=Wall%20Hanging" },
+      { title: "Home Decor", key: "home.header.accessory_home_decor", href: "/collections/all?category=home&type=Home%20Decor" },
+    ],
+  },
+  {
+    id: "personalized",
+    item: { title: "Personalized", key: "home.header.desktop_personalized", href: "/collections/all?view=wishlist" },
+    personalized: true,
+  },
+  { id: "newsletter", item: { title: "Newsletter", key: "home.header.desktop_newsletter", href: "/rare-alerts" } },
+];
 
 function MenuNavLink({ item, onNavigate, current, t }: {
   item: MenuLinkData;
@@ -63,6 +107,127 @@ function MenuNavLink({ item, onNavigate, current, t }: {
       <strong>{t(item.key, item.title)}</strong>
       <span className="menu-navigation-arrow" aria-hidden="true">›</span>
     </Link>
+  );
+}
+
+function DesktopSiteNavigation({
+  pathname,
+  t,
+  wishlistCount,
+  itemCount,
+  onOpenAccount,
+  onOpenCart,
+}: {
+  pathname: string;
+  t: MenuTranslate;
+  wishlistCount: number;
+  itemCount: number;
+  onOpenAccount: () => void;
+  onOpenCart: () => void;
+}) {
+  const [activeGroup, setActiveGroup] = useState<string | null>(null);
+  const navigationRef = useRef<HTMLElement>(null);
+  const suppressFocusOpen = useRef(false);
+
+  function isCurrent(href: string) {
+    return pathname === href || (href !== "/" && pathname.startsWith(`${href}/`));
+  }
+
+  return (
+    <nav
+      ref={navigationRef}
+      className="desktop-site-navigation"
+      aria-label={t("static.navigation.main", "Main navigation")}
+      onPointerLeave={() => setActiveGroup(null)}
+      onBlurCapture={(event) => {
+        const nextTarget = event.relatedTarget;
+        if (!(nextTarget instanceof Node) || !event.currentTarget.contains(nextTarget)) setActiveGroup(null);
+      }}
+      onKeyDown={(event) => {
+        if (event.key !== "Escape" || !activeGroup) return;
+        const trigger = navigationRef.current?.querySelector<HTMLAnchorElement>(".desktop-site-nav-group.is-open .desktop-site-nav-trigger");
+        if (trigger && event.target !== trigger) {
+          suppressFocusOpen.current = true;
+          trigger.focus();
+        }
+        setActiveGroup(null);
+      }}
+    >
+      {desktopNavigationItems.map(({ id, item, submenu = [], personalized = false }) => {
+        const hasSubmenu = submenu.length > 0 || personalized;
+        const isOpen = activeGroup === id && hasSubmenu;
+        const submenuId = `desktop-site-submenu-${id}`;
+        return (
+          <div
+            className={`desktop-site-nav-group${isOpen ? " is-open" : ""}`}
+            key={id}
+            onPointerEnter={(event) => {
+              if (event.pointerType === "mouse" && hasSubmenu) setActiveGroup(id);
+            }}
+            onFocusCapture={() => {
+              if (suppressFocusOpen.current) {
+                suppressFocusOpen.current = false;
+                return;
+              }
+              if (hasSubmenu) setActiveGroup(id);
+            }}
+          >
+            <Link
+              className="desktop-site-nav-trigger"
+              href={item.href}
+              aria-current={isCurrent(item.href) ? "page" : undefined}
+              aria-haspopup={hasSubmenu ? "true" : undefined}
+              aria-expanded={hasSubmenu ? isOpen : undefined}
+              aria-controls={hasSubmenu ? submenuId : undefined}
+              onClick={() => setActiveGroup(null)}
+            >
+              <span>{t(item.key, item.title)}</span>
+              {hasSubmenu && <svg viewBox="0 0 12 12" aria-hidden="true"><path d="m2 4 4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>}
+            </Link>
+            {hasSubmenu && (
+              <div
+                className={`desktop-site-submenu${personalized ? " desktop-site-submenu--personalized" : ""}`}
+                id={submenuId}
+                aria-label={t(item.key, item.title)}
+                aria-hidden={!isOpen}
+                inert={!isOpen}
+              >
+                {personalized && <MenuPreferences className="desktop-menu-preferences desktop-menu-preferences--personalized" />}
+                {submenu.map((submenuItem) => (
+                  <Link
+                    href={submenuItem.href}
+                    key={submenuItem.href}
+                    aria-current={isCurrent(submenuItem.href) ? "page" : undefined}
+                    onClick={() => setActiveGroup(null)}
+                  >
+                    {t(submenuItem.key, submenuItem.title)}
+                  </Link>
+                ))}
+                {personalized && (
+                  <div className="desktop-personalized-actions">
+                    <Link className="desktop-personalized-wishlist" href="/collections/all?view=wishlist" onClick={() => setActiveGroup(null)}>
+                      <HeartGlyph />
+                      <span>{t("home.header.wishlist", "My Wishlist")}</span>
+                      {wishlistCount > 0 && <b>{wishlistCount}</b>}
+                    </Link>
+                    {storefrontFeatures.customerAccounts && (
+                      <button type="button" onClick={() => { setActiveGroup(null); onOpenAccount(); }}>
+                        {t("home.header.profile", "My profile")}
+                      </button>
+                    )}
+                    {storefrontFeatures.commerce && (
+                      <button type="button" onClick={() => { setActiveGroup(null); onOpenCart(); }}>
+                        {t("cart.title", "Your cart")}{itemCount > 0 && <b>{itemCount}</b>}
+                      </button>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        );
+      })}
+    </nav>
   );
 }
 
@@ -226,7 +391,7 @@ export function SiteHeader() {
                   {[0, 1, 2].map((item) => (
                     <span className="campaign-announcement__item" key={item}>
                       <span>{announcement}</span>
-                      <span className="campaign-announcement__separator">✦</span>
+                      <span className="campaign-announcement__separator">✧</span>
                     </span>
                   ))}
                 </div>
@@ -287,6 +452,16 @@ export function SiteHeader() {
             {storefrontFeatures.commerce && <button className="store-icon-button bag-button" type="button" aria-label={t("home.header.cart", `Cart (${itemCount} items)`, { count: itemCount })} aria-expanded={bagOpen} onClick={() => setBagOpen(true)}><BagGlyph />{itemCount > 0 && <span className="bag-count">{itemCount}</span>}</button>}
           </div>
         </div>
+        <div className="store-header-desktop-nav">
+          <DesktopSiteNavigation
+            pathname={pathname}
+            t={t}
+            wishlistCount={wishlistCount}
+            itemCount={itemCount}
+            onOpenAccount={openAccountDrawer}
+            onOpenCart={() => setBagOpen(true)}
+          />
+        </div>
         <div
           className={`store-category-slot${desktopMenuOpen ? " is-open" : ""}`}
           id="desktop-navigation-panel"
@@ -345,6 +520,20 @@ export function SiteHeader() {
             <nav className="mobile-primary-links">
               <MenuNavLink item={newArrivalsLink} current={pathname === newArrivalsLink.href} onNavigate={() => setMenuOpen(false)} t={t} />
             </nav>
+            <section className="mobile-menu-animals" aria-labelledby="mobile-menu-animals-title">
+              <p className="mobile-menu-label" id="mobile-menu-animals-title">{t("home.header.desktop_animals", "Animals")}</p>
+              <nav className="mobile-menu-animal-grid" aria-label={t("home.header.desktop_animals", "Animals")}>
+                {animalFilters.slice(1).map((animal) => {
+                  if (!animal.image) return null;
+                  return (
+                    <Link href={`/collections/all?animal=${animal.slug}`} key={animal.slug} onClick={() => setMenuOpen(false)}>
+                      <span className="mobile-menu-animal-image"><Image src={animal.image} alt="" width={48} height={48} /></span>
+                      <span>{t(animal.key, animal.name)}</span>
+                    </Link>
+                  );
+                })}
+              </nav>
+            </section>
             <MenuPreferences className="mobile-menu-preferences" />
             <p className="mobile-menu-label">{t("home.footer.support", "Help")}</p>
             <nav className="mobile-help-links">{storefrontFeatures.commerce && <button type="button" onClick={() => { setMenuOpen(false); setBagOpen(true); }}><span>{t("cart.title", "Your cart")}</span><span className="mobile-help-link-meta">{itemCount > 0 && <b>{itemCount}</b>}<i aria-hidden="true">›</i></span></button>}<Link href="/collections/all?view=wishlist" onClick={() => setMenuOpen(false)}><span>♡ {t("home.header.wishlist", "My Wishlist")}</span>{wishlistCount > 0 && <b>{wishlistCount}</b>}</Link>{storefrontFeatures.plushJournal && <Link href="/blogs/news" onClick={() => setMenuOpen(false)}>{t("home.footer.journal", "The Plush Journal")}</Link>}<Link href="/pages/faq" onClick={() => setMenuOpen(false)}>{t("home.footer.faq", "FAQ & Shipping")}</Link><Link href="/pages/contact" onClick={() => setMenuOpen(false)}>{t("home.footer.contact", "Contact us")}</Link><Link href="/pages/about" onClick={() => setMenuOpen(false)}>{t("home.footer.about_link", "About Ponyo")}</Link></nav>

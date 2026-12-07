@@ -22,6 +22,10 @@ const layout = readFileSync(
 	new URL("../src/app/layout.tsx", import.meta.url),
 	"utf8",
 );
+const shopPage = readFileSync(
+	new URL("../src/app/shop/page.tsx", import.meta.url),
+	"utf8",
+);
 
 test("browser tab uses the official Ponyo jellyfish icon instead of the default favicon", () => {
 	assert.match(layout, /icons:\s*\{\s*icon:\s*"\/ponyo-jellyfish\.png",\s*shortcut:\s*"\/ponyo-jellyfish\.png"/s);
@@ -114,11 +118,18 @@ test("one sticky header keeps mobile controls in one row and exposes preferences
 });
 
 test("desktop header uses the mobile search icon and search results still fill the viewport", () => {
-	assert.match(
-		styles,
-		/\.store-header \.store-header-main \.store-search-trigger\s*\{\s*width:\s*48px;\s*min-width:\s*48px;\s*height:\s*48px;/,
+	const desktopLayout = styles.slice(
+		styles.lastIndexOf(".store-header .store-header-main {\n        width: min(1680px, calc(100% - 64px));\n        min-height: 76px;"),
 	);
-	assert.match(styles, /\.store-header \.store-header-main \.store-search-trigger>span:first-child\s*\{\s*display:\s*none;/);
+	assert.match(
+		desktopLayout,
+		/\.store-header \.store-header-main \.store-search-trigger\s*\{\s*width:\s*100%;\s*min-width:\s*0;\s*height:\s*42px;/,
+	);
+	assert.doesNotMatch(desktopLayout, /\.store-header \.store-header-main \.store-search-trigger>span:first-child\s*\{\s*display:\s*none;/);
+	assert.match(
+		desktopLayout,
+		/\.store-header \.store-header-main \.store-search-trigger-icon\s*\{[^}]*background:\s*linear-gradient\(135deg,\s*#e1c47b,\s*#c59a4e\);[^}]*color:\s*#382519;/s,
+	);
 	assert.match(
 		search,
 		/setCompactOpen\(fromCompactHeader \|\| compactHeader \|\| window\.matchMedia\("\(max-width: 767px\)"\)\.matches\)/,
@@ -133,9 +144,56 @@ test("desktop header uses the mobile search icon and search results still fill t
 	);
 });
 
-test("opened desktop search is narrower, centered horizontally, and stays at the top", () => {
+test("desktop header exposes hoverable collection submenus and reduces the hero height", () => {
+	assert.match(header, /className="desktop-site-navigation"/);
+	assert.match(header, /onPointerEnter=\{\(event\) => \{\s*if \(event\.pointerType === "mouse" && hasSubmenu\) setActiveGroup\(id\);/);
+	assert.match(header, /aria-expanded=\{hasSubmenu \? isOpen : undefined\}/);
+	assert.match(header, /id: "explore-all"[\s\S]*id: "new-arrivals"[\s\S]*id: "animals"[\s\S]*id: "accessories"[\s\S]*id: "personalized"[\s\S]*id: "newsletter"/);
+	assert.match(header, /animalFilters\.slice\(1\)\.map/);
+	assert.match(header, /type=Character%20Cushion/);
+	assert.match(header, /type=Throw%20Blanket/);
+	assert.match(header, /<MenuPreferences className="desktop-menu-preferences desktop-menu-preferences--personalized" \/>/);
+	assert.match(header, /className="desktop-personalized-wishlist"[\s\S]*?<HeartGlyph \/>[\s\S]*?home\.header\.wishlist/);
+	assert.match(header, /href: "\/rare-alerts"/);
+	assert.match(header, /className="store-header-desktop-nav">[\s\S]*<DesktopSiteNavigation/);
+	assert.match(shopPage, /const productType = \(first\(query\.type\) \?\? ""\)\.trim\(\)/);
+	assert.match(shopPage, /product\.productType \?\? ""\)\.trim\(\)\.toLowerCase\(\) === productType\.toLowerCase\(\)/);
+	assert.match(shopPage, /filterUrl\(\["animal", "type", "size"/);
+	const desktopLayout = styles.slice(
+		styles.lastIndexOf(".store-header .store-header-main {\n        width: min(1680px, calc(100% - 64px));\n        min-height: 76px;"),
+	);
+	assert.match(desktopLayout, /grid-template-areas:\s*"brand search";/);
+	assert.match(desktopLayout, /\.store-header \.store-header-main \.store-logo\s*\{[^}]*position:\s*absolute;[^}]*left:\s*50%;[^}]*transform:\s*translate\(-50%, -50%\);/s);
+	assert.match(desktopLayout, /\.desktop-site-submenu--personalized\s*\{\s*width:\s*320px;/);
+	assert.match(desktopLayout, /\.desktop-menu-preferences--personalized\s*\{[^}]*grid-template-columns:\s*minmax\(0, 1fr\);/s);
+	assert.match(desktopLayout, /\.desktop-menu-preferences--personalized \.localization-picker \+ \.localization-picker\s*\{\s*border-left:\s*0;/);
+	assert.match(desktopLayout, /\.desktop-menu-preferences--personalized \.localization-menu-setting-copy\s*\{[^}]*grid-template-columns:\s*minmax\(74px, \.8fr\) minmax\(0, 1fr\);/s);
+	assert.match(desktopLayout, /\.desktop-site-submenu \.desktop-personalized-actions > \.desktop-personalized-wishlist\s*\{[^}]*justify-content:\s*flex-start;[^}]*border-color:/s);
+	assert.match(styles, /\.desktop-site-nav-group\.is-open > \.desktop-site-submenu\s*\{\s*display:\s*grid;/);
 	assert.match(
 		styles,
-		/\.store-search-root\.is-search-open:not\(\.is-compact-search-open\) \.predictive-search-popover\s*\{[^}]*width:\s*min\(1100px, calc\(100vw - 48px\)\);[^}]*position:\s*fixed;[^}]*top:\s*16px;[^}]*left:\s*50%;[^}]*transform:\s*translateX\(-50%\);/s,
+		/@media \(min-width: 1024px\)\s*\{[\s\S]*?\.store-home \.seasonal-campaign-hero\s*\{\s*height:\s*clamp\(460px,\s*82svh,\s*660px\);/,
 	);
+	assert.match(styles, /\.desktop-site-nav-trigger:focus-visible/);
+	assert.match(header, /<MenuPreferences className="mobile-menu-preferences" \/>/);
+});
+
+test("mobile menu puts eight illustrated animal links below new arrivals in a four-column grid", () => {
+	const mobileMenu = header.slice(header.indexOf('<dialog ref={menuDialog}'));
+	assert.match(mobileMenu, /menu_new_title[\s\S]*?<\/nav>\s*<section className="mobile-menu-animals"/);
+	assert.match(mobileMenu, /mobile-menu-animal-grid[\s\S]*animalFilters\.slice\(1\)\.map/);
+	assert.match(mobileMenu, /Image src=\{animal\.image\}/);
+	assert.match(styles, /\.mobile-menu-animal-grid\s*\{\s*display:\s*grid;\s*grid-template-columns:\s*repeat\(4, minmax\(0, 1fr\)\);/);
+});
+
+test("desktop search expands left while the wordmark moves aside with reduced-motion support", () => {
+	const desktopLayout = styles.slice(
+		styles.lastIndexOf(".store-header .store-header-main {\n        width: min(1680px, calc(100% - 64px));\n        min-height: 76px;"),
+	);
+	assert.match(desktopLayout, /\.store-header \.store-header-main \.store-search-root\s*\{[^}]*width:\s*min\(460px, 100%\);[^}]*transition:\s*width 420ms cubic-bezier/s);
+	assert.match(styles, /\.store-header \.store-header-main:has\(\.store-search-root\.is-search-open:not\(\.is-compact-search-open\)\) \.store-search-root\s*\{\s*width:\s*min\(1100px, calc\(100vw - 460px\)\);/);
+	assert.match(styles, /\.store-header \.store-header-main:has\(\.store-search-root\.is-search-open:not\(\.is-compact-search-open\)\) \.store-logo\s*\{\s*left:\s*clamp\(130px, 10vw, 190px\);/);
+	assert.match(styles, /\.store-header \.store-header-main:has\(\.store-search-root\.is-search-open:not\(\.is-compact-search-open\)\) \.predictive-search-popover\s*\{[^}]*position:\s*absolute;[^}]*top:\s*0;[^}]*transform:\s*none;/s);
+	assert.match(styles, /@media \(min-width: 1024px\) and \(prefers-reduced-motion: reduce\)/);
+	assert.doesNotMatch(desktopLayout, /\.store-header-desktop-nav\s*\{[^}]*border-top:/s);
 });

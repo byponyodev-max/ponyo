@@ -74,6 +74,25 @@ test("Best Sellers is a six-item P0 preview below the lifestyle banner with rose
 	assert.match(homeStyles, /@media \(min-width: 768px\)\s*\{\s*\.store-home #best-sellers \.product-grid\s*\{[^}]*repeat\(4,\s*minmax\(0,\s*1fr\)\)/s);
 	assert.match(homeStyles, /\.store-home #domina-products \.section-title\s*\{[^}]*color:\s*#91621b !important;[^}]*font-family:\s*var\(--font-italianno\),\s*cursive !important;/s);
 	assert.match(homeStyles, /\.store-home #domina-products \.view-all\s*\{[^}]*border:\s*1px solid #d5bd8d;[^}]*background:\s*linear-gradient\(135deg,\s*#fffaf0,\s*#f3e6ca\)/s);
+	assert.match(homeStyles, /@media \(min-width: 1024px\)\s*\{\s*\.store-home > \.lifestyle-break:not\(\.home-character-story\)\s*\{[^}]*min-height:\s*clamp\(430px, 26vw, 500px\);/s);
+});
+
+test("desktop discovery, best-seller, and giant shelves show six products in one row", () => {
+	const home = read("../src/app/page.tsx");
+	const homeStyles = read("../src/app/theme-parity-polish.css");
+	assert.match(home, /const arrivals = selectBalancedNewArrivals\(products, 6\)/);
+	assert.match(home, /const bestSellerPreview = \["plush", "giant"\]\.flatMap\(\(category\) =>\s*products\.filter\(\(product\) => getProductCategorySlug\(product\) === category\)\.slice\(0, 3\),\s*\)/);
+	assert.match(home, /const giantProducts = products\.filter\(\(product\) => getProductCategorySlug\(product\) === "giant"\)\.slice\(0, 6\)/);
+	const desktopShelfStyles = homeStyles.slice(homeStyles.lastIndexOf(".store-home #new-arrivals .product-grid,"));
+	assert.match(desktopShelfStyles, /\.store-home #new-arrivals \.product-grid,\s*\.store-home #best-sellers \.product-grid,\s*\.store-home #domina-products \.product-grid\s*\{[^}]*grid-template-columns:\s*repeat\(6, minmax\(0, 1fr\)\);/s);
+});
+
+test("the homepage story sparkle has visible contrast inside its medallion", () => {
+	const homeStyles = read("../src/app/theme-parity-polish.css");
+	assert.match(
+		homeStyles,
+		/\.store-home \.home-character-story>div>span\s*\{[^}]*background:\s*linear-gradient\(145deg,\s*#fff8e8,\s*#f3e5c7\);[^}]*color:\s*#9a7436;/s,
+	);
 });
 
 test("sorting supports repeated trigger, outside pointer, focus dismissal and Escape", () => {

@@ -29,3 +29,34 @@ test("the site frame and collection header omit the animated page jellyfish", ()
 	assert.doesNotMatch(heroStyles, /maker-hero-jellyfish|maker-mascot-peek|maker-profile-jellyfish--silver|size-guide-page-jellyfish--silver/);
 	assert.doesNotMatch(faqStyles, /\.faq-page \.faq-jellyfish--gold\s*\{/);
 });
+
+test("the homepage Giant shelf has a localized description and CJK-safe heading sizes", () => {
+	const home = read("../src/app/page.tsx");
+	const shelf = read("../src/components/product/product-shelf.tsx");
+	const translations = read("../src/locales/app-translations.ts");
+	const typography = read("../src/app/localized-typography.css");
+
+	assert.match(home, /id="domina-products"[^>]*description="Meet oversized plush companions that bring a little more joy to your space\."/);
+	assert.match(shelf, /id === "domina-products"[\s\S]*description: "home\.domina_shelf\.description"/);
+	assert.equal([...translations.matchAll(/"home\.domina_shelf\.description":/g)].length, 6);
+	assert.match(typography, /html:lang\(ja\)/);
+	assert.match(typography, /html:lang\(ko\)/);
+	assert.match(typography, /html:lang\(zh-CN\)/);
+	assert.match(typography, /font-size: clamp\(1\.75rem, 4\.2vw, 3rem\) !important/);
+	assert.match(typography, /line-height: 1\.25 !important/);
+});
+
+test("three Ponyo jellyfish float on separate homepage paths without blocking content", () => {
+	const home = read("../src/app/page.tsx");
+	const styles = read("../src/app/theme-parity-polish.css");
+
+	assert.match(home, /className="home-jellyfish-float-field" aria-hidden="true"/);
+	assert.equal([...home.matchAll(/src="\/ponyo-jellyfish\.svg"/g)].length, 3);
+	assert.match(styles, /\.store-home \.home-jellyfish-float-field\s*\{[^}]*position:\s*fixed;[^}]*pointer-events:\s*none;/s);
+	assert.match(styles, /\.home-jellyfish-floater--friend\s*\{[^}]*animation:\s*home-jellyfish-roam-friend/);
+	assert.match(styles, /\.home-jellyfish-floater--tiny\s*\{[^}]*animation:\s*home-jellyfish-roam-tiny/);
+	assert.match(styles, /@keyframes home-jellyfish-roam\s*\{[\s\S]*translate3d\(5vw, 15vh[\s\S]*translate3d\(82vw, 37vh[\s\S]*translate3d\(12vw, 79vh/);
+	assert.match(styles, /@keyframes home-jellyfish-roam-friend\s*\{[\s\S]*translate3d\(86vw, 14vh[\s\S]*translate3d\(18vw, 49vh/);
+	assert.match(styles, /@keyframes home-jellyfish-roam-tiny\s*\{[\s\S]*translate3d\(13vw, 81vh[\s\S]*translate3d\(88vw, 55vh/);
+	assert.match(styles, /@media \(prefers-reduced-motion: reduce\)[\s\S]*?\.store-home \.home-jellyfish-float-field\s*\{[^}]*display:\s*none;/s);
+});

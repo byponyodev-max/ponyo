@@ -43,7 +43,7 @@ export function ProductShelf({
     : id === "more-plush"
       ? { eyebrow: "home.shelf.trending_eyebrow", title: "home.more_plush.title", description: "home.more_plush.sub" }
       : id === "domina-products"
-        ? { title: "home.domina_shelf.title", eyebrow: "home.domina_shelf.eyebrow" }
+          ? { title: "home.domina_shelf.title", eyebrow: "home.domina_shelf.eyebrow", description: "home.domina_shelf.description" }
         : id === "most-loved"
           ? { title: "home.most_loved.title", eyebrow: "home.most_loved.eyebrow", description: "home.most_loved.sub" }
           : null;

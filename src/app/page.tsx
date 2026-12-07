@@ -30,6 +30,11 @@ export default async function Home() {
 
   return (
     <SiteFrame className="store-home">
+      <div className="home-jellyfish-float-field" aria-hidden="true">
+        <span className="home-jellyfish-floater home-jellyfish-floater--main"><Image src="/ponyo-jellyfish.svg" alt="" width={64} height={64} /></span>
+        <span className="home-jellyfish-floater home-jellyfish-floater--friend"><Image src="/ponyo-jellyfish.svg" alt="" width={46} height={46} /></span>
+        <span className="home-jellyfish-floater home-jellyfish-floater--tiny"><Image src="/ponyo-jellyfish.svg" alt="" width={36} height={36} /></span>
+      </div>
       <div className="home-sparkle-rain-region">
         <SeasonalCampaignHero initialCampaign={initialCampaign} />
       </div>
@@ -52,7 +57,7 @@ export default async function Home() {
         </div>
       </section>
 
-      <ProductShelf className="home-live-shelf" id="domina-products" eyebrow="Big plush, memorable presence" title="Giant Plush" products={giantProducts} href="/collections/giant" linkLabel="See all →" />
+      <ProductShelf className="home-live-shelf" id="domina-products" eyebrow="Big plush, memorable presence" title="Giant Plush" description="Meet oversized plush companions that bring a little more joy to your space." products={giantProducts} href="/collections/giant" linkLabel="See all →" />
 
     </SiteFrame>
   );

@@ -122,6 +122,9 @@ test("stage-zero announcement is localized and respects reduced motion", () => {
 	assert.match(storefrontStyles, /\.campaign-announcement\s*\{[^}]*border:\s*0;[^}]*border-radius:\s*0;/);
 	assert.doesNotMatch(storefrontStyles, /\.campaign-announcement\s*\{[^}]*border-bottom:\s*1px/);
 	assert.match(storefrontStyles, /@keyframes ponyo-announcement-scroll/);
+	assert.match(storefrontStyles, /\.campaign-announcement__track\s*\{[^}]*ponyo-announcement-scroll 46s linear infinite;/);
+	assert.match(storefrontStyles, /\.campaign-announcement__separator::before,[\s\S]*?\.campaign-announcement__separator::after/);
+	assert.match(storefrontStyles, /\.campaign-announcement\s*\{[^}]*box-shadow:\s*inset 0 1px[^;]*inset 0 -1px/s);
 	assert.match(storefrontStyles, /@media \(prefers-reduced-motion: reduce\)[\s\S]*campaign-announcement__viewport/);
 });
 

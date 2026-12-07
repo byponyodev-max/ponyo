@@ -257,7 +257,7 @@ test("destination options show their currency and update the saved delivery mark
 	assert.equal(picker.state[0], false);
 });
 
-test("menu preference triggers open directly on their matching destination, language, or currency tab", () => {
+test("menu preference triggers open separate lists for destination, language, and currency", () => {
 	for (const menuTab of ["destination", "language", "currency"]) {
 		const picker = renderPicker("ja", "JPY");
 		const trigger = nodes(picker.render(false, menuTab)).find(
@@ -271,10 +271,16 @@ test("menu preference triggers open directly on their matching destination, lang
 		assert.equal(picker.state[1], menuTab);
 
 		let tree = picker.render(false, menuTab);
-		const selectedTab = nodes(tree).find(
-			(node) => node.props?.role === "tab" && node.props["aria-selected"],
+		assert.equal(nodes(tree).filter((node) => node.props?.role === "tab").length, 0);
+		const list = nodes(tree).find((node) => node.props?.role === "listbox");
+		assert.equal(
+			list.props["aria-label"],
+			menuTab === "destination" ? "Destinations" : menuTab === "language" ? "Languages" : "Currencies",
 		);
-		assert.equal(text(selectedTab).toLowerCase(), menuTab);
+		const options = nodes(list).filter((node) => node.type === "button" && node.props.role === "option");
+		if (menuTab === "destination") assert.doesNotMatch(options.map(text).join(" "), /Currency:/);
+		if (menuTab === "language") assert.doesNotMatch(options.map(text).join(" "), /\bJapan\b|\bSouth Korea\b/);
+		if (menuTab === "currency") assert.doesNotMatch(options.map(text).join(" "), /\bJapan\b|\bSouth Korea\b/);
 
 		const openTrigger = nodes(tree).find(
 			(node) => node.type === "button" && node.props.className.includes("localization-menu-setting"),

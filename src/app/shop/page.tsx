@@ -94,6 +94,7 @@ export default async function ShopPage({ searchParams, action = "/shop" }: { sea
   const minimum = parsePriceFilter(query.min ?? query["filter.v.price.gte"], 0);
   const maximum = parsePriceFilter(query.max ?? query["filter.v.price.lte"], Number.POSITIVE_INFINITY);
   const animal = first(query.animal) ?? "";
+  const productType = (first(query.type) ?? "").trim();
   const requestedSize = first(query.size) ?? first(query["filter.p.m.ponyo.size_tier"]) ?? "";
   const size = category === "giant" ? "" : requestedSize.toLowerCase() === "xl" ? "Giant" : requestedSize;
   const availability = first(query["filter.v.availability"]) ?? "";
@@ -114,6 +115,7 @@ export default async function ShopPage({ searchParams, action = "/shop" }: { sea
     const productSize = (product.sizeTier ?? product.size ?? "").toLowerCase();
     const sizeMatches = !size || productSize.startsWith(size.toLowerCase());
     return (isNewArrivals || matchesCategory(product, category))
+      && (!productType || (product.productType ?? "").trim().toLowerCase() === productType.toLowerCase())
       && (!search || haystack.includes(search.toLowerCase()))
       && product.priceAmount >= minimum && product.priceAmount <= maximum
       && (!animal || (selectedAnimal !== undefined && matchesAnimal(product, selectedAnimal.tags)))
@@ -152,7 +154,7 @@ export default async function ShopPage({ searchParams, action = "/shop" }: { sea
     const suffix = params.toString();
     return `/collections/all${suffix ? `?${suffix}` : ""}`;
   };
-  const clearFiltersUrl = filterUrl(["animal", "size", "filter.p.m.ponyo.size_tier", "filter.v.availability", "min", "max", "filter.v.price.gte", "filter.v.price.lte"]);
+  const clearFiltersUrl = filterUrl(["animal", "type", "size", "filter.p.m.ponyo.size_tier", "filter.v.availability", "min", "max", "filter.v.price.gte", "filter.v.price.lte"]);
   const preservedQuery = Object.fromEntries(Object.entries(query).flatMap(([key, value]) => {
     if (["category", "collection", "animal", "size", "filter.p.m.ponyo.size_tier", "filter.v.availability", "min", "max", "filter.v.price.gte", "filter.v.price.lte", "sort_by", "page"].includes(key)) return [];
     const entry = first(value);
@@ -160,6 +162,7 @@ export default async function ShopPage({ searchParams, action = "/shop" }: { sea
   }));
   const activeFilters = [
     ...(animal ? [{ label: selectedAnimal && t.has(selectedAnimal.key) ? t(selectedAnimal.key) : selectedAnimal?.name ?? animal, remove: filterUrl(["animal"]) }] : []),
+    ...(productType ? [{ label: productType, remove: filterUrl(["type"]) }] : []),
     ...(size ? [{ label: t("shop.filter.size_value", { size: localizedSize(size) }), remove: filterUrl(["size", "filter.p.m.ponyo.size_tier"]) }] : []),
     ...(availability ? [{ label: t("shop.filter.in_stock"), remove: filterUrl(["filter.v.availability"]) }] : []),
     ...(minimum ? [{ label: t("shop.filter.price_from", { amount: `¥${minimum.toLocaleString("en-US")}` }), remove: filterUrl(["min", "filter.v.price.gte"]) }] : []),
@@ -206,8 +209,8 @@ export default async function ShopPage({ searchParams, action = "/shop" }: { sea
                   </Link>)}
                 </div>)}
               </nav>
-              <details className="sidebar-filter" open><summary>{t("shop.filter.availability")}</summary><Link href={`/collections/all?${new URLSearchParams({ ...(category ? { category } : {}), ...(animal ? { animal } : {}), ...(size ? { size } : {}), ...(minimum ? { min: String(minimum) } : {}), ...(Number.isFinite(maximum) ? { max: String(maximum) } : {}), ...(sort !== "best-selling" ? { sort_by: sort } : {}), ...(deliveryMode === "unavailable" ? { delivery: deliveryMode } : {}), "filter.v.availability": "1" }).toString()}`} className={availability === "1" ? "is-selected" : ""}>{t("shop.filter.in_stock")} <b>{products.filter((product) => isProductAvailableForCountry(product, country)).length}</b></Link></details>
-              <details className="sidebar-filter" open><summary>{t("shop.filter.price")}</summary><form action="/collections/all" method="get">{category && <input type="hidden" name="category" value={category} />}{deliveryMode === "unavailable" && <input type="hidden" name="delivery" value={deliveryMode} />}{animal && <input type="hidden" name="animal" value={animal} />}{search && <input type="hidden" name="q" value={search} />}{size && <input type="hidden" name="size" value={size} />}{availability && <input type="hidden" name="filter.v.availability" value={availability} />}{sort !== "best-selling" && <input type="hidden" name="sort_by" value={sort} />}<label>¥ <input type="number" name="min" min="0" defaultValue={minimum || ""} placeholder={t("shop.filter.from")} /></label><span>{t("shop.filter.to_connector")}</span><label>¥ <input type="number" name="max" min="0" defaultValue={Number.isFinite(maximum) ? maximum : ""} placeholder={t("shop.filter.no_limit")} /></label><button type="submit" aria-label={t("shop.filter.apply_price")}>›</button></form></details>
+              <details className="sidebar-filter" open><summary>{t("shop.filter.availability")}</summary><Link href={`/collections/all?${new URLSearchParams({ ...(category ? { category } : {}), ...(animal ? { animal } : {}), ...(productType ? { type: productType } : {}), ...(size ? { size } : {}), ...(minimum ? { min: String(minimum) } : {}), ...(Number.isFinite(maximum) ? { max: String(maximum) } : {}), ...(sort !== "best-selling" ? { sort_by: sort } : {}), ...(deliveryMode === "unavailable" ? { delivery: deliveryMode } : {}), "filter.v.availability": "1" }).toString()}`} className={availability === "1" ? "is-selected" : ""}>{t("shop.filter.in_stock")} <b>{products.filter((product) => isProductAvailableForCountry(product, country)).length}</b></Link></details>
+              <details className="sidebar-filter" open><summary>{t("shop.filter.price")}</summary><form action="/collections/all" method="get">{category && <input type="hidden" name="category" value={category} />}{deliveryMode === "unavailable" && <input type="hidden" name="delivery" value={deliveryMode} />}{animal && <input type="hidden" name="animal" value={animal} />}{productType && <input type="hidden" name="type" value={productType} />}{search && <input type="hidden" name="q" value={search} />}{size && <input type="hidden" name="size" value={size} />}{availability && <input type="hidden" name="filter.v.availability" value={availability} />}{sort !== "best-selling" && <input type="hidden" name="sort_by" value={sort} />}<label>¥ <input type="number" name="min" min="0" defaultValue={minimum || ""} placeholder={t("shop.filter.from")} /></label><span>{t("shop.filter.to_connector")}</span><label>¥ <input type="number" name="max" min="0" defaultValue={Number.isFinite(maximum) ? maximum : ""} placeholder={t("shop.filter.no_limit")} /></label><button type="submit" aria-label={t("shop.filter.apply_price")}>›</button></form></details>
             </div>
           </details>
         </aside>
@@ -215,7 +218,7 @@ export default async function ShopPage({ searchParams, action = "/shop" }: { sea
           <div className="collection-toolbar">
             <CatalogFilterPanel categories={filterCategories} category={category} animal={animal} size={size} minimum={minimum} maximum={maximum} availability={availability} preservedQuery={preservedQuery} clearHref={clearFiltersUrl} />
             <span className="collection-count">{t("shop.count.products", { count: sorted.length })}</span>
-            <SortSelect value={sort} category={category} search={search} action={action} preservedFilters={{ ...(animal ? { animal } : {}), ...(minimum ? { min: String(minimum) } : {}), ...(Number.isFinite(maximum) ? { max: String(maximum) } : {}), ...(size ? { size } : {}), ...(availability ? { "filter.v.availability": availability } : {}), ...(deliveryMode === "unavailable" ? { delivery: deliveryMode } : {}) }} />
+            <SortSelect value={sort} category={category} search={search} action={action} preservedFilters={{ ...(animal ? { animal } : {}), ...(productType ? { type: productType } : {}), ...(minimum ? { min: String(minimum) } : {}), ...(Number.isFinite(maximum) ? { max: String(maximum) } : {}), ...(size ? { size } : {}), ...(availability ? { "filter.v.availability": availability } : {}), ...(deliveryMode === "unavailable" ? { delivery: deliveryMode } : {}) }} />
           </div>
           {activeFilters.length > 0 && <div className="active-filter-chips" aria-label={t("shop.filter.active_aria")}>{activeFilters.map((filter) => <Link href={filter.remove} key={filter.label} aria-label={t("shop.filter.remove", { label: filter.label })}>{filter.label}<span aria-hidden="true">×</span></Link>)}<Link href={clearFiltersUrl} className="clear-all-filters">{t("shop.filter.clear_all")}</Link></div>}
           <p className="mobile-product-count">{t("shop.count.products", { count: sorted.length })}</p>
