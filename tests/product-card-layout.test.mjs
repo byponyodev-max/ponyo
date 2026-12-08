@@ -270,7 +270,7 @@ test("product cards clamp long names to one line without losing the full accessi
 	assert.match(cardSource, /productLinkLabel = `\$\{t\("product\.action\.view", `View \$\{productName\}`/);
 	assert.match(cardSource, /aria-label=\{productLinkLabel\} title=\{`\$\{productName\} - \$\{makerName\} - \$\{productPrice\}`\}/);
 	assert.match(cardSource, /<span title=\{makerName\}>\{makerName\}<\/span>/);
-	assert.match(shopPage, /<ProductGrid products=\{sorted\} fillSlots \/>/);
+	assert.match(shopPage, /<ProductGrid products=\{sorted\} fillSlots fillColumns=\{\[2, 3, 6, 6\]\} \/>/);
 });
 
 test("product cards and detail pages do not show redundant Premium or Rare labels", () => {

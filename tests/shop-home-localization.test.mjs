@@ -99,6 +99,21 @@ test("shop and homepage copy has reviewed English, Japanese, and Korean entries"
 	assert.match(translations.ja["home.size.image_alt"], /\{size\}/);
 });
 
+test("desktop mega menu copy is translated for every app locale", () => {
+	const keys = [
+		"home.header.menu_categories_title",
+		"home.header.menu_featured_title",
+		"home.header.menu_products_loading",
+		"home.header.menu_products_unavailable",
+		"home.header.menu_products_empty",
+	];
+	for (const locale of ["en", "id", "ja", "ko", "zh-CN", "es"]) {
+		for (const key of keys) {
+			assert.ok(translations[locale]?.[key]?.trim(), `${locale} is missing ${key}`);
+		}
+	}
+});
+
 test("seasonal homepage CTA uses localized collection copy", () => {
 	const seasonalHero = readFileSync(new URL("../src/components/home/seasonal-campaign-hero.tsx", import.meta.url), "utf8");
 	assert.match(seasonalHero, /t\("home\.seasonal\.cta", "Discover the collection"\)/);
@@ -229,12 +244,12 @@ test("shop metadata, labels, filters, counts, and empty states are wired to tran
 	for (const key of ["shop.sort.label", "shop.sort.current", "shop.sort.options_aria", "shop.sort.price_ascending"]) {
 		assert.ok(sortSelect.includes(key), `sort menu does not use ${key}`);
 	}
-	assert.match(shopPage, /<details className="collection-sidebar-details" open>/);
-	assert.match(shopPage, /<summary>\{t\("shop\.filter\.category"\)\}<\/summary>/);
+	assert.doesNotMatch(shopPage, /collection-sidebar/);
+	assert.match(shopPage, /<CatalogFilterPanel categories=\{filterCategories\}/);
+	assert.match(shopPage, /fillSlots fillColumns=\{\[2, 3, 6, 6\]\}/);
 	assert.doesNotMatch(shopPage, /collection-mobile-chips/);
 	assert.match(collectionStyles, /\.collection-page \.all-filters\[open\]>\.all-filters-panel\s*\{[^}]*width: calc\(100vw - 26px\);[^}]*max-width: calc\(100vw - 26px\);/);
-	assert.match(collectionStyles, /@media \(min-width: 1024px\)[\s\S]*?grid-template-columns: repeat\(5, minmax\(0, 1fr\)\)/);
-	assert.match(collectionStyles, /\.collection-layout:has\(> \.collection-sidebar \.collection-sidebar-details:not\(\[open\]\)\)/);
+	assert.match(collectionStyles, /@media \(min-width: 1024px\)\s*\{\s*\.collection-page \.product-grid\s*\{\s*grid-template-columns: repeat\(6, minmax\(0, 1fr\)\);/);
 });
 
 test("homepage New Discoveries shelf and size guide use localized keys", () => {
@@ -312,7 +327,8 @@ test("homepage New Discoveries shelf and size guide use localized keys", () => {
 	assert.match(siteHeader, /import \{ StoreSearch \} from "@\/components\/layout\/store-search"/);
 	assert.match(siteHeader, /<StoreSearch \/>/);
 	assert.match(homePage, /products\.filter\(\(product\) => getProductCategorySlug\(product\) === "giant"\)\.slice\(0, 6\)/);
-	assert.match(collections, /t\("shop\.filter\.category"\)/);
+	assert.doesNotMatch(collections, /collection-sidebar/);
+	assert.match(collections, /<CatalogFilterPanel/);
 	assert.doesNotMatch(collections, /shop\.filter\.product_category/);
 	assert.match(collections, /return getProductCategorySlug\(product\) === canonicalCategory/);
 	for (const image of [

@@ -24156,7 +24156,7 @@ textarea):focus-visible {
     letter-spacing: .01em;
     line-height: .95;
     text-align: center;
-    -webkit-text-stroke: .35px #91621b;
+    -webkit-text-stroke: .9px #91621b;
     text-shadow: 0 1px 0 #fff9ec;
     animation: none;
 }
@@ -24298,7 +24298,7 @@ textarea):focus-visible {
     letter-spacing: .01em;
     line-height: .95;
     text-align: center;
-    -webkit-text-stroke: .35px #a64e68;
+    -webkit-text-stroke: .9px #a64e68;
     text-shadow: 0 1px 0 #fff9ec;
     animation: none;
 }
@@ -24441,7 +24441,7 @@ textarea):focus-visible {
     letter-spacing: .01em;
     line-height: .95;
     text-align: center;
-    -webkit-text-stroke: .35px #91621b;
+    -webkit-text-stroke: .9px #91621b;
     text-shadow: 0 1px 0 #fff9ec;
     animation: none;
 }
@@ -24655,17 +24655,6 @@ textarea):focus-visible {
         outline-offset: 3px;
     }
 
-    .desktop-site-nav-trigger svg {
-        width: 11px;
-        height: 11px;
-        flex: 0 0 11px;
-        transition: transform 160ms ease;
-    }
-
-    .desktop-site-nav-group.is-open .desktop-site-nav-trigger svg {
-        transform: rotate(180deg);
-    }
-
     .desktop-site-submenu {
         min-width: 205px;
         padding: 8px;
@@ -24755,8 +24744,8 @@ textarea):focus-visible {
 @media (min-width: 1024px) {
     .store-header .store-header-main {
         width: min(1680px, calc(100% - 64px));
-        min-height: 76px;
-        padding: 6px 0;
+        min-height: 64px;
+        padding: 4px 0;
         position: relative;
         grid-template-columns: 56px minmax(280px, 460px);
         grid-template-areas: "brand search";
@@ -24827,7 +24816,7 @@ textarea):focus-visible {
 
     .store-header-desktop-nav {
         width: min(1680px, calc(100% - 64px));
-        min-height: 42px;
+        min-height: 34px;
         margin: 0 auto;
         display: flex;
         align-items: center;
@@ -24835,7 +24824,7 @@ textarea):focus-visible {
 
     .desktop-site-navigation {
         width: 100%;
-        min-height: 42px;
+        min-height: 34px;
         height: auto;
         display: flex;
         align-items: center;
@@ -24845,11 +24834,11 @@ textarea):focus-visible {
 
     .desktop-site-nav-group {
         height: auto;
-        min-height: 42px;
+        min-height: 34px;
     }
 
     .desktop-site-nav-trigger {
-        min-height: 42px;
+        min-height: 34px;
         padding: 8px 0;
         color: #f5e8cb;
         font-size: clamp(10px, .76vw, 12px);
@@ -24867,36 +24856,30 @@ textarea):focus-visible {
         min-width: 220px;
     }
 
-    .desktop-site-submenu--personalized {
-        width: 320px;
-        left: 50%;
-        transform: translateX(-50%);
-    }
-
     .desktop-menu-preferences--personalized {
         width: 100%;
         margin: 0;
         padding: 0;
         border: 0;
-        grid-template-columns: minmax(0, 1fr);
-        align-items: stretch;
-        gap: 8px;
+        grid-template-columns: minmax(120px, .34fr) minmax(0, 1fr);
+        align-items: center;
+        gap: clamp(16px, 2vw, 32px);
     }
 
     .desktop-site-submenu .desktop-menu-preferences--personalized {
-        padding: 3px 2px 10px;
-        border-bottom: 1px solid #eee4d3;
+        padding: 0;
+        border: 0;
     }
 
     .desktop-menu-preferences--personalized .menu-preferences-heading h2 {
-        margin-bottom: 8px;
+        margin: 0;
         color: #594334;
         font-size: 12px;
     }
 
     .desktop-menu-preferences--personalized .menu-preferences-grid {
-        grid-template-columns: minmax(0, 1fr);
-        gap: 7px;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: clamp(8px, 1vw, 14px);
     }
 
     .desktop-menu-preferences--personalized .localization-picker {
@@ -24905,6 +24888,7 @@ textarea):focus-visible {
 
     .desktop-menu-preferences--personalized .localization-picker + .localization-picker {
         border-left: 0;
+        padding-left: 0;
     }
 
     .desktop-menu-preferences--personalized .localization-menu-setting {
@@ -24942,16 +24926,18 @@ textarea):focus-visible {
     }
 
     .desktop-menu-preferences--personalized .localization-popover {
-        top: 0;
-        right: calc(100% + 10px);
+        top: calc(100% + 8px);
+        right: auto;
+        left: 0;
         width: min(340px, calc(100vw - 24px));
         z-index: 240;
     }
 
     .desktop-personalized-actions {
-        margin-top: 8px;
-        display: grid;
-        gap: 3px;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 8px;
     }
 
     .desktop-site-submenu .desktop-personalized-actions > a,
@@ -25059,5 +25045,558 @@ textarea):focus-visible {
     .store-header .store-header-main .store-logo,
     .store-header .store-header-main .store-search-root {
         transition: none;
+    }
+}
+
+@media (min-width: 1024px) {
+    .store-header .desktop-site-nav-group--mega {
+        position: static;
+    }
+
+    .store-header .desktop-site-submenu--mega {
+        box-sizing: border-box;
+        width: 100%;
+        min-width: 0;
+        min-height: 340px;
+        max-height: min(calc(100dvh - 96px), 620px);
+        padding: 30px clamp(28px, calc((100vw - 1500px) / 2), 96px);
+        position: absolute;
+        top: 100%;
+        right: 0;
+        left: 0;
+        grid-template-columns: minmax(210px, 0.72fr) minmax(0, 1.8fr);
+        align-items: start;
+        gap: clamp(32px, 5vw, 78px);
+        overflow-y: auto;
+        border: 0;
+        border-top: 1px solid rgb(184 147 77 / 48%);
+        border-radius: 0 0 22px 22px;
+        background:
+            radial-gradient(ellipse at 60% 42%, rgb(226 198 145 / 16%), transparent 42%),
+            linear-gradient(118deg, #fffdfa 0%, #fbf7ef 58%, #f5ecde 100%);
+        box-shadow: 0 26px 52px rgb(52 37 25 / 20%), inset 0 1px 0 rgb(255 255 255 / 90%);
+        isolation: isolate;
+    }
+
+    .store-header .desktop-site-submenu--personalized.desktop-site-submenu--mega {
+        min-height: 0;
+        max-height: none;
+        padding-top: 20px;
+        padding-bottom: 20px;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        overflow: visible;
+    }
+
+    .store-header .desktop-site-mega-ornament {
+        position: absolute;
+        z-index: 0;
+        inset: 0;
+        overflow: hidden;
+        pointer-events: none;
+    }
+
+    .store-header .desktop-site-mega-ornament-orbit {
+        width: clamp(440px, 42vw, 650px);
+        height: clamp(180px, 20vw, 270px);
+        position: absolute;
+        top: 50%;
+        left: 56%;
+        border: 1px solid rgb(180 140 70 / 34%);
+        border-radius: 50%;
+        box-shadow: 0 0 0 12px rgb(180 140 70 / 7%), inset 0 0 0 12px rgb(180 140 70 / 5%);
+        transform: translate(-50%, -50%) rotate(-9deg);
+    }
+
+    .store-header .desktop-site-mega-ornament-orbit::before,
+    .store-header .desktop-site-mega-ornament-orbit::after {
+        position: absolute;
+        border: 1px solid rgb(180 140 70 / 22%);
+        border-radius: inherit;
+        content: "";
+        inset: 8%;
+    }
+
+    .store-header .desktop-site-mega-ornament-orbit::after {
+        inset: 17%;
+    }
+
+    .store-header .desktop-site-mega-ornament-art {
+        position: absolute;
+        display: block;
+        filter: drop-shadow(0 10px 24px rgb(131 89 43 / 12%));
+        transform: translate(-50%, -50%);
+        will-change: transform;
+    }
+
+    .store-header .desktop-site-mega-ornament-image {
+        width: 100%;
+        height: 100%;
+        display: block;
+        object-fit: contain;
+    }
+
+    .store-header .desktop-site-mega-ornament-art--plush {
+        width: clamp(190px, 15vw, 230px);
+        height: clamp(210px, 21vw, 290px);
+        top: 50%;
+        left: 50%;
+        animation: desktop-site-mega-art-drift 8.2s ease-in-out -2.6s infinite;
+    }
+
+    .store-header .desktop-site-mega-ornament-art--giant {
+        width: clamp(200px, 16vw, 240px);
+        height: clamp(220px, 22vw, 300px);
+        top: 50%;
+        left: 50%;
+        animation: desktop-site-mega-art-drift 9.1s ease-in-out -4.1s infinite reverse;
+    }
+
+    .store-header .desktop-site-mega-ornament-art--home {
+        width: clamp(210px, 18vw, 270px);
+        height: clamp(150px, 15vw, 210px);
+        top: 58%;
+        left: 50%;
+        animation: desktop-site-mega-art-drift 7.6s ease-in-out -1.3s infinite;
+    }
+
+    .store-header .desktop-site-mega-ornament-sparkle {
+        position: absolute;
+        color: #b28a47;
+        font-family: var(--font-display), Georgia, serif;
+        line-height: 1;
+        text-shadow: 0 0 14px rgb(205 167 91 / 35%);
+        animation: desktop-site-mega-sparkle 4.8s ease-in-out infinite;
+    }
+
+    .store-header .desktop-site-mega-ornament-sparkle--one {
+        top: 20%;
+        left: 44%;
+        font-size: 15px;
+    }
+
+    .store-header .desktop-site-mega-ornament-sparkle--two {
+        top: 64%;
+        left: 68%;
+        font-size: 21px;
+        animation-delay: -2.1s;
+    }
+
+    .store-header .desktop-site-mega-ornament-sparkle--three {
+        top: 14%;
+        left: 78%;
+        font-size: 11px;
+        animation-delay: -3.4s;
+    }
+
+    @keyframes desktop-site-mega-art-drift {
+        0%,
+        100% {
+            transform: translate(-50%, -50%) rotate(-2deg);
+        }
+        50% {
+            transform: translate(-50%, calc(-50% - 10px)) rotate(2deg);
+        }
+    }
+
+    @keyframes desktop-site-mega-sparkle {
+        0%,
+        100% {
+            opacity: .42;
+            transform: translateY(0) scale(.92);
+        }
+        50% {
+            opacity: .95;
+            transform: translateY(-5px) scale(1.05);
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .store-header .desktop-site-mega-ornament-art,
+        .store-header .desktop-site-mega-ornament-sparkle {
+            animation: none;
+        }
+    }
+
+    .store-header .desktop-site-submenu--mega > *:not(.desktop-site-mega-ornament) {
+        position: relative;
+        z-index: 1;
+    }
+
+    @media (min-width: 1280px) {
+        .store-header .desktop-site-submenu--mega:not(.desktop-site-submenu--personalized) {
+            grid-template-columns: minmax(180px, .68fr) minmax(210px, .78fr) minmax(0, 1.8fr);
+            gap: clamp(20px, 2.4vw, 36px);
+        }
+
+        .store-header .desktop-site-submenu--animals.desktop-site-submenu--mega:not(.desktop-site-submenu--personalized) {
+            grid-template-columns: minmax(270px, .95fr) minmax(210px, .78fr) minmax(0, 1.8fr);
+        }
+
+        .store-header .desktop-site-submenu--mega:not(.desktop-site-submenu--personalized) .desktop-site-mega-links {
+            grid-column: 1;
+            grid-row: 1;
+        }
+
+        .store-header .desktop-site-submenu--mega:not(.desktop-site-submenu--personalized) .desktop-site-mega-ornament {
+            min-height: 340px;
+            position: relative;
+            grid-column: 2;
+            grid-row: 1;
+            inset: auto;
+            overflow: hidden;
+            border: 1px solid rgb(180 140 70 / 18%);
+            border-radius: 20px;
+            background: radial-gradient(ellipse at 50% 45%, rgb(235 213 172 / 35%), rgb(252 247 237 / 10%) 68%, transparent 100%);
+        }
+
+        .store-header .desktop-site-submenu--mega:not(.desktop-site-submenu--personalized) .desktop-site-mega-products {
+            grid-column: 3;
+            grid-row: 1;
+        }
+
+        .store-header .desktop-site-mega-ornament-orbit {
+            width: 82%;
+            height: 82%;
+            top: 50%;
+            left: 50%;
+        }
+
+        .store-header .desktop-site-mega-ornament-art--plush {
+            width: min(100%, 210px);
+            height: 280px;
+        }
+
+        .store-header .desktop-site-mega-ornament-art--giant {
+            width: min(100%, 220px);
+            height: 290px;
+        }
+
+        .store-header .desktop-site-mega-ornament-art--home {
+            width: min(115%, 250px);
+            height: 190px;
+        }
+
+        .store-header .desktop-site-mega-ornament-sparkle--one {
+            top: 14%;
+            left: 66%;
+        }
+
+        .store-header .desktop-site-mega-ornament-sparkle--two {
+            top: 75%;
+            left: 63%;
+        }
+
+        .store-header .desktop-site-mega-ornament-sparkle--three {
+            top: 40%;
+            left: 82%;
+        }
+    }
+
+    @media (min-width: 1024px) and (max-width: 1279px) {
+        .store-header .desktop-site-submenu--mega:not(.desktop-site-submenu--personalized) {
+            grid-template-columns: minmax(160px, .68fr) minmax(145px, .55fr) minmax(0, 1.8fr);
+            gap: clamp(16px, 2vw, 24px);
+        }
+
+        .store-header .desktop-site-submenu--animals.desktop-site-submenu--mega:not(.desktop-site-submenu--personalized) {
+            grid-template-columns: minmax(270px, .95fr) minmax(145px, .55fr) minmax(0, 1.8fr);
+        }
+
+        .store-header .desktop-site-submenu--mega:not(.desktop-site-submenu--personalized) .desktop-site-mega-links {
+            grid-column: 1;
+            grid-row: 1;
+        }
+
+        .store-header .desktop-site-submenu--mega:not(.desktop-site-submenu--personalized) .desktop-site-mega-ornament {
+            min-height: 300px;
+            position: relative;
+            grid-column: 2;
+            grid-row: 1;
+            inset: auto;
+            overflow: hidden;
+            border: 1px solid rgb(180 140 70 / 18%);
+            border-radius: 18px;
+            background: radial-gradient(ellipse at 50% 45%, rgb(235 213 172 / 35%), rgb(252 247 237 / 10%) 68%, transparent 100%);
+        }
+
+        .store-header .desktop-site-submenu--mega:not(.desktop-site-submenu--personalized) .desktop-site-mega-products {
+            grid-column: 3;
+            grid-row: 1;
+        }
+
+        .store-header .desktop-site-mega-ornament-art--plush,
+        .store-header .desktop-site-mega-ornament-art--giant {
+            width: min(100%, 150px);
+            height: 230px;
+        }
+
+        .store-header .desktop-site-mega-ornament-art--home {
+            width: min(100%, 155px);
+            height: 150px;
+        }
+    }
+
+    @media (min-width: 1024px) and (max-height: 760px) {
+        .store-header .desktop-site-submenu--mega:not(.desktop-site-submenu--personalized) {
+            min-height: 0;
+            padding-top: 20px;
+            padding-bottom: 20px;
+        }
+
+        .store-header .desktop-site-mega-products-heading {
+            min-height: 28px;
+            margin-bottom: 10px;
+            padding-bottom: 7px;
+        }
+
+        .store-header .desktop-site-mega-product {
+            padding: 6px;
+        }
+
+        .store-header .desktop-site-mega-product-image {
+            aspect-ratio: 1.24 / 1;
+            margin-bottom: 8px;
+        }
+    }
+
+    .store-header .desktop-site-submenu--personalized .desktop-personalized-actions > a,
+    .store-header .desktop-site-submenu--personalized .desktop-personalized-actions > button {
+        width: auto;
+        flex: 0 0 auto;
+        justify-content: center;
+    }
+
+    .store-header .desktop-site-mega-links,
+    .store-header .desktop-site-mega-products {
+        min-width: 0;
+    }
+
+    .store-header .desktop-site-mega-links h2,
+    .store-header .desktop-site-mega-products-heading h2 {
+        margin: 0;
+        color: #806344;
+        font-family: var(--font-display), Georgia, serif;
+        font-size: 15px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+    }
+
+    .store-header .desktop-site-mega-links h2 {
+        margin: 0 0 12px;
+    }
+
+    .store-header .desktop-site-mega-links > h2::after,
+    .store-header .desktop-site-mega-products-heading h2::after {
+        width: 34px;
+        height: 1px;
+        margin-top: 7px;
+        display: block;
+        background: linear-gradient(90deg, #bd9552, rgb(189 149 82 / 12%));
+        content: "";
+    }
+
+    .store-header .desktop-site-mega-links > div {
+        display: grid;
+        gap: 4px;
+    }
+
+    .store-header .desktop-site-mega-links--animals > div,
+    .store-header .desktop-site-mega-links--accessories > div {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px 10px;
+    }
+
+    .store-header .desktop-site-mega-links a {
+        min-height: 46px;
+        padding: 5px 9px;
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 10px;
+        border: 1px solid transparent;
+        border-radius: 9px;
+        color: #4a3a2f;
+        font-size: 13px;
+        font-weight: 650;
+        line-height: 1.35;
+        text-decoration: none;
+        white-space: normal;
+    }
+
+    .store-header .desktop-site-mega-link-image {
+        width: 36px;
+        height: 36px;
+        flex: 0 0 36px;
+        border: 1px solid rgb(180 140 70 / 22%);
+        border-radius: 11px;
+        display: grid;
+        place-items: center;
+        background: linear-gradient(145deg, #fffdfa, #f3eadc);
+        box-shadow: inset 0 1px 0 rgb(255 255 255 / 90%);
+    }
+
+    .store-header .desktop-site-mega-link-image img {
+        width: 30px;
+        height: 30px;
+        object-fit: contain;
+    }
+
+    .store-header .desktop-site-mega-links a:hover,
+    .store-header .desktop-site-mega-links a[aria-current="page"] {
+        border-color: #e8dcc5;
+        background: #f5efdf;
+        color: #8c492f;
+    }
+
+    .store-header .desktop-site-mega-links a:focus-visible,
+    .store-header .desktop-site-mega-products-heading > a:focus-visible,
+    .store-header .desktop-site-mega-product:focus-visible {
+        outline: 2px solid #b89554;
+        outline-offset: 2px;
+    }
+
+    .store-header .desktop-site-mega-products-heading {
+        min-height: 34px;
+        margin: 0 0 15px;
+        padding-bottom: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        border-bottom: 1px solid rgb(180 140 70 / 20%);
+    }
+
+    .store-header .desktop-site-mega-products-heading > a {
+        display: inline-flex;
+        align-items: center;
+        padding: 7px 12px;
+        border: 1px solid #e8dcc5;
+        border-radius: 999px;
+        background: rgb(255 253 250 / 82%);
+        color: #8c492f;
+        font-size: 12px;
+        font-weight: 750;
+        letter-spacing: 0.02em;
+        text-decoration: none;
+        white-space: nowrap;
+        transition: border-color .2s ease, background-color .2s ease, color .2s ease;
+    }
+
+    .store-header .desktop-site-mega-products-heading > a:hover {
+        border-color: #c9a76c;
+        background: #f5efdf;
+        color: #59351f;
+    }
+
+    .store-header .desktop-site-mega-products-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        align-items: stretch;
+        gap: clamp(10px, 1.2vw, 18px);
+    }
+
+    .store-header .desktop-site-mega-product {
+        min-width: 0;
+        padding: 8px 8px 11px;
+        border: 1px solid rgb(180 140 70 / 18%);
+        border-radius: 17px;
+        display: grid;
+        align-content: start;
+        background: linear-gradient(155deg, rgb(255 255 255 / 94%), rgb(250 246 238 / 92%));
+        color: #382519;
+        box-shadow: 0 5px 16px rgb(75 54 35 / 5%);
+        text-decoration: none;
+        transition: transform .22s ease, border-color .22s ease, box-shadow .22s ease;
+    }
+
+    .store-header .desktop-site-mega-product:hover {
+        transform: translateY(-3px);
+        border-color: rgb(180 140 70 / 52%);
+        box-shadow: 0 12px 24px rgb(75 54 35 / 12%);
+    }
+
+    .store-header .desktop-site-mega-product-image {
+        aspect-ratio: 1.08 / 1;
+        margin: 0 0 11px;
+        position: relative;
+        overflow: hidden;
+        border: 1px solid rgb(180 140 70 / 12%);
+        border-radius: 12px;
+        background: linear-gradient(145deg, #fffdfa, #f7f0e5);
+    }
+
+    .store-header .desktop-site-mega-product-image img {
+        box-sizing: border-box;
+        padding: 7px;
+        object-fit: contain;
+    }
+
+    .store-header .desktop-site-mega-product > strong {
+        display: -webkit-box;
+        overflow: hidden;
+        color: #382519;
+        font-size: 13px;
+        font-weight: 720;
+        line-height: 1.4;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+    }
+
+    .store-header .desktop-site-mega-product-maker {
+        margin-top: 3px;
+        overflow: hidden;
+        color: #887769;
+        font-size: 10px;
+        letter-spacing: .035em;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .store-header .desktop-site-mega-product-price {
+        margin-top: 7px;
+        color: #8c492f;
+        font-size: 13px;
+        font-weight: 800;
+    }
+
+    .store-header .desktop-site-mega-products-message {
+        min-height: 180px;
+        margin: 0;
+        display: grid;
+        place-items: center;
+        color: #806e5d;
+        font-size: 13px;
+        text-align: center;
+    }
+
+    .store-header .desktop-site-mega-product-skeleton {
+        min-width: 0;
+        padding: 8px;
+        border: 1px solid rgb(180 140 70 / 18%);
+        border-radius: 17px;
+        background: rgb(255 253 250 / 86%);
+        box-shadow: 0 5px 16px rgb(75 54 35 / 5%);
+    }
+
+    .store-header .desktop-site-mega-product-skeleton > span {
+        aspect-ratio: 1.08 / 1;
+        display: block;
+        border-radius: 12px;
+        background: linear-gradient(110deg, #f3eadc 8%, #fffaf1 18%, #f3eadc 33%);
+        background-size: 200% 100%;
+    }
+
+    .store-header .desktop-site-mega-product-skeleton > i {
+        height: 9px;
+        margin-top: 10px;
+        display: block;
+        border-radius: 6px;
+        background: #eee3d2;
+    }
+
+    .store-header .desktop-site-mega-product-skeleton > i:last-child {
+        width: 62%;
+        margin-top: 7px;
     }
 }

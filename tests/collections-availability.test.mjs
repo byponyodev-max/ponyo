@@ -94,7 +94,7 @@ test("shop collections use the active destination, preserve unavailable mode, an
 	assert.match(shopPage, /resolveRegionCountry\(/);
 	assert.match(shopPage, /first\(query\.delivery\) === "unavailable"/);
 	assert.match(shopPage, /filterProductsByCountryAvailability\(products, country, deliveryMode\)\.filter/);
-	assert.match(shopPage, /\{sorted\.length > 0 && <ProductGrid products=\{sorted\} fillSlots \/>}/);
+	assert.match(shopPage, /\{sorted\.length > 0 && <ProductGrid products=\{sorted\} fillSlots fillColumns=\{\[2, 3, 6, 6\]\} \/>}/);
 	assert.match(shopPage, /sorted\.length === 0 && <div className="empty-collection"/);
 	assert.match(shopPage, /deliveryMode === "unavailable"[\s\S]*t\("collections\.delivery_unavailable\.title"\)/);
 	assert.match(shopPage, /delivery: deliveryMode/);

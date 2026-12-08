@@ -144,8 +144,8 @@
 .collection-page .collection-layout {
     width: min(1280px, calc(100% - 64px));
     margin-inline: auto;
-    grid-template-columns: 232px minmax(0, 1fr);
-    gap: 32px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
 }
 
 .collection-page .collection-category-group {
@@ -1510,8 +1510,8 @@
         width: min(1280px, calc(100% - 80px));
     }
     .collection-page .collection-layout {
-        grid-template-columns: 248px minmax(0, 1fr);
-        gap: 38px;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0;
     }
 }
 
@@ -2363,6 +2363,92 @@
     }
 }
 
+.collection-page--all-with-jellyfish {
+    position: relative;
+    isolation: isolate;
+}
+
+.collection-page--all-with-jellyfish > .collection-all-jellyfish-field {
+    position: fixed;
+    z-index: 2;
+    inset: 0;
+    overflow: hidden;
+    contain: paint;
+    pointer-events: none;
+}
+
+.collection-page--all-with-jellyfish > .collection-heading,
+.collection-page--all-with-jellyfish > .collection-layout {
+    position: relative;
+    z-index: 1;
+}
+
+.collection-all-jellyfish-floater {
+    width: clamp(52px, 4.8vw, 72px);
+    aspect-ratio: 21 / 13;
+    position: absolute;
+    opacity: .24;
+    filter: drop-shadow(0 5px 12px rgb(75 55 38 / 12%)) drop-shadow(0 0 16px rgb(238 220 189 / 24%));
+    animation: collection-all-jellyfish-float 34s ease-in-out infinite;
+}
+
+.collection-all-jellyfish-floater svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+.collection-all-jellyfish-floater--one {
+    top: 20vh;
+    left: -22px;
+}
+
+.collection-all-jellyfish-floater--two {
+    width: clamp(40px, 3.8vw, 54px);
+    top: 55vh;
+    right: -18px;
+    opacity: .17;
+    animation-duration: 39s;
+    animation-delay: -13s;
+    animation-direction: reverse;
+}
+
+.collection-all-jellyfish-floater--three {
+    width: clamp(30px, 3vw, 42px);
+    top: 80vh;
+    left: -12px;
+    opacity: .12;
+    animation-duration: 46s;
+    animation-delay: -21s;
+}
+
+@keyframes collection-all-jellyfish-float {
+    0%,
+    100% {
+        transform: translate3d(0, 0, 0) rotate(-6deg);
+    }
+
+    50% {
+        transform: translate3d(10px, -16px, 0) rotate(5deg);
+    }
+}
+
+@media (max-width: 767px) {
+    .collection-page--all-with-jellyfish .collection-all-jellyfish-floater {
+        width: 40px;
+        opacity: .09;
+    }
+
+    .collection-page--all-with-jellyfish .collection-all-jellyfish-floater--two {
+        width: 32px;
+        opacity: .06;
+    }
+
+    .collection-page--all-with-jellyfish .collection-all-jellyfish-floater--three {
+        display: none;
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     .collections-feature-card,
     .collections-feature-card>img,
@@ -2383,6 +2469,7 @@
         transform: none;
     }
     .collection-page .collection-heading-copy,
+    .collection-all-jellyfish-floater,
     .collection-page .collection-heading-image img,
     .collection-page .collection-sidebar,
     .collection-page .sort-select-form,
@@ -2457,16 +2544,7 @@
 }
 
 @media (min-width: 1024px) {
-    .collection-page .collection-layout:has(> .collection-sidebar .collection-sidebar-details:not([open])) {
-        grid-template-columns: minmax(0, 1fr);
-        gap: 14px;
-    }
-
-    .collection-page .collection-layout:has(> .collection-sidebar .collection-sidebar-details:not([open]))>.collection-sidebar {
-        grid-column: 1;
-    }
-
-    .collection-page .collection-layout:has(> .collection-sidebar .collection-sidebar-details:not([open])) .product-grid {
-        grid-template-columns: repeat(5, minmax(0, 1fr));
+    .collection-page .product-grid {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
     }
 }

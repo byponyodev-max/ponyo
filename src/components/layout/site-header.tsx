@@ -11,8 +11,13 @@ import { LocalizationPicker } from "@/components/layout/localization-picker";
 import { useLocalization } from "@/components/layout/localization-provider";
 import { useCustomerSession } from "@/components/layout/customer-session-provider";
 import { storefrontFeatures } from "@/lib/storefront-features";
-import { PRODUCT_CATEGORY_DEFINITIONS, productCategoryTranslationKey } from "@/lib/product-categories";
-import { animalFilters } from "@/lib/product-animals";
+import {
+  getProductCategorySlug,
+  PRODUCT_CATEGORY_DEFINITIONS,
+  productCategoryTranslationKey,
+} from "@/lib/product-categories";
+import { animalFilters, matchesAnimal } from "@/lib/product-animals";
+import type { Product } from "@/types/product";
 
 const productCategoryLinks = PRODUCT_CATEGORY_DEFINITIONS
   .map(({ slug, name }) => ({
@@ -50,43 +55,90 @@ type MenuLinkData = {
   title: string;
   key: string;
   href: string;
+  image?: string;
 };
 type MenuTranslate = (key: string, fallback: string) => string;
+type MenuPriceFormatter = (amount: number, sourceCurrency?: string) => string;
 type DesktopNavigationItem = {
   id: string;
   item: MenuLinkData;
   submenu?: MenuLinkData[];
   personalized?: boolean;
+  featuredCategory?: "all" | "plush" | "cross";
 };
+
+const animalBrowseLinks: MenuLinkData[] = animalFilters.slice(1).flatMap(({ name, key, slug, image }) => (
+  image ? [{ title: name, key, href: `/collections/all?animal=${slug}`, image }] : []
+));
+const animalTags = animalFilters.slice(1).flatMap(({ tags }) => tags);
+
+function getSoftAccessoryKind(product: Product) {
+  const searchable = [
+    product.productType,
+    product.name,
+    product.description,
+    ...(product.tags ?? []),
+  ].join(" ").toLowerCase();
+  if (/cushion|pillow|クッション|まくら|枕|쿠션|베개/.test(searchable)) return "cushion";
+  if (/blanket|throw|ブランケット|毛布|담요/.test(searchable)) return "blanket";
+  if (/plush|pouf|ottoman|bean bag|floor seat|sofa|seating|seat|소파|ソファ/.test(searchable)) return "soft-seating";
+  if (/rug|carpet|ラグ|러그/.test(searchable)) return "rug";
+  return null;
+}
+
+function getAccessoryPreviewProducts(products: Product[]) {
+  const homeProducts = products.filter((product) => getProductCategorySlug(product) === "home");
+  const selected: Product[] = [];
+  for (const kind of ["cushion", "blanket", "soft-seating"] as const) {
+    const product = homeProducts.find((candidate) => getSoftAccessoryKind(candidate) === kind);
+    if (product) selected.push(product);
+  }
+  const selectedIds = new Set(selected.map((product) => product.id));
+  const remainingSoftProducts = homeProducts.filter((product) => {
+    const kind = getSoftAccessoryKind(product);
+    return kind !== null && kind !== "rug" && !selectedIds.has(product.id);
+  });
+  const oneSoftRug = homeProducts.find((product) => getSoftAccessoryKind(product) === "rug");
+  const remainingProducts = homeProducts.filter((product) => (
+    getSoftAccessoryKind(product) === null && !selectedIds.has(product.id)
+  ));
+  return [
+    ...selected,
+    ...remainingSoftProducts,
+    ...(oneSoftRug ? [oneSoftRug] : []),
+    ...remainingProducts,
+  ].slice(0, 3);
+}
+
+const accessoryLinks: MenuLinkData[] = [
+  { title: "Cushions", key: "shop.category.cushions", href: "/collections/all?category=home&type=Character%20Cushion" },
+  { title: "Throw Blankets", key: "home.header.accessory_blankets", href: "/collections/all?category=home&type=Throw%20Blanket" },
+  { title: "Beds", key: "shop.category.beds", href: "/collections/all?category=home&type=Beds" },
+  { title: "Seating", key: "shop.category.seating", href: "/collections/all?category=home&type=Seating" },
+  { title: "Rugs", key: "home.header.accessory_rugs", href: "/collections/all?category=home&type=Rug" },
+  { title: "Wall Hangings", key: "home.header.accessory_wall_hangings", href: "/collections/all?category=home&type=Wall%20Hanging" },
+  { title: "Home Decor", key: "home.header.accessory_home_decor", href: "/collections/all?category=home&type=Home%20Decor" },
+];
 
 const desktopNavigationItems: DesktopNavigationItem[] = [
   {
     id: "explore-all",
     item: { title: "Explore All", key: "home.header.menu_shop_all_title", href: "/collections/all" },
+    featuredCategory: "all",
+    submenu: productCategoryLinks,
   },
   { id: "new-arrivals", item: { ...newArrivalsLink, title: "New" } },
   {
     id: "animals",
     item: { title: "Animals", key: "home.header.desktop_animals", href: "/collections/plush" },
-    submenu: animalFilters.slice(1).map(({ name, key, slug }) => ({
-      title: name,
-      key,
-      href: `/collections/all?animal=${slug}`,
-    })),
+    featuredCategory: "plush",
+    submenu: animalBrowseLinks,
   },
   {
     id: "accessories",
-    item: { title: "Accessories", key: "home.header.desktop_accessories", href: "/collections/home" },
-    submenu: [
-      { title: "Giant", key: "shop.category.giant_plush", href: "/collections/giant" },
-      { title: "Home", key: "shop.category.home", href: "/collections/home" },
-      { title: "Cushions", key: "shop.category.cushions", href: "/collections/all?category=home&type=Character%20Cushion" },
-      { title: "Throw Blankets", key: "home.header.accessory_blankets", href: "/collections/all?category=home&type=Throw%20Blanket" },
-      { title: "Seating", key: "shop.category.seating", href: "/collections/all?category=home&type=Seating" },
-      { title: "Rugs", key: "home.header.accessory_rugs", href: "/collections/all?category=home&type=Rug" },
-      { title: "Wall Hangings", key: "home.header.accessory_wall_hangings", href: "/collections/all?category=home&type=Wall%20Hanging" },
-      { title: "Home Decor", key: "home.header.accessory_home_decor", href: "/collections/all?category=home&type=Home%20Decor" },
-    ],
+    item: { title: "Accessories", key: "home.header.desktop_accessories", href: "/collections/all" },
+    featuredCategory: "cross",
+    submenu: accessoryLinks,
   },
   {
     id: "personalized",
@@ -95,6 +147,12 @@ const desktopNavigationItems: DesktopNavigationItem[] = [
   },
   { id: "newsletter", item: { title: "Newsletter", key: "home.header.desktop_newsletter", href: "/rare-alerts" } },
 ];
+
+const desktopMenuArtwork: Partial<Record<string, { src: string; variant: "plush" | "giant" | "home" }>> = {
+  "explore-all": { src: "/images/ponyo-animation/menu-giant-home.webp", variant: "giant" },
+  animals: { src: "/images/ponyo-animation/menu-plush-hug.webp", variant: "plush" },
+  accessories: { src: "/images/ponyo-animation/menu-cushion-sleep.webp", variant: "home" },
+};
 
 function MenuNavLink({ item, onNavigate, current, t }: {
   item: MenuLinkData;
@@ -110,9 +168,43 @@ function MenuNavLink({ item, onNavigate, current, t }: {
   );
 }
 
+function DesktopMenuProductPreview({
+  product,
+  t,
+  formatPrice,
+  onNavigate,
+}: {
+  product: Product;
+  t: MenuTranslate;
+  formatPrice: MenuPriceFormatter;
+  onNavigate: () => void;
+}) {
+  const name = t(`product.names.${product.slug}`, product.name);
+  const maker = product.makerName?.trim() || product.supplierName;
+  const price = formatPrice(product.priceAmount, product.currency);
+
+  return (
+    <Link
+      className="desktop-site-mega-product"
+      href={`/products/${product.id}#product-gallery-top`}
+      aria-label={[name, maker, price].filter(Boolean).join(", ")}
+      onClick={onNavigate}
+    >
+      <span className="desktop-site-mega-product-image">
+        <Image src={product.image} alt="" fill sizes="(min-width: 1440px) 18vw, (min-width: 1024px) 22vw, 100vw" />
+      </span>
+      <strong>{name}</strong>
+      {maker && <span className="desktop-site-mega-product-maker">{maker}</span>}
+      <span className="desktop-site-mega-product-price">{price}</span>
+    </Link>
+  );
+}
+
 function DesktopSiteNavigation({
   pathname,
   t,
+  language,
+  formatPrice,
   wishlistCount,
   itemCount,
   onOpenAccount,
@@ -120,17 +212,85 @@ function DesktopSiteNavigation({
 }: {
   pathname: string;
   t: MenuTranslate;
+  language: string;
+  formatPrice: MenuPriceFormatter;
   wishlistCount: number;
   itemCount: number;
   onOpenAccount: () => void;
   onOpenCart: () => void;
 }) {
   const [activeGroup, setActiveGroup] = useState<string | null>(null);
+  const [previewProducts, setPreviewProducts] = useState<Product[]>([]);
+  const [previewLanguage, setPreviewLanguage] = useState("");
+  const [previewLoading, setPreviewLoading] = useState(false);
+  const [previewError, setPreviewError] = useState(false);
+  const previewCache = useRef(new Map<string, Product[]>());
   const navigationRef = useRef<HTMLElement>(null);
   const suppressFocusOpen = useRef(false);
+  const shouldLoadPreviews = activeGroup === "explore-all" || activeGroup === "animals" || activeGroup === "accessories";
+
+  useEffect(() => {
+    if (!shouldLoadPreviews) return;
+
+    const cachedProducts = previewCache.current.get(language);
+    if (cachedProducts) {
+      setPreviewProducts(cachedProducts);
+      setPreviewLanguage(language);
+      setPreviewLoading(false);
+      setPreviewError(false);
+      return;
+    }
+
+    const controller = new AbortController();
+    let active = true;
+    const params = new URLSearchParams({ locale: language, limit: "100" });
+    setPreviewLanguage(language);
+    setPreviewLoading(true);
+    setPreviewError(false);
+    void (async () => {
+      try {
+        const response = await fetch(`/api/products?${params.toString()}`, { signal: controller.signal });
+        if (!response.ok) throw new Error(`Mega menu product request failed with status ${response.status}.`);
+        const payload = await response.json() as { data?: Product[] };
+        if (!Array.isArray(payload.data)) throw new Error("Mega menu product response did not contain a product list.");
+        previewCache.current.set(language, payload.data);
+        if (active) setPreviewProducts(payload.data);
+      } catch (error) {
+        if (!active || controller.signal.aborted) return;
+        console.error("Unable to load desktop menu product previews.", error);
+        setPreviewProducts([]);
+        setPreviewError(true);
+      } finally {
+        if (active) setPreviewLoading(false);
+      }
+    })();
+
+    return () => {
+      active = false;
+      controller.abort();
+    };
+  }, [activeGroup, language, shouldLoadPreviews]);
 
   function isCurrent(href: string) {
     return pathname === href || (href !== "/" && pathname.startsWith(`${href}/`));
+  }
+
+  function renderSubmenuLink(submenuItem: MenuLinkData) {
+    return (
+      <Link
+        href={submenuItem.href}
+        key={submenuItem.href}
+        aria-current={isCurrent(submenuItem.href) ? "page" : undefined}
+        onClick={() => setActiveGroup(null)}
+      >
+        {submenuItem.image && (
+          <span className="desktop-site-mega-link-image">
+            <Image src={submenuItem.image} alt="" width={30} height={30} />
+          </span>
+        )}
+        <span>{t(submenuItem.key, submenuItem.title)}</span>
+      </Link>
+    );
   }
 
   return (
@@ -153,16 +313,30 @@ function DesktopSiteNavigation({
         setActiveGroup(null);
       }}
     >
-      {desktopNavigationItems.map(({ id, item, submenu = [], personalized = false }) => {
+      {desktopNavigationItems.map(({ id, item, submenu = [], personalized = false, featuredCategory }) => {
         const hasSubmenu = submenu.length > 0 || personalized;
         const isOpen = activeGroup === id && hasSubmenu;
         const submenuId = `desktop-site-submenu-${id}`;
+        const matchingProducts = previewLanguage === language ? previewProducts : [];
+        const categoryProducts = featuredCategory === "all"
+          ? PRODUCT_CATEGORY_DEFINITIONS.flatMap(({ slug }) => {
+            const product = matchingProducts.find((candidate) => getProductCategorySlug(candidate) === slug);
+            return product ? [product] : [];
+          })
+          : featuredCategory === "cross"
+            ? getAccessoryPreviewProducts(matchingProducts)
+            : featuredCategory === "plush"
+              ? matchingProducts.filter((product) => (
+                ["plush", "giant"].includes(getProductCategorySlug(product)) && matchesAnimal(product, animalTags)
+              )).slice(0, 3)
+              : [];
+        const artwork = desktopMenuArtwork[id];
         return (
           <div
-            className={`desktop-site-nav-group${isOpen ? " is-open" : ""}`}
+            className={`desktop-site-nav-group${isOpen ? " is-open" : ""}${featuredCategory || personalized ? " desktop-site-nav-group--mega" : ""}`}
             key={id}
             onPointerEnter={(event) => {
-              if (event.pointerType === "mouse" && hasSubmenu) setActiveGroup(id);
+              if (event.pointerType === "mouse") setActiveGroup(hasSubmenu ? id : null);
             }}
             onFocusCapture={() => {
               if (suppressFocusOpen.current) {
@@ -175,25 +349,84 @@ function DesktopSiteNavigation({
             <Link
               className="desktop-site-nav-trigger"
               href={item.href}
-              aria-current={isCurrent(item.href) ? "page" : undefined}
+              aria-current={id !== "accessories" && isCurrent(item.href) ? "page" : undefined}
               aria-haspopup={hasSubmenu ? "true" : undefined}
               aria-expanded={hasSubmenu ? isOpen : undefined}
               aria-controls={hasSubmenu ? submenuId : undefined}
               onClick={() => setActiveGroup(null)}
             >
               <span>{t(item.key, item.title)}</span>
-              {hasSubmenu && <svg viewBox="0 0 12 12" aria-hidden="true"><path d="m2 4 4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>}
             </Link>
             {hasSubmenu && (
               <div
-                className={`desktop-site-submenu${personalized ? " desktop-site-submenu--personalized" : ""}`}
+                className={`desktop-site-submenu${personalized ? " desktop-site-submenu--personalized" : ""}${featuredCategory || personalized ? " desktop-site-submenu--mega" : ""}${id === "animals" ? " desktop-site-submenu--animals" : ""}`}
                 id={submenuId}
                 aria-label={t(item.key, item.title)}
                 aria-hidden={!isOpen}
                 inert={!isOpen}
               >
+                {featuredCategory && (
+                  <div className="desktop-site-mega-ornament" aria-hidden="true">
+                    <span className="desktop-site-mega-ornament-orbit" />
+                    {artwork && (
+                      <span className={`desktop-site-mega-ornament-art desktop-site-mega-ornament-art--${artwork.variant}`}>
+                        <Image src={artwork.src} alt="" fill sizes="(min-width: 1280px) 230px, 18vw" className="desktop-site-mega-ornament-image" />
+                      </span>
+                    )}
+                    <span className="desktop-site-mega-ornament-sparkle desktop-site-mega-ornament-sparkle--one">✦</span>
+                    <span className="desktop-site-mega-ornament-sparkle desktop-site-mega-ornament-sparkle--two">✧</span>
+                    <span className="desktop-site-mega-ornament-sparkle desktop-site-mega-ornament-sparkle--three">✦</span>
+                  </div>
+                )}
                 {personalized && <MenuPreferences className="desktop-menu-preferences desktop-menu-preferences--personalized" />}
-                {submenu.map((submenuItem) => (
+                {featuredCategory && (
+                  <>
+                    <section className={`desktop-site-mega-links${id === "animals" ? " desktop-site-mega-links--animals" : id === "accessories" ? " desktop-site-mega-links--accessories" : ""}`} aria-label={t("home.header.menu_categories_title", "Explore categories")}>
+                      <h2>{t("home.header.menu_categories_title", "Explore categories")}</h2>
+                      <div>{submenu.map(renderSubmenuLink)}</div>
+                    </section>
+                    <section className="desktop-site-mega-products" aria-label={t("home.header.menu_featured_title", "Ponyo picks")}>
+                      <div className="desktop-site-mega-products-heading">
+                        <h2>{t("home.header.menu_featured_title", "Ponyo picks")}</h2>
+                        <Link href={item.href} onClick={() => setActiveGroup(null)}>
+                          {t("home.header.menu_shop_all_title", "Shop all")}
+                        </Link>
+                      </div>
+                      {previewLoading || previewLanguage !== language ? (
+                        <div className="desktop-site-mega-products-grid" role="status" aria-label={t("home.header.menu_products_loading", "Loading product previews.")}>
+                          {Array.from({ length: 3 }, (_, index) => (
+                            <div className="desktop-site-mega-product-skeleton" key={index} aria-hidden="true">
+                              <span />
+                              <i />
+                              <i />
+                            </div>
+                          ))}
+                        </div>
+                      ) : previewError ? (
+                        <p className="desktop-site-mega-products-message" role="status">
+                          {t("home.header.menu_products_unavailable", "Product previews are temporarily unavailable.")}
+                        </p>
+                      ) : categoryProducts.length ? (
+                        <div className="desktop-site-mega-products-grid">
+                          {categoryProducts.map((product) => (
+                            <DesktopMenuProductPreview
+                              key={product.id}
+                              product={product}
+                              t={t}
+                              formatPrice={formatPrice}
+                              onNavigate={() => setActiveGroup(null)}
+                            />
+                          ))}
+                        </div>
+                      ) : (
+                        <p className="desktop-site-mega-products-message" role="status">
+                          {t("home.header.menu_products_empty", "More cozy finds are on their way.")}
+                        </p>
+                      )}
+                    </section>
+                  </>
+                )}
+                {!featuredCategory && submenu.map((submenuItem) => (
                   <Link
                     href={submenuItem.href}
                     key={submenuItem.href}
@@ -299,7 +532,7 @@ function useWishlistCount() {
 
 export function SiteHeader() {
   const pathname = usePathname();
-  const { t, formatPrice } = useLocalization();
+  const { t, formatPrice, language } = useLocalization();
   const { customer } = useCustomerSession();
   const localCart = useCartItems();
   const cart = localCart;
@@ -456,6 +689,8 @@ export function SiteHeader() {
           <DesktopSiteNavigation
             pathname={pathname}
             t={t}
+            language={language}
+            formatPrice={formatPrice}
             wishlistCount={wishlistCount}
             itemCount={itemCount}
             onOpenAccount={openAccountDrawer}

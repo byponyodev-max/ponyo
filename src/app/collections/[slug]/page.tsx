@@ -52,5 +52,6 @@ export default async function CollectionAliasPage({ params, searchParams }: { pa
   return ShopPage({
     searchParams: Promise.resolve({ ...query, category: slug === "all" ? query.category : slug }),
     action: `/collections/${slug}`,
+    showAllCollectionJellyfish: slug === "all",
   });
 }

@@ -4,7 +4,7 @@ import { test } from "node:test";
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 
-test("the site frame and collection header omit the animated page jellyfish", () => {
+test("legacy global jellyfish layers remain absent from non-home sections", () => {
 	const home = read("../src/app/page.tsx");
 	const shop = read("../src/app/shop/page.tsx");
 	const siteFrame = read("../src/components/layout/site-frame.tsx");
@@ -17,7 +17,7 @@ test("the site frame and collection header omit the animated page jellyfish", ()
 	const faqStyles = read("../src/app/collection-theme.css");
 
 	assert.match(home, /<SiteFrame className="store-home">/);
-	assert.match(shop, /<SiteFrame className="store-page collection-page">/);
+	assert.match(shop, /className=\{`store-page collection-page/);
 	assert.doesNotMatch(siteFrame, /page-jellyfish-accent|showPageJellyfish/);
 	assert.doesNotMatch(home, /home-marketplace-jellyfish/);
 	assert.doesNotMatch(shop, /collection-heading-ornament|collection-heading-gold-jellyfish/);
@@ -28,6 +28,22 @@ test("the site frame and collection header omit the animated page jellyfish", ()
 	assert.doesNotMatch(faq, /faq-jellyfish--gold"/);
 	assert.doesNotMatch(heroStyles, /maker-hero-jellyfish|maker-mascot-peek|maker-profile-jellyfish--silver|size-guide-page-jellyfish--silver/);
 	assert.doesNotMatch(faqStyles, /\.faq-page \.faq-jellyfish--gold\s*\{/);
+});
+
+test("only the all-collection page gets subtle, non-interactive cream jellyfish", () => {
+	const alias = read("../src/app/collections/[slug]/page.tsx");
+	const shop = read("../src/app/shop/page.tsx");
+	const artwork = read("../src/components/home/jellyfish-artwork.tsx");
+	const styles = read("../src/app/collection-theme.css");
+
+	assert.match(alias, /showAllCollectionJellyfish:\s*slug === "all"/);
+	assert.match(shop, /showAllCollectionJellyfish\?: boolean/);
+	assert.match(shop, /showAllCollectionJellyfish && <div className="collection-all-jellyfish-field" aria-hidden="true">/);
+	assert.equal([...shop.matchAll(/collection-all-jellyfish-floater--(?:one|two|three)/g)].length, 3);
+	assert.match(shop, /tone="cream"/);
+	assert.match(artwork, /cream: \{ light:/);
+	assert.match(styles, /\.collection-page--all-with-jellyfish > \.collection-all-jellyfish-field\s*\{[^}]*pointer-events:\s*none;/s);
+	assert.match(styles, /@media \(prefers-reduced-motion: reduce\)[\s\S]*?\.collection-all-jellyfish-floater,[\s\S]*?animation:\s*none;/);
 });
 
 test("the homepage Giant shelf has a localized description and CJK-safe heading sizes", () => {

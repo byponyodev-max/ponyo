@@ -1,8 +1,10 @@
-export function JellyfishArtwork({ id, tone, direction }: { id: string; tone: "blue" | "silver" | "gold"; direction: 1 | -1 }) {
+export function JellyfishArtwork({ id, tone, direction }: { id: string; tone: "blue" | "silver" | "gold" | "cream" | "rose"; direction: 1 | -1 }) {
   const palettes = {
     blue: { light: "#e4fbff", mid: "#44b9e8", deep: "#0879b8", line: "#46b8e4", glint: "#ffffff" },
     silver: { light: "#ffffff", mid: "#c6d0dc", deep: "#718096", line: "#aeb9c6", glint: "#ffffff" },
     gold: { light: "#fff4c4", mid: "#e8bd62", deep: "#9c6726", line: "#d2a344", glint: "#fffdf2" },
+    cream: { light: "#fff4e3", mid: "#c0a682", deep: "#705132", line: "#9a7952", glint: "#fffdf6" },
+    rose: { light: "#fff0eb", mid: "#e1a095", deep: "#a7534e", line: "#cb7770", glint: "#fffaf5" },
   };
   const colors = palettes[tone];
   return (
