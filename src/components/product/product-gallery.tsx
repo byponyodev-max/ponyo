@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocalization } from "@/components/layout/localization-provider";
 import { saveWishlist, useWishlistHandles } from "@/lib/wishlist";
+import { transparentDemoCatalogImage } from "@/lib/product-detail-images";
 
 export type ProductGalleryImage = { src: string; alt: string };
 
@@ -16,7 +17,7 @@ export function ProductGallery({ title, images, productSlug }: { title: string; 
   const [zoomOpen, setZoomOpen] = useState(false);
   const savedHandles = useWishlistHandles();
   const saved = savedHandles.includes(productSlug);
-  const media = variantImages ?? images;
+  const media = (variantImages ?? images).map(transparentDemoCatalogImage);
   const current = media[active];
 
   function toggleWishlist() {

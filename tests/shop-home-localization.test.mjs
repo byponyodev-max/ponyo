@@ -157,8 +157,10 @@ test("New Discoveries copy is warm and localized for every app locale", () => {
 
 test("Best Sellers clearly identifies its P0 products as temporary curated picks", () => {
 	const homePage = readFileSync(new URL("../src/app/page.tsx", import.meta.url), "utf8");
-	assert.match(homePage, /const bestSellerPreview = \["plush", "giant"\]\.flatMap\(\(category\) =>\s*products\.filter\(\(product\) => getProductCategorySlug\(product\) === category\)\.slice\(0, 3\),\s*\)/);
-	assert.match(homePage, /id="best-sellers"[^>]*description="A few curated favorites for now\. Sales rankings are coming as Ponyo grows\."/);
+	assert.match(homePage, /selectDistinctHomepageShelves\(products\)/);
+	assert.match(homePage, /id="best-sellers"/);
+	assert.match(homePage, /products=\{bestSellers\}/);
+	assert.match(homePage, /description="A few curated favorites for now\. Sales rankings are coming as Ponyo grows\."/);
 	for (const language of ["en", "id", "ja", "ko", "zh-CN", "es"]) {
 		assert.ok(translations[language]?.["home.best_sellers.title"]?.trim(), `${language} is missing the Best Sellers title`);
 		assert.match(translations[language]?.["home.best_sellers.sub"] ?? "", /ranking|peringkat|ランキング|순위|排名/i, `${language} explains the temporary ranking state`);
@@ -282,7 +284,7 @@ test("homepage New Discoveries shelf and size guide use localized keys", () => {
 	assert.doesNotMatch(homePage, /New products in this category are coming soon/);
 	assert.match(homeStyles, /grid-template-columns:\s*repeat\(5,\s*minmax\(0,\s*1fr\)\)/);
 	assert.match(sizeGuidePage, /t\("home\.size\.image_alt", \{ size: t\(`shop\.size\.\$\{tile\.name\.toLowerCase\(\)\}`\) \}\)/);
-	assert.match(homePage, /const arrivals = selectBalancedNewArrivals\(products, 6\)/);
+	assert.match(homePage, /const \{ newDiscoveries, bestSellers, giantPlush \} = selectDistinctHomepageShelves\(products\)/);
 	assert.match(seasonalHero, /<HomeSparkleRain season=\{campaign\} \/>/);
 	assert.match(sparkleRain, /getSeasonalParticleTheme\(season\)/);
 	assert.match(sparkleRain, /data-season=\{season\}/);
@@ -326,7 +328,8 @@ test("homepage New Discoveries shelf and size guide use localized keys", () => {
 	assert.match(sizeGuidePage, /home\.size\.title/);
 	assert.match(siteHeader, /import \{ StoreSearch \} from "@\/components\/layout\/store-search"/);
 	assert.match(siteHeader, /<StoreSearch \/>/);
-	assert.match(homePage, /products\.filter\(\(product\) => getProductCategorySlug\(product\) === "giant"\)\.slice\(0, 6\)/);
+	assert.match(homePage, /selectDistinctHomepageShelves\(products\)/);
+	assert.match(homePage, /products=\{giantPlush\}/);
 	assert.doesNotMatch(collections, /collection-sidebar/);
 	assert.match(collections, /<CatalogFilterPanel/);
 	assert.doesNotMatch(collections, /shop\.filter\.product_category/);

@@ -4,8 +4,15 @@ import { test } from "node:test";
 import vm from "node:vm";
 import ts from "typescript";
 
-function load(path) {
-	const context = { exports: {}, Intl };
+function load(path, modules = {}) {
+	const context = {
+		exports: {},
+		Intl,
+		require: (specifier) => {
+			if (!(specifier in modules)) throw new Error(`Unexpected module: ${specifier}`);
+			return modules[specifier];
+		},
+	};
 	vm.runInNewContext(
 		ts.transpileModule(readFileSync(new URL(path, import.meta.url), "utf8"), {
 			compilerOptions: {
@@ -18,7 +25,11 @@ function load(path) {
 	return context.exports;
 }
 const { regionName, currencyName } = load("../src/lib/localization-options.ts");
-const { uniqueProducts } = load("../src/lib/featured-products.ts");
+const productCategories = load("../src/lib/product-categories.ts");
+const { uniqueProducts, selectDistinctHomepageShelves } = load(
+	"../src/lib/featured-products.ts",
+	{ "@/lib/product-categories": productCategories },
+);
 const { formatCurrencyBudget, getCurrencyBudgetProfile } = load(
 	"../src/lib/budget-by-currency.ts",
 );
@@ -71,6 +82,34 @@ test("rare preview keeps at most three distinct product identities and slugs", (
 		["a", "c", "d"],
 	);
 	assert.equal(products.length, 6);
+});
+
+test("homepage shelves use six distinct product picks without sales data", () => {
+	const products = ["plush", "giant", "home"].flatMap((category) =>
+		Array.from({ length: 10 }, (_, index) => ({
+			id: `${category}-${index}`,
+			slug: `${category}-${index}`,
+			tags: category === "giant" ? ["giant"] : [],
+			sizeTier: category === "giant" ? "Giant" : "Medium",
+			size: category === "giant" ? "Giant" : "Medium",
+			productType: category === "home" ? "Character Cushion" : "Plush",
+			categoryName: category === "home" ? "Home" : category === "giant" ? "Giant Plush" : "Plush",
+			categorySlug: category,
+		})),
+	);
+	const shelves = selectDistinctHomepageShelves(products);
+	const selectedIds = [
+		...shelves.newDiscoveries,
+		...shelves.bestSellers,
+		...shelves.giantPlush,
+	].map(({ id }) => id);
+
+	assert.equal(shelves.newDiscoveries.length, 6);
+	assert.equal(shelves.bestSellers.length, 6);
+	assert.equal(shelves.giantPlush.length, 6);
+	assert.equal(new Set(selectedIds).size, 18);
+	assert.ok(shelves.giantPlush.every((product) => productCategories.getProductCategorySlug(product) === "giant"));
+	assert.ok(shelves.newDiscoveries.every((product) => productCategories.getProductCategorySlug(product) !== "giant"));
 });
 
 test("delivery trigger has no country flag and reviewed translations outrank automation", () => {

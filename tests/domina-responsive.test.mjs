@@ -17,7 +17,7 @@ test("retired XL page redirects to Giant while Giant products use the canonical 
 	assert.match(page, /if \(slug === "domina-xl"\)/);
 	assert.match(page, /permanentRedirect\(`\/collections\/giant/);
 	assert.match(home, /getLocalizedProducts\("sort=newest&limit=100"\)/);
-	assert.match(home, /products\.filter\(\(product\) => getProductCategorySlug\(product\) === "giant"\)/);
+	assert.match(home, /selectDistinctHomepageShelves\(products\)/);
 	assert.match(categories, /export function isGiantProduct/);
 	assert.match(categories, /categoryName\.includes\("giant"\)/);
 });
@@ -31,7 +31,8 @@ test("New Discoveries is a six-item homepage grid while new-arrivals keeps its o
 	const categories = read("../src/lib/product-categories.ts");
 	const discoveriesShelf = home.match(/<ProductShelf[^>]*id="new-arrivals"[^>]*\/>/)?.[0] ?? "";
 	assert.match(home, /getLocalizedProducts\("sort=newest&limit=100"\)/);
-	assert.match(home, /const arrivals = selectBalancedNewArrivals\(products, 6\)/);
+	assert.match(home, /selectDistinctHomepageShelves\(products\)/);
+	assert.match(discoveriesShelf, /products=\{newDiscoveries\}/);
 	assert.match(discoveriesShelf, /title="New Discoveries"/);
 	assert.doesNotMatch(discoveriesShelf, /\brail\b/);
 	assert.doesNotMatch(home, /marketplace-aisles|AisleCard|selectAisleProducts|getProductCategories|categoryData/);
@@ -58,10 +59,10 @@ test("Best Sellers is a six-item P0 preview below the lifestyle banner with rose
 	const lifestyle = home.indexOf('<section className="lifestyle-break">');
 	const bestSellers = home.indexOf('id="best-sellers"');
 	assert.ok(bestSellers > lifestyle, "Best Sellers follows the lifestyle banner");
-	assert.match(home, /const bestSellerPreview = \["plush", "giant"\]\.flatMap\(\(category\) =>\s*products\.filter\(\(product\) => getProductCategorySlug\(product\) === category\)\.slice\(0, 3\),\s*\)/);
+	assert.match(home, /selectDistinctHomepageShelves\(products\)/);
+	assert.match(home, /id="best-sellers"[^>]*products=\{bestSellers\}/);
 	assert.match(home, /id="best-sellers"[^>]*title="Best Sellers"/);
-	assert.match(home, /const giantProducts = products\.filter\(\(product\) => getProductCategorySlug\(product\) === "giant"\)\.slice\(0, 6\)/);
-	assert.match(home, /const arrivals = selectBalancedNewArrivals\(products, 6\)/);
+	assert.match(home, /id="domina-products"[^>]*products=\{giantPlush\}/);
 	const storyStart = home.indexOf("home-character-story");
 	const giantShelfStart = home.indexOf('id="domina-products"');
 	assert.ok(storyStart > bestSellers && giantShelfStart > storyStart, "the story banner sits between Best Sellers and Giant Plush");
@@ -82,9 +83,10 @@ test("Best Sellers is a six-item P0 preview below the lifestyle banner with rose
 test("desktop discovery, best-seller, and giant shelves show six products in one row", () => {
 	const home = read("../src/app/page.tsx");
 	const homeStyles = read("../src/app/theme-parity-polish.css");
-	assert.match(home, /const arrivals = selectBalancedNewArrivals\(products, 6\)/);
-	assert.match(home, /const bestSellerPreview = \["plush", "giant"\]\.flatMap\(\(category\) =>\s*products\.filter\(\(product\) => getProductCategorySlug\(product\) === category\)\.slice\(0, 3\),\s*\)/);
-	assert.match(home, /const giantProducts = products\.filter\(\(product\) => getProductCategorySlug\(product\) === "giant"\)\.slice\(0, 6\)/);
+	assert.match(home, /selectDistinctHomepageShelves\(products\)/);
+	assert.match(home, /products=\{newDiscoveries\}/);
+	assert.match(home, /products=\{bestSellers\}/);
+	assert.match(home, /products=\{giantPlush\}/);
 	const desktopShelfStyles = homeStyles.slice(homeStyles.lastIndexOf(".store-home #new-arrivals .product-grid,"));
 	assert.match(desktopShelfStyles, /\.store-home #new-arrivals \.product-grid,\s*\.store-home #best-sellers \.product-grid,\s*\.store-home #domina-products \.product-grid\s*\{[^}]*grid-template-columns:\s*repeat\(6, minmax\(0, 1fr\)\);/s);
 });

@@ -9,6 +9,7 @@ import { ProductActionPanel, ProductReviews } from "@/components/product/product
 import { ProductGrid } from "@/components/product/product-grid";
 import { ProductGallery } from "@/components/product/product-gallery";
 import { withProductVariantDemo } from "@/lib/product-variant-demo";
+import { transparentDemoCatalogImage } from "@/lib/product-detail-images";
 import { getLocalizedProductById, getLocalizedProducts } from "@/services/localized-products.server";
 import { selectRelatedProducts } from "@/lib/related-products";
 import { storefrontFeatures } from "@/lib/storefront-features";
@@ -47,7 +48,16 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
       ? displayProduct.galleryImages
       : [{ src: typeof displayProduct.image === "string" ? displayProduct.image : displayProduct.image.src, alt: displayProduct.imageAlt }];
 
-  const related = selectRelatedProducts(products, product);
+  const related = selectRelatedProducts(products, product).map((relatedProduct) => {
+    if (typeof relatedProduct.image !== "string") return relatedProduct;
+    const image = transparentDemoCatalogImage({
+      src: relatedProduct.image,
+      alt: relatedProduct.imageAlt,
+    });
+    return image.src === relatedProduct.image
+      ? relatedProduct
+      : { ...relatedProduct, image: image.src, imageAlt: image.alt };
+  });
   const hasWaitlist = product.availability === "unavailable"
     || ["Coming Soon", "Waitlist", "Unavailable"].includes(product.availabilityStatus ?? "");
   const makerName = product.makerName?.trim() || product.supplierName;

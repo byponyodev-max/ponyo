@@ -194,8 +194,7 @@ test("homepage product sections only use products deliverable to the selected de
 	const homePage = read("../src/app/page.tsx");
 	assert.match(homePage, /resolveRegionCountry\(/);
 	assert.match(homePage, /filterProductsByCountryAvailability\(catalogProducts, country, "available"\)/);
-	assert.match(homePage, /const giantProducts = products\.filter/);
-	assert.match(homePage, /const arrivals = selectBalancedNewArrivals\(products,/);
+	assert.match(homePage, /selectDistinctHomepageShelves\(products\)/);
 	assert.doesNotMatch(homePage, /const categoryProducts = products\.filter/);
 });
 
