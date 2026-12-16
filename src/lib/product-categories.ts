@@ -7,8 +7,8 @@ export type ProductCategoryDefinition = {
 
 export const PRODUCT_CATEGORY_DEFINITIONS: ProductCategoryDefinition[] = [
   { slug: "plush", name: "Plush" },
-  { slug: "giant", name: "Giant" },
-  { slug: "home", name: "Home" },
+  { slug: "giant", name: "Ponyo XL" },
+  { slug: "home", name: "Soft home" },
 ];
 
 export const PRODUCT_CATEGORY_ROOT_SLUGS = PRODUCT_CATEGORY_DEFINITIONS.map(({ slug }) => slug);
@@ -29,6 +29,7 @@ const legacyCategorySlugs: Record<string, string> = {
   seating: "home",
   "wall-decor": "home",
   "domina-xl": "giant",
+  "ponyo-xl": "giant",
 };
 
 const homeCategorySlugs = new Set([
@@ -46,17 +47,43 @@ const homeCategorySlugs = new Set([
 
 const categoryTranslationKeys: Record<string, string> = {
   plush: "shop.category.plush_toys",
-  giant: "shop.category.giant_plush",
-  home: "shop.category.home",
+  giant: "shop.category.ponyo_xl",
+  home: "shop.category.soft_home",
 };
+
+function measuredCentimeters(product: Pick<Product, "dimensions" | "size">) {
+  const text = `${product.dimensions ?? ""} ${product.size ?? ""}`;
+  const matches = text.matchAll(/(\d+(?:[.,]\d+)?(?:\s*[x×]\s*(?:height|width|depth|length|diameter)?\s*\d+(?:[.,]\d+)?){0,2})\s*(mm|cm|m|inches?|in\b|")/gi);
+  let largest: number | null = null;
+  for (const match of matches) {
+    const values = match[1].match(/\d+(?:[.,]\d+)?/g)?.map((value) => Number(value.replace(",", "."))) ?? [];
+    const unit = match[2].toLowerCase();
+    const factor = unit === "mm" ? 0.1 : unit === "m" ? 100 : unit.startsWith("in") || unit === '"' ? 2.54 : 1;
+    for (const value of values) {
+      const centimeters = value * factor;
+      if (Number.isFinite(centimeters)) largest = Math.max(largest ?? 0, centimeters);
+    }
+  }
+  return largest;
+}
 
 export function normalizeProductCategorySlug(slug: string) {
   return legacyCategorySlugs[slug] ?? slug;
 }
 
 export function getProductCategorySlug(
-  product: Pick<Product, "tags" | "sizeTier" | "size" | "productType" | "categoryName" | "categorySlug">,
+  product: Pick<Product, "tags" | "sizeTier" | "size" | "dimensions" | "productType" | "categoryName" | "categorySlug">,
 ) {
+  const measuredSize = measuredCentimeters(product);
+  if (measuredSize !== null) {
+    if (measuredSize >= 70) return "giant";
+    const measuredCategory = `${product.categoryName} ${product.productType ?? ""}`.trim().toLowerCase();
+    return homeCategorySlugs.has((product.categorySlug ?? "").trim().toLowerCase())
+      || /\b(cushions?|pillows?|chairs?|beds?|seating|furniture|wall|decor|home|soft objects?)\b/.test(measuredCategory)
+      ? "home"
+      : "plush";
+  }
+
   const legacySlug = (product.categorySlug ?? "").trim().toLowerCase();
   if (homeCategorySlugs.has(legacySlug)) return "home";
 
@@ -69,8 +96,11 @@ export function getProductCategorySlug(
 }
 
 export function isGiantProduct(
-  product: Pick<Product, "tags" | "sizeTier" | "size" | "productType" | "categoryName">,
+  product: Pick<Product, "tags" | "sizeTier" | "size" | "dimensions" | "productType" | "categoryName">,
 ) {
+  const measuredSize = measuredCentimeters(product);
+  if (measuredSize !== null) return measuredSize >= 70;
+
   const size = (product.sizeTier ?? product.size ?? "").trim().toLowerCase();
   const productType = (product.productType ?? "").trim().toLowerCase();
   const categoryName = product.categoryName.trim().toLowerCase();

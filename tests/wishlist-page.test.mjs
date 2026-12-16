@@ -138,7 +138,7 @@ for (const locale of locales) {
     ]) assert.ok(text(tree).includes(localized(locale, key, fallback)), key);
     assert.equal(text(byClass(tree, "wishlist-studio-count")), localized(locale, "count", "{{ count }} saved"));
     assert.equal(text(find(tree, (node) => node.type === "strong")), "00");
-    assert.deepEqual(findAll(tree, (node) => node.type === "a").map((node) => node.props.href), ["/shop", "/shop", "/collections/all"]);
+    assert.deepEqual(findAll(tree, (node) => node.type === "a").map((node) => node.props.href), ["/collections/all", "/collections/all", "/collections/all"]);
     assert.equal(collection(tree).props["aria-busy"], false);
     assert.ok(find(tree, (node) => node.type === "h2" && node.props.id === collection(tree).props["aria-labelledby"]));
     assert.equal(findAll(tree, (node) => node.type === "svg").length, 2);

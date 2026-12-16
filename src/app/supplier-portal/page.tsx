@@ -343,7 +343,7 @@ export default function SupplierPortalPage() {
 				<div className="sp-login-art"><Image src="/ponyo-jellyfish.png" alt="" width={78} height={78} /><span>✦</span><i>✧</i></div>
 				<p className="sp-eyebrow">A LITTLE PONYO, BEHIND THE SCENES</p>
 				<h1>Welcome back,<br /><em>maker friend.</em></h1>
-				<p className="sp-login-copy">Sign in to review purchase orders and keep your Ponyo partnership moving smoothly.</p>
+				<p className="sp-login-copy">Manage product drafts, track Ponyo’s review, and respond to purchase orders from one cozy workspace.</p>
 				{error && <div className="sp-alert sp-alert--error" role="alert">{error}</div>}
 				<form className="sp-login-form" onSubmit={handleLogin}>
 					<label>Email address<input type="email" autoComplete="username" required value={loginEmail} onChange={(event) => setLoginEmail(event.target.value)} placeholder="you@yourstudio.com" /></label>
@@ -375,7 +375,7 @@ export default function SupplierPortalPage() {
 			{notice && <div className="sp-alert sp-alert--success" role="status">{notice}<button type="button" onClick={() => setNotice("")} aria-label="Dismiss notification">×</button></div>}
 			{error && <div className="sp-alert sp-alert--error" role="alert">{error}<button type="button" onClick={() => setError("")} aria-label="Dismiss error">×</button></div>}
 			<div className="sp-stats">
-				<article className="sp-stat-card sp-stat-card--peach"><span className="sp-stat-icon">▤</span><small>OPEN PURCHASE ORDERS</small><strong>{orders.length}</strong><span>Across your Ponyo orders</span></article>
+				<article className="sp-stat-card sp-stat-card--peach"><span className="sp-stat-icon">▤</span><small>PURCHASE ORDERS</small><strong>{orders.length}</strong><span>Across your Ponyo orders</span></article>
 				<article className="sp-stat-card sp-stat-card--mint"><span className="sp-stat-icon">◷</span><small>NEEDS YOUR RESPONSE</small><strong>{openCount}</strong><span>Ready for your review</span></article>
 				<article className="sp-stat-card sp-stat-card--lilac"><span className="sp-stat-icon">♡</span><small>CONFIRMED</small><strong>{confirmedCount}</strong><span>Accepted by your studio</span></article>
 				<article className="sp-stat-card sp-stat-card--blue"><span className="sp-stat-icon">✧</span><small>NEEDS ATTENTION</small><strong>{reviewCount}</strong><span>We’re keeping an eye on these</span></article>
@@ -384,27 +384,45 @@ export default function SupplierPortalPage() {
 				<div className="sp-section-heading" id="supplier-products"><div><span className="sp-eyebrow">YOUR APPROVED PONYO LISTINGS</span><h2>Products &amp; inventory</h2></div><span className="sp-order-total">{listings.length} listings</span></div>
 				<div className="sp-listing-note"><span aria-hidden="true">✦</span><p>Submit production capacity, wholesale cost, MOQ and lead-time changes for Ponyo review. Approved wholesale costs set the public retail price at 20% above wholesale; no changes reach the storefront before approval.</p></div>
 				<section className="sp-product-submission-card">
-					<div className="sp-section-heading"><div><span className="sp-eyebrow">NEW PONYO PRODUCT</span><h2>Submit a product draft</h2><p>Products stay unpublished until Ponyo approves and publishes them.</p></div></div>
+					<div className="sp-section-heading"><div><span className="sp-eyebrow">NEW PONYO PRODUCT</span><h2>Let’s introduce your product</h2><p>Share the details once. Ponyo will review your draft before it can appear in the storefront.</p></div></div>
+					<ol className="sp-product-flow" aria-label="Product submission steps">
+						<li><span>01</span><div><strong>Tell us about it</strong><small>Product details and category</small></div></li>
+						<li><span>02</span><div><strong>Set the terms</strong><small>Wholesale, quantity and timing</small></div></li>
+						<li><span>03</span><div><strong>Add photos</strong><small>Then send it for review</small></div></li>
+					</ol>
 					<form className="sp-product-submission-form" onSubmit={(event) => void handleProductSubmission(event)}>
-						<label>Product name<input name="name" required minLength={2} maxLength={240} /></label>
-						<label>Category<PonyoSelect label="Product category" value={submissionCategoryId} onChange={setSubmissionCategoryId} options={productCategories.filter((category) => category.parentId || category.slug === "wall-decor").map((category) => ({ value: category.id, label: category.name }))} /></label>
-						<label className="sp-product-submission-wide">Product description<textarea name="description" required minLength={20} maxLength={5000} rows={4} /></label>
-						<label>Materials<input name="materials" required minLength={2} maxLength={2000} /></label>
-						<label>Product type<input name="productType" maxLength={100} /></label>
-						<label>Wholesale price currency<PonyoSelect label="Wholesale currency" value={submissionCurrency} onChange={setSubmissionCurrency} options={["JPY", "USD", "EUR", "GBP", "KRW", "IDR"].map((currency) => ({ value: currency, label: currency }))} /></label>
-						<label>Wholesale cost · smallest currency unit<input name="costAmount" type="number" min="1" step="1" required /><small>JPY uses whole yen; USD and EUR use cents.</small></label>
-						<label>Initial production capacity<input name="productionCapacity" type="number" min="0" step="1" required /></label>
-						<label>Minimum order quantity<input name="minimumOrderQuantity" type="number" min="1" step="1" required /></label>
-						<label>Lead time · days<input name="leadTimeDays" type="number" min="0" step="1" required /></label>
-						<label>Size tier<select name="sizeTier" defaultValue=""><option value="">Select a size tier</option><option>Small</option><option>Medium</option><option>Large</option><option>Giant</option></select></label>
-						<label>Dimensions<input name="dimensions" maxLength={80} placeholder="e.g. 30 × 20 × 15 cm" /></label>
-						<label className="sp-product-submission-wide">Product photos<input name="images" type="file" accept="image/jpeg,image/png,image/webp" multiple required /><small>Upload 1–4 JPEG, PNG, or WebP photos, up to 5 MB each.</small></label>
-						<button className="sp-primary-button sp-product-submission-wide" type="submit" disabled={submittingProduct || !submissionCategoryId}>{submittingProduct ? "Submitting product…" : "Submit product for review"}<span aria-hidden="true">↗</span></button>
+						<section className="sp-form-section" aria-labelledby="sp-product-details-title">
+							<header><span>01</span><div><h3 id="sp-product-details-title">Product details</h3><p>Help us understand what makes your piece special.</p></div></header>
+							<div className="sp-form-fields">
+								<label>Product name<input name="name" required minLength={2} maxLength={240} placeholder="e.g. Cloud Bunny Plush" /></label>
+								<label>Category<PonyoSelect label="Product category" value={submissionCategoryId} onChange={setSubmissionCategoryId} options={productCategories.filter((category) => category.parentId || category.slug === "wall-decor").map((category) => ({ value: category.id, label: category.name }))} /></label>
+								<label className="sp-product-submission-wide">Product description<textarea name="description" required minLength={20} maxLength={5000} rows={4} placeholder="Describe the design, story, and details customers should know." /></label>
+								<label>Materials<input name="materials" required minLength={2} maxLength={2000} placeholder="e.g. Cotton, polyester filling" /></label>
+								<label>Product type<input name="productType" maxLength={100} placeholder="e.g. Plush toy" /></label>
+								<label>Size tier<select name="sizeTier" defaultValue=""><option value="">Select a size tier</option><option>Small</option><option>Medium</option><option>Large</option><option>Giant</option></select></label>
+								<label>Dimensions<input name="dimensions" maxLength={80} placeholder="e.g. 30 × 20 × 15 cm" /></label>
+							</div>
+						</section>
+						<section className="sp-form-section" aria-labelledby="sp-product-terms-title">
+							<header><span>02</span><div><h3 id="sp-product-terms-title">Wholesale &amp; supply</h3><p>These are reviewed by Ponyo before any storefront pricing or stock is set.</p></div></header>
+							<div className="sp-form-fields">
+								<label>Wholesale currency<PonyoSelect label="Wholesale currency" value={submissionCurrency} onChange={setSubmissionCurrency} options={["JPY", "USD", "EUR", "GBP", "KRW", "IDR"].map((currency) => ({ value: currency, label: currency }))} /></label>
+								<label>Wholesale cost<input name="costAmount" type="number" min="1" step="1" required placeholder="e.g. 1200" /><small>Enter the smallest currency unit: whole yen for JPY, cents for USD/EUR.</small></label>
+								<label>Initial production capacity<input name="productionCapacity" type="number" min="0" step="1" required placeholder="Available units" /></label>
+								<label>Minimum order quantity<input name="minimumOrderQuantity" type="number" min="1" step="1" required placeholder="e.g. 1" /></label>
+								<label>Lead time (days)<input name="leadTimeDays" type="number" min="0" step="1" required placeholder="e.g. 14" /></label>
+							</div>
+						</section>
+						<section className="sp-form-section" aria-labelledby="sp-product-photos-title">
+							<header><span>03</span><div><h3 id="sp-product-photos-title">Product photos</h3><p>Clear photos help our team review your submission.</p></div></header>
+							<label className="sp-upload-field">Upload photos<input name="images" type="file" accept="image/jpeg,image/png,image/webp" multiple required /><small>Choose 1–4 JPEG, PNG, or WebP photos, up to 5 MB each.</small></label>
+						</section>
+						<button className="sp-primary-button sp-product-submit-button" type="submit" disabled={submittingProduct || !submissionCategoryId}>{submittingProduct ? "Sending your draft…" : "Send product draft to Ponyo"}<span aria-hidden="true">↗</span></button>
 					</form>
 				</section>
 				<section className="sp-submissions-section">
 					<div className="sp-section-heading"><div><span className="sp-eyebrow">PRODUCT REVIEW TRACKER</span><h2>Your product submissions</h2></div><span className="sp-order-total">{productSubmissions.length} submissions</span></div>
-					{productSubmissions.length ? <div className="sp-submission-list">{productSubmissions.map((submission) => <article key={submission.id}><div><strong>{submission.name}</strong><small>{formatDate(submission.submittedAt)} · {submission.imageCount} photos</small>{submission.reviewNote && <p>{submission.reviewNote}</p>}</div><span className={`sp-status sp-status--${submission.status}`}>{statusLabel(submission.status)}</span></article>)}</div> : <div className="sp-empty-state"><span>✧</span><strong>No product submissions yet</strong><p>Send your first product draft for Ponyo to review.</p></div>}
+					{productSubmissions.length ? <div className="sp-submission-list">{productSubmissions.map((submission) => <article key={submission.id}><div><strong>{submission.name}</strong><small>{formatDate(submission.submittedAt)} · {submission.imageCount} photos</small>{submission.reviewNote && <p>{submission.reviewNote}</p>}</div><span className={`sp-status sp-status--${submission.status}`}>{submission.status === "approved" ? "Editing draft" : statusLabel(submission.status)}</span></article>)}</div> : <div className="sp-empty-state"><span>✧</span><strong>No product submissions yet</strong><p>Send your first product draft for Ponyo to review.</p></div>}
 				</section>
 				{listings.length ? <div className="sp-listing-grid">{listings.map((listing) => {
 					const draft = listingDrafts[listing.offerId] ?? listingDraft(listing);

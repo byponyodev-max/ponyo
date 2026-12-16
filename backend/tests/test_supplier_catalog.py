@@ -22,6 +22,7 @@ from app.models import (
     SupplierOffer,
     SupplierProductSubmission,
 )
+from app.product_image_storage import validate_transparent_product_png
 from app.schemas import SupplierProductSubmissionCreate
 from test_api import add_product, csrf_token, seed_customer_session, test_client
 
@@ -320,19 +321,111 @@ async def test_supplier_product_submission_requires_review_before_product_is_cre
         return None
 
     monkeypatch.setattr("app.routers.admin.ensure_product_translations", translations_ready)
+    product_id = decision.json()["data"]["productId"]
+    publication_without_cutout = await client.patch(
+        f"/v1/admin/products/{product_id}/publication",
+        headers={"X-CSRF-Token": await csrf_token(client)},
+        json={"published": True},
+    )
+    assert publication_without_cutout.status_code == 409
+
+    draft_payload = {
+        "name": "Pocket Moon Plush · reviewed",
+        "description": "A reviewed handmade plush for collectors and thoughtful gifts.",
+        "categoryId": str(category_id),
+        "materials": "Organic cotton and recycled filling",
+        "currency": "JPY",
+        "costAmount": 1100,
+        "retailPriceAmount": 1990,
+        "productionCapacity": 10,
+        "minimumOrderQuantity": 2,
+        "leadTimeDays": 12,
+        "productType": "Collectible plush",
+        "sizeTier": "Small",
+        "dimensions": "12 cm",
+        "imageAlt": "Pocket Moon plush on white",
+        "weightGrams": 180,
+        "editionCount": 100,
+        "estimatedDeliveryDate": "2027-01-15",
+        "onlyAtPonyo": True,
+        "shippingCountries": ["JP"],
+        "galleryImageIndexes": [1],
+    }
+    invalid_gallery = await client.patch(
+        f"/v1/admin/supplier-product-submissions/{submission_id}/draft",
+        headers={"X-CSRF-Token": await csrf_token(client)},
+        json=draft_payload,
+    )
+    assert invalid_gallery.status_code == 422
+    draft_payload["galleryImageIndexes"] = []
+    draft_update = await client.patch(
+        f"/v1/admin/supplier-product-submissions/{submission_id}/draft",
+        headers={"X-CSRF-Token": await csrf_token(client)},
+        json=draft_payload,
+    )
+    assert draft_update.status_code == 200, draft_update.text
+    async with factory() as db:
+        product = await db.get(Product, UUID(product_id))
+        submission = await db.get(SupplierProductSubmission, submission_id)
+        variant = await db.scalar(select(ProductVariant).where(ProductVariant.product_id == product.id))
+        offer = await db.scalar(select(SupplierOffer).where(SupplierOffer.variant_id == variant.id))
+        inventory = await db.scalar(select(SupplierInventory).where(SupplierInventory.offer_id == offer.id))
+        assert product.name == "Pocket Moon Plush · reviewed"
+        assert product.price_amount == variant.price_amount == 1990
+        assert product.weight_grams == 180
+        assert product.only_at_ponyo is True
+        assert submission.cost_amount == offer.cost_amount == 1100
+        assert inventory.on_hand == variant.stock_quantity == 10
+    submissions_list = await client.get("/v1/admin/supplier-product-submissions")
+    assert submissions_list.status_code == 200, submissions_list.text
+    edited_submission = submissions_list.json()["data"][0]
+    assert edited_submission["status"] == "approved"
+    assert edited_submission["retailPriceAmount"] == 1990
+    assert edited_submission["selectedGalleryImageIndexes"] == []
+
+    transparent = BytesIO()
+    cutout_image = Image.new("RGBA", (20, 20), (255, 0, 0, 0))
+    cutout_image.putpixel((10, 10), (255, 0, 0, 255))
+    cutout_image.save(transparent, format="PNG")
+    normalized_cutout = validate_transparent_product_png(transparent.getvalue())
+    with Image.open(BytesIO(normalized_cutout)) as checked_cutout:
+        assert checked_cutout.mode == "RGBA"
+        assert checked_cutout.getchannel("A").getextrema()[0] == 0
+    opaque = BytesIO()
+    Image.new("RGB", (20, 20), "white").save(opaque, format="PNG")
+    with pytest.raises(ValueError, match="transparent pixels"):
+        validate_transparent_product_png(opaque.getvalue())
+    blank = BytesIO()
+    Image.new("RGBA", (20, 20), (0, 0, 0, 0)).save(blank, format="PNG")
+    with pytest.raises(ValueError, match="visible product pixels"):
+        validate_transparent_product_png(blank.getvalue())
+
+    async def upload_cutout(saved_product_id, content):
+        assert saved_product_id == UUID(product_id)
+        assert content == normalized_cutout
+        return f"supplier-edited/{saved_product_id}/hero.png"
+
+    monkeypatch.setattr("app.routers.admin.upload_product_card_image", upload_cutout)
+    uploaded = await client.post(
+        f"/v1/admin/products/{product_id}/card-image",
+        headers={"X-CSRF-Token": await csrf_token(client)},
+        files=[("image", ("hero.png", transparent.getvalue(), "image/png"))],
+    )
+    assert uploaded.status_code == 200, uploaded.text
+    assert "/supplier-edited/" in uploaded.json()["data"]["imageUrl"]
+
     publication = await client.patch(
-        f"/v1/admin/products/{decision.json()['data']['productId']}/publication",
+        f"/v1/admin/products/{product_id}/publication",
         headers={"X-CSRF-Token": await csrf_token(client)},
         json={"published": True},
     )
     assert publication.status_code == 200, publication.text
     async with factory() as db:
-        product = await db.get(Product, UUID(decision.json()["data"]["productId"]))
+        product = await db.get(Product, UUID(product_id))
         submission = await db.get(SupplierProductSubmission, submission_id)
         assert product.published is True
         assert product.checkout_enabled is False
         assert submission.status == "published"
-    product_id = decision.json()["data"]["productId"]
     preview = await client.get(f"/v1/products/{product_id}")
     assert preview.status_code == 200
     assert preview.json()["data"]["availability"] == "unavailable"

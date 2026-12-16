@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useLocalization } from "@/components/layout/localization-provider";
 import { regionName } from "@/lib/localization-options";
 import { aggregateReservationsByCountry, filterAndSortDemandProducts, type DemandSortOrder } from "@/lib/admin-reservation-report";
-import { ApiNotConfiguredError, ApiRequestError, ponyoApi, type AdminAccount, type AdminAnalytics, type AdminBrand, type AdminCustomer, type AdminDashboard, type AdminEmailInboxStatus, type AdminEmailInboxSummary, type AdminEmailThread, type AdminEmailThreadDetail, type AdminIdentity, type AdminListPage, type AdminNewsletterPage, type AdminOrder, type AdminOrderDetail, type AdminProduct, type AdminReservationPage, type AdminSupplier, type AdminSupplierOfferChange, type AdminWaitlistEntryPage, type AdminWaitlistProduct, type AdminSupplierProductSubmission, type MakerOnboarding, type ProductCategory } from "@/services/ponyo-api.client";
+import { ApiNotConfiguredError, ApiRequestError, ponyoApi, type AdminAccount, type AdminAnalytics, type AdminBrand, type AdminCustomer, type AdminDashboard, type AdminEmailInboxStatus, type AdminEmailInboxSummary, type AdminEmailThread, type AdminEmailThreadDetail, type AdminIdentity, type AdminListPage, type AdminNewsletterPage, type AdminOrder, type AdminOrderDetail, type AdminProduct, type AdminReservationPage, type AdminSupplier, type AdminSupplierOfferChange, type AdminWaitlistEntryPage, type AdminWaitlistProduct, type AdminSupplierProductDraftInput, type AdminSupplierProductSubmission, type MakerOnboarding, type ProductCategory } from "@/services/ponyo-api.client";
 import { BrandProfileEditor, ProductCategoryEditor, ProductProofEditor, ReservationSettingsEditor } from "@/components/admin/catalog-editors";
 import { PonyoSelect } from "@/components/ui/ponyo-select";
 import type { AdminMakerApplication, MakerApplicationStatus } from "@/services/ponyo-api.client";
@@ -310,6 +310,224 @@ function revenueChartRows(
 	});
 }
 
+function SupplierProductDraftEditor({ submission, categories, busy, onSaved, onPublish }: {
+	submission: AdminSupplierProductSubmission;
+	categories: ProductCategory[];
+	busy: boolean;
+	onSaved: () => Promise<void>;
+	onPublish: () => Promise<void>;
+}) {
+	const { formatPrice } = useLocalization();
+	const [draft, setDraft] = useState<AdminSupplierProductDraftInput>(() => ({
+		name: submission.name,
+		description: submission.description,
+		categoryId: submission.categoryId,
+		materials: submission.materials,
+		currency: submission.currency as AdminSupplierProductDraftInput["currency"],
+		costAmount: submission.costAmount,
+		retailPriceAmount: submission.retailPriceAmount,
+		productionCapacity: submission.productionCapacity,
+		minimumOrderQuantity: submission.minimumOrderQuantity,
+		leadTimeDays: submission.leadTimeDays,
+		productType: submission.productType,
+		sizeTier: submission.sizeTier as AdminSupplierProductDraftInput["sizeTier"],
+		dimensions: submission.dimensions,
+		imageAlt: submission.imageAlt || submission.name,
+		weightGrams: submission.weightGrams,
+		editionCount: submission.editionCount,
+		estimatedDeliveryDate: submission.estimatedDeliveryDate,
+		onlyAtPonyo: submission.onlyAtPonyo,
+		shippingCountries: submission.shippingCountries,
+		galleryImageIndexes: submission.selectedGalleryImageIndexes,
+	}));
+	const [heroUrl, setHeroUrl] = useState(submission.cardImageUrl ?? submission.images[0] ?? "");
+	const [saving, setSaving] = useState(false);
+	const [uploading, setUploading] = useState(false);
+	const [editorError, setEditorError] = useState("");
+	const [editorNotice, setEditorNotice] = useState("");
+	const availableCategories = categories.filter((category) =>
+		!categories.some((candidate) => candidate.parentId === category.id),
+	);
+	const galleryUrls = draft.galleryImageIndexes
+		.map((index) => submission.images[index])
+		.filter((url): url is string => Boolean(url && url !== heroUrl));
+	const previewImageUrl = heroUrl || "/images/ponyo-plushies.png";
+	const previewImages = [previewImageUrl, ...galleryUrls];
+
+	function updateDraft<K extends keyof AdminSupplierProductDraftInput>(
+		field: K,
+		value: AdminSupplierProductDraftInput[K],
+	) {
+		setDraft((current) => ({ ...current, [field]: value }));
+		setEditorError("");
+		setEditorNotice("");
+	}
+
+	function moveGalleryImage(imageIndex: number, direction: -1 | 1) {
+		const currentPosition = draft.galleryImageIndexes.indexOf(imageIndex);
+		const targetPosition = currentPosition + direction;
+		if (currentPosition < 0 || targetPosition < 0 || targetPosition >= draft.galleryImageIndexes.length) return;
+		const reordered = [...draft.galleryImageIndexes];
+		[reordered[currentPosition], reordered[targetPosition]] = [reordered[targetPosition], reordered[currentPosition]];
+		updateDraft("galleryImageIndexes", reordered);
+	}
+
+	async function saveDraft(event: FormEvent<HTMLFormElement>) {
+		event.preventDefault();
+		setSaving(true);
+		setEditorError("");
+		setEditorNotice("");
+		try {
+			await ponyoApi.updateAdminSupplierProductDraft(submission.id, draft);
+			setEditorNotice("Draft saved. It is still hidden from the storefront.");
+			await onSaved();
+		} catch (error) {
+			setEditorError(error instanceof Error ? error.message : "The product draft could not be saved.");
+		} finally {
+			setSaving(false);
+		}
+	}
+
+	async function saveAndPublish() {
+		setSaving(true);
+		setEditorError("");
+		setEditorNotice("");
+		try {
+			await ponyoApi.updateAdminSupplierProductDraft(submission.id, draft);
+			await onSaved();
+			await onPublish();
+		} catch (error) {
+			setEditorError(error instanceof Error ? error.message : "The product draft could not be published.");
+		} finally {
+			setSaving(false);
+		}
+	}
+
+	async function uploadCutout(file: File | undefined) {
+		if (!file) return;
+		setEditorError("");
+		setEditorNotice("");
+		if (file.type !== "image/png") {
+			setEditorError("Choose a transparent PNG file.");
+			return;
+		}
+		if (!submission.productId) return;
+		setUploading(true);
+		try {
+			const result = await ponyoApi.uploadAdminSupplierProductCardImage(submission.productId, file);
+			setHeroUrl(result.imageUrl);
+			setEditorNotice("Transparent hero image uploaded and added as the first detail photo.");
+			await onSaved();
+		} catch (error) {
+			setEditorError(error instanceof Error ? error.message : "The primary image could not be uploaded.");
+		} finally {
+			setUploading(false);
+		}
+	}
+
+	return <div className="ad-product-draft-editor">
+		<div className="ad-product-draft-editor-heading">
+			<div><span className="ad-eyebrow">EDITING DRAFT</span><h4>Listing details and storefront preview</h4></div>
+			<span className={`ad-status ${heroUrl.includes("/supplier-edited/") ? "ad-status--published" : "ad-status--pending"}`}>
+				{heroUrl.includes("/supplier-edited/") ? "Transparent hero ready" : "Primary image needed"}
+			</span>
+		</div>
+		<div className="ad-product-draft-previews">
+			<section className="ad-product-draft-preview">
+				<h5>Product card · white background</h5>
+				<div className="ad-product-draft-card-image">
+					<Image src={previewImageUrl} alt={draft.imageAlt || draft.name} fill unoptimized={previewImageUrl.startsWith("http")} sizes="300px" />
+				</div>
+				<strong>{draft.name || "Product name"}</strong>
+				<small>{submission.brandName}</small>
+				<span>{formatPrice(draft.retailPriceAmount || 0, draft.currency)}</span>
+				{!heroUrl.includes("/supplier-edited/") && <small>The uploaded photo is a temporary preview; upload a transparent PNG for the consistent white card.</small>}
+			</section>
+			<section className="ad-product-draft-preview">
+				<h5>Detail page · first photo and gallery</h5>
+				<div className="ad-product-draft-detail-image">
+					<Image src={previewImages[0]} alt={draft.imageAlt || draft.name} fill unoptimized={previewImages[0].startsWith("http")} sizes="400px" />
+				</div>
+				<div className="ad-product-draft-thumbnails">
+					{previewImages.map((url, index) => <span key={`${url}-${index}`} className={index === 0 ? "is-primary" : ""}>
+						<Image src={url} alt={index === 0 ? draft.imageAlt || draft.name : `${draft.name} detail ${index}`} fill unoptimized={url.startsWith("http")} sizes="64px" />
+					</span>)}
+				</div>
+				<strong>{draft.name || "Product name"}</strong>
+				<small>{submission.brandName} · {availableCategories.find((category) => category.id === draft.categoryId)?.name ?? "Category"}</small>
+				<span>{formatPrice(draft.retailPriceAmount || 0, draft.currency)}</span>
+				<p>{draft.description || "Product description preview"}</p>
+				<p><strong>Materials:</strong> {draft.materials || "Not set"} · <strong>Size:</strong> {draft.sizeTier || "Not specified"} {draft.dimensions || ""}</p>
+			</section>
+		</div>
+		<div className="ad-product-cutout-upload">
+			<label htmlFor={`product-cutout-${submission.id}`}>Transparent primary PNG</label>
+			<p>Upload the manually prepared cutout (transparent pixels required, PNG up to 10 MB). It becomes the product-card image and detail photo 1.</p>
+			<input id={`product-cutout-${submission.id}`} type="file" accept="image/png" disabled={uploading || busy} onChange={(event) => {
+				void uploadCutout(event.currentTarget.files?.[0]);
+				event.currentTarget.value = "";
+			}} />
+			{uploading && <span>Uploading image…</span>}
+		</div>
+		<form className="ad-product-draft-form" onSubmit={(event) => void saveDraft(event)}>
+			<div className="ad-product-draft-fields">
+				<label>Product name<input required minLength={2} maxLength={240} value={draft.name} onChange={(event) => updateDraft("name", event.target.value)} /></label>
+				<label>Store category<select required value={draft.categoryId} onChange={(event) => updateDraft("categoryId", event.target.value)}>{availableCategories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}</select></label>
+				<label className="ad-product-draft-field-wide">Description<textarea required minLength={20} maxLength={5000} rows={4} value={draft.description} onChange={(event) => updateDraft("description", event.target.value)} /></label>
+				<label className="ad-product-draft-field-wide">Materials<input required minLength={2} maxLength={3000} value={draft.materials} onChange={(event) => updateDraft("materials", event.target.value)} /></label>
+				<label>Currency<select value={draft.currency} onChange={(event) => updateDraft("currency", event.target.value as AdminSupplierProductDraftInput["currency"])}>{["JPY", "USD", "EUR", "GBP", "KRW", "IDR"].map((currency) => <option key={currency}>{currency}</option>)}</select></label>
+				<label>Wholesale cost<input type="number" min={1} step={1} required value={draft.costAmount} onChange={(event) => updateDraft("costAmount", Number(event.target.value))} /></label>
+				<label>Storefront retail price (admin controlled)<input type="number" min={1} step={1} required value={draft.retailPriceAmount} onChange={(event) => updateDraft("retailPriceAmount", Number(event.target.value))} /></label>
+				<label>Production capacity<input type="number" min={0} step={1} required value={draft.productionCapacity} onChange={(event) => updateDraft("productionCapacity", Number(event.target.value))} /></label>
+				<label>Minimum order quantity<input type="number" min={1} step={1} required value={draft.minimumOrderQuantity} onChange={(event) => updateDraft("minimumOrderQuantity", Number(event.target.value))} /></label>
+				<label>Lead time (days)<input type="number" min={0} step={1} required value={draft.leadTimeDays} onChange={(event) => updateDraft("leadTimeDays", Number(event.target.value))} /></label>
+				<label>Product type<input maxLength={100} value={draft.productType ?? ""} onChange={(event) => updateDraft("productType", event.target.value || null)} /></label>
+				<label>Size tier<select value={draft.sizeTier ?? ""} onChange={(event) => updateDraft("sizeTier", (event.target.value || null) as AdminSupplierProductDraftInput["sizeTier"])}><option value="">Not specified</option>{["Small", "Medium", "Large", "Giant"].map((tier) => <option key={tier}>{tier}</option>)}</select></label>
+				<label>Dimensions<input maxLength={80} value={draft.dimensions ?? ""} onChange={(event) => updateDraft("dimensions", event.target.value || null)} /></label>
+				<label>Image alt text<input required minLength={2} maxLength={500} value={draft.imageAlt} onChange={(event) => updateDraft("imageAlt", event.target.value)} /></label>
+				<label>Weight (grams)<input type="number" min={0} step={1} value={draft.weightGrams ?? ""} onChange={(event) => updateDraft("weightGrams", event.target.value === "" ? null : Number(event.target.value))} /></label>
+				<label>Edition count<input type="number" min={1} step={1} value={draft.editionCount ?? ""} onChange={(event) => updateDraft("editionCount", event.target.value === "" ? null : Number(event.target.value))} /></label>
+				<label>Estimated delivery date<input type="date" value={draft.estimatedDeliveryDate ?? ""} onChange={(event) => updateDraft("estimatedDeliveryDate", event.target.value || null)} /></label>
+				<label>Shipping country codes<input placeholder="JP, US, GB" value={draft.shippingCountries?.join(", ") ?? ""} onChange={(event) => updateDraft("shippingCountries", event.target.value.trim() ? [...new Set(event.target.value.split(",").map((country) => country.trim().toUpperCase()).filter(Boolean))] : null)} /><small>Leave blank to use the current general shipping rules.</small></label>
+				<label className="ad-product-draft-checkbox"><input type="checkbox" checked={draft.onlyAtPonyo} onChange={(event) => updateDraft("onlyAtPonyo", event.target.checked)} />Ponyo exclusive</label>
+			</div>
+			<fieldset className="ad-product-gallery-selection">
+				<legend>Detail gallery photos (primary PNG stays first)</legend>
+				{submission.images.map((image, index) => {
+					const galleryPosition = draft.galleryImageIndexes.indexOf(index);
+					return <div className="ad-product-gallery-selection-item" key={`${submission.id}-gallery-${index}`}>
+						<label>
+							<input type="checkbox" checked={galleryPosition >= 0} onChange={(event) => {
+								if (event.target.checked && draft.galleryImageIndexes.length >= 4) {
+									setEditorError("Choose up to four additional gallery photos.");
+									return;
+								}
+								updateDraft("galleryImageIndexes", event.target.checked
+									? [...draft.galleryImageIndexes, index]
+									: draft.galleryImageIndexes.filter((selected) => selected !== index));
+							}} />
+							<span className="ad-product-gallery-selection-image"><Image src={image} alt="" fill unoptimized sizes="64px" /></span>
+							Photo {index + 1}{image === heroUrl ? " · current primary source" : ""}
+						</label>
+						{galleryPosition >= 0 && <span className="ad-product-gallery-order">
+							<span>#{galleryPosition + 1}</span>
+							<button type="button" aria-label={`Move photo ${index + 1} earlier`} disabled={galleryPosition === 0} onClick={() => moveGalleryImage(index, -1)}>↑</button>
+							<button type="button" aria-label={`Move photo ${index + 1} later`} disabled={galleryPosition === draft.galleryImageIndexes.length - 1} onClick={() => moveGalleryImage(index, 1)}>↓</button>
+						</span>}
+					</div>;
+				})}
+			</fieldset>
+			{editorError && <p className="ad-product-draft-error" role="alert">{editorError}</p>}
+			{editorNotice && <p className="ad-product-draft-notice" role="status">{editorNotice}</p>}
+			<div className="ad-row-actions">
+				<button className="ad-row-action" type="submit" disabled={saving || uploading || busy}>{saving ? "Saving…" : "Save draft changes"}</button>
+				<button className="ad-row-action" type="button" disabled={saving || uploading || busy || !heroUrl.includes("/supplier-edited/")} onClick={() => void saveAndPublish()}>Publish to storefront</button>
+				<span>Publishing is separate; checkout remains off until enabled by Admin.</span>
+			</div>
+		</form>
+	</div>;
+}
+
 export default function AdminPortalPage() {
 	const { formatPrice, language, setLanguage, t } = useLocalization();
 	const ui = (key: string, fallback: string, values?: Record<string, string | number>) => t(`admin.ui.${key}`, fallback, values);
@@ -366,6 +584,9 @@ export default function AdminPortalPage() {
 	const [editingAdmin, setEditingAdmin] = useState<AdminAccountEditDraft | null>(null);
 	const [section, setSection] = useState<AdminSection>("dashboard");
 	const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+	const [mobileNavigationOpen, setMobileNavigationOpen] = useState(false);
+	const mobileNavigationTriggerRef = useRef<HTMLButtonElement>(null);
+	const mobileNavigationRef = useRef<HTMLElement | null>(null);
 	const [query, setQuery] = useState("");
 	const [publishedFilter, setPublishedFilter] = useState<"all" | "published" | "pending">("all");
 	const [loading, setLoading] = useState(true);
@@ -648,6 +869,18 @@ export default function AdminPortalPage() {
 	}, [emailThreadKey, refreshVisibleData, selectedOrderId]);
 
 	useEffect(() => {
+		if (!mobileNavigationOpen) return;
+		mobileNavigationRef.current?.querySelector<HTMLButtonElement>("button")?.focus();
+		const closeOnEscape = (event: KeyboardEvent) => {
+			if (event.key !== "Escape") return;
+			setMobileNavigationOpen(false);
+			mobileNavigationTriggerRef.current?.focus();
+		};
+		window.addEventListener("keydown", closeOnEscape);
+		return () => window.removeEventListener("keydown", closeOnEscape);
+	}, [mobileNavigationOpen]);
+
+	useEffect(() => {
 		let active = true;
 		void ponyoApi.getAdminMe().then(async (identity) => {
 			if (!active) return;
@@ -753,7 +986,14 @@ export default function AdminPortalPage() {
 		});
 	}, [analytics]);
 
+	function closeMobileNavigation() {
+		setMobileNavigationOpen(false);
+		mobileNavigationTriggerRef.current?.focus();
+	}
+
 	function navigateSection(target: AdminSection) {
+		if (mobileNavigationOpen) mobileNavigationTriggerRef.current?.focus();
+		setMobileNavigationOpen(false);
 		setSection(target);
 		setQuery("");
 		setSelectedOrderId("");
@@ -1199,7 +1439,7 @@ export default function AdminPortalPage() {
 		try {
 			await ponyoApi.decideAdminSupplierProductSubmission(submission.id, decision);
 			setNotice(decision === "approve"
-				? `${submission.name} was approved as an unpublished product. Review its translations and publish it when ready.`
+				? `${submission.name} is now an unpublished editing draft. Review the listing, upload its transparent primary PNG, then publish after translations are ready.`
 				: `${submission.name} was rejected.`);
 			await loadSection("products");
 		} catch (requestError) {
@@ -1275,19 +1515,20 @@ export default function AdminPortalPage() {
 	];
 	const notificationItems = allNotificationItems.filter((item) => item.count > 0);
 
-	return <main className={`ad-layout ${sidebarCollapsed ? "ad-layout--collapsed" : ""}`}>
-		<aside className="ad-sidebar">
+	return <main className={`ad-layout ${sidebarCollapsed ? "ad-layout--collapsed" : ""} ${mobileNavigationOpen ? "ad-layout--mobile-open" : ""}`}>
+		<aside className="ad-sidebar" id="admin-sidebar" aria-label={ui("marketplace", "Marketplace")}>
 			<div className="ad-sidebar-head">
 				<Link className="ad-brand" href="/" aria-label={ui("home", "Ponyo home")}><Image src="/ponyo-jellyfish.png" alt="" width={38} height={38} /><span>PONYO<small>{ui("admin_studio", "ADMIN STUDIO")}</small></span></Link>
-				<button className="ad-sidebar-toggle" type="button" onClick={() => setSidebarCollapsed((collapsed) => !collapsed)} aria-expanded={!sidebarCollapsed} aria-controls="admin-navigation admin-mobile-navigation" aria-label={sidebarCollapsed ? ui("expand_sidebar", "Expand sidebar") : ui("collapse_sidebar", "Collapse sidebar")}>{sidebarCollapsed ? "»" : "«"}</button>
+				<button className="ad-sidebar-toggle" type="button" onClick={() => setSidebarCollapsed((collapsed) => !collapsed)} aria-expanded={!sidebarCollapsed} aria-controls="admin-navigation" aria-label={sidebarCollapsed ? ui("expand_sidebar", "Expand sidebar") : ui("collapse_sidebar", "Collapse sidebar")}>{sidebarCollapsed ? "»" : "«"}</button>
+				<button className="ad-mobile-sidebar-close" type="button" onClick={closeMobileNavigation} aria-label={ui("collapse_sidebar", "Close navigation")}>×</button>
 			</div>
 			<div className="ad-sidebar-rule" /><p className="ad-sidebar-label">{ui("marketplace", "MARKETPLACE")}</p>
-			<nav className="ad-nav" id="admin-navigation" aria-label={ui("marketplace", "Marketplace")}>{navigation.map((item) => <button key={item.id} className={`ad-nav-item ${section === item.id ? "is-active" : ""}`} type="button" onClick={() => navigateSection(item.id)} aria-label={sidebarCollapsed ? ui(item.labelKey, item.label) : undefined} aria-current={section === item.id ? "page" : undefined}><span>{item.icon}</span><span className="ad-nav-copy"><strong>{ui(item.labelKey, item.label)}</strong><small>{ui(item.hintKey, item.hint)}</small></span></button>)}</nav>
-			<nav className="ad-mobile-nav" id="admin-mobile-navigation" aria-label={ui("marketplace", "MARKETPLACE")}>{navigation.map((item) => <button key={item.id} className={section === item.id ? "is-active" : ""} type="button" onClick={() => navigateSection(item.id)} aria-current={section === item.id ? "page" : undefined}>{ui(item.labelKey, item.label)}</button>)}</nav>
+			<nav className="ad-nav" id="admin-navigation" ref={mobileNavigationRef} aria-label={ui("marketplace", "Marketplace")}>{navigation.map((item) => <button key={item.id} className={`ad-nav-item ${section === item.id ? "is-active" : ""}`} type="button" onClick={() => navigateSection(item.id)} aria-label={sidebarCollapsed ? ui(item.labelKey, item.label) : undefined} aria-current={section === item.id ? "page" : undefined}><span>{item.icon}</span><span className="ad-nav-copy"><strong>{ui(item.labelKey, item.label)}</strong><small>{ui(item.hintKey, item.hint)}</small></span></button>)}</nav>
 			<div className="ad-sidebar-note"><span>✦</span><strong>{ui("sidebar_tagline", "Thoughtfully found. Ready to be loved.")}</strong><small>{ui("sidebar_note", "The little details make the whole marketplace.")}</small></div>
 			<div className="ad-account"><span className="ad-avatar">{admin.firstName.slice(0, 1).toUpperCase() || "A"}</span><div><strong>{admin.firstName} {admin.lastName}</strong><small>{admin.email}</small></div><button type="button" onClick={() => void logout()} disabled={busyId === "logout"} aria-label={ui("sign_out", "Sign out")}>↗</button></div>
 		</aside>
-		<section className="ad-main"><header className="ad-topbar"><div><span className="ad-eyebrow">{ui("management", "PONYO MARKETPLACE MANAGEMENT")}</span><h1>{section === "dashboard" ? ui(dashboardGreeting, greetingFallbacks[dashboardGreeting], { name: admin.firstName || ui("admin_fallback", "Admin") }) : ui(navigation.find((item) => item.id === section)?.labelKey ?? "dashboard", navigation.find((item) => item.id === section)?.label ?? "Dashboard")}<span> ✦</span></h1><p>{ui(navigation.find((item) => item.id === section)?.hintKey ?? "dashboard_hint", navigation.find((item) => item.id === section)?.hint ?? "Marketplace overview")} · {ui("dashboard_subtitle", "One calm view of the moving parts.")}</p></div><div className="ad-topbar-actions"><AdminLanguageSelect language={language} setLanguage={setLanguage} label={ui("language", "Language")} showLiveStatus /><button className="ad-refresh" type="button" onClick={() => void refreshAll()} disabled={refreshing}>{refreshing ? ui("refreshing", "Refreshing…") : `↻ ${ui("refresh", "Refresh")}`}</button></div></header>
+		<button className="ad-mobile-backdrop" type="button" onClick={closeMobileNavigation} aria-label={ui("collapse_sidebar", "Close navigation")} aria-hidden={!mobileNavigationOpen} tabIndex={mobileNavigationOpen ? 0 : -1} />
+		<section className="ad-main"><header className="ad-topbar"><div className="ad-topbar-copy"><div className="ad-topbar-kicker"><span className="ad-eyebrow">{ui("management", "PONYO MARKETPLACE MANAGEMENT")}</span><button ref={mobileNavigationTriggerRef} className="ad-mobile-menu-toggle" type="button" onClick={() => setMobileNavigationOpen(true)} aria-expanded={mobileNavigationOpen} aria-controls="admin-sidebar" aria-label={ui("expand_sidebar", "Open navigation")}>☰ <span>{ui("marketplace", "Marketplace")}</span></button></div><h1>{section === "dashboard" ? ui(dashboardGreeting, greetingFallbacks[dashboardGreeting], { name: admin.firstName || ui("admin_fallback", "Admin") }) : ui(navigation.find((item) => item.id === section)?.labelKey ?? "dashboard", navigation.find((item) => item.id === section)?.label ?? "Dashboard")}<span> ✦</span></h1><p>{ui(navigation.find((item) => item.id === section)?.hintKey ?? "dashboard_hint", navigation.find((item) => item.id === section)?.hint ?? "Marketplace overview")} · {ui("dashboard_subtitle", "One calm view of the moving parts.")}</p></div><div className="ad-topbar-actions"><AdminLanguageSelect language={language} setLanguage={setLanguage} label={ui("language", "Language")} showLiveStatus /><button className="ad-refresh" type="button" onClick={() => void refreshAll()} disabled={refreshing}>{refreshing ? ui("refreshing", "Refreshing…") : `↻ ${ui("refresh", "Refresh")}`}</button></div></header>
 			{notice && <div className="ad-alert ad-alert--success" role="status">{notice}<button type="button" onClick={() => setNotice("")} aria-label={ui("dismiss", "Dismiss")}>×</button></div>}{error && <div className="ad-alert ad-alert--error" role="alert">{error}<button type="button" onClick={() => setError("")} aria-label={ui("dismiss", "Dismiss")}>×</button></div>}
 			{section === "dashboard" && <>
 				<div className="ad-metrics">{cards.map(([label, value, note, tone]) => <article className={`ad-metric ad-metric--${tone}`} key={label}><small>{label}</small><strong>{value}</strong><span>{note}</span></article>)}</div>
@@ -1384,23 +1625,29 @@ export default function AdminPortalPage() {
 				<div className="ad-panel-heading"><div><span className="ad-eyebrow">{ui("supplier_product_intake", "SUPPLIER PRODUCT INTAKE")}</span><h2>{ui("product_submissions", "Product submissions")}</h2><p>{ui("product_submissions_note", "New products remain hidden until an admin reviews and publishes them.")}</p></div><span className="ad-count-pill">{productSubmissions.filter((submission) => submission.status === "submitted").length} {ui("awaiting_review", "awaiting review")}</span></div>
 				{productSubmissions.length ? <div className="ad-submission-grid">{productSubmissions.map((submission) => <article className="ad-submission-card" key={submission.id}>
 					<div className="ad-submission-images">{submission.images.map((image, index) => <Image key={`${submission.id}-${index}`} src={image} alt={`${submission.name} product ${index + 1}`} width={100} height={100} unoptimized />)}</div>
-					<div className="ad-panel-heading"><div><span className="ad-eyebrow">{submission.supplierName} · {submission.brandName}</span><h3>{submission.name}</h3><p>{submission.categoryName} · Submitted {date(submission.submittedAt)}</p></div><span className={`ad-status ad-status--${submission.status === "published" ? "published" : submission.status === "submitted" ? "pending" : "manual_review"}`}>{submission.status.replaceAll("_", " ")}</span></div>
+					<div className="ad-panel-heading"><div><span className="ad-eyebrow">{submission.supplierName} · {submission.brandName}</span><h3>{submission.name}</h3><p>{submission.categoryName} · Submitted {date(submission.submittedAt)}</p></div><span className={`ad-status ad-status--${submission.status === "published" ? "published" : submission.status === "submitted" ? "pending" : "manual_review"}`}>{submission.status === "approved" ? "editing" : submission.status.replaceAll("_", " ")}</span></div>
 					<p>{submission.description}</p>
 					<p><strong>Materials:</strong> {submission.materials} · <strong>MOQ:</strong> {submission.minimumOrderQuantity} · <strong>Lead time:</strong> {submission.leadTimeDays} days · <strong>Capacity:</strong> {submission.productionCapacity}</p>
-					<p><strong>Wholesale cost:</strong> {amount(submission.costAmount, submission.currency, formatPrice)} · <strong>Retail after 20% markup:</strong> {amount(submission.retailPriceAmount, submission.currency, formatPrice)}</p>
+					<p><strong>Wholesale cost:</strong> {amount(submission.costAmount, submission.currency, formatPrice)} · <strong>Admin-controlled retail:</strong> {amount(submission.retailPriceAmount, submission.currency, formatPrice)}</p>
 					{submission.reviewNote && <p><strong>Review note:</strong> {submission.reviewNote}</p>}
 					<div className="ad-row-actions">
 						{submission.status === "submitted" && <>
-							<button className="ad-row-action" type="button" disabled={busyId === submission.id} onClick={() => void decideProductSubmission(submission, "approve")}>{ui("approve_as_unpublished", "Approve as unpublished")}</button>
+							<button className="ad-row-action" type="button" disabled={busyId === submission.id} onClick={() => void decideProductSubmission(submission, "approve")}>{ui("approve_into_editing", "Approve into editing")}</button>
 							<button className="ad-row-action" type="button" disabled={busyId === submission.id} onClick={() => void decideProductSubmission(submission, "reject")}>{ui("reject_submission", "Reject")}</button>
 						</>}
-						{submission.status === "approved" && submission.productId && <button className="ad-row-action" type="button" disabled={busyId === submission.id} onClick={() => void publishApprovedSubmission(submission)}>{ui("publish_product", "Publish product")}</button>}
-						{submission.status === "approved" && <span>{ui("created_unpublished", "Created as an unpublished catalog product.")}</span>}
+						{submission.status === "approved" && <span>{ui("editing_draft_note", "Editing draft · hidden from the storefront until you publish.")}</span>}
 						{submission.status === "published" && <span>{ui("published_checkout_separate", "Published; checkout can be enabled separately from the catalog.")}</span>}
 					</div>
+					{submission.status === "approved" && submission.productId && <SupplierProductDraftEditor
+						submission={submission}
+						categories={productCategories}
+						busy={busyId === submission.id}
+						onSaved={() => loadSection("products")}
+						onPublish={() => publishApprovedSubmission(submission)}
+					/>}
 				</article>)}</div> : <div className="ad-empty">{ui("no_supplier_drafts", "No supplier product drafts are waiting.")}</div>}
 			</section>}
-			{section === "products" && <><div className="ad-toolbar"><label className="ad-search"><span>⌕</span><input value={query} onChange={(event) => setQuery(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") { setTablePaging((current) => ({ ...current, products: { ...current.products, page: 0 } })); void loadSection("products", query, 0); } }} placeholder="Product name, SKU or slug" /></label><PonyoSelect value={publishedFilter} onChange={(value) => setPublishedFilter(value as typeof publishedFilter)} label="Product publication status" compact options={[{ value: "all", label: "All products" }, { value: "pending", label: "Unpublished" }, { value: "published", label: "Published" }]} /><button type="button" onClick={() => { setTablePaging((current) => ({ ...current, products: { ...current.products, page: 0 } })); void loadSection("products", query, 0); }}>Search catalog</button><span>{products.total} products</span></div>			<section className={`ad-panel ad-collapsible-table ${collapsedTables.products ? "is-collapsed" : ""}`}><div className="ad-panel-heading"><div><span className="ad-eyebrow">CATALOG</span><h2>Products</h2></div><span className="ad-count-pill">{products.total} products</span><AdminTableCollapseButton collapsed={collapsedTables.products} onClick={() => toggleTableCollapsed("products")} t={ui} /></div><div className="ad-table-wrap"><table className="ad-table"><thead><tr><th>PRODUCT</th><th>BRAND / CATEGORY</th><th>VARIANTS</th><th>STOCK</th><th>PRICE</th><th>STATUS</th><th>ACTION / SHIPPING</th></tr></thead><tbody>{productView.map((product) => <tr key={product.id}><td><div className="ad-product-cell"><Image src={product.image} alt="" width={48} height={48} /><span><strong>{product.name}</strong><small>{product.sku}</small></span></div></td><td>{product.brandName}<small>{product.categoryName}</small><ProductCategoryEditor product={product} categories={productCategories} onSaved={(updated) => setProducts((current) => ({ ...current, items: current.items.map((item) => item.id === updated.id ? updated : item) }))} /></td><td>{product.variantCount}</td><td>{product.stockQuantity}</td><td>{amount(product.priceAmount, product.currency, formatPrice)}</td><td><span className={`ad-status ${product.published ? product.checkoutEnabled ? "ad-status--published" : "ad-status--pending" : "ad-status--pending"}`}>{product.published ? product.checkoutEnabled ? "Published · checkout on" : "Published preview" : "Unpublished"}</span></td><td><button className="ad-row-action" type="button" disabled={busyId === product.id} onClick={() => void togglePublication(product)}>{product.published ? "Unpublish" : "Publish"}</button>{product.published && <button className="ad-row-action" type="button" disabled={busyId === product.id} onClick={() => void toggleProductCheckout(product)}>{product.checkoutEnabled ? "Disable checkout" : "Enable checkout"}</button>}<ProductProofEditor product={product} /></td></tr>)}</tbody></table></div><AdminTablePagination page={tablePaging.products.page} pageSize={tablePaging.products.pageSize} total={products.total} onPageChange={(page) => changeTablePage("products", page)} onPageSizeChange={(pageSize) => changeTablePageSize("products", pageSize)} t={ui} /></section></>}
+			{section === "products" && <><div className="ad-toolbar ad-catalog-toolbar"><label className="ad-search"><span>⌕</span><input value={query} onChange={(event) => setQuery(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") { setTablePaging((current) => ({ ...current, products: { ...current.products, page: 0 } })); void loadSection("products", query, 0); } }} placeholder="Product name, SKU or slug" /></label><PonyoSelect value={publishedFilter} onChange={(value) => setPublishedFilter(value as typeof publishedFilter)} label="Product publication status" compact options={[{ value: "all", label: "All products" }, { value: "pending", label: "Unpublished" }, { value: "published", label: "Published" }]} /><button type="button" onClick={() => { setTablePaging((current) => ({ ...current, products: { ...current.products, page: 0 } })); void loadSection("products", query, 0); }}>Search catalog</button><span>{products.total} products</span></div>			<section className={`ad-panel ad-catalog-table ad-collapsible-table ${collapsedTables.products ? "is-collapsed" : ""}`}><div className="ad-panel-heading"><div><span className="ad-eyebrow">CATALOG</span><h2>Products</h2></div><span className="ad-count-pill">{products.total} products</span><AdminTableCollapseButton collapsed={collapsedTables.products} onClick={() => toggleTableCollapsed("products")} t={ui} /></div><div className="ad-table-wrap"><table className="ad-table"><thead><tr><th>PRODUCT</th><th>BRAND / CATEGORY</th><th>VARIANTS</th><th>STOCK</th><th>PRICE</th><th>STATUS</th><th>ACTION / SHIPPING</th></tr></thead><tbody>{productView.map((product) => <tr key={product.id}><td><div className="ad-product-cell"><Image src={product.image} alt="" width={48} height={48} /><span><strong>{product.name}</strong><small>{product.sku}</small></span></div></td><td>{product.brandName}<small>{product.categoryName}</small><ProductCategoryEditor product={product} categories={productCategories} onSaved={(updated) => setProducts((current) => ({ ...current, items: current.items.map((item) => item.id === updated.id ? updated : item) }))} /></td><td>{product.variantCount}</td><td>{product.stockQuantity}</td><td>{amount(product.priceAmount, product.currency, formatPrice)}</td><td><span className={`ad-status ${product.published ? product.checkoutEnabled ? "ad-status--published" : "ad-status--pending" : "ad-status--pending"}`}>{product.published ? product.checkoutEnabled ? "Published · checkout on" : "Published preview" : "Unpublished"}</span></td><td><button className="ad-row-action" type="button" disabled={busyId === product.id} onClick={() => void togglePublication(product)}>{product.published ? "Unpublish" : "Publish"}</button>{product.published && <button className="ad-row-action" type="button" disabled={busyId === product.id} onClick={() => void toggleProductCheckout(product)}>{product.checkoutEnabled ? "Disable checkout" : "Enable checkout"}</button>}<ProductProofEditor product={product} /></td></tr>)}</tbody></table></div><AdminTablePagination page={tablePaging.products.page} pageSize={tablePaging.products.pageSize} total={products.total} onPageChange={(page) => changeTablePage("products", page)} onPageSizeChange={(pageSize) => changeTablePageSize("products", pageSize)} t={ui} /></section></>}
 			{section === "reservations" && (
 				<>
 					<div className="ad-report-tabs" role="tablist" aria-label={ui("reservation_reports", "Reservation reports")}>

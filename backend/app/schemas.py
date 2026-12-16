@@ -657,6 +657,50 @@ class AdminProductSubmissionDecision(BaseModel):
     note: str | None = Field(default=None, max_length=1000)
 
 
+class AdminSupplierProductDraftUpdate(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    name: str = Field(min_length=2, max_length=240)
+    description: str = Field(min_length=20, max_length=5000)
+    categoryId: UUID
+    materials: str = Field(min_length=2, max_length=3000)
+    currency: Literal["JPY", "USD", "EUR", "GBP", "KRW", "IDR"]
+    costAmount: int = Field(gt=0, strict=True)
+    retailPriceAmount: int = Field(gt=0, strict=True)
+    productionCapacity: int = Field(ge=0, strict=True)
+    minimumOrderQuantity: int = Field(gt=0, strict=True)
+    leadTimeDays: int = Field(ge=0, strict=True)
+    productType: str | None = Field(default=None, max_length=100)
+    sizeTier: Literal["Small", "Medium", "Large", "Giant"] | None = None
+    dimensions: str | None = Field(default=None, max_length=80)
+    imageAlt: str = Field(min_length=2, max_length=500)
+    weightGrams: int | None = Field(default=None, ge=0, strict=True)
+    editionCount: int | None = Field(default=None, gt=0, strict=True)
+    estimatedDeliveryDate: date | None = None
+    onlyAtPonyo: bool
+    shippingCountries: list[str] | None = Field(default=None, max_length=len(SUPPORTED_SHIPPING_COUNTRIES))
+    galleryImageIndexes: list[int] = Field(default_factory=list, max_length=4)
+
+    @field_validator("shippingCountries")
+    @classmethod
+    def validate_shipping_countries(cls, countries: list[str] | None) -> list[str] | None:
+        if countries is None:
+            return None
+        normalized = [country.strip().upper() for country in countries]
+        if len(set(normalized)) != len(normalized):
+            raise ValueError("Shipping destinations must not contain duplicates.")
+        if any(country not in SUPPORTED_SHIPPING_COUNTRIES for country in normalized):
+            raise ValueError("Choose only countries supported by checkout.")
+        return normalized
+
+    @field_validator("galleryImageIndexes")
+    @classmethod
+    def validate_gallery_indexes(cls, indexes: list[int]) -> list[int]:
+        if any(index < 0 for index in indexes) or len(indexes) != len(set(indexes)):
+            raise ValueError("Gallery image selections must be unique non-negative indexes.")
+        return indexes
+
+
 class AdminSupplierStatusRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     active: bool

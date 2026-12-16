@@ -53,6 +53,20 @@ test("supplier listings submit capacity and wholesale changes for Ponyo approval
     assert.ok(portal.includes("Approved wholesale costs set the public retail price at 20% above wholesale"));
 });
 
+test("supplier product intake is grouped into clear review steps", () => {
+    for (const value of [
+        "Product details",
+        "Wholesale &amp; supply",
+        "Product photos",
+        "aria-label=\"Product submission steps\"",
+        "Ponyo will review your draft before it can appear in the storefront.",
+    ])
+        assert.ok(portal.includes(value), `missing product submission guidance: ${value}`);
+    assert.ok(portal.includes('submission.status === "approved" ? "Editing draft"'));
+    assert.ok(styles.includes(".sp-product-flow"));
+    assert.ok(styles.includes(".sp-form-section"));
+});
+
 test("supplier server auth checks verified identity, active assignment, and CSRF on writes", () => {
     for (const value of[
             "if not customer.email_verified",

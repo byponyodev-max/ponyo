@@ -107,23 +107,38 @@ test("home icon is slightly larger than the other mobile navigation icons", () =
     assert.match(styles, /\.mobile-tab-bar a:first-child \.tab-icon\s*\{[^}]*width:\s*26px;[^}]*height:\s*26px;[^}]*font-size:\s*26px;/);
 });
 
-test("desktop navigation opens from the hamburger without a persistent second row", () => {
+test("desktop and mobile navigation share the same seven destinations", () => {
     const styles = read("src/app/theme-parity-polish.css");
+    const navigationStyles = read("src/app/store-navigation.css");
     const header = read("src/components/layout/site-header.tsx");
-    assert.match(styles, /\.store-header \.store-header-main\s*\{[^}]*grid-template-areas:\s*"menu brand search actions";/s);
-    assert.match(styles, /\.store-header \.store-category-slot\.is-open\s*\{[^}]*display:\s*block !important;/s);
-    assert.match(header, /onPointerEnter=\{\(event\) => \{[\s\S]*?setDesktopMenuOpen\(true\)/);
-    assert.match(header, /className=\{`store-category-slot\$\{desktopMenuOpen \?/);
+    assert.match(header, /STORE_NAVIGATION\.map\(\(entry\)/);
+    assert.match(header, /STORE_NAVIGATION\.map\(\(item\)/);
+    assert.match(header, /className="store-header-desktop-nav">[\s\S]*<DesktopSiteNavigation/);
+    assert.match(header, /className="mobile-store-navigation"/);
+    assert.match(navigationStyles, /grid-template-areas:\s*"brand spacer search actions";/);
+    assert.match(navigationStyles, /\.store-header \.store-header-main \.store-brand-group\s*\{\s*display:\s*contents;/);
+    assert.match(navigationStyles, /\.store-header \.store-header-main \.store-logo\s*\{[^}]*left:\s*50%;[^}]*transform:\s*translate\(-50%, -50%\);/s);
+    assert.match(navigationStyles, /grid-template-columns:\s*38px minmax\(0, 1fr\) 40px max-content;/);
+    assert.match(navigationStyles, /\.store-header \.store-header-main \.store-search-trigger\s*\{[^}]*width:\s*40px;[^}]*height:\s*40px;/s);
+    assert.match(navigationStyles, /\.store-header \.store-header-main \.store-search-trigger > span:first-child\s*\{\s*display:\s*none;/);
+    assert.match(navigationStyles, /\.store-header \.store-header-main \.store-search-trigger-icon\s*\{[^}]*background:\s*linear-gradient\(135deg,\s*#e1c47b,\s*#c59a4e\);/s);
+    assert.match(navigationStyles, /\.store-header \.store-header-main \.store-actions\s*\{[^}]*display:\s*flex !important;/s);
+    assert.match(navigationStyles, /grid-template-areas:\s*"menu brand search actions";/);
+    assert.match(navigationStyles, /\.store-header \.store-header-main \.store-search-root:not\(\.is-compact-search-open\)\s*>\s*\.store-search-trigger\s*\{[^}]*width:\s*36px;[^}]*height:\s*36px;/s);
+    assert.match(navigationStyles, /\.store-header \.store-header-main \.store-search-root:not\(\.is-compact-search-open\) \.store-search-trigger-icon\s*\{[^}]*background:\s*linear-gradient\(135deg,\s*#e1c47b,\s*#c59a4e\);/s);
+    assert.match(navigationStyles, /\.store-header \.store-header-main \.store-brand-group\s*\{[^}]*left:\s*50%;[^}]*transform:\s*translate\(-50%, -50%\);/s);
+    assert.match(styles, /\.store-header-desktop-nav\s*\{[^}]*display:\s*flex;/);
     assert.match(header, /className="store-header-main"[\s\S]*className="store-icon-button menu-toggle"/);
-    assert.doesNotMatch(header, /smart-header/);
+    assert.doesNotMatch(header, /campaign-announcement|desktopMenuOpen/);
     assert.match(styles, /body\s*\{[^}]*padding-bottom:\s*calc\(67px \+ env\(safe-area-inset-bottom\)\);/);
     assert.match(styles, /\.mobile-tab-bar\s*\{[^}]*position:\s*fixed;[^}]*bottom:\s*0;[^}]*display:\s*grid;/);
 });
 
-test("iPad collections landing uses spacious product cards and balances the last animal tile", () => {
-    const styles = read("src/app/collection-theme.css");
-    const tabletLayout = styles.slice(styles.indexOf("@media (min-width: 768px) and (max-width: 1023px)"));
-    assert.match(tabletLayout, /\.collections-landing\s*\{[^}]*width:\s*calc\(100% - 48px\);/);
-    assert.match(tabletLayout, /\.collections-unavailable \.product-grid\s*\{[^}]*grid-template-columns:\s*repeat\(2, minmax\(0, 1fr\)\);/);
-    assert.match(tabletLayout, /\.collections-animal-card:last-child:nth-child\(odd\)\s*\{[^}]*grid-column:\s*2;/);
+test("Categories is mobile-only and the desktop menu covers its destinations", () => {
+    const styles = read("src/app/store-navigation.css");
+    const page = read("src/app/collections/page.tsx");
+    assert.match(styles, /@media \(min-width: 768px\)[\s\S]*?\.collections-landing-page \.collections-landing\s*\{\s*display:\s*none;/);
+    assert.match(styles, /\.collections-mobile-directory,\s*\.collections-desktop-note\s*\{\s*display:\s*none;/);
+    assert.match(styles, /@media \(max-width: 767px\)[\s\S]*?\.collections-mobile-directory\s*\{[^}]*display:\s*grid;/);
+    assert.match(page, /STORE_NAVIGATION\.map/);
 });

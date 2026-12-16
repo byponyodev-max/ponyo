@@ -27,7 +27,7 @@ If paid recurring billing is wanted, decide the benefit, price, billing interval
 - [ ] Complete and review the draft privacy, terms, returns/refunds, and Japanese Specified Commercial Transactions Act disclosures. Do not enable paid checkout while required seller and policy details are placeholders.
 - [ ] Confirm product facts, maker permission, image rights, prices, stock/capacity, shipping destinations, delivery estimates, and return handling for each launch product.
 - [ ] Decide whether launch is an interest/reservation preview or paid commerce. Reservations currently do not create an order or take payment.
-- [ ] Decide how new products are submitted and approved. The current Admin Portal publishes existing catalog records; Maker applications and Supplier Portal are not product-submission workflows.
+- [ ] Run a complete supplier product pilot: supplier submission, Admin approval into an editable unpublished draft, retail/image/gallery editing, Japanese and Korean translation review, separate publication, and checkout still disabled.
 - [ ] Assign owners for production deployment, billing/vendor accounts, customer email, fulfillment, backups, and incident response.
 
 ### 2. Choose and budget the production platform

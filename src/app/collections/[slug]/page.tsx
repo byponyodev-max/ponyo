@@ -1,5 +1,4 @@
 import { permanentRedirect, redirect } from "next/navigation";
-import WishlistPage from "@/app/wishlist/page";
 import ShopPage from "@/app/shop/page";
 
 type Query = Record<string, string | string[] | undefined>;
@@ -20,6 +19,8 @@ const categoryAliases: Record<string, string> = {
   seating: "home",
   "wall-decor": "home",
   "domina-xl": "giant",
+  "ponyo-xl": "giant",
+  "soft-home": "home",
 };
 
 const animalSlugs = new Set(["bears", "bunnies", "cats", "dogs", "foxes", "pandas", "penguins", "puppies"]);
@@ -36,16 +37,14 @@ function queryString(query: Query) {
 
 export default async function CollectionAliasPage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<Query> }) {
   const [{ slug }, query] = await Promise.all([params, searchParams]);
-  if (query.view === "wishlist") {
-    return WishlistPage();
-  }
+  if (query.view === "wishlist") redirect("/wishlist");
   if (slug === "frontpage" || slug === "collectibles") redirect("/collections");
   if (slug === "rare-finds") redirect(`/collections/all${queryString(query)}`);
   const categoryAlias = categoryAliases[slug];
   if (categoryAlias) permanentRedirect(`/collections/${categoryAlias}${queryString(query)}`);
   if (animalSlugs.has(slug)) {
     const params = new URLSearchParams(queryString(query).slice(1));
-    params.set("animal", slug);
+    params.set("animal", slug === "puppies" ? "dogs" : slug);
     permanentRedirect(`/collections/all?${params.toString()}`);
   }
   if (slug === "characters") permanentRedirect(`/collections/all${queryString(query)}`);

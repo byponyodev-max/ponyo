@@ -4,36 +4,14 @@ import { test } from "node:test";
 import vm from "node:vm";
 import ts from "typescript";
 
-test("mobile menu localization popovers expand below their trigger in document flow", () => {
+test("globe preferences use one compact country-and-language panel", () => {
 	const styles = readFileSync(
-		new URL("../src/app/theme-parity-polish.css", import.meta.url),
+		new URL("../src/app/store-navigation.css", import.meta.url),
 		"utf8",
 	);
-	assert.match(
-		styles,
-		/\.mobile-menu-preferences \.localization-popover\s*\{[^}]*position:\s*static;[^}]*max-height:\s*min\(520px,\s*calc\(100dvh - 180px\)\);[^}]*transform:\s*none;/s,
-	);
-});
-
-test("menu localization dropdown uses a refined palette and scrolls without clipping", () => {
-	const styles = readFileSync(
-		new URL("../src/app/theme-parity-polish.css", import.meta.url),
-		"utf8",
-	);
-	const mobilePopover = styles.slice(
-		styles.lastIndexOf(".mobile-menu-preferences .localization-popover"),
-	);
-
-	assert.match(
-		styles,
-		/\.menu-preferences \.localization-popover\s*\{[^}]*background:\s*linear-gradient\(155deg,\s*#fffdfa,\s*#f8f4eb\)/s,
-	);
-	assert.match(
-		styles,
-		/\.menu-preferences \.localization-option:hover,[\s\S]*?background:\s*#f5efdf/,
-	);
-	assert.match(mobilePopover, /position:\s*static/);
-	assert.match(mobilePopover, /overflow-y:\s*auto/);
+	assert.match(styles, /\.store-header \.localization-popover\s*\{[^}]*width:\s*min\(320px, calc\(100vw - 24px\)\)/s);
+	assert.match(styles, /\.localization-tabs\s*\{[^}]*grid-template-columns:\s*repeat\(2, minmax\(0, 1fr\)\);/s);
+	assert.match(styles, /\.localization-tab\[aria-selected="true"\]\s*\{[^}]*linear-gradient/s);
 });
 
 const compile = (path, imports = {}) => {
@@ -48,6 +26,9 @@ const compile = (path, imports = {}) => {
 				return { jsx, jsxs: jsx };
 			}
 			if (name === "react-dom") return { createPortal: (element) => element };
+			if (name === "@/components/ui/ponyo-select") {
+				return { PonyoSelect: (props) => ({ type: "PonyoSelect", props }) };
+			}
 			throw new Error(`Unexpected import: ${name}`);
 		},
 	};
@@ -82,7 +63,7 @@ const text = (node) => {
 };
 
 function renderPicker(language, currency, rateStatus = "ready", handlers = {}, country = "JP") {
-	const state = [false, "language", ""];
+	const state = [false, "country"];
 	let stateIndex = 0;
 	let retries = 0;
 	const picker = compile("../src/components/layout/localization-picker.tsx", {
@@ -115,7 +96,7 @@ function renderPicker(language, currency, rateStatus = "ready", handlers = {}, c
 				setLanguage: handlers.setLanguage ?? (async () => {}),
 				setCurrency: handlers.setCurrency ?? (async () => {}),
 				setDeliveryCountry: handlers.setDeliveryCountry ?? (async () => {}),
-				t: (_key, fallback) => fallback,
+				t: (_key, fallback, values = {}) => fallback.replace(/\{\{\s*(\w+)\s*\}\}/g, (_match, name) => values[name] ?? _match),
 			}),
 		},
 		"@/lib/localization-options": {
@@ -129,171 +110,66 @@ function renderPicker(language, currency, rateStatus = "ready", handlers = {}, c
 	return {
 		state,
 		get retries() { return retries; },
-		render(compact = false, menuTab) {
+		render(compact = false) {
 			stateIndex = 0;
-			return picker.LocalizationPicker({ compact, menuTab });
+			return picker.LocalizationPicker({ compact });
 		},
 	};
 }
 
-test("picker uses destination codes and currency symbols instead of flags", () => {
-	const picker = renderPicker("ko", "KRW", "ready", {}, "KR");
-	const trigger = nodes(picker.render()).find(
-		(node) => node.type === "button" && node.props.className === "store-localization-trigger",
-	);
-	assert.match(text(trigger), /KR/);
-	assert.match(text(trigger), /₩ KRW/);
-	assert.doesNotMatch(text(trigger), /\bKO\b/);
-
-	picker.state[0] = true;
-	let optionsList = nodes(picker.render()).filter(
-		(node) => node.type === "button" && node.props.role === "option",
-	);
-	assert.deepEqual(
-		optionsList.map((option) => text(option).slice(0, 2)),
-		["JP", "KR", "EN"],
-	);
-	assert.ok(optionsList.every((option) => !/JA|KO/.test(text(option))));
-
-	picker.state[1] = "currency";
-	optionsList = nodes(picker.render()).filter(
-		(node) => node.type === "button" && node.props.role === "option",
-	);
-	const icons = optionsList.map((option) =>
-		nodes(option).find((node) => node.props?.className?.includes("localization-currency-code")),
-	);
-	assert.deepEqual(icons.map(text), ["¥", "₩"]);
-	assert.doesNotMatch(optionsList.map(text).join(" "), /🇯🇵|🇰🇷/);
-
-	const css = readFileSync(new URL("../src/app/theme-parity-polish.css", import.meta.url), "utf8");
-	assert.match(css, /\.localization-language-code\s*\{[^}]*font-size:\s*9px/s);
-});
-
-test("compact picker uses a globe trigger and keeps all preference tabs available", () => {
-	const picker = renderPicker("ja", "JPY");
-	const trigger = nodes(picker.render(true)).find(
-		(node) => node.type === "button" && node.props.className === "store-localization-trigger",
-	);
-	assert.ok(nodes(trigger).some((node) => node.type === "svg" && node.props.className === "localization-globe-icon"));
-	assert.match(trigger.props["aria-label"], /Destination Japan, currency Japanese Yen/);
-	assert.equal(text(trigger), "");
-
-	picker.state[0] = true;
-	const tabs = nodes(picker.render(true))
-		.filter((node) => node.props?.role === "tab")
-		.map(text);
-	assert.deepEqual(tabs, ["Destination", "Language", "Currency"]);
-});
-
-test("missing exchange rates can be retried without disabling currency selection", () => {
-	const picker = renderPicker("en", "KRW", "error");
-	picker.state[0] = true;
-	let tree = picker.render();
-	const currencyTab = nodes(tree).find(
-		(node) => node.props?.role === "tab" && node.props["aria-selected"] === false &&
-			text(node) === "Currency",
-	);
-	currencyTab.props.onClick();
-	assert.equal(picker.retries, 1);
-	tree = picker.render();
-	const retry = nodes(tree).find(
-		(node) => node.type === "button" && node.props.className === "localization-rates-retry",
-	);
-	assert.ok(retry);
-	retry.props.onClick();
-	assert.equal(picker.retries, 2);
-	const currencyOptions = nodes(tree).filter(
-		(node) => node.type === "button" && node.props.role === "option",
-	);
-	assert.equal(currencyOptions.length, 2);
-});
-
-test("language and currency selections close the picker before preference saves finish", () => {
-	let finishLanguageSave;
-	let finishCurrencySave;
-	const picker = renderPicker("ja", "JPY", "ready", {
-		setLanguage: () => new Promise((resolve) => { finishLanguageSave = resolve; }),
-		setCurrency: () => new Promise((resolve) => { finishCurrencySave = resolve; }),
-	});
-
-	picker.state[0] = true;
-	let optionsList = nodes(picker.render()).filter(
-		(node) => node.type === "button" && node.props.role === "option",
-	);
-	optionsList.find((option) => text(option).includes("한국어")).props.onClick();
-	assert.equal(picker.state[0], false);
-	finishLanguageSave();
-
-	picker.state[0] = true;
-	picker.state[1] = "currency";
-	optionsList = nodes(picker.render()).filter(
-		(node) => node.type === "button" && node.props.role === "option",
-	);
-	optionsList.find((option) => text(option).includes("South Korean Won")).props.onClick();
-	assert.equal(picker.state[0], false);
-	finishCurrencySave();
-});
-
-test("destination options show their currency and update the saved delivery market", () => {
-	let selectedDestination;
-	const picker = renderPicker("en", "JPY", "ready", {
-		setDeliveryCountry: async (country) => { selectedDestination = country; },
-	});
-
-	picker.state[0] = true;
-	const destinationTab = nodes(picker.render()).find(
-		(node) => node.props?.role === "tab" && text(node) === "Destination",
-	);
-	destinationTab.props.onClick();
-	const destinationOptions = nodes(picker.render()).filter(
-		(node) => node.type === "button" && node.props.role === "option",
-	);
-	assert.equal(destinationOptions.length, 2);
-	assert.match(text(destinationOptions.find((option) => text(option).includes("Japan"))), /JPJapanCurrency: JPY✓/);
-	assert.match(text(destinationOptions.find((option) => text(option).includes("South Korea"))), /KRSouth KoreaCurrency: KRW/);
-	assert.doesNotMatch(destinationOptions.map(text).join(" "), /United States|US/);
-	destinationOptions.find((option) => text(option).includes("South Korea")).props.onClick();
-	assert.equal(selectedDestination, "KR");
-	assert.equal(picker.state[0], false);
-});
-
-test("menu preference triggers open separate lists for destination, language, and currency", () => {
-	for (const menuTab of ["destination", "language", "currency"]) {
-		const picker = renderPicker("ja", "JPY");
-		const trigger = nodes(picker.render(false, menuTab)).find(
-			(node) => node.type === "button" && node.props.className.includes("localization-menu-setting"),
+test("globe opens one panel with country and language controls and derived currency", () => {
+	for (const [country, language, currency] of [["JP", "ja", "JPY"], ["KR", "ko", "KRW"]]) {
+		const picker = renderPicker(language, currency, "ready", {}, country);
+		const trigger = nodes(picker.render(true)).find(
+			(node) => node.type === "button" && node.props.className === "store-localization-trigger",
 		);
-		assert.ok(trigger);
-		assert.equal(trigger.props["aria-label"], undefined);
-		assert.match(text(trigger), new RegExp(menuTab === "destination" ? "Destination" : menuTab === "language" ? "Language" : "Currency"));
-		trigger.props.onClick();
-		assert.equal(picker.state[0], true);
-		assert.equal(picker.state[1], menuTab);
+		assert.ok(nodes(trigger).some((node) => node.type === "svg" && node.props.className === "localization-globe-icon"));
+		assert.match(trigger.props["aria-label"], /country and language/i);
+		assert.equal(text(trigger), "");
 
-		let tree = picker.render(false, menuTab);
-		assert.equal(nodes(tree).filter((node) => node.props?.role === "tab").length, 0);
-		const list = nodes(tree).find((node) => node.props?.role === "listbox");
-		assert.equal(
-			list.props["aria-label"],
-			menuTab === "destination" ? "Destinations" : menuTab === "language" ? "Languages" : "Currencies",
+		picker.state[0] = true;
+		const tree = picker.render(true);
+		const panel = nodes(tree).find((node) => node.props?.role === "dialog");
+		const tabs = nodes(tree).filter((node) => node.props?.role === "tab");
+		const selects = nodes(tree).filter((node) => node.type === "PonyoSelect");
+		assert.ok(panel);
+		assert.equal(tabs.length, 2);
+		assert.equal(tabs[0].props["aria-selected"], true);
+		assert.equal(tabs[1].props["aria-selected"], false);
+		assert.equal(selects.length, 1);
+		assert.equal(selects[0].props.value, country);
+		assert.deepEqual(
+			Array.from(selects[0].props.options, (option) => option.value),
+			["JP", "KR"],
 		);
-		const options = nodes(list).filter((node) => node.type === "button" && node.props.role === "option");
-		if (menuTab === "destination") assert.doesNotMatch(options.map(text).join(" "), /Currency:/);
-		if (menuTab === "language") assert.doesNotMatch(options.map(text).join(" "), /\bJapan\b|\bSouth Korea\b/);
-		if (menuTab === "currency") assert.doesNotMatch(options.map(text).join(" "), /\bJapan\b|\bSouth Korea\b/);
+		assert.match(text(tree), new RegExp(`Currency follows country: ${currency}`));
 
-		const openTrigger = nodes(tree).find(
-			(node) => node.type === "button" && node.props.className.includes("localization-menu-setting"),
-		);
-		assert.equal(openTrigger.props["aria-expanded"], true);
-		openTrigger.props.onClick();
-		assert.equal(picker.state[0], false);
-		tree = picker.render(false, menuTab);
-		const closedTrigger = nodes(tree).find(
-			(node) => node.type === "button" && node.props.className.includes("localization-menu-setting"),
-		);
-		assert.equal(closedTrigger.props["aria-expanded"], false);
+		tabs[1].props.onClick();
+		const languageTree = picker.render(true);
+		const activeLanguageTab = nodes(languageTree).find((node) => node.props?.role === "tab" && node.props["aria-selected"]);
+		const languageSelect = nodes(languageTree).find((node) => node.type === "PonyoSelect");
+		assert.equal(activeLanguageTab.props.id, "localization-tab-language");
+		assert.equal(languageSelect.props.value, language);
 	}
+});
+
+test("country and language changes call their own preference handlers", () => {
+	let selectedCountry;
+	let selectedLanguage;
+	const picker = renderPicker("ja", "JPY", "ready", {
+		setDeliveryCountry: async (country) => { selectedCountry = country; },
+		setLanguage: async (language) => { selectedLanguage = language; },
+	});
+
+	picker.state[0] = true;
+	let selects = nodes(picker.render(true)).filter((node) => node.type === "PonyoSelect");
+	selects[0].props.onChange("KR");
+	assert.equal(selectedCountry, "KR");
+	const languageTab = nodes(picker.render(true)).find((node) => node.props?.role === "tab" && node.props.id === "localization-tab-language");
+	languageTab.props.onClick();
+	selects = nodes(picker.render(true)).filter((node) => node.type === "PonyoSelect");
+	selects[0].props.onChange("ko");
+	assert.equal(selectedLanguage, "ko");
 });
 
 test("currency conversion recovers after temporary rate API failures", async () => {
@@ -386,12 +262,10 @@ test("currency conversion recovers after temporary rate API failures", async () 
 		return context.exports.LocalizationProvider({
 			children: null,
 			initialLanguage: "en",
-			initialCurrency: "JPY",
 			initialCountry: "KR",
 		}).props.value;
 	};
 	const preferences = render();
-	await preferences.setCurrency("KRW");
 	assert.equal(routerRefreshes, 0);
 	await preferences.refreshRates();
 	assert.equal(rateRequests, 3);

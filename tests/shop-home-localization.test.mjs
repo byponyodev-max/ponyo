@@ -55,7 +55,6 @@ const shopKeys = [
 	"shop.empty.cta",
 ];
 const homeKeys = [
-	"home.header.announcement_stage_zero",
 	"home.shelf.new_eyebrow", "home.shelf.new_title", "home.shelf.new_sub",
 	"home.shelf.trending_eyebrow", "home.shelf.trending_title", "home.shelf.trending_sub",
 	"home.shelf.coming_soon_eyebrow", "home.shelf.coming_soon_title", "home.shelf.coming_soon_sub",
@@ -122,25 +121,9 @@ test("seasonal homepage CTA uses localized collection copy", () => {
 	}
 });
 
-test("stage-zero announcement is localized and respects reduced motion", () => {
+test("the scrolling announcement line is absent from the storefront header", () => {
 	const siteHeader = readFileSync(new URL("../src/components/layout/site-header.tsx", import.meta.url), "utf8");
-	const storefrontStyles = readFileSync(new URL("../src/app/storefront.css", import.meta.url), "utf8");
-	for (const language of ["en", "id", "ja", "ko", "zh-CN", "es"]) {
-		assert.ok(
-			translations[language]?.["home.header.announcement_stage_zero"]?.trim(),
-			`${language} is missing the stage-zero announcement`,
-		);
-	}
-	assert.match(siteHeader, /const isHomepage = pathname === "\/"/);
-	assert.match(siteHeader, /\{isHomepage && \(\s*<div\s+className="campaign-announcement"/);
-	assert.match(siteHeader, /home\.header\.announcement_stage_zero/);
-	assert.match(storefrontStyles, /\.campaign-announcement\s*\{[^}]*border:\s*0;[^}]*border-radius:\s*0;/);
-	assert.doesNotMatch(storefrontStyles, /\.campaign-announcement\s*\{[^}]*border-bottom:\s*1px/);
-	assert.match(storefrontStyles, /@keyframes ponyo-announcement-scroll/);
-	assert.match(storefrontStyles, /\.campaign-announcement__track\s*\{[^}]*ponyo-announcement-scroll 46s linear infinite;/);
-	assert.match(storefrontStyles, /\.campaign-announcement__separator::before,[\s\S]*?\.campaign-announcement__separator::after/);
-	assert.match(storefrontStyles, /\.campaign-announcement\s*\{[^}]*box-shadow:\s*inset 0 1px[^;]*inset 0 -1px/s);
-	assert.match(storefrontStyles, /@media \(prefers-reduced-motion: reduce\)[\s\S]*campaign-announcement__viewport/);
+	assert.doesNotMatch(siteHeader, /campaign-announcement|announcement_stage_zero/);
 });
 
 test("New Discoveries copy is warm and localized for every app locale", () => {
@@ -226,7 +209,7 @@ test("shop metadata, labels, filters, counts, and empty states are wired to tran
 	const sortSelect = readFileSync(new URL("../src/components/product/sort-select.tsx", import.meta.url), "utf8");
 	const collectionStyles = readFileSync(new URL("../src/app/collection-theme.css", import.meta.url), "utf8");
 	assert.match(shopPage, /export async function generateMetadata/);
-	for (const key of ["shop.metadata.title", "shop.heading.search", "shop.description.default", "shop.description.all", "shop.description.plush", "shop.description.giant", "shop.description.home", "shop.description.new_arrivals", "shop.count.products", "shop.empty.title"]) {
+	for (const key of ["shop.metadata.title", "shop.heading.search", "shop.description.default", "shop.description.all", "shop.description.plush", "shop.description.ponyo_xl", "shop.description.home", "shop.description.new_arrivals", "shop.count.products", "shop.empty.title"]) {
 		assert.ok(shopPage.includes(key), `shop page does not use ${key}`);
 	}
 	const collectionHeader = shopPage.match(/<header className=\{`collection-heading[\s\S]*?<\/header>/)?.[0] ?? "";
@@ -310,8 +293,8 @@ test("homepage New Discoveries shelf and size guide use localized keys", () => {
 	assert.match(sparkleRain, /context\.rect\(0,\s*effectTop,\s*width,\s*effectBottom - effectTop\)/);
 	assert.match(sparkleRain, /context\.clip\(\)/);
 	assert.match(sparkleRain, /particle\.y - particle\.radius > effectBottom/);
-	assert.match(productAnimals, /name: "Puppies"[^]*tags: \["puppy"\]/);
 	assert.match(productAnimals, /name: "Dogs"[^]*tags: \["dog", "corgi", "puppy"\]/);
+	assert.doesNotMatch(productAnimals, /name: "Puppies"/);
 	assert.match(productAnimals, /name: "Foxes"[^]*tags: \["fox"\]/);
 	assert.match(productAnimals, /tags: \["bunny", "rabbit"\]/);
 	assert.match(productAnimals, /tags: \["cat", "kitten", "kitty"\]/);

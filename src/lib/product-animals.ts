@@ -9,7 +9,6 @@ export const animalFilters = [
   { name: "Foxes", key: "home.categories.foxes", slug: "foxes", tags: ["fox"], image: "/images/mascots/animal/fox.png" },
   { name: "Pandas", key: "home.categories.pandas", slug: "pandas", tags: ["panda"], image: "/images/mascots/animal/panda.png" },
   { name: "Penguins", key: "home.categories.penguins", slug: "penguins", tags: ["penguin"], image: "/images/mascots/animal/penguin.png" },
-  { name: "Puppies", key: "home.categories.puppies", slug: "puppies", tags: ["puppy"], image: "/images/mascots/animal/puppy.png" },
 ] as const;
 
 export function matchesAnimal(product: Product, tags: readonly string[]) {

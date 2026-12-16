@@ -1,6 +1,7 @@
 import argparse
 import asyncio
 import re
+import secrets
 from uuid import uuid5, NAMESPACE_URL
 
 from sqlalchemy import func, select
@@ -8,7 +9,10 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import selectinload
 
 from app.db import SessionLocal
-from app.models import Customer, Product, ProductTranslation, ProductVariant
+from app.models import (
+    Brand, Customer, MakerApplication, MakerOnboarding, Product,
+    ProductTranslation, ProductVariant, Supplier, SupplierAccount,
+)
 from app.config import settings
 from app.demo_translations import DEMO_FIELD_TRANSLATIONS, DEMO_MAKER_TRANSLATIONS, DEMO_PRODUCT_TRANSLATIONS
 from app.security import hash_password
@@ -202,6 +206,11 @@ async def _seed_demo_translations(db) -> None:
 def stable_id(value: str):
     return uuid5(NAMESPACE_URL, f"https://ponyo.example/products/{value}")
 
+
+LOCAL_SUPPLIER_TEST_EMAIL = "supplier-test@example.com"
+LOCAL_SUPPLIER_TEST_CODE = "LOCAL-TEST-STUDIO"
+
+
 async def seed_initial_admin() -> bool:
     email = str(settings.initial_admin_email).strip().lower()
     async with SessionLocal() as db:
@@ -240,6 +249,105 @@ async def seed_initial_admin() -> bool:
                 return False
             raise RuntimeError("Could not safely create the initial admin account.") from error
         return True
+
+
+async def seed_local_supplier_test_account() -> str | None:
+    if settings.environment != "local":
+        return None
+
+    async with SessionLocal() as db:
+        existing_customer = await db.scalar(
+            select(Customer).where(func.lower(Customer.email) == LOCAL_SUPPLIER_TEST_EMAIL)
+        )
+        if existing_customer is not None:
+            assignment = await db.get(SupplierAccount, existing_customer.id)
+            supplier = await db.get(Supplier, assignment.supplier_id) if assignment else None
+            onboarding = await db.scalar(select(MakerOnboarding).where(
+                MakerOnboarding.supplier_id == supplier.id if supplier else False,
+                MakerOnboarding.status == "approved",
+                MakerOnboarding.brand_id.is_not(None),
+            ))
+            if (
+                existing_customer.role != "supplier"
+                or not existing_customer.email_verified
+                or supplier is None
+                or supplier.code != LOCAL_SUPPLIER_TEST_CODE
+                or not supplier.active
+                or onboarding is None
+            ):
+                raise RuntimeError(
+                    f"{LOCAL_SUPPLIER_TEST_EMAIL} exists but is not the local test supplier account."
+                )
+            return None
+
+        existing_supplier = await db.scalar(
+            select(Supplier).where(Supplier.code == LOCAL_SUPPLIER_TEST_CODE)
+        )
+        existing_brand = await db.scalar(
+            select(Brand).where(Brand.slug == "ponyo-local-test-studio")
+        )
+        existing_application = await db.scalar(
+            select(MakerApplication).where(MakerApplication.email == LOCAL_SUPPLIER_TEST_EMAIL)
+        )
+        if existing_supplier or existing_brand or existing_application:
+            raise RuntimeError("Local supplier test fixture identifiers are already in use.")
+
+        password = secrets.token_urlsafe(24)
+        application = MakerApplication(
+            maker_name="Ponyo Local Test Studio",
+            contact_person="Local Test Maker",
+            email=LOCAL_SUPPLIER_TEST_EMAIL,
+            country="Japan",
+            city="Tokyo",
+            product_url="https://ponyo.example/local-test-studio",
+            product_description="Fictional local-only supplier portal test profile.",
+            proven_desire_evidence="Local test fixture; no real customer demand is represented.",
+            materials="Test materials; not a verified product claim.",
+            price_range="Local test fixture",
+            ponyo_exclusivity="No commercial relationship; local-only test fixture.",
+            status="accepted",
+        )
+        brand = Brand(
+            slug="ponyo-local-test-studio",
+            name="Ponyo Local Test Studio",
+            is_demo=True,
+            maker_story="A fictional studio used only to test the local supplier portal.",
+        )
+        supplier = Supplier(
+            code=LOCAL_SUPPLIER_TEST_CODE,
+            name="Ponyo Local Test Studio",
+            contact_email=LOCAL_SUPPLIER_TEST_EMAIL,
+            is_demo=True,
+            active=True,
+        )
+        customer = Customer(
+            email=LOCAL_SUPPLIER_TEST_EMAIL,
+            first_name="Local",
+            last_name="Maker",
+            password_hash=hash_password(password),
+            email_verified=True,
+            role="supplier",
+        )
+        db.add_all([application, brand, supplier, customer])
+        await db.flush()
+        db.add_all([
+            MakerOnboarding(
+                application_id=application.id,
+                status="approved",
+                brand_id=brand.id,
+                supplier_id=supplier.id,
+                supplier_account_id=customer.id,
+                brand_story="A fictional studio used only to test the local supplier portal.",
+                philosophy="A local-only test profile.",
+                process="No real products or manufacturing are represented.",
+                specialties=["Local portal testing"],
+                product_categories=["plush"],
+                review_note="Local-only test fixture; not a real supplier approval.",
+            ),
+            SupplierAccount(customer_id=customer.id, supplier_id=supplier.id),
+        ])
+        await db.commit()
+        return password
 
 
 async def seed_products(*, allow_production: bool = False) -> None:
@@ -346,6 +454,14 @@ async def seed_startup_data() -> None:
     await seed_initial_admin()
     if settings.environment != "production":
         await seed_products()
+    test_supplier_password = await seed_local_supplier_test_account()
+    if test_supplier_password:
+        print(
+            "LOCAL SUPPLIER TEST ACCOUNT CREATED\n"
+            f"Email: {LOCAL_SUPPLIER_TEST_EMAIL}\n"
+            f"Password: {test_supplier_password}\n"
+            "This password is shown only once. Use it at /supplier-portal."
+        )
 
 
 if __name__ == "__main__":

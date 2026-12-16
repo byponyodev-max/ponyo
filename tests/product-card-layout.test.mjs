@@ -86,6 +86,10 @@ test("the detail page removes the proof section but keeps maker links and verifi
 load("../src/components/product/product-card.tsx", {
 	"next/image": { default: "img" },
 	"next/link": { default: "a" },
+	"@/lib/wishlist": {
+		useWishlistHandles: () => [],
+		saveWishlist() {},
+	},
 	"@/lib/storefront-features": {
 		storefrontFeatures: { productReservations: false, commerce: false },
 	},
@@ -375,12 +379,16 @@ test("product cards omit reserve actions while retaining full-card product navig
 	assert.match(cardSource, /href=\{`\/products\/\$\{product\.id\}#product-gallery-top`\}/);
 });
 
-test("wishlist controls are removed from cards and remain on product details", () => {
+test("wishlist hearts work on cards and product details without changing the purchase panel", () => {
 	const cardSource = read("../src/components/product/product-card.tsx");
 	const purchasePanel = read("../src/components/product/product-purchase-panel.tsx");
 	const gallery = read("../src/components/product/product-gallery.tsx");
 	const page = read("../src/app/products/[id]/page.tsx");
-	assert.doesNotMatch(cardSource, /wishlist-toggle|saveWishlist|useWishlistHandles/);
+	assert.match(cardSource, /useWishlistHandles/);
+	assert.match(cardSource, /saveWishlist/);
+	assert.match(cardSource, /className=\{`wishlist-toggle\$\{isSaved \? " is-saved" : ""\}`\}/);
+	assert.match(cardSource, /aria-pressed=\{isSaved\}/);
+	assert.match(cardSource, /onClick=\{toggleWishlist\}/);
 	assert.doesNotMatch(purchasePanel, /useWishlistHandles|product-save/);
 	assert.match(gallery, /className=\{`product-gallery-wishlist\$\{saved \? " is-saved" : ""\}`\}/);
 	assert.match(gallery, /aria-label=\{saved \? t\("product\.action\.remove_saved", "Remove from wishlist"\) : t\("product\.action\.save", "Save to wishlist"\)\}/);

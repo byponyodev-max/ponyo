@@ -5,7 +5,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { CookieConsentBanner } from "@/components/layout/cookie-consent-banner";
 import { LocalizationProvider } from "@/components/layout/localization-provider";
 import { CustomerSessionProvider } from "@/components/layout/customer-session-provider";
-import { currencies, getRegionLocalization, languages, resolveRegionCountry } from "@/lib/localization-options";
+import { getRegionLocalization, languages, resolveRegionCountry } from "@/lib/localization-options";
 import "./globals.css";
 import "./ponyo-foundation.css";
 import "./storefront.css";
@@ -22,6 +22,8 @@ import "./supplier-portal.css";
 import "./admin-portal.css";
 import "./maker-reservation.css";
 import "./localized-typography.css";
+import "./admin-workspace.css";
+import "./store-navigation.css";
 
 const bodyFont = Nunito_Sans({ subsets: ["latin"], variable: "--font-nunito", display: "swap" });
 const headingFont = Libre_Baskerville({ subsets: ["latin"], weight: ["700"], variable: "--font-libre-baskerville", display: "swap" });
@@ -52,11 +54,9 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   const regionCountry = resolveRegionCountry(savedCountry, detectedCountries, requestHeaders.get("accept-language"));
   const initialCountry = regionCountry ?? "JP";
   const regionLocalization = getRegionLocalization(regionCountry);
-  const savedCurrency = cookieStore.get("ponyo-currency")?.value;
   const initialLanguage = languages.some((language) => language.code === savedLanguage)
     ? savedLanguage!
     : isAdminPortal ? "en" : regionLocalization.language;
-  const initialCurrency = currencies.some((currency) => currency.code === savedCurrency) ? savedCurrency! : regionLocalization.currency;
   const initialDeliveryNoticeDismissed = cookieStore.get("ponyo-delivery-notice-dismissed")?.value === "1";
   const savedCookieConsent = cookieStore.get("ponyo-cookie-consent")?.value;
   const initialCookieConsent = savedCookieConsent === "all" || savedCookieConsent === "necessary" || savedCookieConsent === "custom" ? savedCookieConsent : null;
@@ -66,7 +66,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     <html lang={initialLanguage} className="h-full antialiased">
       <body className={`min-h-full ${bodyFont.variable} ${headingFont.variable} ${displayFont.variable}`}>
         <NextIntlClientProvider>
-          <LocalizationProvider adminPortal={isAdminPortal} initialLanguage={initialLanguage} initialCurrency={initialCurrency} initialCountry={initialCountry} initialDeliveryNoticeDismissed={initialDeliveryNoticeDismissed}>
+          <LocalizationProvider adminPortal={isAdminPortal} initialLanguage={initialLanguage} initialCountry={initialCountry} initialDeliveryNoticeDismissed={initialDeliveryNoticeDismissed}>
             <CustomerSessionProvider>
               <CookieConsentBanner initialConsent={initialCookieConsent} initialAnalyticsConsent={initialAnalyticsConsent} initialMarketingConsent={initialMarketingConsent} />
               {children}

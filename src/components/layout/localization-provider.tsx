@@ -19,7 +19,6 @@ type LocalizationContextValue = {
   rateStatus: "loading" | "ready" | "error";
   refreshRates: () => Promise<void>;
   setLanguage: (language: string) => Promise<void>;
-  setCurrency: (currency: string) => Promise<void>;
   setDeliveryCountry: (country: string) => Promise<void>;
   dismissDeliveryNotice: () => Promise<void>;
   t: (key: string, fallback: string, values?: Record<string, string | number>) => string;
@@ -53,12 +52,12 @@ async function requestRates(symbols: string[]): Promise<RatePayload> {
   return payload.data;
 }
 
-export function LocalizationProvider({ children, adminPortal = false, initialLanguage = "ja", initialCurrency = "JPY", initialCountry = "JP", initialDeliveryNoticeDismissed = false }: { children: ReactNode; adminPortal?: boolean; initialLanguage?: string; initialCurrency?: string; initialCountry?: string; initialDeliveryNoticeDismissed?: boolean }) {
+export function LocalizationProvider({ children, adminPortal = false, initialLanguage = "ja", initialCountry = "JP", initialDeliveryNoticeDismissed = false }: { children: ReactNode; adminPortal?: boolean; initialLanguage?: string; initialCountry?: string; initialDeliveryNoticeDismissed?: boolean }) {
   const router = useRouter();
   const intlTranslate = useTranslations();
-  const [language, setLanguageState] = useState(languages.some((item) => item.code === initialLanguage) ? initialLanguage : "en");
-  const [currency, setCurrencyState] = useState(currencies.some((item) => item.code === initialCurrency) ? initialCurrency : "JPY");
   const [country, setCountryState] = useState(isDeliveryCountryCode(initialCountry.trim().toUpperCase()) ? initialCountry.trim().toUpperCase() : "JP");
+  const [language, setLanguageState] = useState(languages.some((item) => item.code === initialLanguage) ? initialLanguage : "en");
+  const currency = getRegionLocalization(country).currency;
   const [deliveryNoticeDismissed, setDeliveryNoticeDismissed] = useState(initialDeliveryNoticeDismissed);
   const [rates, setRates] = useState<Record<string, number>>({ JPY: 1 });
   const [rateStatus, setRateStatus] = useState<"loading" | "ready" | "error">("loading");
@@ -97,7 +96,7 @@ export function LocalizationProvider({ children, adminPortal = false, initialLan
     void refreshRates();
   }, [refreshRates]);
 
-  const savePreference = useCallback(async (next: { language?: string; adminLanguage?: string; currency?: string; country?: string; deliveryNoticeDismissed?: boolean }) => {
+  const savePreference = useCallback(async (next: { language?: string; adminLanguage?: string; country?: string; deliveryNoticeDismissed?: boolean }) => {
     try {
       const response = await fetch("/api/preferences", {
         method: "POST",
@@ -115,21 +114,13 @@ export function LocalizationProvider({ children, adminPortal = false, initialLan
     router.refresh();
   }, [adminPortal, router, savePreference]);
 
-  const setCurrency = useCallback(async (next: string) => {
-    if (!currencies.some((item) => item.code === next)) return;
-    setCurrencyState(next);
-    if (next !== "JPY" && !rates[next] && rateStatus === "error") void refreshRates();
-    await savePreference({ currency: next });
-  }, [rateStatus, rates, refreshRates, savePreference]);
-
   const setDeliveryCountry = useCallback(async (next: string) => {
     const destination = next.trim().toUpperCase();
     if (!isDeliveryCountryCode(destination)) return;
     const defaults = getRegionLocalization(destination);
     setCountryState(destination);
     setLanguageState(defaults.language);
-    setCurrencyState(defaults.currency);
-    await savePreference({ country: destination, language: defaults.language, currency: defaults.currency });
+    await savePreference({ country: destination, language: defaults.language });
     router.refresh();
   }, [router, savePreference]);
 
@@ -175,7 +166,7 @@ export function LocalizationProvider({ children, adminPortal = false, initialLan
     });
   }, [intlTranslate]);
 
-  const contextValue = useMemo(() => ({ language, currency, country, deliveryNoticeDismissed, languages, currencies, deliveryCountries, rates, rateStatus, refreshRates, setLanguage, setCurrency, setDeliveryCountry, dismissDeliveryNotice, t, formatPrice, convertMajorAmount }), [language, currency, country, deliveryNoticeDismissed, rates, rateStatus, refreshRates, setLanguage, setCurrency, setDeliveryCountry, dismissDeliveryNotice, t, formatPrice, convertMajorAmount]);
+  const contextValue = useMemo(() => ({ language, currency, country, deliveryNoticeDismissed, languages, currencies, deliveryCountries, rates, rateStatus, refreshRates, setLanguage, setDeliveryCountry, dismissDeliveryNotice, t, formatPrice, convertMajorAmount }), [language, currency, country, deliveryNoticeDismissed, rates, rateStatus, refreshRates, setLanguage, setDeliveryCountry, dismissDeliveryNotice, t, formatPrice, convertMajorAmount]);
   return <LocalizationContext.Provider value={contextValue}>{children}</LocalizationContext.Provider>;
 }
 

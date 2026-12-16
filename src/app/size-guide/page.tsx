@@ -57,7 +57,7 @@ export default async function SizeGuidePage() {
           <h1><LocalizedText translationKey="size.guide.title" fallback="Find the size that feels right." /></h1>
           <p className="size-guide-page-hero-intro"><LocalizedText translationKey="size.guide.intro" fallback="Compare real product measurements, understand each size range, and find a plush that fits your space." /></p>
           <div className="size-guide-page-hero-actions">
-            <Link className="shop-button shop-button-orange" href="/shop"><LocalizedText translationKey="size.guide.shop_all" fallback="Explore all plush" /> <span aria-hidden="true">→</span></Link>
+            <Link className="shop-button shop-button-orange" href="/collections/all"><LocalizedText translationKey="size.guide.shop_all" fallback="Explore all plush" /> <span aria-hidden="true">→</span></Link>
             <span><i aria-hidden="true">✧</i><LocalizedText translationKey="size.guide.scale.eyebrow" fallback="Real catalog measurements" /></span>
           </div>
         </div>
@@ -136,7 +136,7 @@ export default async function SizeGuidePage() {
                   <span><small><LocalizedText translationKey="size.guide.example" fallback="Catalog example" /></small><strong>{example.name}</strong><small>{centimeters ? <><LocalizedText translationKey="size.guide.longest_side" fallback="Longest side" />: {centimeters} cm</> : tier.rangeFallback}</small></span>
                   <span aria-hidden="true">→</span>
                 </Link> : <p className="size-guide-page-no-example"><LocalizedText translationKey="size.guide.no_example" fallback="There is no product in this size range in the current catalog yet." /></p>}
-                <Link className="size-guide-page-shop-link" href={`/shop?size=${encodeURIComponent(tier.size)}`}>
+                <Link className="size-guide-page-shop-link" href={`/collections/all?size=${encodeURIComponent(tier.size)}`}>
                   <LocalizedText translationKey="size.guide.shop_size" fallback={`Shop ${tier.size}`} values={{ size: t(tier.title) }} /> <span aria-hidden="true">→</span>
                 </Link>
               </div>

@@ -1,7 +1,7 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import {
-	currencies,
+	getRegionLocalization,
 	isDeliveryCountryCode,
 	languages,
 } from "@/lib/localization-options";
@@ -10,7 +10,6 @@ export async function POST(request: Request) {
 	let body: {
 		language?: unknown;
 		adminLanguage?: unknown;
-		currency?: unknown;
 		country?: unknown;
 		deliveryNoticeDismissed?: unknown;
 		cookieConsent?: unknown;
@@ -33,11 +32,6 @@ export async function POST(request: Request) {
 		languages.some((option) => option.code === body.adminLanguage)
 			? body.adminLanguage
 			: null;
-	const currency =
-		typeof body.currency === "string" &&
-		currencies.some((option) => option.code === body.currency)
-			? body.currency
-			: null;
 	const countryCandidate =
 		typeof body.country === "string" ? body.country.trim().toUpperCase() : null;
 	const country =
@@ -56,7 +50,6 @@ export async function POST(request: Request) {
 	if (
 		!language &&
 		!adminLanguage &&
-		!currency &&
 		!country &&
 		!deliveryNoticeDismissed &&
 		!cookieConsent
@@ -75,7 +68,6 @@ export async function POST(request: Request) {
 	};
 	if (language) cookieStore.set("ponyo-language", language, options);
 	if (adminLanguage) cookieStore.set("ponyo-admin-language", adminLanguage, options);
-	if (currency) cookieStore.set("ponyo-currency", currency, options);
 	if (country) cookieStore.set("ponyo-country", country, options);
 	if (deliveryNoticeDismissed)
 		cookieStore.set("ponyo-delivery-notice-dismissed", "1", options);
@@ -94,11 +86,14 @@ export async function POST(request: Request) {
 			options,
 		);
 	const savedCountry = cookieStore.get("ponyo-country")?.value;
+	const effectiveCountry = country ?? (isDeliveryCountryCode(savedCountry) ? savedCountry : "JP");
+	const currency = getRegionLocalization(effectiveCountry).currency;
+	cookieStore.set("ponyo-currency", currency, options);
 	return NextResponse.json({
 		data: {
 			language: adminLanguage ?? language ?? cookieStore.get("ponyo-language")?.value ?? "en",
-			currency: currency ?? cookieStore.get("ponyo-currency")?.value ?? "JPY",
-			country: country ?? (isDeliveryCountryCode(savedCountry) ? savedCountry : "JP"),
+			currency,
+			country: effectiveCountry,
 			deliveryNoticeDismissed:
 				deliveryNoticeDismissed ||
 				cookieStore.get("ponyo-delivery-notice-dismissed")?.value === "1",

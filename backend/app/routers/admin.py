@@ -11,10 +11,10 @@ from uuid import UUID, uuid4
 
 from openpyxl import Workbook
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
-from fastapi import APIRouter, Depends, HTTPException, Path, Query, Request, Response
+from fastapi import APIRouter, Depends, File, HTTPException, Path, Query, Request, Response, UploadFile
 from pydantic import EmailStr, TypeAdapter, ValidationError
 from sqlalchemy import String, case, cast, func, literal, or_, select, update
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -79,13 +79,23 @@ from app.schemas import (
     AdminProductReservationSettings,
     AdminProductProductionApprovalRequest,
     AdminSupplierOfferChangeDecision,
+    AdminSupplierProductDraftUpdate,
     AdminSupplierStatusRequest,
 )
 from app.security import hash_password, require_csrf, require_roles
 from app.translations import TranslationUnavailableError, ensure_product_translations
 from app.inventory import refresh_synced_variant
 from app.maker_application_storage import MakerPhotoStorageError, signed_maker_application_photo_url
-from app.product_image_storage import ProductImageStorageError, public_product_image_url
+from app.product_image_storage import (
+    EDITED_PRODUCT_IMAGE_PREFIX,
+    MAX_PRODUCT_CUTOUT_BYTES,
+    ProductImageStorageError,
+    delete_product_images,
+    edited_product_image_path,
+    public_product_image_url,
+    upload_product_card_image,
+    validate_transparent_product_png,
+)
 from app.supplier_pricing import retail_price_for_wholesale_cost
 
 router = APIRouter(prefix="/admin", tags=["admin marketplace operations"])
@@ -792,14 +802,16 @@ async def set_product_publication(product_id: UUID, payload: AdminProductPublica
         selectinload(Product.variants), selectinload(Product.category), selectinload(Product.brand), selectinload(Product.images)))
     if not product:
         raise HTTPException(404, "Product not found.")
+    submission = await db.scalar(select(SupplierProductSubmission).where(
+        SupplierProductSubmission.product_id == product.id,
+    ).with_for_update())
+    if submission and published and f"/{EDITED_PRODUCT_IMAGE_PREFIX}/" not in product.image_url:
+        raise HTTPException(409, "Upload a transparent PNG as the primary product image before publishing.")
     if published:
         try:
             await ensure_product_translations(product, db)
         except TranslationUnavailableError as error:
             raise HTTPException(503, "Product cannot be published until Japanese and Korean translations are ready.") from error
-    submission = await db.scalar(select(SupplierProductSubmission).where(
-        SupplierProductSubmission.product_id == product.id,
-    ).with_for_update())
     if submission:
         if published and submission.status != "approved":
             raise HTTPException(409, "Only an approved supplier submission can be published.")
@@ -1707,10 +1719,16 @@ async def list_supplier_product_submissions(
     status_filter: str | None = Query(default=None, alias="status", pattern="^(draft|submitted|approved|rejected|published)$"),
 ):
     query = (
-        select(SupplierProductSubmission, Supplier, Brand, ProductCategory)
+        select(SupplierProductSubmission, Supplier, Brand, ProductCategory, Product)
         .join(Supplier, Supplier.id == SupplierProductSubmission.supplier_id)
         .join(Brand, Brand.id == SupplierProductSubmission.brand_id)
         .join(ProductCategory, ProductCategory.id == SupplierProductSubmission.category_id)
+        .outerjoin(Product, Product.id == SupplierProductSubmission.product_id)
+        .options(
+            selectinload(Product.images),
+            selectinload(Product.category),
+            selectinload(Product.variants),
+        )
         .order_by(SupplierProductSubmission.submitted_at.desc(), SupplierProductSubmission.id)
     )
     if status_filter:
@@ -1718,28 +1736,50 @@ async def list_supplier_product_submissions(
     rows = (await db.execute(query)).all()
     data = []
     try:
-        for submission, supplier, brand, category in rows:
+        for submission, supplier, brand, submitted_category, product in rows:
+            source_images = [public_product_image_url(path) for path in submission.image_paths]
+            category = product.category if product and product.category else submitted_category
+            selected_gallery_indexes = []
+            if product:
+                for image in product.images:
+                    if image.sort_order == 0 and image.url == product.image_url:
+                        continue
+                    try:
+                        source_index = source_images.index(image.url)
+                    except ValueError:
+                        continue
+                    if source_index not in selected_gallery_indexes:
+                        selected_gallery_indexes.append(source_index)
             data.append({
                 "id": str(submission.id),
                 "supplierId": str(supplier.id),
                 "supplierName": supplier.name,
                 "brandId": str(brand.id),
                 "brandName": brand.name,
-                "categoryId": str(category.id),
+                "categoryId": str(product.category_id if product and product.category_id else submitted_category.id),
                 "categoryName": category.name,
-                "name": submission.name,
-                "description": submission.description,
-                "materials": submission.materials,
-                "currency": submission.currency,
+                "name": product.name if product else submission.name,
+                "description": product.description if product else submission.description,
+                "materials": product.materials if product else submission.materials,
+                "currency": product.currency if product else submission.currency,
                 "costAmount": submission.cost_amount,
-                "retailPriceAmount": retail_price_for_wholesale_cost(submission.cost_amount),
-                "productionCapacity": submission.production_capacity,
+                "retailPriceAmount": product.price_amount if product else retail_price_for_wholesale_cost(submission.cost_amount),
+                "productionCapacity": product.variants[0].stock_quantity if product and product.variants else submission.production_capacity,
                 "minimumOrderQuantity": submission.minimum_order_quantity,
                 "leadTimeDays": submission.lead_time_days,
-                "productType": submission.product_type,
-                "sizeTier": submission.size_tier,
-                "dimensions": submission.dimensions,
-                "images": [public_product_image_url(path) for path in submission.image_paths],
+                "productType": product.product_type if product else submission.product_type,
+                "sizeTier": product.size_tier if product else submission.size_tier,
+                "dimensions": product.dimensions if product else submission.dimensions,
+                "imageAlt": product.image_alt if product else submission.name,
+                "weightGrams": product.weight_grams if product else None,
+                "editionCount": product.edition_count if product else None,
+                "estimatedDeliveryDate": product.estimated_delivery_date.isoformat() if product and product.estimated_delivery_date else None,
+                "onlyAtPonyo": product.only_at_ponyo if product else False,
+                "shippingCountries": product.shipping_countries if product else None,
+                "images": source_images,
+                "cardImageUrl": product.image_url if product else None,
+                "galleryImageUrls": [image.url for image in product.images] if product else [],
+                "selectedGalleryImageIndexes": selected_gallery_indexes,
                 "status": submission.status,
                 "reviewNote": submission.review_note,
                 "submittedAt": submission.submitted_at.isoformat(),
@@ -1748,6 +1788,203 @@ async def list_supplier_product_submissions(
     except ProductImageStorageError as error:
         raise HTTPException(503, "Product image storage is temporarily unavailable.") from error
     return {"data": data}
+
+
+@router.patch("/supplier-product-submissions/{submission_id}/draft", response_model=dict)
+async def update_supplier_product_draft(
+    submission_id: UUID,
+    payload: AdminSupplierProductDraftUpdate,
+    request: Request,
+    _admin: Customer = Depends(require_roles("admin")),
+    db: AsyncSession = Depends(get_db),
+):
+    require_csrf(request)
+    await enforce_rate_limit(request, "admin-product-draft-update", 30, 60)
+    submission = await db.scalar(select(SupplierProductSubmission).where(
+        SupplierProductSubmission.id == submission_id,
+    ).with_for_update())
+    if submission is None or submission.product_id is None:
+        raise HTTPException(404, "Approved supplier product draft not found.")
+    if submission.status != "approved":
+        raise HTTPException(409, "Only unpublished approved supplier drafts can be edited.")
+    product = await db.scalar(select(Product).where(
+        Product.id == submission.product_id,
+    ).with_for_update().options(
+        selectinload(Product.variants), selectinload(Product.images),
+    ))
+    if product is None or product.published:
+        raise HTTPException(409, "Only unpublished supplier products can be edited here.")
+    category = await db.scalar(select(ProductCategory).where(
+        ProductCategory.id == payload.categoryId,
+        ProductCategory.active.is_(True),
+        ProductCategory.slug.in_(PRODUCT_CATEGORY_SLUGS),
+    ))
+    if category is None:
+        raise HTTPException(422, "Choose an active product category.")
+    has_children = await db.scalar(select(ProductCategory.id).where(
+        ProductCategory.parent_id == category.id,
+        ProductCategory.active.is_(True),
+        ProductCategory.slug.in_(PRODUCT_CATEGORY_SLUGS),
+    ).limit(1))
+    if has_children:
+        raise HTTPException(422, "Choose a product subcategory.")
+    if any(index >= len(submission.image_paths) for index in payload.galleryImageIndexes):
+        raise HTTPException(422, "Choose only photos included with this supplier submission.")
+    variants = [variant for variant in product.variants if variant.active]
+    if not variants:
+        raise HTTPException(409, "The supplier draft has no active product variant.")
+
+    offers = (await db.scalars(select(SupplierOffer).where(
+        SupplierOffer.supplier_id == submission.supplier_id,
+        SupplierOffer.variant_id.in_([variant.id for variant in variants]),
+    ).options(selectinload(SupplierOffer.inventory)))).all()
+    offers_by_variant = {offer.variant_id: offer for offer in offers}
+    if set(offers_by_variant) != {variant.id for variant in variants} or any(
+        offer.inventory is None or payload.productionCapacity < offer.inventory.reserved
+        for offer in offers
+    ):
+        raise HTTPException(409, "Capacity cannot be lower than reserved stock, and every variant must have supplier inventory.")
+
+    product.name = payload.name
+    product.description = payload.description
+    product.category = category
+    product.category_name = category.name
+    product.product_type = payload.productType
+    product.size_tier = payload.sizeTier
+    product.dimensions = payload.dimensions
+    product.materials = payload.materials
+    product.currency = payload.currency
+    product.price_amount = payload.retailPriceAmount
+    product.image_alt = payload.imageAlt
+    product.tags = [category.slug]
+    product.dispatch_time = f"{payload.leadTimeDays} days"
+    product.weight_grams = payload.weightGrams
+    product.edition_count = payload.editionCount
+    product.estimated_delivery_date = payload.estimatedDeliveryDate
+    product.only_at_ponyo = payload.onlyAtPonyo
+    product.shipping_countries = payload.shippingCountries
+
+    submission.name = payload.name
+    submission.description = payload.description
+    submission.category_id = category.id
+    submission.materials = payload.materials
+    submission.currency = payload.currency
+    submission.cost_amount = payload.costAmount
+    submission.production_capacity = payload.productionCapacity
+    submission.minimum_order_quantity = payload.minimumOrderQuantity
+    submission.lead_time_days = payload.leadTimeDays
+    submission.product_type = payload.productType
+    submission.size_tier = payload.sizeTier
+    submission.dimensions = payload.dimensions
+
+    for variant in variants:
+        offer = offers_by_variant[variant.id]
+        variant.currency = payload.currency
+        variant.price_amount = payload.retailPriceAmount
+        variant.stock_quantity = payload.productionCapacity
+        offer.currency = payload.currency
+        offer.cost_amount = payload.costAmount
+        offer.minimum_order_quantity = payload.minimumOrderQuantity
+        offer.lead_time_days = payload.leadTimeDays
+        offer.inventory.on_hand = payload.productionCapacity
+
+    try:
+        source_urls = [public_product_image_url(path) for path in submission.image_paths]
+    except ProductImageStorageError as error:
+        raise HTTPException(503, "Product image storage is temporarily unavailable.") from error
+    selected_gallery_urls = list(dict.fromkeys(
+        source_urls[index] for index in payload.galleryImageIndexes
+        if source_urls[index] != product.image_url
+    ))
+    for existing_image in list(product.images):
+        await db.delete(existing_image)
+    await db.flush()
+    db.add(ProductImage(
+        product_id=product.id,
+        url=product.image_url,
+        alt=payload.imageAlt,
+        sort_order=0,
+    ))
+    for sort_order, image_url in enumerate(selected_gallery_urls, start=1):
+        db.add(ProductImage(
+            product_id=product.id,
+            url=image_url,
+            alt=payload.imageAlt,
+            sort_order=sort_order,
+        ))
+    await db.commit()
+    return {"data": {
+        "id": str(submission.id),
+        "productId": str(product.id),
+        "status": submission.status,
+        "published": product.published,
+        "cardImageUrl": product.image_url,
+    }}
+
+
+@router.post("/products/{product_id}/card-image", response_model=dict)
+async def upload_supplier_product_card_image(
+    product_id: UUID,
+    request: Request,
+    image: UploadFile = File(...),
+    _admin: Customer = Depends(require_roles("admin")),
+    db: AsyncSession = Depends(get_db),
+):
+    require_csrf(request)
+    await enforce_rate_limit(request, "admin-product-card-image", 20, 60)
+    product = await db.scalar(select(Product).where(
+        Product.id == product_id,
+    ).with_for_update().options(selectinload(Product.images)))
+    if product is None:
+        raise HTTPException(404, "Product not found.")
+    submission = await db.scalar(select(SupplierProductSubmission).where(
+        SupplierProductSubmission.product_id == product.id,
+    ).with_for_update())
+    if submission is None or submission.status != "approved" or product.published:
+        raise HTTPException(409, "Only unpublished approved supplier drafts can receive an edited primary image.")
+    if image.content_type != "image/png":
+        raise HTTPException(422, "Upload a transparent PNG as the primary product image.")
+    content = await image.read(MAX_PRODUCT_CUTOUT_BYTES + 1)
+    try:
+        normalized = validate_transparent_product_png(content)
+    except ValueError as error:
+        raise HTTPException(422, str(error)) from error
+    try:
+        path = await upload_product_card_image(product.id, normalized)
+        image_url = public_product_image_url(path)
+    except ProductImageStorageError as error:
+        raise HTTPException(503, "Product image storage is temporarily unavailable.") from error
+
+    old_image_path = edited_product_image_path(product.image_url)
+    product.image_url = image_url
+    product.image_alt = product.image_alt or submission.name
+    hero = next((row for row in product.images if row.sort_order == 0), None)
+    if hero is None:
+        db.add(ProductImage(
+            product_id=product.id,
+            url=image_url,
+            alt=product.image_alt,
+            sort_order=0,
+        ))
+    else:
+        hero.url = image_url
+        hero.alt = product.image_alt
+    try:
+        await db.commit()
+    except SQLAlchemyError as error:
+        await db.rollback()
+        try:
+            await delete_product_images([path])
+        except ProductImageStorageError:
+            logger.exception("Could not clean up an uncommitted supplier product cutout.")
+        logger.exception("Could not save supplier product cutout.")
+        raise HTTPException(503, "The primary product image could not be saved.") from error
+    if old_image_path and old_image_path != path:
+        try:
+            await delete_product_images([old_image_path])
+        except ProductImageStorageError:
+            logger.exception("Could not clean up the replaced supplier product cutout.")
+    return {"data": {"productId": str(product.id), "imageUrl": image_url}}
 
 
 @router.patch("/supplier-product-submissions/{submission_id}/decision", response_model=dict)

@@ -795,6 +795,14 @@
     background: #f6e8df;
 }
 
+.shop-product-image.is-transparent-cutout {
+    background: #fff;
+}
+
+.shop-product-image.is-transparent-cutout img {
+    object-fit: contain;
+}
+
 .shop-product-image>a {
     position: absolute;
     inset: 0;

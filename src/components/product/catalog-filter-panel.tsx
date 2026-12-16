@@ -55,7 +55,7 @@ export function CatalogFilterPanel({ categories, category, animal, size, minimum
         <svg className="catalog-chevron filter-chevron" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m5 7 5 5 5-5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
       </summary>
       <div className="all-filters-panel">
-        <form action="/shop" method="get" className="catalog-filter-form">
+        <form action="/collections/all" method="get" className="catalog-filter-form">
           {Object.entries(preservedQuery).map(([name, value]) => <input key={name} type="hidden" name={name} value={value} />)}
           {category && <input type="hidden" name="category" value={category} />}
           <h2>{t("shop.filter.refine", "Refine your finds")}</h2>

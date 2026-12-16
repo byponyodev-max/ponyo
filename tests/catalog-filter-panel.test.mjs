@@ -47,7 +47,7 @@ test("catalog filters dismiss outside and with Escape without navigation", () =>
 	assert.match(source, /!details\.contains\(event\.target\)/);
 	assert.match(source, /event\.key === "Escape"/);
 	assert.match(source, /focus\(\{ preventScroll: true \}\)/);
-	assert.match(source, /<form action="\/shop" method="get"/);
+	assert.match(source, /<form action="\/collections\/all" method="get"/);
 	assert.match(source, /onToggle=\{\(event\) => \{\s*setIsOpen\(event\.currentTarget\.open\)/);
 	assert.doesNotMatch(source, /open=\{isOpen\}|<summary[^>]*onClick=/);
 	assert.match(source, /aria-expanded=\{isOpen\}/);

@@ -21,7 +21,7 @@ from app.seed import _DEMO_MATERIAL_TRANSLATIONS
 from app.models import (
     Base, Customer, MakerApplication, MakerOnboarding, Product, ProductImage,
     ProductCategory, ProductTranslation, ProductVariant, Supplier,
-    SupplierInventory, SupplierOffer,
+    SupplierAccount, SupplierInventory, SupplierOffer,
 )
 from app.security import verify_password
 from app.translations import get_product_translation, source_hash
@@ -156,6 +156,51 @@ async def test_seed_initial_admin_is_verified_and_does_not_reset_existing_passwo
         async with sessions() as db:
             account = await db.scalar(select(Customer).where(Customer.email == "hello@byponyo.com"))
             assert account.password_hash == original_hash
+    finally:
+        await engine.dispose()
+
+
+@pytest.mark.asyncio
+async def test_local_supplier_portal_account_is_random_and_seeded_once(monkeypatch, tmp_path):
+    engine = create_async_engine(f"sqlite+aiosqlite:///{tmp_path / 'supplier-seed.db'}")
+    sessions = async_sessionmaker(engine, expire_on_commit=False)
+    monkeypatch.setattr(seed, "SessionLocal", sessions)
+    monkeypatch.setattr(seed.settings, "environment", "local")
+    monkeypatch.setattr(seed.secrets, "token_urlsafe", lambda _: "random-local-test-password")
+    try:
+        async with engine.begin() as connection:
+            await connection.run_sync(Base.metadata.create_all)
+
+        assert await seed.seed_local_supplier_test_account() == "random-local-test-password"
+        async with sessions() as db:
+            account = await db.scalar(select(Customer).where(
+                Customer.email == seed.LOCAL_SUPPLIER_TEST_EMAIL,
+            ))
+            supplier = await db.scalar(select(Supplier).where(
+                Supplier.code == seed.LOCAL_SUPPLIER_TEST_CODE,
+            ))
+            onboarding = await db.scalar(select(MakerOnboarding).where(
+                MakerOnboarding.supplier_id == supplier.id,
+            ))
+            original_hash = account.password_hash
+            assert account.role == "supplier"
+            assert account.email_verified is True
+            assert verify_password("random-local-test-password", account.password_hash)
+            assert supplier.active is True
+            assert supplier.is_demo is True
+            assert onboarding.status == "approved"
+            assert onboarding.brand_id is not None
+            assert await db.scalar(select(func.count()).select_from(SupplierAccount)) == 1
+
+        assert await seed.seed_local_supplier_test_account() is None
+        async with sessions() as db:
+            account = await db.scalar(select(Customer).where(
+                Customer.email == seed.LOCAL_SUPPLIER_TEST_EMAIL,
+            ))
+            assert account.password_hash == original_hash
+
+        monkeypatch.setattr(seed.settings, "environment", "production")
+        assert await seed.seed_local_supplier_test_account() is None
     finally:
         await engine.dispose()
 

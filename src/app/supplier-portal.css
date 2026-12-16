@@ -9,7 +9,7 @@
     --sp-peach: #fff1e8;
     --sp-mint: #e9f5f0;
     --sp-lilac: #f3eef9;
-    --sp-blue: #edf4fa;
+    --sp-blue: #fbf5e8;
     min-height: 100vh;
     color: var(--sp-ink);
     font-family: var(--font-nunito), Arial, sans-serif;
@@ -567,8 +567,8 @@
 }
 
 .sp-stat-card--blue .sp-stat-icon {
-    border-color: #dfe9f1;
-    color: #6889a1;
+    border-color: #efe3c9;
+    color: #a1834e;
 }
 
 .sp-stat-card small {
@@ -2263,5 +2263,159 @@
 
     .sp-product-submission-wide {
         grid-column: auto;
+    }
+}
+
+.sp-product-flow {
+    margin: 18px 0 22px;
+    padding: 15px;
+    border: 1px solid #f1e4dc;
+    border-radius: 17px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    background: linear-gradient(115deg, #fff8f2, #f8fbf7);
+    list-style: none;
+}
+
+.sp-product-flow li {
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.sp-product-flow li > span,
+.sp-form-section > header > span {
+    width: 36px;
+    height: 36px;
+    flex: 0 0 auto;
+    border: 1px solid #efd9cb;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    background: #fff;
+    color: #aa755a;
+    font-size: 12px;
+    font-weight: 1000;
+}
+
+.sp-product-flow li > div {
+    min-width: 0;
+    display: grid;
+    gap: 2px;
+}
+
+.sp-product-flow strong {
+    color: #5d473d;
+    font-size: 13px;
+}
+
+.sp-product-flow small {
+    color: #958178;
+    font-size: 11px;
+    line-height: 1.4;
+}
+
+.sp-product-submission-form {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 13px;
+}
+
+.sp-form-section {
+    min-width: 0;
+    padding: 19px;
+    border: 1px solid #f0e6df;
+    border-radius: 17px;
+    background: #fffdfa;
+}
+
+.sp-form-section > header {
+    margin-bottom: 16px;
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+}
+
+.sp-form-section > header > span {
+    width: 32px;
+    height: 32px;
+    border-radius: 11px;
+    background: #fff3eb;
+}
+
+.sp-form-section > header h3 {
+    margin: 0;
+    color: #503c33;
+    font-family: var(--font-libre-baskerville), Georgia, serif;
+    font-size: 17px;
+}
+
+.sp-form-section > header p {
+    margin: 4px 0 0;
+    color: #8d7b72;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.sp-form-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.sp-form-fields label,
+.sp-upload-field {
+    min-width: 0;
+    display: grid;
+    align-content: start;
+    gap: 7px;
+    color: #5b4940;
+    font-size: 14px;
+    font-weight: 800;
+}
+
+.sp-form-fields label small,
+.sp-upload-field small {
+    color: #8f7e75;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.5;
+}
+
+.sp-product-submission-form input:focus,
+.sp-product-submission-form select:focus,
+.sp-product-submission-form textarea:focus {
+    border-color: #d29d83;
+    outline: none;
+    box-shadow: 0 0 0 3px rgb(210 157 131 / 14%);
+}
+
+.sp-upload-field {
+    padding: 15px;
+    border: 1px dashed #dec9bc;
+    border-radius: 14px;
+    background: #fffaf6;
+}
+
+.sp-product-submit-button {
+    min-height: 52px;
+    width: 100%;
+    padding: 14px 18px;
+    font-size: 15px;
+}
+
+@media (max-width: 720px) {
+    .sp-product-flow {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .sp-form-fields {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .sp-form-section {
+        padding: 15px;
     }
 }

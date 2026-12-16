@@ -174,11 +174,43 @@ export type AdminSupplierProductSubmission = {
 	productType: string | null;
 	sizeTier: string | null;
 	dimensions: string | null;
+	imageAlt: string;
+	weightGrams: number | null;
+	editionCount: number | null;
+	estimatedDeliveryDate: string | null;
+	onlyAtPonyo: boolean;
+	shippingCountries: string[] | null;
 	images: string[];
+	cardImageUrl: string | null;
+	galleryImageUrls: string[];
+	selectedGalleryImageIndexes: number[];
 	status: string;
 	reviewNote: string | null;
 	submittedAt: string;
 	productId: string | null;
+};
+
+export type AdminSupplierProductDraftInput = {
+	name: string;
+	description: string;
+	categoryId: string;
+	materials: string;
+	currency: "JPY" | "USD" | "EUR" | "GBP" | "KRW" | "IDR";
+	costAmount: number;
+	retailPriceAmount: number;
+	productionCapacity: number;
+	minimumOrderQuantity: number;
+	leadTimeDays: number;
+	productType: string | null;
+	sizeTier: "Small" | "Medium" | "Large" | "Giant" | null;
+	dimensions: string | null;
+	imageAlt: string;
+	weightGrams: number | null;
+	editionCount: number | null;
+	estimatedDeliveryDate: string | null;
+	onlyAtPonyo: boolean;
+	shippingCountries: string[] | null;
+	galleryImageIndexes: number[];
 };
 
 export type AdminIdentity = Pick<
@@ -1411,6 +1443,19 @@ export const ponyoApi = {
 		),
 	listAdminSupplierProductSubmissions: () =>
 		apiRequest<AdminSupplierProductSubmission[]>("/admin/supplier-product-submissions"),
+	updateAdminSupplierProductDraft: (id: string, input: AdminSupplierProductDraftInput) =>
+		apiRequest<{ id: string; productId: string; published: boolean; cardImageUrl: string }>(
+			`/admin/supplier-product-submissions/${encodeURIComponent(id)}/draft`,
+			{ method: "PATCH", body: JSON.stringify(input) },
+		),
+	uploadAdminSupplierProductCardImage: (productId: string, file: File) => {
+		const formData = new FormData();
+		formData.append("image", file);
+		return apiRequest<{ productId: string; imageUrl: string }>(
+			`/admin/products/${encodeURIComponent(productId)}/card-image`,
+			{ method: "POST", body: formData },
+		);
+	},
 	decideAdminSupplierProductSubmission: (id: string, decision: "approve" | "reject", note?: string) =>
 		apiRequest<{ id: string; status: string; productId?: string; published?: boolean }>(
 			`/admin/supplier-product-submissions/${encodeURIComponent(id)}/decision`,

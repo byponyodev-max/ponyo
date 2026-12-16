@@ -39,6 +39,17 @@ const nextConfig: NextConfig = {
 				},
 			}
 		: {}),
+	async redirects() {
+		return [
+			{ source: "/shop", destination: "/collections/all", permanent: true },
+			{
+				source: "/collections/all",
+				has: [{ type: "query", key: "view", value: "wishlist" }],
+				destination: "/wishlist",
+				permanent: false,
+			},
+		];
+	},
 	async rewrites() {
 		// Local-only API proxy for dev and the explicitly opted-in phone production preview.
 		// Never enable it in ordinary/deployed production environments.

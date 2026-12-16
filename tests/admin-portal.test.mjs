@@ -6,6 +6,7 @@ const read = (path) => readFileSync(new URL(path,
     import.meta.url), "utf8");
 const page = read("../src/app/admin-portal/page.tsx");
 const css = read("../src/app/admin-portal.css");
+const workspaceCss = read("../src/app/admin-workspace.css");
 const api = read("../src/services/ponyo-api.client.ts");
 const proxy = read("../src/proxy.ts");
 const backend = read("../backend/app/routers/admin.py");
@@ -78,7 +79,12 @@ test("product workspace explains supplier draft review and separate publishing",
     assert.ok(page.includes("catalog_intake_note"));
     assert.ok(adminTranslations.includes('"admin.ui.catalog_intake_note"'));
     assert.ok(page.includes('ui("product_submissions", "Product submissions")'));
-    assert.ok(page.includes('ui("publish_product", "Publish product")'));
+    assert.ok(page.includes('ui("approve_into_editing", "Approve into editing")'));
+    assert.ok(page.includes("SupplierProductDraftEditor"));
+    assert.ok(page.includes("Publish to storefront"));
+    assert.ok(api.includes("/admin/supplier-product-submissions/${encodeURIComponent(id)}/draft"));
+    assert.ok(api.includes("/admin/products/${encodeURIComponent(productId)}/card-image"));
+    assert.ok(backend.includes("Upload a transparent PNG as the primary product image before publishing."));
     assert.ok(!adminTranslations.includes("they do not submit new products"));
 });
 
@@ -101,18 +107,37 @@ test("admin email inbox supports mailbox sync, queued replies and editable templ
     assert.ok(adminTranslations.includes('"admin.ui.email_archive_note"'));
 });
 
-test("dashboard UI uses Ponyo palette and responsive compact navigation", () => {
+test("admin workspace uses a formal card system and a responsive sidebar drawer", () => {
     assert.ok(css.includes("--ad-peach: #fff1e8"));
     assert.ok(css.includes("--ad-mint: #e9f5f0"));
     assert.ok(css.includes("@media (max-width: 760px)"));
     const readability = css.slice(
         css.lastIndexOf("/* High-readability scale: prioritize legibility over compact density. */"),
     );
-    assert.match(css, /\.ad-mobile-nav\s*\{/);
+    assert.ok(page.includes('className="ad-mobile-sidebar-close"'));
+    assert.ok(page.includes('className="ad-mobile-backdrop"'));
+    assert.ok(page.includes("mobileNavigationOpen ? \"ad-layout--mobile-open\""));
+    assert.ok(page.includes("mobileNavigationRef.current?.querySelector<HTMLButtonElement>(\"button\")?.focus()"));
+    assert.ok(workspaceCss.includes("@media (max-width: 760px)"));
+    assert.match(workspaceCss, /\.ad-mobile-menu-toggle\s*\{[^}]*display:\s*inline-flex;/s);
+    assert.match(workspaceCss, /\.ad-layout--mobile-open \.ad-sidebar\s*\{[^}]*transform:\s*translateX\(0\);/s);
+    assert.match(workspaceCss, /\.ad-metric,[\s\S]*?background:\s*#fff;/);
+    assert.match(workspaceCss, /\.ad-panel\s*\{[^}]*border-radius:\s*10px;[^}]*background:\s*#fff;/s);
     assert.match(css, /\.ad-table td\s*\{[^}]*font-size:\s*12px;/s);
     assert.match(css, /\.ad-nav-copy strong\s*\{[^}]*font-size:\s*13px;/s);
     assert.ok(css.includes("/* High-readability scale: prioritize legibility over compact density. */"));
     assert.match(readability, /\.ad-table td,[\s\S]{0,500}font-size:\s*16px;/);
+});
+
+test("catalog, inline editors, data tables, and email inbox use structured responsive layouts", () => {
+    assert.ok(page.includes("ad-panel ad-catalog-table ad-collapsible-table"));
+    assert.ok(page.includes("ad-toolbar ad-catalog-toolbar"));
+    assert.match(workspaceCss, /\.ad-catalog-table \.ad-table\s*\{[^}]*min-width:\s*1120px;/);
+    assert.match(workspaceCss, /\.ad-inline-editor form\s*\{[^}]*display:\s*grid;[^}]*gap:\s*9px;/);
+    assert.match(workspaceCss, /\.ad-email-workspace\s*\{[^}]*grid-template-columns:\s*minmax\(280px, \.75fr\) minmax\(0, 1\.6fr\);/);
+    assert.match(workspaceCss, /\.ad-email-filters\s*\{[^}]*flex-wrap:\s*wrap;[^}]*overflow:\s*visible;/);
+    assert.match(workspaceCss, /@media \(max-width: 760px\)[\s\S]*?\.ad-email-workspace\s*\{[^}]*grid-template-columns:\s*minmax\(0, 1fr\);/);
+    assert.match(workspaceCss, /@media \(max-width: 760px\)[\s\S]*?\.ad-catalog-table \.ad-table\s*\{[^}]*min-width:\s*1120px;/);
 });
 
 test("admin language can be changed in both login and dashboard and defaults to English", () => {

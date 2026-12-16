@@ -1,6 +1,7 @@
 from pathlib import PurePosixPath
-from urllib.parse import urlparse
+from urllib.parse import unquote, urlparse
 
+from app.config import settings
 from app.demo_products import DEMO_CATALOG_IMAGE_PATHS
 
 DEMO_CATALOG_IMAGE_CACHE_VERSION = "2"
@@ -29,12 +30,26 @@ ANIMAL_MASCOT_IMAGE_ALIASES = {
 
 def storefront_image_url(value: str | None) -> str:
     """Resolve catalog images to Ponyo-hosted static assets, never a vendor CDN."""
-    path = PurePosixPath(urlparse(value or "").path)
+    parsed = urlparse(value or "")
+    path = PurePosixPath(parsed.path)
     relative_path = path.as_posix().lstrip("/")
     if relative_path in DEMO_CATALOG_IMAGE_PATHS:
         return f"/{relative_path}?v={DEMO_CATALOG_IMAGE_CACHE_VERSION}"
     if relative_path in LOCAL_ANIMAL_MASCOT_IMAGES:
         return f"/{relative_path}"
+    storage_origin = urlparse(settings.supabase_url or "")
+    if settings.supabase_url and parsed.scheme == storage_origin.scheme and parsed.netloc == storage_origin.netloc:
+        public_bucket_prefix = f"/storage/v1/object/public/{settings.supabase_product_images_bucket}/"
+        decoded_path = unquote(parsed.path)
+        if decoded_path.startswith(public_bucket_prefix):
+            object_path = PurePosixPath(decoded_path[len(public_bucket_prefix):])
+            if (
+                object_path.parts
+                and object_path.parts[0] in {"supplier-submissions", "supplier-edited"}
+                and ".." not in object_path.parts
+                and object_path.suffix.lower() in {".jpg", ".jpeg", ".png", ".webp"}
+            ):
+                return value
     filename = path.name
     if filename in ANIMAL_MASCOT_IMAGE_ALIASES:
         return ANIMAL_MASCOT_IMAGE_ALIASES[filename]

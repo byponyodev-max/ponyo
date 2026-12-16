@@ -34,7 +34,7 @@ const categoryKeys: Record<string, string> = {
 const collectionDescriptionKeys: Record<string, string> = {
   all: "shop.description.all",
   plush: "shop.description.plush",
-  giant: "shop.description.giant",
+  giant: "shop.description.ponyo_xl",
   home: "shop.description.home",
   "new-arrival": "shop.description.new_arrivals",
   "new-arrivals": "shop.description.new_arrivals",
@@ -65,6 +65,26 @@ function matchesCategory(product: Product, category: string) {
   return matchesLegacyCollection(product.tags, product.productType, category, product.slug);
 }
 
+function matchesNavigationGroup(product: Product, group: string) {
+  const searchable = `${product.name} ${product.productType ?? ""} ${(product.tags ?? []).join(" ")}`.toLowerCase();
+  if (group === "animals") {
+    const animalTags = animalFilters.slice(1).flatMap((animal) => animal.tags);
+    return matchesAnimal(product, animalTags);
+  }
+  if (group === "characters") return /\bcharacter\b/.test(searchable);
+  if (group === "food-objects") return /\b(food|object|objects)\b/.test(searchable);
+  if (group === "cushions") return /cushion|pillow/.test(searchable);
+  if (group === "chairs-sofas") return /chair|sofa|seating|furniture/.test(searchable);
+  if (group === "beds") return /\bbed(s)?\b/.test(searchable);
+  if (group === "rugs") return /rug|carpet/.test(searchable);
+  if (group === "wall-pieces") return /wall|hanging|wall art/.test(searchable);
+  return true;
+}
+
+function isOccasionGift(product: Product) {
+  return (product.tags ?? []).some((tag) => /\b(gift|birthday|anniversary|holiday|new baby|housewarming|wedding|graduation|occasion)\b/i.test(tag));
+}
+
 const collectionImages: Record<string, string> = {
   all: "/images/collection-headers/all.jpg",
   plush: "/images/collection-headers/plush-header.jpg",
@@ -78,7 +98,7 @@ function collectionImage(category: string) {
   return collectionImages[key] ?? collectionImages.all;
 }
 
-export default async function ShopPage({ searchParams, action = "/shop", showAllCollectionJellyfish = false }: { searchParams: Promise<Query>; action?: string; showAllCollectionJellyfish?: boolean }) {
+export default async function ShopPage({ searchParams, action = "/collections/all", showAllCollectionJellyfish = false }: { searchParams: Promise<Query>; action?: string; showAllCollectionJellyfish?: boolean }) {
   const t = await getTranslations();
   const [query, cookieStore, requestHeaders] = await Promise.all([searchParams, cookies(), headers()]);
   const country = resolveRegionCountry(
@@ -94,7 +114,10 @@ export default async function ShopPage({ searchParams, action = "/shop", showAll
   const search = (first(query.q) ?? "").trim();
   const minimum = parsePriceFilter(query.min ?? query["filter.v.price.gte"], 0);
   const maximum = parsePriceFilter(query.max ?? query["filter.v.price.lte"], Number.POSITIVE_INFINITY);
-  const animal = first(query.animal) ?? "";
+  const requestedAnimal = first(query.animal) ?? "";
+  const animal = requestedAnimal === "puppies" ? "dogs" : requestedAnimal;
+  const group = first(query.group) ?? "";
+  const gift = first(query.gift) ?? "";
   const productType = (first(query.type) ?? "").trim();
   const requestedSize = first(query.size) ?? first(query["filter.p.m.ponyo.size_tier"]) ?? "";
   const size = category === "giant" ? "" : requestedSize.toLowerCase() === "xl" ? "Giant" : requestedSize;
@@ -115,6 +138,8 @@ export default async function ShopPage({ searchParams, action = "/shop", showAll
     const productSize = (product.sizeTier ?? product.size ?? "").toLowerCase();
     const sizeMatches = !size || productSize.startsWith(size.toLowerCase());
     return (isNewArrivals || matchesCategory(product, category))
+      && (!group || matchesNavigationGroup(product, group))
+      && (!gift || gift !== "occasion" || isOccasionGift(product))
       && (!productType || (product.productType ?? "").trim().toLowerCase() === productType.toLowerCase())
       && (!search || haystack.includes(search.toLowerCase()))
       && product.priceAmount >= minimum && product.priceAmount <= maximum
@@ -153,7 +178,7 @@ export default async function ShopPage({ searchParams, action = "/shop", showAll
     const suffix = params.toString();
     return `/collections/all${suffix ? `?${suffix}` : ""}`;
   };
-  const clearFiltersUrl = filterUrl(["animal", "type", "size", "filter.p.m.ponyo.size_tier", "filter.v.availability", "min", "max", "filter.v.price.gte", "filter.v.price.lte"]);
+  const clearFiltersUrl = filterUrl(["animal", "group", "gift", "type", "size", "filter.p.m.ponyo.size_tier", "filter.v.availability", "min", "max", "filter.v.price.gte", "filter.v.price.lte"]);
   const preservedQuery = Object.fromEntries(Object.entries(query).flatMap(([key, value]) => {
     if (["category", "collection", "animal", "size", "filter.p.m.ponyo.size_tier", "filter.v.availability", "min", "max", "filter.v.price.gte", "filter.v.price.lte", "sort_by", "page"].includes(key)) return [];
     const entry = first(value);
@@ -161,6 +186,16 @@ export default async function ShopPage({ searchParams, action = "/shop", showAll
   }));
   const activeFilters = [
     ...(animal ? [{ label: selectedAnimal && t.has(selectedAnimal.key) ? t(selectedAnimal.key) : selectedAnimal?.name ?? animal, remove: filterUrl(["animal"]) }] : []),
+    ...(group ? [{
+      label: t.has(`navigation.store.${group.replaceAll("-", "_")}`)
+        ? t(`navigation.store.${group.replaceAll("-", "_")}`)
+        : group.replaceAll("-", " "),
+      remove: filterUrl(["group"]),
+    }] : []),
+    ...(gift === "occasion" ? [{
+      label: t.has("navigation.store.by_occasion") ? t("navigation.store.by_occasion") : "By occasion",
+      remove: filterUrl(["gift"]),
+    }] : []),
     ...(productType ? [{ label: productType, remove: filterUrl(["type"]) }] : []),
     ...(size ? [{ label: t("shop.filter.size_value", { size: localizedSize(size) }), remove: filterUrl(["size", "filter.p.m.ponyo.size_tier"]) }] : []),
     ...(availability ? [{ label: t("shop.filter.in_stock"), remove: filterUrl(["filter.v.availability"]) }] : []),
@@ -205,7 +240,7 @@ export default async function ShopPage({ searchParams, action = "/shop", showAll
           {activeFilters.length > 0 && <div className="active-filter-chips" aria-label={t("shop.filter.active_aria")}>{activeFilters.map((filter) => <Link href={filter.remove} key={filter.label} aria-label={t("shop.filter.remove", { label: filter.label })}>{filter.label}<span aria-hidden="true">×</span></Link>)}<Link href={clearFiltersUrl} className="clear-all-filters">{t("shop.filter.clear_all")}</Link></div>}
           <p className="mobile-product-count">{t("shop.count.products", { count: sorted.length })}</p>
           {sorted.length > 0 && <ProductGrid products={sorted} fillSlots fillColumns={[2, 3, 6, 6]} />}
-          {sorted.length === 0 && <div className="empty-collection"><strong>{t("shop.empty.title")}</strong><p>{t("shop.empty.description")}</p><Link className="shop-button shop-button-orange" href="/shop">{t("shop.empty.cta")}</Link></div>}
+          {sorted.length === 0 && <div className="empty-collection"><strong>{t("shop.empty.title")}</strong><p>{t("shop.empty.description")}</p><Link className="shop-button shop-button-orange" href="/collections/all">{t("shop.empty.cta")}</Link></div>}
         </section>
       </div>
     </SiteFrame>

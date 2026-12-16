@@ -78,13 +78,14 @@ test("collections omit Just Landed and cap destination-unavailable products at s
 	assert.equal(unavailableGrid.props.products.length, 6);
 });
 
-test("the unavailable-products link opens the destination-filtered collection", () => {
-	const component = read("../src/components/collections/collections-availability-sections.tsx");
+test("the Categories route reuses navigation data and stays mobile-only", () => {
 	const page = read("../src/app/collections/page.tsx");
 	const shopPage = read("../src/app/shop/page.tsx");
-	assert.match(component, /href="\/collections\/all\?delivery=unavailable"/);
-	assert.match(page, /<CollectionsAvailabilitySections products=\{products\} \/>/);
-	assert.doesNotMatch(page, /newArrivals|collections-arrivals-title|JUST LANDED/);
+	const styles = read("../src/app/store-navigation.css");
+	assert.match(page, /STORE_NAVIGATION\.map/);
+	assert.match(page, /collections-mobile-directory/);
+	assert.match(styles, /@media \(min-width: 768px\)[\s\S]*?\.collections-landing-page \.collections-landing\s*\{\s*display:\s*none;/);
+	assert.match(shopPage, /first\(query\.delivery\) === "unavailable"/);
 	assert.doesNotMatch(shopPage, /CollectionsAvailabilitySections|unavailableCategoryProducts/);
 });
 

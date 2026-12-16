@@ -50,7 +50,7 @@ export function WishlistPageClient({ products }: { products: Product[] }) {
         <p className="wishlist-studio-eyebrow"><span aria-hidden="true">✦</span> {t("wishlist.studio.eyebrow", "THE LITTLE THINGS YOU LOVE")}</p>
         <h1>{t("wishlist.studio.title", "My Wishlist")}<span aria-hidden="true">.</span></h1>
         <p className="wishlist-studio-lead">{t("wishlist.studio.subtitle", "A little collection of plush you can’t stop thinking about. Keep them close, until you’re ready.")}</p>
-        <Link href="/shop" className="wishlist-studio-browse">{t("wishlist.studio.browse", "Discover more plush")} <span aria-hidden="true">↗</span></Link>
+        <Link href="/collections/all" className="wishlist-studio-browse">{t("wishlist.studio.browse", "Discover more plush")} <span aria-hidden="true">↗</span></Link>
       </div>
       <div className="wishlist-studio-keepsake">
         <WishlistIllustration />
@@ -68,7 +68,7 @@ export function WishlistPageClient({ products }: { products: Product[] }) {
         <p className="wishlist-studio-eyebrow">{t("wishlist.studio.empty_note", "A small heart. The start of something lovely.")}</p>
         <h3>{wishlistReady ? t("wishlist.studio.empty_title", "Make room for a little love.") : t("wishlist.studio.checking", "Gathering your favorites…")}</h3>
         <p>{t("wishlist.studio.empty_body", "Found a plush that feels like you? Tap its heart and we’ll keep it here for your next visit.")}</p>
-        <Link className="wishlist-studio-primary" href="/shop">{t("wishlist.studio.empty_cta", "Find your first favorite")}<span aria-hidden="true">→</span></Link>
+        <Link className="wishlist-studio-primary" href="/collections/all">{t("wishlist.studio.empty_cta", "Find your first favorite")}<span aria-hidden="true">→</span></Link>
         <Link className="wishlist-studio-secondary" href="/collections/all">{t("wishlist.studio.rare", "Explore all plush")} <span aria-hidden="true">↗</span></Link>
       </div>}
       <p className="wishlist-studio-footer"><span aria-hidden="true">♡</span>{t("wishlist.studio.tip", "Love it now. Come back for it later.")}</p>

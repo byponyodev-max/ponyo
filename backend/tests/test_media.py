@@ -1,5 +1,6 @@
 from pathlib import Path
 
+from app.config import settings
 from app.media import storefront_image_url
 
 
@@ -26,3 +27,16 @@ def test_demo_catalog_images_get_a_new_cache_version():
     assert storefront_image_url("/images/catalog/demo-seed/boba-buddy.webp") == (
         "/images/catalog/demo-seed/boba-buddy.webp?v=2"
     )
+
+
+def test_configured_supplier_product_images_are_allowed_but_other_storage_objects_are_not(monkeypatch):
+    monkeypatch.setattr(settings, "supabase_url", "https://storage.example.test")
+    monkeypatch.setattr(settings, "supabase_product_images_bucket", "ponyo-product-images")
+    allowed = "https://storage.example.test/storage/v1/object/public/ponyo-product-images/supplier-edited/product/cutout.png"
+    assert storefront_image_url(allowed) == allowed
+    assert storefront_image_url(
+        "https://storage.example.test/storage/v1/object/public/ponyo-product-images/private/customer.png",
+    ) == "/images/ponyo-plushies.png"
+    assert storefront_image_url(
+        "https://attacker.example/storage/v1/object/public/ponyo-product-images/supplier-edited/cutout.png",
+    ) == "/images/ponyo-plushies.png"

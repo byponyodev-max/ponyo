@@ -319,7 +319,7 @@ const pickerSource = ts.transpileModule(read("src/components/layout/localization
 
 function pickerHarness(initialLocale) {
     let language = initialLocale;
-    let currency = "JPY";
+    let country = "JP";
     let cursor = 0;
     const hooks = [];
     const context = {
@@ -340,20 +340,21 @@ function pickerHarness(initialLocale) {
                     return hooks[index].value;
                 },
             };
+            if (id === "react/jsx-runtime") {
+                const jsx = (type, props) => ({ type, props });
+                return { jsx, jsxs: jsx };
+            }
+            if (id === "@/components/ui/ponyo-select") return { PonyoSelect: "PonyoSelect" };
             if (id === "@/lib/localization-options") return options;
             if (id === "@/components/layout/localization-provider") return {
                 useLocalization: () => ({
                     language,
-                    currency,
-                    country: "JP",
+                    country,
                     languages: options.languages,
-                    currencies: options.currencies,
-                    rates: { JPY: 1 },
                     setLanguage: async(value) => { language = value; },
-                    setCurrency: async(value) => { currency = value; },
+                    setDeliveryCountry: async(value) => { country = value; },
                     t: (key, fallback, values = {}) => {
-                        const template = key === "localization.change_preferences" ? "{{ destination }} / {{ currency }}" : fallback;
-                        return template.replace(/\{\{\s*(\w+)\s*\}\}/g, (match, name) => values[name] ?? match);
+                        return fallback.replace(/\{\{\s*(\w+)\s*\}\}/g, (match, name) => values[name] ?? match);
                     },
                 })
             };
@@ -363,6 +364,8 @@ function pickerHarness(initialLocale) {
     vm.runInNewContext(pickerSource, context);
     return {
         setLocale(value) { language = value; },
+        get country() { return country; },
+        get language() { return language; },
         render() { cursor = 0; return context.exports.LocalizationPicker({}); },
     };
 }
@@ -377,50 +380,39 @@ const one = (tree, predicate) => {
     assert.equal(matches.length, 1);
     return matches[0];
 };
-const optionCodes = (tree) => elements(tree, (node) => node.props?.role === "option").map((node) => node.key);
 
-for (const locale of["en", "ja", "ko"]) {
-    test(`${locale}: picker searches displayed countries/currencies and announces localized currency`, async() => {
+for (const locale of ["en", "ja", "ko"]) {
+    test(`${locale}: globe opens country and language controls without a currency choice`, () => {
         const harness = pickerHarness(locale);
         const trigger = one(harness.render(), (node) => node.props?.["aria-haspopup"] === "dialog");
-        const destinationName = options.regionName("JP", locale, "Japan");
-        assert.equal(trigger.props["aria-label"], `${destinationName} / ${options.currencyName("JPY", locale, "Japanese Yen")}`);
+        assert.equal(trigger.props["aria-label"], "Change country and language");
         trigger.props.onClick();
-        const search = (query) => {
-            one(harness.render(), (node) => node.type === "input").props.onChange({ target: { value: query } });
-            return harness.render();
-        };
-        assert.ok(optionCodes(search(options.regionName("JP", locale, "Japan"))).includes("ja"));
-        assert.ok(optionCodes(search(options.regionName("KR", locale, "South Korea"))).includes("ko"));
-        assert.deepEqual(optionCodes(search("  jA  ")), ["ja"]);
-        assert.deepEqual(optionCodes(search("日本語")), ["ja"]);
-        assert.deepEqual(optionCodes(search("한국어")), ["ko"]);
-        elements(harness.render(), (node) => node.props?.role === "tab")[2].props.onClick();
-        for (const item of options.currencies) {
-            assert.ok(optionCodes(search(options.currencyName(item.code, locale, item.label))).includes(item.code), item.code);
-        }
-        assert.ok(optionCodes(search(options.regionName("JP", locale, "Japan"))).includes("JPY"));
-        assert.deepEqual(optionCodes(search("  kRw  ")), ["KRW"]);
-        const krwName = options.currencyName("KRW", locale, "South Korean Won");
-        assert.deepEqual(optionCodes(search(krwName)), ["KRW"]);
-        assert.deepEqual(optionCodes(search("no-such-currency")), []);
-        const krw = one(search("KRW"), (node) => node.props?.role === "option");
-        await krw.props.onClick();
-        assert.equal(one(harness.render(), (node) => node.props?.["aria-haspopup"] === "dialog").props["aria-label"], `${destinationName} / ${krwName}`);
+        const tree = harness.render();
+        const tabs = elements(tree, (node) => node.props?.role === "tab");
+        const selects = elements(tree, (node) => node.type === "PonyoSelect");
+        assert.equal(one(tree, (node) => node.props?.role === "dialog").props["aria-label"], "Country and language");
+        assert.equal(tabs.length, 2);
+        assert.equal(selects.length, 1);
+        assert.deepEqual(Array.from(selects[0].props.options, (option) => option.value), ["JP", "KR"]);
+        tabs[1].props.onClick();
+        const languageTree = harness.render();
+        const languageSelect = one(languageTree, (node) => node.type === "PonyoSelect");
+        assert.equal(languageSelect.props.value, locale);
+        assert.equal(elements(tree, (node) => node.type === "input").length, 0);
+        assert.equal(elements(tree, (node) => node.props?.role === "option").length, 0);
     });
 }
 
-test("picker recomputes localized search results when language changes without query changes", () => {
+test("the preference panel saves country and language independently", async () => {
     const harness = pickerHarness("en");
-    one(harness.render(), (node) => node.props?.["aria-haspopup"] === "dialog").props.onClick();
-    one(harness.render(), (node) => node.type === "input").props.onChange({ target: { value: "イギリス" } });
-    assert.deepEqual(optionCodes(harness.render()), []);
-    harness.setLocale("ja");
-    assert.deepEqual(optionCodes(harness.render()), ["en"]);
-    elements(harness.render(), (node) => node.props?.role === "tab")[2].props.onClick();
-    const japaneseWonName = options.currencyName("KRW", "ja", "South Korean Won");
-    one(harness.render(), (node) => node.type === "input").props.onChange({ target: { value: japaneseWonName } });
-    assert.deepEqual(optionCodes(harness.render()), ["KRW"]);
-    harness.setLocale("ko");
-    assert.deepEqual(optionCodes(harness.render()), []);
+    const trigger = one(harness.render(), (node) => node.props?.["aria-haspopup"] === "dialog");
+    trigger.props.onClick();
+    const countrySelect = one(harness.render(), (node) => node.type === "PonyoSelect");
+    await countrySelect.props.onChange("KR");
+    const languageTab = one(harness.render(), (node) => node.props?.role === "tab" && node.props.id === "localization-tab-language");
+    languageTab.props.onClick();
+    const languageSelect = one(harness.render(), (node) => node.type === "PonyoSelect");
+    await languageSelect.props.onChange("ja");
+    assert.equal(harness.country, "KR");
+    assert.equal(harness.language, "ja");
 });

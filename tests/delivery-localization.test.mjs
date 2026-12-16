@@ -83,9 +83,10 @@ test("preferences API only saves Japan or South Korea as a destination", async (
 
 	const unsupported = await routeContext.exports.POST({ json: async () => ({ country: "US" }) });
 	assert.equal(unsupported.status, 400);
-	const supported = await routeContext.exports.POST({ json: async () => ({ country: "KR" }) });
+	const supported = await routeContext.exports.POST({ json: async () => ({ country: "KR", currency: "JPY" }) });
 	assert.equal(supported.status, 200);
 	assert.equal(supported.body.data.country, "KR");
+	assert.equal(supported.body.data.currency, "KRW");
 });
 
 test("saved delivery choice wins; supported detected region is used for first visits", () => {
@@ -142,7 +143,7 @@ test("interest country options include worldwide regions and prioritize Japan an
 	assert.equal(excludingShippedCountries[0].code, "KR");
 });
 
-test("changing delivery country applies defaults while manual language and currency changes remain available", async () => {
+test("currency follows the selected country while language remains independently selectable", async () => {
 	const states = [];
 	const savedPreferences = [];
 	let cursor = 0;
@@ -216,7 +217,6 @@ test("changing delivery country applies defaults while manual language and curre
 		return providerContext.exports.LocalizationProvider({
 			children: null,
 			initialLanguage: "en",
-			initialCurrency: "JPY",
 			initialCountry: "JP",
 		}).props.value;
 	};
@@ -228,23 +228,22 @@ test("changing delivery country applies defaults while manual language and curre
 		[preferences.country, preferences.language, preferences.currency],
 		["KR", "ko", "KRW"],
 	);
-	assert.deepEqual(savedPreferences[0], { country: "KR", language: "ko", currency: "KRW" });
+	assert.deepEqual(savedPreferences[0], { country: "KR", language: "ko" });
 	assert.equal(refreshCount, 1);
 
 	await preferences.setLanguage("en");
-	await preferences.setCurrency("JPY");
 	preferences = render();
 	assert.deepEqual(
 		[preferences.country, preferences.language, preferences.currency],
-		["KR", "en", "JPY"],
+		["KR", "en", "KRW"],
 	);
 	await preferences.setDeliveryCountry("US");
 	preferences = render();
 	assert.deepEqual(
 		[preferences.country, preferences.language, preferences.currency],
-		["KR", "en", "JPY"],
+		["KR", "en", "KRW"],
 	);
-	assert.deepEqual(savedPreferences.at(-1), { currency: "JPY" });
+	assert.deepEqual(savedPreferences.at(-1), { language: "en" });
 });
 
 test("location modal keeps the sign-in action in markup but hidden during phase zero", () => {
