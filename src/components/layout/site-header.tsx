@@ -718,9 +718,6 @@ export function SiteHeader() {
             <div className="mobile-menu-ornament">
               <span className="mobile-menu-ornament-sparkle mobile-menu-ornament-sparkle--one" aria-hidden="true">✦</span>
               <span className="mobile-menu-ornament-sparkle mobile-menu-ornament-sparkle--two" aria-hidden="true">✧</span>
-              <JellyfishMark className="mobile-menu-ornament-mascot" />
-              <span className="mobile-menu-ornament-shadow" aria-hidden="true" />
-              <p className="mobile-menu-ornament-tagline">{t("navigation.store.menu_tagline", "Soft friends, made with love.")}</p>
             </div>
           </div>
         </div>

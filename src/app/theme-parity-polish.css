@@ -1061,6 +1061,96 @@ body {
     letter-spacing: .08em;
 }
 
+.predictive-search-loading {
+    display: grid;
+    gap: 2px;
+}
+
+.predictive-search-loading-row {
+    min-height: 58px;
+    padding: 5px 7px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.predictive-search-loading-image {
+    width: 46px;
+    height: 46px;
+    flex: 0 0 auto;
+    border-radius: 9px;
+}
+
+.predictive-search-loading-copy {
+    flex: 1;
+    display: grid;
+    gap: 7px;
+}
+
+.predictive-search-loading-copy i {
+    width: min(100%, 180px);
+    height: 8px;
+    border-radius: 999px;
+    display: block;
+}
+
+.predictive-search-loading-copy i:last-child {
+    width: 52%;
+}
+
+.predictive-search-loading-price {
+    width: 48px;
+    height: 9px;
+    border-radius: 999px;
+}
+
+.predictive-search-loading-image,
+.predictive-search-loading-copy i,
+.predictive-search-loading-price {
+    background: linear-gradient(90deg, #f3e9e2 20%, #fffaf6 50%, #f3e9e2 80%);
+    background-size: 200% 100%;
+    animation: predictive-search-shimmer 1.25s ease-in-out infinite;
+}
+
+.predictive-results.is-ready > ul,
+.predictive-results.is-ready > .predictive-query-suggestion,
+.predictive-results.is-ready > .predictive-view-all,
+.predictive-results.is-ready > .predictive-no-results {
+    animation: predictive-search-results-in 240ms cubic-bezier(.22, .68, .2, 1) both;
+}
+
+@keyframes predictive-search-shimmer {
+    from {
+        background-position: 100% 0;
+    }
+    to {
+        background-position: -100% 0;
+    }
+}
+
+@keyframes predictive-search-results-in {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .predictive-search-loading-image,
+    .predictive-search-loading-copy i,
+    .predictive-search-loading-price,
+    .predictive-results.is-ready > ul,
+    .predictive-results.is-ready > .predictive-query-suggestion,
+    .predictive-results.is-ready > .predictive-view-all,
+    .predictive-results.is-ready > .predictive-no-results {
+        animation: none;
+    }
+}
+
 .predictive-search-popover .predictive-results ul {
     grid-template-columns: 1fr;
     gap: 2px;

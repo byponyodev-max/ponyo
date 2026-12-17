@@ -228,9 +228,11 @@
     transition: background .18s ease, transform .18s ease;
 }
 
-.store-icon-button:hover {
-    background: #ffffff19;
-    transform: translateY(-1px);
+@media (hover: hover) and (pointer: fine) {
+    .store-icon-button:hover {
+        background: #ffffff19;
+        transform: translateY(-1px);
+    }
 }
 
 .store-icon-button svg {

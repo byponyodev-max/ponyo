@@ -125,13 +125,31 @@ test("desktop and mobile navigation share the same seven destinations", () => {
     assert.match(navigationStyles, /\.store-header \.store-header-main \.store-actions\s*\{[^}]*display:\s*flex !important;/s);
     assert.match(navigationStyles, /grid-template-areas:\s*"menu brand search actions";/);
     assert.match(navigationStyles, /\.store-header \.store-header-main \.store-search-root:not\(\.is-compact-search-open\)\s*>\s*\.store-search-trigger\s*\{[^}]*width:\s*36px;[^}]*height:\s*36px;/s);
-    assert.match(navigationStyles, /\.store-header \.store-header-main \.store-search-root:not\(\.is-compact-search-open\) \.store-search-trigger-icon\s*\{[^}]*background:\s*linear-gradient\(135deg,\s*#e1c47b,\s*#c59a4e\);/s);
+    assert.match(navigationStyles, /\.store-header \.store-header-main \.store-search-root:not\(\.is-compact-search-open\) \.store-search-trigger-icon\s*\{[^}]*width:\s*34px;[^}]*height:\s*34px;[^}]*flex:\s*0 0 34px;[^}]*background:\s*linear-gradient\(135deg,\s*#e1c47b,\s*#c59a4e\);/s);
     assert.match(navigationStyles, /\.store-header \.store-header-main \.store-brand-group\s*\{[^}]*left:\s*50%;[^}]*transform:\s*translate\(-50%, -50%\);/s);
     assert.match(styles, /\.store-header-desktop-nav\s*\{[^}]*display:\s*flex;/);
     assert.match(header, /className="store-header-main"[\s\S]*className="store-icon-button menu-toggle"/);
     assert.doesNotMatch(header, /campaign-announcement|desktopMenuOpen/);
     assert.match(styles, /body\s*\{[^}]*padding-bottom:\s*calc\(67px \+ env\(safe-area-inset-bottom\)\);/);
     assert.match(styles, /\.mobile-tab-bar\s*\{[^}]*position:\s*fixed;[^}]*bottom:\s*0;[^}]*display:\s*grid;/);
+});
+
+test("header hover feedback is limited to hover-capable pointers", () => {
+    const storefrontStyles = read("src/app/storefront.css");
+    const navigationStyles = read("src/app/store-navigation.css");
+    assert.match(storefrontStyles, /@media \(hover:\s*hover\) and \(pointer:\s*fine\)\s*\{\s*\.store-icon-button:hover\s*\{/);
+    assert.match(navigationStyles, /@media \(hover:\s*hover\) and \(pointer:\s*fine\)\s*\{\s*\.wishlist-header-button:hover\s*\{/);
+    assert.match(navigationStyles, /\.wishlist-header-button:focus-visible\s*\{[^}]*color:\s*#f2c56c;/);
+});
+
+test("mobile menu footer keeps gold details without the mascot or tagline", () => {
+    const header = read("src/components/layout/site-header.tsx");
+    const navigationStyles = read("src/app/store-navigation.css");
+    const translations = read("src/locales/app-translations.ts");
+    assert.match(header, /className="mobile-menu-ornament"[\s\S]*mobile-menu-ornament-sparkle--one/);
+    assert.doesNotMatch(header, /mobile-menu-ornament-tagline|mobile-menu-ornament-mascot|mobile-menu-ornament-shadow/);
+    assert.doesNotMatch(navigationStyles, /mobile-menu-ornament-tagline|mobile-menu-ornament-mascot|mobile-menu-ornament-shadow|mobile-menu-float|mobile-menu-shadow/);
+    assert.doesNotMatch(translations, /navigation\.store\.menu_tagline/);
 });
 
 test("Categories is mobile-only and the desktop menu covers its destinations", () => {

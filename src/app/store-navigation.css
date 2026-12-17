@@ -95,9 +95,14 @@
     text-decoration: none;
 }
 
-.wishlist-header-button:hover,
 .wishlist-header-button:focus-visible {
     color: #f2c56c;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .wishlist-header-button:hover {
+        color: #f2c56c;
+    }
 }
 
 @media (min-width: 1024px) {
@@ -477,8 +482,6 @@
     color: #b28a42;
 }
 
-/* Mobile menu footer ornament: floating jellyfish mascot with gold sparkles fills the spare space. */
-
 .mobile-menu-dialog .mobile-menu-content {
     display: flex;
     flex-direction: column;
@@ -566,11 +569,10 @@
 .mobile-menu-ornament {
     position: relative;
     margin: auto 0 0;
-    padding: 30px 12px 8px;
+    padding: 18px 12px 14px;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 12px;
     overflow: hidden;
     text-align: center;
 }
@@ -586,25 +588,6 @@
     content: "";
 }
 
-.mobile-menu-ornament-mascot {
-    position: relative;
-    width: 96px;
-    height: 96px;
-    object-fit: contain;
-    filter: drop-shadow(0 12px 14px rgb(104 75 37 / 18%));
-    animation: mobile-menu-float 4.2s ease-in-out infinite;
-}
-
-.mobile-menu-ornament-shadow {
-    width: 58px;
-    height: 9px;
-    margin-top: -6px;
-    border-radius: 50%;
-    background: radial-gradient(ellipse, rgb(104 75 37 / 22%), transparent 70%);
-    animation: mobile-menu-shadow 4.2s ease-in-out infinite;
-}
-
-/* Two still gold sparkles frame the mascot; the float is the only motion here. */
 .mobile-menu-ornament-sparkle {
     position: absolute;
     color: #c6a24f;
@@ -614,54 +597,15 @@
 }
 
 .mobile-menu-ornament-sparkle--one {
-    top: 40px;
+    top: 25px;
     left: 27%;
     font-size: 13px;
 }
 
 .mobile-menu-ornament-sparkle--two {
-    top: 70px;
+    top: 29px;
     right: 26%;
     font-size: 10px;
-}
-
-.mobile-menu-ornament-tagline {
-    position: relative;
-    margin: 0;
-    color: #6b5340;
-    font-family: var(--font-heading);
-    font-size: 15px;
-    line-height: 1.45;
-    letter-spacing: .01em;
-}
-
-@keyframes mobile-menu-float {
-    0%,
-    100% {
-        transform: translateY(4px) rotate(-2deg);
-    }
-    50% {
-        transform: translateY(-8px) rotate(2deg);
-    }
-}
-
-@keyframes mobile-menu-shadow {
-    0%,
-    100% {
-        opacity: .9;
-        transform: scaleX(1);
-    }
-    50% {
-        opacity: .45;
-        transform: scaleX(.7);
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .mobile-menu-ornament-mascot,
-    .mobile-menu-ornament-shadow {
-        animation: none;
-    }
 }
 
 .collections-mobile-directory,
@@ -878,9 +822,9 @@
     }
 
     .store-header .store-header-main .store-search-root:not(.is-compact-search-open) .store-search-trigger-icon {
-        width: 36px;
-        height: 36px;
-        flex: 0 0 36px;
+        width: 34px;
+        height: 34px;
+        flex: 0 0 34px;
         margin: 0;
         background: linear-gradient(135deg, #e1c47b, #c59a4e);
         color: #382519;
@@ -1314,10 +1258,7 @@
     }
 }
 
-/* Desktop search: the gold button itself grows leftwards into the search field. The root's width
-   animates from the 40px button to the full field (anchored right, so it extends to the left) while
-   PONYO glides aside; the popover starts as a 40px pill whose gold submit sits exactly where the
-   trigger was, and only once the field has opened does it unfold downwards into the suggestions. */
+/* Desktop search expands leftward first, then reveals suggestions below the settled field. */
 
 @media (min-width: 1024px) {
     .store-header .store-header-main .store-search-root {
@@ -1355,7 +1296,7 @@
         overflow: hidden;
         border-color: rgb(225 196 123 / 55%);
         box-shadow: 0 10px 28px rgb(46 33 29 / 22%);
-        animation: store-search-unfold 320ms cubic-bezier(.22, .68, .2, 1) 380ms both;
+        animation: store-search-dropdown 220ms cubic-bezier(.22, .68, .2, 1) 420ms both;
     }
 
     .store-header .store-header-main[data-search-open] .predictive-search-form {
@@ -1383,18 +1324,16 @@
 
     .store-header .store-header-main[data-search-open] .predictive-results {
         border-top: 1px solid #f0e5de;
-        animation: store-search-results-in 220ms ease-out 560ms both;
+        animation: store-search-results-in 180ms ease-out 500ms both;
     }
 }
 
-@keyframes store-search-unfold {
+@keyframes store-search-dropdown {
     from {
         max-height: 40px;
-        border-radius: 999px;
     }
     to {
         max-height: min(520px, calc(100dvh - 48px));
-        border-radius: 16px;
     }
 }
 

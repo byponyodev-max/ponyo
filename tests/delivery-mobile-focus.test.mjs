@@ -48,3 +48,20 @@ test("product search has a zoom-safe font and focuses without scrolling the page
     const search = read("../src/components/layout/store-search.tsx");
     assert.ok(search.includes("inputRef.current?.focus({ preventScroll: true })"));
 });
+
+test("predictive search uses a single loading status, skeleton rows, and reduced-motion-safe results", () => {
+    const search = read("../src/components/layout/store-search.tsx");
+    const styles = read("../src/app/theme-parity-polish.css");
+    const navigationStyles = read("../src/app/store-navigation.css");
+    assert.match(search, /className=\{`predictive-results\$\{isLoading \? " is-loading" : " is-ready"\}`\}/);
+    assert.match(search, /className="predictive-results-heading" aria-live="polite"/);
+    assert.match(search, /className="predictive-search-loading" aria-hidden="true"/);
+    assert.match(search, /predictive-search-loading-row/);
+    assert.doesNotMatch(search, /isLoading \? <p className="predictive-no-results">/);
+    assert.match(styles, /\.predictive-results\.is-ready > ul[\s\S]*?animation: predictive-search-results-in/);
+    assert.match(styles, /@media \(prefers-reduced-motion: reduce\)[\s\S]*?\.predictive-search-loading-image[\s\S]*?animation: none;/);
+    assert.match(navigationStyles, /animation: store-search-dropdown 220ms cubic-bezier\(\.22, \.68, \.2, 1\) 420ms both;/);
+    assert.match(navigationStyles, /animation: store-search-results-in 180ms ease-out 500ms both;/);
+    assert.doesNotMatch(navigationStyles, /@keyframes store-search-unfold\s*\{/);
+    assert.match(search, /t\("search\.popular", "Popular plush"\)/);
+});
