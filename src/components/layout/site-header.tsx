@@ -25,7 +25,7 @@ type MenuLinkData = {
   href: string;
   image?: string;
 };
-type MenuTranslate = (key: string, fallback: string) => string;
+type MenuTranslate = (key: string, fallback: string, values?: Record<string, string | number>) => string;
 type MenuPriceFormatter = (amount: number, sourceCurrency?: string) => string;
 type DesktopNavigationItem = {
   id: string;
@@ -81,11 +81,64 @@ const desktopNavigationItems: DesktopNavigationItem[] = STORE_NAVIGATION.map((en
   submenu: entry.children?.map(({ title, key, href }) => ({ title, key, href })),
 }));
 
-const desktopMenuArtwork: Partial<Record<string, { src: string; variant: "plush" | "giant" | "home" }>> = {
-  "explore-all": { src: "/images/ponyo-animation/menu-giant-home.webp", variant: "giant" },
-  animals: { src: "/images/ponyo-animation/menu-plush-hug.webp", variant: "plush" },
-  accessories: { src: "/images/ponyo-animation/menu-cushion-sleep.webp", variant: "home" },
+type MenuCategoryArtwork = {
+  src: string;
+  variant: "plush" | "giant" | "home" | "makers" | "gifts";
+  sizes: string;
+  descriptionKey: string;
+  description: string;
+  // Shown instead of subcategory links when a category has none.
+  highlights?: { key: string; title: string }[];
 };
+
+// Mascot artwork for the three primary categories. The mobile menu composes them as one
+// overlapping scene; the desktop dropdowns show the matching mascot beside the links.
+const menuCategoryArtwork: Record<string, MenuCategoryArtwork> = {
+  plush: {
+    src: "/images/ponyo-animation/menu-plush-hug.webp",
+    variant: "plush",
+    sizes: "(min-width: 440px) 160px, 40vw",
+    descriptionKey: "shop.description.plush",
+    description: "Meet lovable character companions, made for everyday comfort, warm hugs, and a little joy in every day.",
+  },
+  "ponyo-xl": {
+    src: "/images/ponyo-animation/menu-giant-home.webp",
+    variant: "giant",
+    sizes: "(min-width: 440px) 240px, 60vw",
+    descriptionKey: "shop.description.ponyo_xl",
+    description: "Meet plush pieces 70 cm and up, made for oversized hugs and cozy corners.",
+    highlights: [
+      { key: "home.size.marquee_big_hugs", title: "Big hugs, big joy" },
+      { key: "home.size.marquee_up_to", title: "Up to 120 cm" },
+    ],
+  },
+  "soft-home": {
+    src: "/images/ponyo-animation/menu-cushion-sleep.webp",
+    variant: "home",
+    sizes: "(min-width: 440px) 185px, 46vw",
+    descriptionKey: "shop.description.home",
+    description: "Bring Ponyo's softness into your space with playful accents and cozy pieces for everyday living.",
+  },
+  makers: {
+    src: "/images/ponyo-animation/menu-makers.webp",
+    variant: "makers",
+    sizes: "170px",
+    descriptionKey: "maker.directory.intro",
+    description: "Discover the people behind Ponyo’s soft finds.",
+  },
+  gifts: {
+    src: "/images/ponyo-animation/menu-gifts.webp",
+    variant: "gifts",
+    sizes: "170px",
+    descriptionKey: "navigation.store.gifts_lead",
+    description: "Thoughtful soft surprises, wrapped with care for every occasion.",
+  },
+};
+
+// Only the three primary categories join the mobile menu scene.
+const mobileFeaturedCategories = STORE_NAVIGATION
+  .filter((item) => ["plush", "ponyo-xl", "soft-home"].includes(item.id))
+  .map((item) => ({ ...item, artwork: menuCategoryArtwork[item.id] }));
 
 function MenuNavLink({ item, onNavigate, current, t }: {
   item: MenuLinkData;
@@ -247,7 +300,9 @@ function DesktopSiteNavigation({
       }}
     >
       {desktopNavigationItems.map(({ id, item, submenu = [], personalized = false, featuredCategory }) => {
-        const hasSubmenu = submenu.length > 0 || personalized;
+        const artwork = menuCategoryArtwork[id];
+        const showcase = !featuredCategory && !personalized ? artwork : undefined;
+        const hasSubmenu = submenu.length > 0 || personalized || Boolean(showcase);
         const isOpen = activeGroup === id && hasSubmenu;
         const submenuId = `desktop-site-submenu-${id}`;
         const matchingProducts = previewLanguage === language ? previewProducts : [];
@@ -263,7 +318,6 @@ function DesktopSiteNavigation({
                 ["plush", "giant"].includes(getProductCategorySlug(product)) && matchesAnimal(product, animalTags)
               )).slice(0, 3)
               : [];
-        const artwork = desktopMenuArtwork[id];
         return (
           <div
             className={`desktop-site-nav-group${isOpen ? " is-open" : ""}${featuredCategory || personalized ? " desktop-site-nav-group--mega" : ""}`}
@@ -292,7 +346,7 @@ function DesktopSiteNavigation({
             </Link>
             {hasSubmenu && (
               <div
-                className={`desktop-site-submenu${personalized ? " desktop-site-submenu--personalized" : ""}${featuredCategory || personalized ? " desktop-site-submenu--mega" : ""}${id === "animals" ? " desktop-site-submenu--animals" : ""}`}
+                className={`desktop-site-submenu${personalized ? " desktop-site-submenu--personalized" : ""}${featuredCategory || personalized ? " desktop-site-submenu--mega" : ""}${showcase ? ` desktop-site-submenu--showcase desktop-site-submenu--showcase-${showcase.variant}` : ""}${id === "animals" ? " desktop-site-submenu--animals" : ""}`}
                 id={submenuId}
                 aria-label={t(item.key, item.title)}
                 aria-hidden={!isOpen}
@@ -358,7 +412,48 @@ function DesktopSiteNavigation({
                     </section>
                   </>
                 )}
-                {!featuredCategory && submenu.map((submenuItem) => (
+                {showcase && (
+                  <>
+                    <div className="desktop-site-showcase-art" aria-hidden="true">
+                      <span className="desktop-site-showcase-vine" />
+                      <span className="desktop-site-showcase-sparkle desktop-site-showcase-sparkle--one">✦</span>
+                      <span className="desktop-site-showcase-sparkle desktop-site-showcase-sparkle--two">✧</span>
+                      <span className="desktop-site-showcase-image">
+                        <Image src={showcase.src} alt="" fill sizes="170px" />
+                      </span>
+                    </div>
+                    <div className="desktop-site-showcase-links">
+                      <p className="desktop-site-showcase-eyebrow">{t(item.key, item.title)}</p>
+                      <p className="desktop-site-showcase-lead">{t(showcase.descriptionKey, showcase.description)}</p>
+                      {submenu.length > 0 && (
+                        <p className="desktop-site-showcase-links-label">{t("home.header.menu_categories_title", "Explore categories")}</p>
+                      )}
+                      {submenu.map((submenuItem) => (
+                        <Link
+                          className="desktop-site-showcase-link"
+                          href={submenuItem.href}
+                          key={submenuItem.href}
+                          aria-current={isCurrent(submenuItem.href) ? "page" : undefined}
+                          onClick={() => setActiveGroup(null)}
+                        >
+                          <span>{t(submenuItem.key, submenuItem.title)}</span>
+                          <span className="desktop-site-showcase-link-arrow" aria-hidden="true">›</span>
+                        </Link>
+                      ))}
+                      {submenu.length === 0 && showcase.highlights && (
+                        <ul className="desktop-site-showcase-highlights">
+                          {showcase.highlights.map((highlight) => (
+                            <li key={highlight.key}>{t(highlight.key, highlight.title)}</li>
+                          ))}
+                        </ul>
+                      )}
+                      <Link className="desktop-site-showcase-cta" href={item.href} onClick={() => setActiveGroup(null)}>
+                        {t("navigation.store.shop_category", `Shop ${t(item.key, item.title)}`, { category: t(item.key, item.title) })}
+                      </Link>
+                    </div>
+                  </>
+                )}
+                {!featuredCategory && !showcase && submenu.map((submenuItem) => (
                   <Link
                     href={submenuItem.href}
                     key={submenuItem.href}
@@ -570,12 +665,33 @@ export function SiteHeader() {
 
       <dialog ref={menuDialog} id="mobile-navigation-panel" className="mobile-menu-dialog" aria-labelledby="mobile-menu-title" onClose={() => setMenuOpen(false)} onClick={(event) => { if (event.target === menuDialog.current) setMenuOpen(false); }}>
         <div className="mobile-menu-sheet">
+          <span className="mobile-menu-vine mobile-menu-vine--top-left" aria-hidden="true" />
+          <span className="mobile-menu-vine mobile-menu-vine--bottom-right" aria-hidden="true" />
           <div className="mobile-menu-heading">
             <strong id="mobile-menu-title">PONYO</strong>
             <button type="button" className="mobile-menu-close" onClick={() => setMenuOpen(false)} aria-label={t("general.close", "Close")}>×</button>
           </div>
           <div className="mobile-menu-content">
             {storefrontFeatures.customerAccounts && <div className="mobile-account-card"><JellyfishMark /><div><strong>{customer ? t("home.header.welcome_back", `Welcome back, ${customer.firstName || "plush friend"}`, { name: customer.firstName || "" }) : t("home.header.welcome", "Welcome to Ponyo")}</strong><span>{customer?.email ?? t("home.header.find_friend", "Find a new forever plush.")}</span></div><button type="button" onClick={openAccountFromMenu}>{customer ? t("home.header.profile", "My profile") : t("home.header.sign_in", "Sign in")}</button></div>}
+            <section className="mobile-menu-featured" aria-labelledby="mobile-menu-featured-title">
+              <p className="mobile-menu-featured-label" id="mobile-menu-featured-title">{t("navigation.store.shop_by_category", "Shop by category")}</p>
+              <div className="mobile-menu-featured-scene">
+                {mobileFeaturedCategories.map((category) => (
+                  <Link
+                    href={category.href}
+                    key={category.id}
+                    className={`mobile-menu-featured-figure mobile-menu-featured-figure--${category.artwork.variant}`}
+                    aria-current={pathname === category.href ? "page" : undefined}
+                    onClick={() => setMenuOpen(false)}
+                  >
+                    <span className="mobile-menu-featured-figure-art">
+                      <Image src={category.artwork.src} alt="" fill sizes={category.artwork.sizes} />
+                    </span>
+                    <strong>{t(category.key, category.title)}</strong>
+                  </Link>
+                ))}
+              </div>
+            </section>
             <nav className="mobile-store-navigation" aria-label={t("static.navigation.main", "Main navigation")}>
               {STORE_NAVIGATION.map((item) => {
                 const expanded = expandedMobileGroup === item.id;
@@ -599,6 +715,13 @@ export function SiteHeader() {
                 );
               })}
             </nav>
+            <div className="mobile-menu-ornament">
+              <span className="mobile-menu-ornament-sparkle mobile-menu-ornament-sparkle--one" aria-hidden="true">✦</span>
+              <span className="mobile-menu-ornament-sparkle mobile-menu-ornament-sparkle--two" aria-hidden="true">✧</span>
+              <JellyfishMark className="mobile-menu-ornament-mascot" />
+              <span className="mobile-menu-ornament-shadow" aria-hidden="true" />
+              <p className="mobile-menu-ornament-tagline">{t("navigation.store.menu_tagline", "Soft friends, made with love.")}</p>
+            </div>
           </div>
         </div>
       </dialog>

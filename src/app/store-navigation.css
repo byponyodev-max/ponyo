@@ -177,36 +177,240 @@
     }
 }
 
+/* Mobile menu: three featured category tiles above a card-style navigation list. */
+
+.mobile-menu-featured {
+    margin: 2px 0 16px;
+}
+
+.mobile-menu-featured-label {
+    margin: 0 0 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #8a6a3a;
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+}
+
+.mobile-menu-featured-label::before {
+    color: #c6a24f;
+    content: "✦";
+    font-size: 9px;
+    letter-spacing: 0;
+    text-shadow: 0 0 7px rgb(243 212 134 / 45%);
+}
+
+.mobile-menu-featured-label::after {
+    height: 1px;
+    flex: 1;
+    background: linear-gradient(90deg, #e1ca91, transparent);
+    content: "";
+}
+
+.mobile-menu-featured-scene {
+    position: relative;
+    aspect-ratio: 1 / .88;
+    isolation: isolate;
+}
+
+/* Soft glow behind the cluster and a grounding shadow under the bunny. */
+.mobile-menu-featured-scene::before {
+    width: 78%;
+    height: 72%;
+    position: absolute;
+    top: 14%;
+    left: 50%;
+    z-index: 0;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgb(243 212 134 / 42%), rgb(248 223 201 / 18%) 48%, transparent 70%);
+    transform: translateX(-50%);
+    content: "";
+}
+
+.mobile-menu-featured-scene::after {
+    width: 54%;
+    height: 7%;
+    position: absolute;
+    bottom: 5%;
+    left: 50%;
+    z-index: 0;
+    border-radius: 50%;
+    background: radial-gradient(ellipse, rgb(104 75 37 / 16%), transparent 70%);
+    transform: translateX(-50%);
+    content: "";
+}
+
+.mobile-menu-featured-figure {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    color: #3b2b24;
+    text-decoration: none;
+    transition: transform .18s ease;
+}
+
+.mobile-menu-featured-figure-art {
+    position: relative;
+    width: 100%;
+    filter: drop-shadow(0 10px 12px rgb(104 75 37 / 16%));
+}
+
+.mobile-menu-featured-figure-art img {
+    object-fit: contain;
+}
+
+.mobile-menu-featured-figure strong {
+    padding: 5px 11px;
+    border: 1px solid #e6d3a6;
+    border-radius: 999px;
+    background: #fffdf9;
+    color: #6b4f2a;
+    font-size: 11.5px;
+    font-weight: 800;
+    letter-spacing: .04em;
+    white-space: nowrap;
+    box-shadow: 0 3px 10px rgb(104 75 37 / 10%);
+    transition: background .18s ease, color .18s ease, border-color .18s ease;
+}
+
+/* Plush peeks in from the top-left, behind the bunny's ear. */
+.mobile-menu-featured-figure--plush {
+    top: 2%;
+    left: 0;
+    z-index: 1;
+    width: 40%;
+    align-items: flex-start;
+}
+
+.mobile-menu-featured-figure--plush .mobile-menu-featured-figure-art {
+    aspect-ratio: 963 / 1026;
+    animation: mobile-menu-figure-float 4.6s ease-in-out infinite;
+}
+
+/* Soft home rests at the top-right, behind the other ear. */
+.mobile-menu-featured-figure--home {
+    top: 9%;
+    right: 0;
+    z-index: 1;
+    width: 46%;
+    align-items: flex-end;
+}
+
+.mobile-menu-featured-figure--home .mobile-menu-featured-figure-art {
+    aspect-ratio: 1399 / 869;
+    animation: mobile-menu-figure-float 5.2s ease-in-out .9s infinite;
+}
+
+/* The Ponyo XL bunny is the hero: large, centred, in front. */
+.mobile-menu-featured-figure--giant {
+    bottom: 0;
+    left: 21%;
+    z-index: 2;
+    width: 58%;
+}
+
+.mobile-menu-featured-figure--giant .mobile-menu-featured-figure-art {
+    aspect-ratio: 1160 / 1133;
+    filter: drop-shadow(0 14px 16px rgb(104 75 37 / 20%));
+}
+
+.mobile-menu-featured-figure--giant strong {
+    margin-top: -2px;
+    padding: 6px 14px;
+    font-size: 12.5px;
+}
+
+.mobile-menu-featured-figure:active {
+    transform: scale(.96);
+}
+
+.mobile-menu-featured-figure:focus-visible {
+    outline: none;
+}
+
+.mobile-menu-featured-figure:focus-visible strong,
+.mobile-menu-featured-figure[aria-current="page"] strong {
+    border-color: transparent;
+    background: linear-gradient(135deg, #e1c47b, #c59a4e);
+    color: #382519;
+}
+
+@keyframes mobile-menu-figure-float {
+    0%,
+    100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(-4px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .mobile-menu-featured-figure .mobile-menu-featured-figure-art {
+        animation: none;
+    }
+}
+
 .mobile-store-navigation {
-    margin: 14px 0 20px;
-    border-top: 1px solid #eadfd3;
+    margin: 0 0 20px;
+    padding: 2px 6px 2px 14px;
+    border: 1px solid #ead9b7;
+    border-radius: 20px;
+    background: #fffdf9;
+    box-shadow: 0 8px 22px rgb(104 75 37 / 7%);
 }
 
 .mobile-store-navigation-group {
-    border-bottom: 1px solid #eadfd3;
+    border-bottom: 1px solid #f0e4d2;
+}
+
+.mobile-store-navigation-group:last-child {
+    border-bottom: 0;
 }
 
 .mobile-store-navigation-heading {
-    min-height: 52px;
+    min-height: 50px;
     display: flex;
     align-items: center;
+    gap: 6px;
 }
 
 .mobile-store-navigation-heading > a {
     min-width: 0;
-    min-height: 52px;
+    min-height: 50px;
     padding: 10px 0;
     display: flex;
     flex: 1;
     align-items: center;
-    justify-content: space-between;
+    justify-content: flex-start;
+    gap: 10px;
     color: #392b26;
     font-size: 15px;
     font-weight: 800;
 }
 
+.mobile-store-navigation-heading > a::before {
+    width: 6px;
+    height: 6px;
+    flex: 0 0 6px;
+    border-radius: 50%;
+    background: #e3c98f;
+    content: "";
+    transition: background .18s ease, box-shadow .18s ease;
+}
+
 .mobile-store-navigation-heading > a[aria-current="page"] {
     color: #966c2f;
+}
+
+.mobile-store-navigation-heading > a[aria-current="page"]::before {
+    background: #c6a24f;
+    box-shadow: 0 0 0 3px #f7e9c8;
 }
 
 .mobile-store-navigation-heading .menu-navigation-arrow {
@@ -214,23 +418,37 @@
 }
 
 .mobile-store-navigation-heading > button {
-    width: 42px;
-    height: 42px;
-    border: 0;
+    width: 34px;
+    height: 34px;
+    border: 1px solid #e6d3a6;
     border-radius: 50%;
-    background: transparent;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: #fff8ea;
     color: #a0783c;
-    font-size: 22px;
+    font-size: 20px;
+    line-height: 1;
     cursor: pointer;
+    transition: background .18s ease, color .18s ease, border-color .18s ease;
 }
 
 .mobile-store-navigation-heading > button:hover,
 .mobile-store-navigation-heading > button:focus-visible {
-    background: #fff4df;
+    background: #fff1d6;
+}
+
+.mobile-store-navigation-heading > button[aria-expanded="true"] {
+    border-color: transparent;
+    background: linear-gradient(135deg, #e1c47b, #c59a4e);
+    color: #382519;
 }
 
 .mobile-store-submenu {
-    padding: 0 0 9px 13px;
+    margin: 0 8px 12px 0;
+    padding: 6px 8px;
+    border-radius: 14px;
+    background: #fbf5ea;
 }
 
 .mobile-store-submenu[hidden] {
@@ -239,13 +457,14 @@
 
 .mobile-store-submenu > a {
     min-height: 40px;
-    padding: 7px 8px;
-    border-left: 1px solid #ddc69b;
+    padding: 7px 10px;
+    border-radius: 10px;
     display: flex;
     align-items: center;
     justify-content: space-between;
     color: #765d4c;
     font-size: 13px;
+    font-weight: 600;
 }
 
 .mobile-store-submenu > a:hover,
@@ -256,6 +475,193 @@
 
 .mobile-store-submenu > a span {
     color: #b28a42;
+}
+
+/* Mobile menu footer ornament: floating jellyfish mascot with gold sparkles fills the spare space. */
+
+.mobile-menu-dialog .mobile-menu-content {
+    display: flex;
+    flex-direction: column;
+}
+
+/* Storybook frame: curling gold vines grow from the corners along the panel edges.
+   Sizes are deliberately uneven (larger top-left and bottom-right) so the frame reads
+   as hand-drawn rather than stamped. The vines float above the scrolling content but
+   never intercept taps. */
+
+.mobile-menu-dialog .mobile-menu-sheet {
+    position: relative;
+    background:
+        radial-gradient(circle at 50% 0%, rgb(243 212 134 / 18%), transparent 46%),
+        radial-gradient(circle at 50% 100%, rgb(243 212 134 / 14%), transparent 44%),
+        #faf7f4;
+}
+
+.mobile-menu-vine {
+    width: 128px;
+    height: 128px;
+    position: absolute;
+    z-index: 0;
+    background: url("/images/ornaments/gold-vine-corner.svg") no-repeat 0 0 / contain;
+    opacity: .55;
+    pointer-events: none;
+}
+
+.mobile-menu-vine--top-left {
+    top: 4px;
+    left: 4px;
+    width: 140px;
+    height: 140px;
+}
+
+.mobile-menu-vine--bottom-right {
+    right: 4px;
+    bottom: 4px;
+    width: 140px;
+    height: 140px;
+    transform: scale(-1, -1);
+}
+
+.mobile-menu-dialog .mobile-menu-heading {
+    position: relative;
+    z-index: 2;
+    padding: 0 22px;
+    justify-content: flex-end;
+}
+
+.mobile-menu-dialog .mobile-menu-heading > strong {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 20px;
+}
+
+.mobile-menu-dialog .mobile-menu-close {
+    width: 36px;
+    min-height: 36px;
+    padding: 0;
+    border: 1px solid #ead9b7;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: #fffdf9;
+    font-size: 24px;
+    line-height: 1;
+    box-shadow: 0 2px 8px rgb(104 75 37 / 10%);
+}
+
+.mobile-menu-dialog .mobile-menu-content {
+    position: relative;
+    z-index: 1;
+    padding: 14px 22px 22px;
+}
+
+.mobile-menu-dialog .mobile-menu-heading::after {
+    left: 50%;
+    transform: translateX(-50%);
+    background: linear-gradient(90deg, transparent, #c6a24f 30%, #f3d486 70%, transparent);
+}
+
+.mobile-menu-ornament {
+    position: relative;
+    margin: auto 0 0;
+    padding: 30px 12px 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    overflow: hidden;
+    text-align: center;
+}
+
+.mobile-menu-ornament::before {
+    width: 140px;
+    height: 1px;
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    background: linear-gradient(90deg, transparent, #c6a24f, transparent);
+    content: "";
+}
+
+.mobile-menu-ornament-mascot {
+    position: relative;
+    width: 96px;
+    height: 96px;
+    object-fit: contain;
+    filter: drop-shadow(0 12px 14px rgb(104 75 37 / 18%));
+    animation: mobile-menu-float 4.2s ease-in-out infinite;
+}
+
+.mobile-menu-ornament-shadow {
+    width: 58px;
+    height: 9px;
+    margin-top: -6px;
+    border-radius: 50%;
+    background: radial-gradient(ellipse, rgb(104 75 37 / 22%), transparent 70%);
+    animation: mobile-menu-shadow 4.2s ease-in-out infinite;
+}
+
+/* Two still gold sparkles frame the mascot; the float is the only motion here. */
+.mobile-menu-ornament-sparkle {
+    position: absolute;
+    color: #c6a24f;
+    line-height: 1;
+    opacity: .75;
+    text-shadow: 0 0 6px rgb(243 212 134 / 55%);
+}
+
+.mobile-menu-ornament-sparkle--one {
+    top: 40px;
+    left: 27%;
+    font-size: 13px;
+}
+
+.mobile-menu-ornament-sparkle--two {
+    top: 70px;
+    right: 26%;
+    font-size: 10px;
+}
+
+.mobile-menu-ornament-tagline {
+    position: relative;
+    margin: 0;
+    color: #6b5340;
+    font-family: var(--font-heading);
+    font-size: 15px;
+    line-height: 1.45;
+    letter-spacing: .01em;
+}
+
+@keyframes mobile-menu-float {
+    0%,
+    100% {
+        transform: translateY(4px) rotate(-2deg);
+    }
+    50% {
+        transform: translateY(-8px) rotate(2deg);
+    }
+}
+
+@keyframes mobile-menu-shadow {
+    0%,
+    100% {
+        opacity: .9;
+        transform: scaleX(1);
+    }
+    50% {
+        opacity: .45;
+        transform: scaleX(.7);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .mobile-menu-ornament-mascot,
+    .mobile-menu-ornament-shadow {
+        animation: none;
+    }
 }
 
 .collections-mobile-directory,
@@ -453,6 +859,7 @@
         grid-area: search;
         width: 36px;
         justify-self: end;
+        transform: translateX(4px);
     }
 
     .store-header .store-header-main .store-search-root:not(.is-compact-search-open) > .store-search-trigger {
@@ -542,10 +949,6 @@
             height: 34px;
             min-height: 34px;
         }
-    }
-
-    .mobile-store-navigation {
-        margin-top: 9px;
     }
 
     .collections-landing-page {
@@ -683,5 +1086,230 @@
 @media (prefers-reduced-motion: reduce) {
     .makers-directory-card {
         transition: none;
+    }
+}
+
+/* Desktop dropdowns are centred beneath their trigger. Showcase panels (Plush, Ponyo XL,
+   Soft home) place the category mascot on the left in a softly tinted stage with a quiet
+   gold vine; the right column holds a small category eyebrow, a one-line lead, the
+   subcategory links, and a "Shop <category>" link styled like the others. */
+
+@media (min-width: 1024px) {
+    .desktop-site-submenu {
+        left: 50%;
+        padding: 10px;
+        border-radius: 16px;
+        transform: translateX(-50%);
+    }
+
+    .desktop-site-submenu--showcase {
+        min-width: 0;
+        width: max-content;
+        padding: 12px;
+        grid-template-columns: 184px minmax(200px, 250px);
+        align-items: stretch;
+        gap: 14px;
+    }
+
+    .desktop-site-showcase-art {
+        position: relative;
+        min-height: 212px;
+        overflow: hidden;
+        border-radius: 12px;
+        background: radial-gradient(circle at 50% 38%, #fffaf0, #f6e8d2);
+        box-shadow: inset 0 0 0 1px rgb(198 162 79 / 16%);
+    }
+
+    .desktop-site-submenu--showcase-plush .desktop-site-showcase-art {
+        background: radial-gradient(circle at 50% 38%, #fff4e8, #f8dfc9);
+    }
+
+    .desktop-site-submenu--showcase-giant .desktop-site-showcase-art {
+        background: radial-gradient(circle at 50% 38%, #fff6f3, #f6e1d8);
+    }
+
+    .desktop-site-submenu--showcase-home .desktop-site-showcase-art {
+        background: radial-gradient(circle at 50% 38%, #fffaef, #f3e5c6);
+    }
+
+    .desktop-site-submenu--showcase-makers .desktop-site-showcase-art {
+        background: radial-gradient(circle at 50% 38%, #fff7f3, #f8dfd3);
+    }
+
+    .desktop-site-submenu--showcase-gifts .desktop-site-showcase-art {
+        background: radial-gradient(circle at 50% 38%, #fff5f0, #f7dcd4);
+    }
+
+    .desktop-site-showcase-vine {
+        width: 92px;
+        height: 92px;
+        position: absolute;
+        top: -2px;
+        left: -2px;
+        background: url("/images/ornaments/gold-vine-corner.svg") no-repeat 0 0 / contain;
+        opacity: .45;
+    }
+
+    .desktop-site-showcase-image {
+        position: absolute;
+        inset: 22px 14px 12px;
+        filter: drop-shadow(0 10px 12px rgb(104 75 37 / 18%));
+    }
+
+    .desktop-site-showcase-image img {
+        object-fit: contain;
+        object-position: center bottom;
+    }
+
+    .desktop-site-showcase-sparkle {
+        position: absolute;
+        color: #c6a24f;
+        line-height: 1;
+        opacity: .8;
+        text-shadow: 0 0 6px rgb(243 212 134 / 60%);
+    }
+
+    .desktop-site-showcase-sparkle--one {
+        top: 14px;
+        right: 16px;
+        font-size: 13px;
+    }
+
+    .desktop-site-showcase-sparkle--two {
+        right: 30px;
+        bottom: 22px;
+        font-size: 10px;
+    }
+
+    .desktop-site-showcase-links {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        padding: 4px 2px 2px 0;
+    }
+
+    .desktop-site-showcase-eyebrow {
+        margin: 2px 11px 4px;
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        color: #966c2f;
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: .14em;
+        text-transform: uppercase;
+    }
+
+    .desktop-site-showcase-eyebrow::before {
+        color: #c6a24f;
+        content: "\2726";
+        font-size: 9px;
+        letter-spacing: 0;
+    }
+
+    .desktop-site-showcase-lead {
+        max-width: 240px;
+        margin: 0 11px 10px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid #efe4d2;
+        color: #7a6251;
+        font-size: 11.5px;
+        font-weight: 500;
+        line-height: 1.55;
+    }
+
+    .desktop-site-showcase-links-label {
+        margin: 0 11px 3px;
+        color: #a08a72;
+        font-size: 9.5px;
+        font-weight: 800;
+        letter-spacing: .12em;
+        text-transform: uppercase;
+    }
+
+    /* Categories without subcategories (Ponyo XL) show a couple of soft highlight chips instead. */
+    .desktop-site-showcase-highlights {
+        margin: 2px 11px 0;
+        padding: 0;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        list-style: none;
+    }
+
+    .desktop-site-showcase-highlights li {
+        padding: 6px 11px;
+        border: 1px solid #ead9b7;
+        border-radius: 999px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: #fff8ea;
+        color: #7a5a2c;
+        font-size: 10.5px;
+        font-weight: 800;
+        letter-spacing: .04em;
+        text-transform: uppercase;
+    }
+
+    .desktop-site-showcase-highlights li::before {
+        color: #c6a24f;
+        content: "\2726";
+        font-size: 8px;
+    }
+
+    /* Subcategory rows read as destinations: a chevron on the right that nudges on hover. */
+    .desktop-site-submenu .desktop-site-showcase-link {
+        justify-content: space-between;
+        gap: 14px;
+    }
+
+    .desktop-site-showcase-link-arrow {
+        color: #c6a24f;
+        font-size: 16px;
+        line-height: 1;
+        transition: transform .18s ease, color .18s ease;
+    }
+
+    .desktop-site-submenu .desktop-site-showcase-link:hover .desktop-site-showcase-link-arrow,
+    .desktop-site-submenu .desktop-site-showcase-link:focus-visible .desktop-site-showcase-link-arrow,
+    .desktop-site-submenu .desktop-site-showcase-link[aria-current="page"] .desktop-site-showcase-link-arrow {
+        color: #8c492f;
+        transform: translateX(3px);
+    }
+
+    /* "Shop <category>" is the all-items call to action: a gold pill, visually separate from the links. */
+    .desktop-site-submenu .desktop-site-showcase-cta {
+        min-height: 38px;
+        margin: 12px 4px 2px;
+        padding: 9px 16px;
+        border-radius: 999px;
+        justify-content: center;
+        gap: 8px;
+        background: linear-gradient(135deg, #e1c47b, #c59a4e);
+        color: #382519;
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: .02em;
+        box-shadow: 0 4px 12px rgb(104 75 37 / 16%);
+        transition: transform .18s ease, box-shadow .18s ease;
+    }
+
+    .desktop-site-submenu .desktop-site-showcase-cta::after {
+        content: "\2192";
+        font-size: 14px;
+        line-height: 1;
+    }
+
+    .desktop-site-submenu .desktop-site-showcase-cta:hover,
+    .desktop-site-submenu .desktop-site-showcase-cta:focus-visible {
+        background: linear-gradient(135deg, #e8cd86, #cda45a);
+        color: #382519;
+        transform: translateY(-1px);
+        box-shadow: 0 6px 16px rgb(104 75 37 / 22%);
+    }
+
+    .desktop-site-showcase-links > .desktop-site-showcase-cta {
+        margin-top: auto;
     }
 }
