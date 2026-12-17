@@ -16,6 +16,7 @@ import "./auth-studio.css";
 import "./orders-studio.css";
 import "./product-card-actions.css";
 import "./home-size-spotlight.css";
+import "./home-editorial.css";
 import "./footer-experience.css";
 import "./domina-responsive.css";
 import "./supplier-portal.css";

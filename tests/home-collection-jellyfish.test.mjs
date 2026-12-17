@@ -46,13 +46,14 @@ test("only the all-collection page gets subtle, non-interactive cream jellyfish"
 	assert.match(styles, /@media \(prefers-reduced-motion: reduce\)[\s\S]*?\.collection-all-jellyfish-floater,[\s\S]*?animation:\s*none;/);
 });
 
-test("the homepage Giant shelf has a localized description and CJK-safe heading sizes", () => {
+test("the homepage Ponyo XL shelf has a localized description and CJK-safe heading sizes", () => {
 	const home = read("../src/app/page.tsx");
 	const shelf = read("../src/components/product/product-shelf.tsx");
 	const translations = read("../src/locales/app-translations.ts");
 	const typography = read("../src/app/localized-typography.css");
 
-	assert.match(home, /id="domina-products"[^>]*description="Meet oversized plush companions that bring a little more joy to your space\."/);
+	assert.match(home, /id="domina-products"[^>]*title="Ponyo XL"[^>]*description="Meet plush pieces 70 cm and up, made for oversized hugs and cozy corners\."/);
+	assert.equal([...translations.matchAll(/"home\.domina_shelf\.title": "Ponyo XL"/g)].length, 6);
 	assert.match(shelf, /id === "domina-products"[\s\S]*description: "home\.domina_shelf\.description"/);
 	assert.equal([...translations.matchAll(/"home\.domina_shelf\.description":/g)].length, 6);
 	assert.match(typography, /html:lang\(ja\)/);

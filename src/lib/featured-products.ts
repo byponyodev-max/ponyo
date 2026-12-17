@@ -28,3 +28,45 @@ export function selectDistinctHomepageShelves(products: Product[]) {
 
   return { newDiscoveries, bestSellers, giantPlush };
 }
+
+export type FeaturedMaker = {
+  slug: string;
+  name: string;
+  story: string;
+  location: string;
+  products: Product[];
+};
+
+/**
+ * Picks one maker to spotlight on the homepage: prefers makers tagged as featured, then the
+ * maker with the most pieces, and always requires a story plus at least three distinct pieces.
+ */
+export function selectFeaturedMaker(products: Product[]): FeaturedMaker | null {
+  const makers = new Map<string, FeaturedMaker & { featured: boolean }>();
+  for (const product of uniqueProducts(products)) {
+    const slug = product.makerSlug?.trim();
+    if (!slug) continue;
+    let maker = makers.get(slug);
+    if (!maker) {
+      maker = {
+        slug,
+        name: product.makerName?.trim() || product.brandName?.trim() || product.supplierName,
+        story: "",
+        location: "",
+        products: [],
+        featured: false,
+      };
+      makers.set(slug, maker);
+    }
+    maker.products.push(product);
+    if (!maker.story && product.makerStory?.trim()) maker.story = product.makerStory.trim();
+    if (!maker.location && product.makerLocation?.trim()) maker.location = product.makerLocation.trim();
+    const descriptors = [...(product.tags ?? []), ...(product.makerSpecialties ?? [])].join(" ");
+    maker.featured ||= /\bfeatured(?:[\s_-]?maker)?\b/i.test(descriptors);
+  }
+  const eligible = [...makers.values()].filter((maker) => maker.story && maker.products.length >= 3);
+  eligible.sort((left, right) => Number(right.featured) - Number(left.featured) || right.products.length - left.products.length || left.name.localeCompare(right.name));
+  const chosen = eligible[0];
+  if (!chosen) return null;
+  return { slug: chosen.slug, name: chosen.name, story: chosen.story, location: chosen.location, products: chosen.products.slice(0, 3) };
+}

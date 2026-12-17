@@ -1,0 +1,256 @@
+/* Homepage editorial sections: one-sentence hero copy, "How it works", and the maker spotlight. */
+
+.store-home .seasonal-campaign-hero__copy--brand h1 {
+    max-width: 24ch;
+    font-size: clamp(30px, 4.2vw, 56px);
+    letter-spacing: -.03em;
+    line-height: 1.12;
+}
+
+/* Banners: a gold medallion glyph above the message. */
+
+.store-home .home-banner > div > span {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: linear-gradient(145deg, #fff8e8, #f3e5c7);
+    box-shadow: 0 6px 16px rgb(75 45 30 / 14%), inset 0 1px #fff;
+    color: #9a7436;
+    font-size: 20px;
+    line-height: 1;
+}
+
+/* How it works */
+
+.store-home .home-how-it-works {
+    padding-block: clamp(36px, 5vw, 64px);
+}
+
+.store-home .home-how-it-works .section-head > div {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+}
+
+.store-home .home-how-it-works .section-title {
+    color: #91621b;
+    font-family: var(--font-italianno), cursive;
+    font-size: clamp(44px, 6vw, 68px);
+    font-weight: 600;
+    line-height: 1;
+    -webkit-text-stroke: .9px #91621b;
+}
+
+.store-home .home-how-it-works .section-sub {
+    max-width: 48ch;
+    margin: 9px auto 0;
+    text-align: center;
+}
+
+.home-how-steps {
+    margin: clamp(22px, 3vw, 34px) 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(12px, 2vw, 22px);
+    list-style: none;
+}
+
+.home-how-step {
+    position: relative;
+    padding: clamp(20px, 2.6vw, 30px) clamp(18px, 2.4vw, 30px) clamp(22px, 2.6vw, 30px);
+    border: 1px solid #ead9b7;
+    border-radius: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    background: linear-gradient(160deg, #fffdf9, #fbf3e6);
+    box-shadow: 0 10px 28px rgb(104 75 37 / 8%);
+}
+
+.home-how-step--reserve {
+    background: linear-gradient(160deg, #fffaf7, #f9ece4);
+}
+
+.home-how-step-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.home-how-step-badge i {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #e1c47b, #c59a4e);
+    color: #382519;
+    font-size: 17px;
+    font-style: normal;
+    box-shadow: 0 4px 12px rgb(104 75 37 / 16%);
+}
+
+.home-how-step--reserve .home-how-step-badge i {
+    background: linear-gradient(135deg, #f3b7a6, #e38464);
+}
+
+.home-how-step strong {
+    color: #3b2b24;
+    font-family: var(--font-heading);
+    font-size: clamp(20px, 2vw, 24px);
+    letter-spacing: -.01em;
+}
+
+.home-how-step p {
+    margin: 0;
+    color: #6f5a4b;
+    font-size: 14px;
+    line-height: 1.65;
+}
+
+@media (max-width: 640px) {
+    .home-how-steps {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Maker spotlight */
+
+.store-home .home-maker-spotlight {
+    padding-block: clamp(36px, 5vw, 64px);
+}
+
+.home-maker-spotlight-intro {
+    display: grid;
+    grid-template-columns: minmax(0, 420px) minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(20px, 4vw, 56px);
+}
+
+.home-maker-spotlight-photo {
+    position: relative;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    border: 1px solid #ead9b7;
+    border-radius: 26px;
+    background: radial-gradient(circle at 50% 30%, #fffaf0, #f6e8d2);
+    box-shadow: 0 16px 38px rgb(104 75 37 / 14%);
+}
+
+.home-maker-spotlight-photo img {
+    object-fit: cover;
+    transition: transform .4s ease;
+}
+
+.home-maker-spotlight-photo:hover img {
+    transform: scale(1.03);
+}
+
+.home-maker-spotlight-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.store-home .home-maker-spotlight-copy .section-title {
+    margin: 0;
+    color: #3b2b24;
+    font-family: var(--font-heading);
+    font-size: clamp(30px, 3.6vw, 46px);
+    letter-spacing: -.02em;
+    line-height: 1.1;
+}
+
+.home-maker-spotlight-location {
+    margin: 0;
+    color: #966c2f;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+}
+
+.home-maker-spotlight-story {
+    max-width: 52ch;
+    margin: 4px 0 0;
+    color: #5e4b3f;
+    font-size: clamp(15px, 1.2vw, 17px);
+    line-height: 1.7;
+}
+
+.home-maker-spotlight-link {
+    align-self: flex-start;
+    min-height: 44px;
+    margin-top: 10px;
+    padding: 0 22px;
+    border: 1px solid #d5bd8d;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    background: linear-gradient(135deg, #fffaf0, #f3e6ca);
+    color: #7a5a2c;
+    font-size: 13px;
+    font-weight: 800;
+    text-decoration: none;
+    transition: transform .18s ease, box-shadow .18s ease;
+}
+
+.home-maker-spotlight-link:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 8px 18px rgb(104 75 37 / 14%);
+}
+
+.home-maker-spotlight-pieces {
+    margin-top: clamp(24px, 3vw, 40px);
+}
+
+.home-maker-spotlight-pieces-label {
+    margin: 0 0 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: #8a6a3a;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+}
+
+.home-maker-spotlight-pieces-label::after {
+    height: 1px;
+    flex: 1;
+    background: linear-gradient(90deg, #e1ca91, transparent);
+    content: "";
+}
+
+.store-home .home-maker-spotlight-pieces .product-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+@media (max-width: 900px) {
+    .home-maker-spotlight-intro {
+        grid-template-columns: 1fr;
+    }
+
+    .home-maker-spotlight-photo {
+        max-width: 420px;
+        aspect-ratio: 5 / 4;
+    }
+}
+
+@media (max-width: 640px) {
+    .store-home .home-maker-spotlight-pieces .product-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .home-maker-spotlight-photo img,
+    .home-maker-spotlight-link {
+        transition: none;
+    }
+}

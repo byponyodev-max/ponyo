@@ -150,15 +150,38 @@ test("Best Sellers clearly identifies its P0 products as temporary curated picks
 	}
 });
 
-test("the homepage story banner has localized copy and descriptive image text", () => {
+test("the two homepage banners carry their own localized messages and never share a destination", () => {
 	const homePage = readFileSync(new URL("../src/app/page.tsx", import.meta.url), "utf8");
+	const seasonalHero = readFileSync(new URL("../src/components/home/seasonal-campaign-hero.tsx", import.meta.url), "utf8");
+	assert.match(homePage, /Image src="\/images\/ponyo-homepage\.png" alt=\{t\("home\.image_alt\.lifestyle"\)\}/);
 	assert.match(homePage, /Image src="\/images\/ponyo-homepage-3\.png" alt=\{t\("home\.image_alt\.character_story"\)\}/);
-	assert.match(homePage, /<LocalizedText translationKey="home\.character_story\.title"/);
-	assert.match(homePage, /<LocalizedText translationKey="home\.character_story\.cta"/);
+	assert.match(homePage, /<LocalizedText translationKey="home\.banner\.new_drop_title"/);
+	assert.match(homePage, /<LocalizedText translationKey="home\.banner\.gift_guide_title"/);
+	const bannerLinks = [...homePage.matchAll(/home-banner--[\w-]+[\s\S]*?<Link href="([^"]+)"/g)].map(([, href]) => href);
+	const heroLink = seasonalHero.match(/seasonal-campaign-hero__action" href="([^"]+)"/)?.[1];
+	assert.equal(bannerLinks.length, 2);
+	assert.equal(new Set([...bannerLinks, heroLink]).size, 3, "hero and both banners link to different pages");
 	for (const language of ["en", "id", "ja", "ko", "zh-CN", "es"]) {
-		assert.ok(translations[language]?.["home.character_story.title"]?.trim(), `${language} is missing the banner title`);
-		assert.ok(translations[language]?.["home.character_story.cta"]?.trim(), `${language} is missing the banner CTA`);
-		assert.ok(translations[language]?.["home.image_alt.character_story"]?.trim(), `${language} is missing the banner alt text`);
+		for (const key of ["home.banner.new_drop_title", "home.banner.new_drop_cta", "home.banner.gift_guide_title", "home.banner.gift_guide_cta"]) {
+			assert.ok(translations[language]?.[key]?.trim(), `${language} is missing ${key}`);
+		}
+	}
+});
+
+test("How it works and the maker spotlight are localized for every storefront locale", () => {
+	const homePage = readFileSync(new URL("../src/app/page.tsx", import.meta.url), "utf8");
+	const howItWorks = readFileSync(new URL("../src/components/home/home-how-it-works.tsx", import.meta.url), "utf8");
+	const spotlight = readFileSync(new URL("../src/components/home/home-maker-spotlight.tsx", import.meta.url), "utf8");
+	assert.match(homePage, /<HomeHowItWorks \/>/);
+	assert.match(homePage, /featuredMaker && <HomeMakerSpotlight maker=\{featuredMaker\} \/>/);
+	assert.match(howItWorks, /home\.how\.preorder_body/);
+	assert.match(howItWorks, /home\.how\.reserve_body/);
+	assert.match(spotlight, /ProductGrid products=\{maker\.products\} preserveOrder/);
+	for (const language of ["en", "id", "ja", "ko", "zh-CN", "es"]) {
+		for (const key of ["home.hero.sentence", "home.how.title", "home.how.preorder_title", "home.how.preorder_body", "home.how.reserve_title", "home.how.reserve_body", "home.maker.eyebrow", "home.maker.cta", "home.maker.pieces_label"]) {
+			assert.ok(translations[language]?.[key]?.trim(), `${language} is missing ${key}`);
+		}
+		assert.match(translations[language]["home.maker.pieces_label"], /\{\{name\}\}/);
 	}
 });
 
@@ -197,7 +220,9 @@ test("seasonal homepage campaign copy and art direction are localized", () => {
 	assert.match(seasonalHero, /getSeasonalCampaign\(new Date\(\)\)/);
 	assertSeasonalImageAssets(seasonalHero);
 	assert.match(seasonalHero, /media="\(max-width: 767px\)"/);
-	assert.match(seasonalHero, /home\.seasonal\.\$\{campaign\}\.title/);
+	assert.match(seasonalHero, /t\("home\.hero\.sentence"/);
+	assert.doesNotMatch(seasonalHero, /home\.seasonal\.\$\{campaign\}\.(?:eyebrow|title|body)/);
+	assert.equal([...seasonalHero.matchAll(/<Link /g)].length, 1, "the hero has exactly one button");
 	assert.match(seasonalHero, /href="\/collections\/all"/);
 	assert.doesNotMatch(seasonalHero, /seasonal-campaign-preview|previewCampaign|seasonalCampaignKeys/);
 	assert.doesNotMatch(seasonalHero, /process\.env\.NODE_ENV/);

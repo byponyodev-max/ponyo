@@ -44,10 +44,10 @@ export function NewsletterPanel({ rareAlerts = false }: { rareAlerts?: boolean }
       <div className="newsletter-mascot">
         <Image src="/images/mascots/bluebell-penguin-head.webp" alt="" width={90} height={90} />
         <strong>{rareAlerts ? t("home.footer.drops", "Rare drop alerts") : t("home.newsletter.kicker", "Stay in the loop!")}</strong>
-        <small>{rareAlerts ? t("home.forms.drops_body", "Rare and limited plush drops, first to your inbox.") : t("home.newsletter.kicker_sub", "New plush finds & notes")}</small>
+        <small>{rareAlerts ? t("home.forms.drops_body", "Rare and limited plush drops, first to your inbox.") : t("home.newsletter.kicker_sub", "New drops & rare-item alerts")}</small>
       </div>
       <div className="store-newsletter-copy">
-        <Heading id={titleId}>{rareAlerts ? t("home.forms.drops_title", "Rare drop alerts") : t("home.newsletter.title", "Get first dibs on new plush drops.")}</Heading>
+        <Heading id={titleId}>{rareAlerts ? t("home.forms.drops_title", "Rare drop alerts") : t("home.newsletter.title", "New plush drops and rare-item alerts, in one email.")}</Heading>
         {rareAlerts && <p className="rare-alerts-signup-description">{t("home.forms.drops_body", "Rare and limited plush drops, first to your inbox.")}</p>}
         {subscribed ? <p className="newsletter-success" role="status">{rareAlerts ? t("home.forms.drops_success", "You’re on the list. We’ll let you know when rare plush arrives.") : t("home.newsletter.success", "Thanks for subscribing! Watch your inbox for new plush drops.")}</p> : (
           <form onSubmit={subscribe}>

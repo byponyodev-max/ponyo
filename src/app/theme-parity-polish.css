@@ -25016,21 +25016,14 @@ textarea):focus-visible {
 }
 
 @media (min-width: 1024px) {
-    .store-header .store-header-main:has(.store-search-root.is-search-open:not(.is-compact-search-open)) .store-search-root {
-        width: min(1100px, calc(100vw - 460px));
-    }
-
-    .store-header .store-header-main:has(.store-search-root.is-search-open:not(.is-compact-search-open)) .store-logo {
-        left: clamp(130px, 10vw, 190px);
-    }
-
-    .store-header .store-header-main:has(.store-search-root.is-search-open:not(.is-compact-search-open)) .predictive-search-popover {
+    /* Open-state geometry lives in store-navigation.css (data-search-open + pill-to-field growth). */
+    .store-header .store-header-main[data-search-open] .predictive-search-popover {
         width: 100%;
         max-height: min(520px, calc(100dvh - 48px));
         position: absolute;
         top: 0;
         right: 0;
-        left: 0;
+        left: auto;
         transform: none;
     }
 }

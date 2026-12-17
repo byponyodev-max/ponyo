@@ -53,7 +53,7 @@ test("New Discoveries is a six-item homepage grid while new-arrivals keeps its o
 	assert.match(products, /sort=newest[\s\S]*?storefrontPreviewProducts\]\.reverse\(\)\.slice\(0, limit\)/);
 });
 
-test("Best Sellers is a six-item P0 preview below the lifestyle banner with rose-gold script styling", () => {
+test("Best Sellers follows banner 1, then How it works, Ponyo XL, banner 2 and the maker spotlight", () => {
 	const home = read("../src/app/page.tsx");
 	const homeStyles = read("../src/app/theme-parity-polish.css");
 	const lifestyle = home.indexOf('<section className="lifestyle-break">');
@@ -63,12 +63,14 @@ test("Best Sellers is a six-item P0 preview below the lifestyle banner with rose
 	assert.match(home, /id="best-sellers"[^>]*products=\{bestSellers\}/);
 	assert.match(home, /id="best-sellers"[^>]*title="Best Sellers"/);
 	assert.match(home, /id="domina-products"[^>]*products=\{giantPlush\}/);
-	const storyStart = home.indexOf("home-character-story");
+	const howItWorks = home.indexOf("<HomeHowItWorks />");
 	const giantShelfStart = home.indexOf('id="domina-products"');
-	assert.ok(storyStart > bestSellers && giantShelfStart > storyStart, "the story banner sits between Best Sellers and Giant Plush");
+	const giftBanner = home.indexOf("home-banner--gift-guide");
+	const makerSpotlight = home.indexOf("<HomeMakerSpotlight");
+	assert.ok(bestSellers < howItWorks && howItWorks < giantShelfStart && giantShelfStart < giftBanner && giftBanner < makerSpotlight, "sections follow the nine-section homepage order");
 	assert.match(home, /Image src="\/images\/ponyo-homepage-3\.png"/);
-	assert.match(home, /home\.character_story\.title/);
-	assert.match(home, /home\.character_story\.cta/);
+	assert.match(home, /home\.banner\.gift_guide_title/);
+	assert.match(home, /home\.banner\.gift_guide_cta/);
 	assert.match(homeStyles, /\.store-home #best-sellers \.section-title\s*\{[^}]*color:\s*#a64e68 !important;[^}]*font-family:\s*var\(--font-italianno\),\s*cursive !important;[^}]*font-weight:\s*600;[^}]*-webkit-text-stroke:\s*\.9px #a64e68;/s);
 	assert.match(homeStyles, /\.store-home #best-sellers \.section-title::after\s*\{[^}]*linear-gradient\([^}]*#bb7180[^}]*#c49a5b/s);
 	assert.match(homeStyles, /\.store-home #best-sellers \.product-grid\s*\{[^}]*grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)/s);

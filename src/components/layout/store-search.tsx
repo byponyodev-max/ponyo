@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useLocalization } from "@/components/layout/localization-provider";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { Product } from "@/types/product";
 
 export function StoreSearch({ compactHeader = false }: { compactHeader?: boolean }) {
@@ -43,6 +43,14 @@ export function StoreSearch({ compactHeader = false }: { compactHeader?: boolean
     window.addEventListener("ponyo:open-search", openFromCompactHeader);
     return () => window.removeEventListener("ponyo:open-search", openFromCompactHeader);
   }, [compactHeader]);
+
+  // Runs before paint so the very first frame of the open state already has the pill geometry.
+  useLayoutEffect(() => {
+    const headerRow = rootRef.current?.closest<HTMLElement>(".store-header-main");
+    if (!headerRow) return;
+    headerRow.toggleAttribute("data-search-open", open && !compactOpen);
+    return () => headerRow.removeAttribute("data-search-open");
+  }, [open, compactOpen]);
 
   useEffect(() => {
     if (!open) return;
@@ -133,7 +141,13 @@ export function StoreSearch({ compactHeader = false }: { compactHeader?: boolean
         <span>{t("home.header.search_placeholder", "Find soft toys, characters & cozy home accents…")}</span><span className="store-search-trigger-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" strokeWidth="1.7"/><path d="m15.2 15.2 4.8 4.8" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"/></svg></span>
       </button>
       {open && <div className="predictive-search-popover" role="dialog" aria-label={t("search.title", "Search Ponyo")}>
-        <form action="/search" method="get" className="predictive-search-form" role="search" onSubmit={(event) => { event.preventDefault(); router.push(`/search?q=${encodeURIComponent(query)}`); closeSearch(); }}>
+        <form action="/search" method="get" className="predictive-search-form" role="search" onSubmit={(event) => {
+          event.preventDefault();
+          // The gold submit sits where the trigger was, so a second click with nothing typed must not navigate.
+          if (!normalized) { inputRef.current?.focus(); return; }
+          router.push(`/search?q=${encodeURIComponent(query)}`);
+          closeSearch();
+        }}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" strokeWidth="1.8"/><path d="m15.2 15.2 4.8 4.8" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/></svg>
           <label className="sr-only" htmlFor="ponyo-search-input">{t("search.products_heading", "Search products")}</label>
           <input id="ponyo-search-input" ref={inputRef} type="search" name="q" value={query} onChange={(event) => { setQuery(event.target.value); setActiveIndex(-1); }} onKeyDown={onKeyDown} placeholder={t("search.placeholder", "Search by plush, character, or size…")} autoComplete="off" role="combobox" aria-autocomplete="list" aria-controls="ponyo-search-listbox" aria-expanded={results.length > 0 || isLoading} aria-activedescendant={activeIndex >= 0 ? `ponyo-search-option-${activeIndex}` : undefined} />

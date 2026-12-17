@@ -31,48 +31,10 @@ const campaignImages = {
   christmas: { desktop: christmasDesktop, mobile: christmasMobile },
 } satisfies Record<SeasonalCampaignKey, { desktop: typeof springDesktop; mobile: typeof springMobile }>;
 
-const campaignCopy: Record<SeasonalCampaignKey, {
-  eyebrow: string;
-  title: string;
-  body: string;
-}> = {
-  spring: {
-    eyebrow: "SPRING CAMPAIGN",
-    title: "A softer kind of spring",
-    body: "Meet plush friends and cozy touches made for brighter days.",
-  },
-  summer: {
-    eyebrow: "SUMMER CAMPAIGN",
-    title: "Make room for sunny days",
-    body: "Bring home lighthearted plush companions for every summer adventure.",
-  },
-  autumn: {
-    eyebrow: "AUTUMN CAMPAIGN",
-    title: "Cozy up to autumn",
-    body: "Find soft companions and warm details for slow, golden days.",
-  },
-  winter: {
-    eyebrow: "WINTER CAMPAIGN",
-    title: "A little warmth for winter",
-    body: "Wrap your season in comforting plush and cozy touches for home.",
-  },
-  halloween: {
-    eyebrow: "HALLOWEEN CAMPAIGN",
-    title: "A little spooky, a lot of soft",
-    body: "Meet playful plush companions for the sweetest Halloween surprises.",
-  },
-  christmas: {
-    eyebrow: "CHRISTMAS CAMPAIGN",
-    title: "A softer kind of Christmas",
-    body: "Share a little warmth with plush friends made for memorable gifting.",
-  },
-};
-
 export function SeasonalCampaignHero({ initialCampaign }: { initialCampaign: SeasonalCampaignKey }) {
   const [currentCampaign, setCurrentCampaign] = useState(initialCampaign);
   const campaign = currentCampaign;
   const { t } = useLocalization();
-  const copy = campaignCopy[campaign];
   const images = campaignImages[campaign];
 
   useEffect(() => {
@@ -112,14 +74,10 @@ export function SeasonalCampaignHero({ initialCampaign }: { initialCampaign: Sea
         <img {...desktopImage} alt="" className="seasonal-campaign-hero__image" />
       </picture>
       <HomeSparkleRain season={campaign} />
-      <div className="seasonal-campaign-hero__copy" aria-live="polite">
-        <span className="seasonal-campaign-hero__eyebrow">
-          {t(`home.seasonal.${campaign}.eyebrow`, copy.eyebrow)}
-        </span>
+      <div className="seasonal-campaign-hero__copy seasonal-campaign-hero__copy--brand">
         <h1 id="seasonal-campaign-title">
-          {t(`home.seasonal.${campaign}.title`, copy.title)}
+          {t("home.hero.sentence", "Soft plush friends and cozy home pieces, made with care by independent makers.")}
         </h1>
-        <p>{t(`home.seasonal.${campaign}.body`, copy.body)}</p>
         <Link className="seasonal-campaign-hero__action" href="/collections/all">
           {t("home.seasonal.cta", "Discover the collection")}
         </Link>

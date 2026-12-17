@@ -1313,3 +1313,153 @@
         margin-top: auto;
     }
 }
+
+/* Desktop search: the gold button itself grows leftwards into the search field. The root's width
+   animates from the 40px button to the full field (anchored right, so it extends to the left) while
+   PONYO glides aside; the popover starts as a 40px pill whose gold submit sits exactly where the
+   trigger was, and only once the field has opened does it unfold downwards into the suggestions. */
+
+@media (min-width: 1024px) {
+    .store-header .store-header-main .store-search-root {
+        transition: width 420ms cubic-bezier(.22, .68, .2, 1);
+    }
+
+    .store-header .store-header-main[data-search-open] .store-search-root {
+        width: min(1100px, calc(100vw - 460px));
+    }
+
+    /* Geometry is keyed on the root's own class so it holds from the first rendered frame,
+       before the header attribute is applied. */
+    .store-header .store-header-main .store-search-root.is-search-open:not(.is-compact-search-open) .predictive-search-popover {
+        box-sizing: border-box;
+        width: 100%;
+        max-height: min(520px, calc(100dvh - 48px));
+        position: absolute;
+        top: 0;
+        right: 0;
+        left: auto;
+        transform: none;
+    }
+
+    .store-header .store-header-main .store-logo {
+        transition: transform 420ms cubic-bezier(.22, .68, .2, 1);
+    }
+
+    .store-header .store-header-main[data-search-open] .store-logo {
+        /* Centre of the wordmark moves from the header midpoint to clamp(130px, 10vw, 190px). */
+        transform: translate(calc(-50% - (min(840px, 50vw - 24px) - clamp(130px, 10vw, 190px))), -50%);
+    }
+
+    .store-header .store-header-main[data-search-open] .predictive-search-popover {
+        box-sizing: border-box;
+        overflow: hidden;
+        border-color: rgb(225 196 123 / 55%);
+        box-shadow: 0 10px 28px rgb(46 33 29 / 22%);
+        animation: store-search-unfold 320ms cubic-bezier(.22, .68, .2, 1) 380ms both;
+    }
+
+    .store-header .store-header-main[data-search-open] .predictive-search-form {
+        min-height: 38px;
+        padding: 0 0 0 16px;
+        border-bottom: 0;
+        justify-content: flex-end;
+    }
+
+    .store-header .store-header-main[data-search-open] .predictive-search-form input {
+        min-width: 0;
+        flex: 1 1 auto;
+        white-space: nowrap;
+    }
+
+    .store-header .store-header-main[data-search-open] .predictive-submit {
+        width: 38px;
+        height: 38px;
+        flex-basis: 38px;
+    }
+
+    .store-header .store-header-main[data-search-open] .predictive-close {
+        order: -1;
+    }
+
+    .store-header .store-header-main[data-search-open] .predictive-results {
+        border-top: 1px solid #f0e5de;
+        animation: store-search-results-in 220ms ease-out 560ms both;
+    }
+}
+
+@keyframes store-search-unfold {
+    from {
+        max-height: 40px;
+        border-radius: 999px;
+    }
+    to {
+        max-height: min(520px, calc(100dvh - 48px));
+        border-radius: 16px;
+    }
+}
+
+@keyframes store-search-results-in {
+    from {
+        opacity: 0;
+        transform: translateY(-4px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .store-header .store-header-main .store-search-root,
+    .store-header .store-header-main .store-logo {
+        transition: none;
+    }
+
+    .store-header .store-header-main[data-search-open] .predictive-search-popover,
+    .store-header .store-header-main[data-search-open] .predictive-results {
+        animation: none;
+    }
+}
+
+/* Soft home showcase: the cushion artwork is wide, so centre it, let it breathe a little past the
+   stage edges, and fill the tall stage with a warm night-light glow, a mirrored vine and stars. */
+
+@media (min-width: 1024px) {
+    .desktop-site-submenu--showcase-home .desktop-site-showcase-art {
+        background:
+            radial-gradient(circle at 50% 52%, rgb(255 236 196 / 85%), rgb(243 229 198 / 0) 58%),
+            radial-gradient(circle at 50% 38%, #fffaef, #f3e5c6);
+    }
+
+    .desktop-site-submenu--showcase-home .desktop-site-showcase-art::after {
+        width: 92px;
+        height: 92px;
+        position: absolute;
+        right: -2px;
+        bottom: -2px;
+        background: url("/images/ornaments/gold-vine-corner.svg") no-repeat 0 0 / contain;
+        opacity: .45;
+        transform: scale(-1, -1);
+        content: "";
+    }
+
+    .desktop-site-submenu--showcase-home .desktop-site-showcase-image {
+        inset: 14px -14px;
+    }
+
+    .desktop-site-submenu--showcase-home .desktop-site-showcase-image img {
+        object-position: center 56%;
+    }
+
+    .desktop-site-submenu--showcase-home .desktop-site-showcase-sparkle--one {
+        top: 22px;
+        right: 22px;
+    }
+
+    .desktop-site-submenu--showcase-home .desktop-site-showcase-sparkle--two {
+        top: 38%;
+        right: auto;
+        bottom: auto;
+        left: 18px;
+    }
+}
