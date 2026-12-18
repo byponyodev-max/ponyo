@@ -40,9 +40,9 @@ const expectedPlaceholders = {
     "account.auth.verification_sent": ["{{ email }}"],
 };
 
-test("all five locales have the same 109 reviewed keys, with only the documented Japanese override", () => {
+test("all five locales have the same 129 reviewed keys, with only the documented Japanese override", () => {
     assert.deepEqual(Object.keys(translations).sort(), [...locales].sort());
-    assert.equal(sharedKeys.length, 109);
+    assert.equal(sharedKeys.length, 129);
     for (const locale of locales) {
         const keys = Object.keys(translations[locale]).filter((key) => key !== "home.footer.rights").sort();
         assert.deepEqual(keys, sharedKeys, locale);
@@ -53,7 +53,7 @@ test("all five locales have the same 109 reviewed keys, with only the documented
             assert.ok(!value.includes("\uFFFD"), `${locale}:${key} has encoding damage`);
         }
     }
-    assert.equal(Object.keys(translations.ja).length, 110);
+    assert.equal(Object.keys(translations.ja).length, 130);
     assert.equal(translations.ja["home.footer.rights"], "すべての権利を留保します。");
     assert.notEqual(translations.ja["home.footer.rights"], appTranslations.ja["home.footer.rights"]);
 });

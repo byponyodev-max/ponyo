@@ -392,8 +392,8 @@ test("wishlist hearts work on cards and product details without changing the pur
 	assert.match(cardPriceRow, /className=\{`wishlist-toggle/);
 	assert.match(cardSource, /aria-pressed=\{isSaved\}/);
 	assert.match(cardSource, /onClick=\{toggleWishlist\}/);
-	assert.match(cardActionsCss, /\.shop-product-card \.shop-product-bottom \.wishlist-toggle\s*\{[^}]*width:\s*32px;[^}]*height:\s*32px;[^}]*position:\s*relative;[^}]*inset:\s*auto;/s);
-	assert.match(cardActionsCss, /@media \(max-width: 767px\)[\s\S]*?\.shop-product-card \.shop-product-bottom \.wishlist-toggle\s*\{[^}]*width:\s*30px;[^}]*height:\s*30px;/);
+	assert.match(cardActionsCss, /\.shop-product-card \.shop-product-bottom \.wishlist-toggle\s*\{[^}]*width:\s*32px;[^}]*height:\s*32px;[^}]*position:\s*relative;[^}]*inset:\s*auto;[^}]*margin-left:\s*auto;/s);
+	assert.match(cardActionsCss, /@media \(max-width: 767px\)[\s\S]*?\.shop-product-card \.shop-product-bottom \.wishlist-toggle\s*\{[^}]*width:\s*30px;[^}]*height:\s*30px;[^}]*margin-left:\s*auto;/);
 	assert.doesNotMatch(purchasePanel, /useWishlistHandles|product-save/);
 	assert.match(gallery, /className=\{`product-gallery-wishlist\$\{saved \? " is-saved" : ""\}`\}/);
 	assert.match(gallery, /aria-label=\{saved \? t\("product\.action\.remove_saved", "Remove from wishlist"\) : t\("product\.action\.save", "Save to wishlist"\)\}/);
