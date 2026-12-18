@@ -16,10 +16,7 @@ import halloweenMobile from "../../../public/images/seasonal-hero/mobile/hallowe
 import springMobile from "../../../public/images/seasonal-hero/mobile/spring.png";
 import summerMobile from "../../../public/images/seasonal-hero/mobile/summer.png";
 import winterMobile from "../../../public/images/seasonal-hero/mobile/winter.png";
-import {
-  getSeasonalCampaign,
-  type SeasonalCampaignKey,
-} from "@/lib/seasonal-campaign";
+import { getSeasonalCampaign, type SeasonalCampaignKey } from "@/lib/seasonal-campaign";
 import { HomeSparkleRain } from "@/components/home/home-sparkle-rain";
 
 const campaignImages = {
@@ -32,13 +29,12 @@ const campaignImages = {
 } satisfies Record<SeasonalCampaignKey, { desktop: typeof springDesktop; mobile: typeof springMobile }>;
 
 export function SeasonalCampaignHero({ initialCampaign }: { initialCampaign: SeasonalCampaignKey }) {
-  const [currentCampaign, setCurrentCampaign] = useState(initialCampaign);
-  const campaign = currentCampaign;
+  const [campaign, setCampaign] = useState(initialCampaign);
   const { t } = useLocalization();
   const images = campaignImages[campaign];
 
   useEffect(() => {
-    const syncCampaign = () => setCurrentCampaign(getSeasonalCampaign(new Date()));
+    const syncCampaign = () => setCampaign(getSeasonalCampaign(new Date()));
     syncCampaign();
     const interval = window.setInterval(syncCampaign, 60_000);
     document.addEventListener("visibilitychange", syncCampaign);

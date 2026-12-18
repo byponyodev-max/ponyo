@@ -5295,3 +5295,197 @@
         width: 44px;
     }
 }
+
+.product-preorder-reminder {
+    width: min(1360px, calc(100% - 72px));
+    margin: -20px auto 42px;
+    padding: 22px 26px;
+    border: 1px solid #d5bd85;
+    border-radius: 17px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px 24px;
+    background: linear-gradient(125deg, #fffaf0, #f8f0df);
+    box-shadow: 0 12px 30px rgb(65 47 27 / 7%);
+}
+
+.product-preorder-reminder .eyebrow {
+    margin: 0 0 5px;
+    color: #94773c;
+    font-size: 9px;
+    font-weight: 850;
+    letter-spacing: .12em;
+}
+
+.product-preorder-reminder h2 {
+    margin: 0;
+    color: #46342a;
+    font-family: var(--font-heading);
+    font-size: clamp(18px, 2vw, 22px);
+}
+
+.product-preorder-reminder p {
+    margin: 6px 0 0;
+    color: #75645a;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.product-preorder-reminder-note {
+    grid-column: 1 / -1;
+}
+
+.product-preorder-reminder-toggle {
+    min-height: 44px;
+    padding: 0 17px;
+    border: 1px solid #c2a15c;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    background: #fffdfa;
+    color: #59442e;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 750;
+    cursor: pointer;
+}
+
+.product-preorder-reminder-toggle:hover {
+    background: #f5ebd4;
+}
+
+.product-preorder-reminder-toggle:focus-visible {
+    outline: 2px solid #a88747;
+    outline-offset: 3px;
+}
+
+.product-preorder-reminder form {
+    grid-column: 1 / -1;
+    display: grid;
+    gap: 10px;
+}
+
+.product-preorder-reminder label {
+    display: grid;
+    gap: 6px;
+    color: #5e4b40;
+    font-size: 12px;
+    font-weight: 750;
+}
+
+.product-preorder-reminder input {
+    min-height: 44px;
+    padding: 0 13px;
+    border: 1px solid #dfd1bd;
+    border-radius: 11px;
+    background: #fff;
+    color: #3d2923;
+}
+
+.product-preorder-reminder input:focus-visible {
+    border-color: #b99245;
+    outline: 2px solid rgb(185 146 69 / 25%);
+    outline-offset: 2px;
+}
+
+.product-preorder-reminder form small {
+    color: #75645a;
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+.preorder-reminder-unsubscribe-page {
+    min-height: 70vh;
+    display: grid;
+    place-items: center;
+    padding: 48px 20px;
+    background: linear-gradient(145deg, #fff9f4, #f8eee8);
+}
+
+.preorder-reminder-unsubscribe-card {
+    width: min(100%, 560px);
+    display: grid;
+    justify-items: center;
+    gap: 15px;
+    padding: clamp(28px, 6vw, 52px);
+    border: 1px solid #eddfd5;
+    border-radius: 28px;
+    background: rgb(255 255 255 / 92%);
+    box-shadow: 0 22px 65px rgb(83 55 42 / 10%);
+    text-align: center;
+}
+
+.preorder-reminder-unsubscribe-mark {
+    width: 54px;
+    height: 54px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: #fff0e6;
+    color: #c96e4a;
+    font-size: 24px;
+}
+
+.preorder-reminder-unsubscribe-card .eyebrow {
+    margin: 0;
+    color: #a45e45;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .16em;
+}
+
+.preorder-reminder-unsubscribe-card h1 {
+    margin: 0;
+    color: #47362e;
+    font-family: var(--font-heading);
+    font-size: clamp(25px, 5vw, 36px);
+    line-height: 1.15;
+}
+
+.preorder-reminder-unsubscribe-card > p:not(.eyebrow, .api-form-error) {
+    max-width: 420px;
+    margin: 0;
+    color: #75645a;
+    font-size: 15px;
+    line-height: 1.7;
+}
+
+.preorder-reminder-unsubscribe-card form {
+    width: 100%;
+    margin-top: 6px;
+}
+
+.preorder-reminder-unsubscribe-card button {
+    width: 100%;
+    min-height: 50px;
+    border: 0;
+    border-radius: 999px;
+    background: #df8968;
+    color: #fff;
+    font: inherit;
+    font-weight: 750;
+    cursor: pointer;
+}
+
+.preorder-reminder-unsubscribe-card button:disabled {
+    cursor: wait;
+    opacity: .68;
+}
+
+@media (max-width: 767px) {
+    .product-preorder-reminder {
+        width: calc(100% - 32px);
+        margin: -10px auto 30px;
+        padding: 19px;
+        grid-template-columns: 1fr;
+        gap: 14px;
+        border-radius: 15px;
+    }
+
+    .product-preorder-reminder-toggle {
+        width: 100%;
+    }
+}

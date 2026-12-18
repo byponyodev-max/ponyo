@@ -1,10 +1,240 @@
 /* Homepage editorial sections: one-sentence hero copy, "How it works", and the maker spotlight. */
 
+.store-home .seasonal-campaign-hero {
+    --season-ink: #493725;
+    --season-panel: rgb(255 249 235 / 91%);
+    --season-border: rgb(198 154 78 / 55%);
+    --season-accent: #e1c47b;
+    --season-accent-dark: #8e672e;
+    --season-title-ink: var(--season-ink);
+    --season-title-family: Georgia, "Yu Mincho", "Hiragino Mincho ProN", "Noto Serif JP", "Noto Serif KR", "Times New Roman", serif;
+    --season-title-weight: 500;
+    --season-title-spacing: -.025em;
+    --season-title-outline: 1px rgb(255 252 246 / 96%);
+    --season-title-shadow: 0 0 2px rgb(255 252 246 / 96%), 0 5px 16px rgb(61 43 29 / 18%);
+    --season-overlay:
+        linear-gradient(90deg, rgb(255 248 232 / 42%) 0%, rgb(255 248 232 / 22%) 38%, transparent 70%),
+        linear-gradient(180deg, rgb(255 248 224 / 76%) 0%, rgb(255 248 224 / 28%) 36%, transparent 66%),
+        linear-gradient(0deg, rgb(61 43 29 / 18%), transparent 34%);
+    --season-button-bg: linear-gradient(180deg, #806641, #644c2f);
+    --season-button-border: #e3c881;
+    --season-button-ink: #fff9ec;
+    --season-button-glow: 0 4px 12px rgb(52 37 23 / 25%), inset 0 1px rgb(255 255 255 / 24%);
+}
+
+.store-home .seasonal-campaign-hero[data-season="spring"] {
+    --season-ink: #55394b;
+    --season-panel: rgb(255 244 249 / 92%);
+    --season-border: rgb(211 143 174 / 60%);
+    --season-accent: #e5a9c1;
+    --season-accent-dark: #995872;
+    --season-title-weight: 400;
+    --season-title-spacing: -.02em;
+    --season-title-outline: 1px rgb(255 247 250 / 98%);
+    --season-title-shadow: 0 0 12px rgb(255 226 237 / 84%), 0 5px 18px rgb(90 46 64 / 19%);
+    --season-overlay:
+        linear-gradient(90deg, rgb(255 237 244 / 42%) 0%, rgb(255 237 244 / 22%) 38%, transparent 70%),
+        linear-gradient(180deg, rgb(255 237 246 / 78%) 0%, rgb(255 237 246 / 30%) 38%, transparent 68%),
+        linear-gradient(0deg, rgb(93 51 77 / 14%), transparent 36%);
+    --season-button-bg: linear-gradient(180deg, #9b6670, #754752);
+    --season-button-border: #ebcf98;
+    --season-button-ink: #fff9ec;
+    --season-button-glow: 0 4px 14px rgb(89 49 59 / 27%), 0 0 18px rgb(229 169 193 / 28%), inset 0 1px rgb(255 255 255 / 22%);
+}
+
+.store-home .seasonal-campaign-hero[data-season="summer"] {
+    --season-ink: #493725;
+    --season-panel: rgb(255 249 231 / 91%);
+    --season-border: rgb(211 167 78 / 62%);
+    --season-accent: #f0cc75;
+    --season-accent-dark: #8d672a;
+    --season-title-family: "Trebuchet MS", "Avenir Next", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Noto Sans KR", Arial, sans-serif;
+    --season-title-weight: 500;
+    --season-title-spacing: -.01em;
+    --season-title-outline: 1px rgb(255 249 232 / 98%);
+    --season-title-shadow: 0 0 12px rgb(255 235 194 / 90%), 0 5px 18px rgb(61 43 29 / 22%);
+    --season-overlay:
+        linear-gradient(90deg, rgb(255 239 211 / 42%) 0%, rgb(255 239 211 / 22%) 38%, transparent 70%),
+        linear-gradient(180deg, rgb(255 239 191 / 75%) 0%, rgb(255 247 225 / 23%) 36%, transparent 67%),
+        linear-gradient(0deg, rgb(8 89 105 / 18%), transparent 32%);
+    --season-button-bg: linear-gradient(180deg, #a2523d, #73392f);
+    --season-button-border: #edcc8c;
+    --season-button-ink: #fff9ec;
+    --season-button-glow: 0 4px 14px rgb(91 43 33 / 28%), 0 0 20px rgb(240 204 117 / 28%), inset 0 1px rgb(255 255 255 / 23%);
+}
+
+.store-home .seasonal-campaign-hero[data-season="autumn"] {
+    --season-ink: #58371f;
+    --season-panel: rgb(255 241 220 / 93%);
+    --season-border: rgb(192 112 46 / 58%);
+    --season-accent: #df914a;
+    --season-accent-dark: #87451f;
+    --season-title-weight: 500;
+    --season-title-spacing: -.03em;
+    --season-title-outline: 1px rgb(255 248 235 / 98%);
+    --season-title-shadow: 0 0 12px rgb(255 229 187 / 86%), 0 5px 18px rgb(83 42 21 / 22%);
+    --season-overlay:
+        linear-gradient(90deg, rgb(255 231 198 / 42%) 0%, rgb(255 231 198 / 22%) 38%, transparent 70%),
+        linear-gradient(180deg, rgb(255 231 198 / 76%) 0%, rgb(255 231 198 / 28%) 40%, transparent 68%),
+        linear-gradient(0deg, rgb(104 43 22 / 20%), transparent 35%);
+    --season-button-bg: linear-gradient(180deg, #955a31, #704326);
+    --season-button-border: #e5c17e;
+    --season-button-ink: #fff8e8;
+    --season-button-glow: 0 4px 14px rgb(91 47 25 / 29%), 0 0 18px rgb(223 145 74 / 28%), inset 0 1px rgb(255 255 255 / 21%);
+}
+
+.store-home .seasonal-campaign-hero[data-season="halloween"] {
+    --season-ink: #38294b;
+    --season-title-ink: #38294b;
+    --season-panel: rgb(249 239 255 / 92%);
+    --season-border: rgb(145 105 183 / 58%);
+    --season-accent: #bd91df;
+    --season-accent-dark: #62427e;
+    --season-title-family: "Palatino Linotype", "Book Antiqua", Georgia, "Yu Mincho", "Hiragino Mincho ProN", "Noto Serif JP", "Noto Serif KR", serif;
+    --season-title-weight: 400;
+    --season-title-spacing: .01em;
+    --season-title-outline: 1.3px rgb(255 255 255 / 98%);
+    --season-title-shadow: 0 0 12px rgb(255 255 255 / 88%), 0 0 18px rgb(255 197 98 / 35%), 0 5px 20px rgb(46 24 61 / 28%);
+    --season-overlay:
+        linear-gradient(90deg, rgb(250 229 255 / 42%) 0%, rgb(250 229 255 / 22%) 38%, transparent 70%),
+        linear-gradient(180deg, rgb(250 229 255 / 72%) 0%, rgb(250 229 255 / 22%) 38%, transparent 68%),
+        linear-gradient(0deg, rgb(37 13 61 / 32%), transparent 42%);
+    --season-button-bg: linear-gradient(180deg, #664273, #402d53);
+    --season-button-border: #e6c27a;
+    --season-button-ink: #fff8e8;
+    --season-button-glow: 0 0 0 1px rgb(230 194 122 / 28%), 0 5px 16px rgb(46 24 61 / 30%), 0 0 20px rgb(189 145 223 / 32%), inset 0 1px rgb(255 255 255 / 22%);
+}
+
+.store-home .seasonal-campaign-hero[data-season="winter"] {
+    --season-ink: #35445e;
+    --season-panel: rgb(242 248 255 / 92%);
+    --season-border: rgb(133 164 203 / 60%);
+    --season-accent: #b7d2ef;
+    --season-accent-dark: #4c678e;
+    --season-title-weight: 400;
+    --season-title-spacing: -.025em;
+    --season-title-outline: 1px rgb(255 255 255 / 99%);
+    --season-title-shadow: 0 0 13px rgb(255 255 255 / 98%), 0 5px 18px rgb(53 68 94 / 20%);
+    --season-overlay:
+        linear-gradient(90deg, rgb(239 247 255 / 42%) 0%, rgb(239 247 255 / 22%) 38%, transparent 70%),
+        linear-gradient(180deg, rgb(239 247 255 / 79%) 0%, rgb(239 247 255 / 30%) 40%, transparent 69%),
+        linear-gradient(0deg, rgb(45 67 101 / 17%), transparent 34%);
+    --season-button-bg: linear-gradient(180deg, #5f7389, #4d5e73);
+    --season-button-border: #e3cb91;
+    --season-button-ink: #fffaf0;
+    --season-button-glow: 0 4px 14px rgb(43 58 79 / 28%), inset 0 1px rgb(255 255 255 / 24%);
+}
+
+.store-home .seasonal-campaign-hero[data-season="christmas"] {
+    --season-ink: #4d352e;
+    --season-panel: rgb(255 244 233 / 93%);
+    --season-border: rgb(164 79 69 / 58%);
+    --season-accent: #c87969;
+    --season-accent-dark: #754039;
+    --season-title-weight: 500;
+    --season-title-spacing: -.02em;
+    --season-title-outline: 1px rgb(255 248 237 / 98%);
+    --season-title-shadow: 0 0 12px rgb(255 224 179 / 82%), 0 5px 18px rgb(78 34 39 / 22%);
+    --season-overlay:
+        linear-gradient(90deg, rgb(255 239 215 / 42%) 0%, rgb(255 239 215 / 22%) 38%, transparent 70%),
+        linear-gradient(180deg, rgb(255 239 215 / 76%) 0%, rgb(255 239 215 / 26%) 40%, transparent 69%),
+        linear-gradient(0deg, rgb(33 66 52 / 22%), transparent 36%);
+    --season-button-bg: linear-gradient(180deg, #934c50, #69363b);
+    --season-button-border: #e3c787;
+    --season-button-ink: #fff8e7;
+    --season-button-glow: 0 4px 14px rgb(78 34 39 / 30%), 0 0 20px rgb(200 121 105 / 30%), inset 0 1px rgb(255 255 255 / 22%);
+}
+
+.store-home .seasonal-campaign-hero::after {
+    background: var(--season-overlay);
+}
+
+.store-home .seasonal-campaign-hero__copy {
+    box-sizing: border-box;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    backdrop-filter: none;
+}
+
 .store-home .seasonal-campaign-hero__copy--brand h1 {
-    max-width: 24ch;
-    font-size: clamp(30px, 4.2vw, 56px);
-    letter-spacing: -.03em;
-    line-height: 1.12;
+    max-width: 20ch;
+    font-family: var(--season-title-family);
+    font-size: clamp(32px, 3.3vw, 46px);
+    font-weight: var(--season-title-weight);
+    letter-spacing: var(--season-title-spacing);
+    line-height: 1.14;
+    -webkit-text-stroke: var(--season-title-outline);
+    paint-order: stroke fill;
+    text-wrap: balance;
+}
+
+.store-home .seasonal-campaign-hero__copy h1 {
+    color: var(--season-title-ink);
+    text-shadow: var(--season-title-shadow);
+}
+
+.store-home .seasonal-campaign-hero__action {
+    position: relative;
+    overflow: hidden;
+    min-height: 54px;
+    margin-top: 2px;
+    padding-inline: 24px;
+    border: 1.5px solid var(--season-button-border);
+    background: var(--season-button-bg);
+    box-shadow: var(--season-button-glow);
+    color: var(--season-button-ink);
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: .025em;
+    transition: transform .2s ease, box-shadow .2s ease, filter .2s ease;
+}
+
+.store-home .seasonal-campaign-hero__action::after {
+    display: inline-block;
+    margin-left: 10px;
+    color: var(--season-button-border);
+    content: "→";
+    font-size: 16px;
+}
+
+.store-home .seasonal-campaign-hero__action:hover {
+    filter: brightness(1.08);
+    box-shadow: var(--season-button-glow), 0 8px 20px rgb(42 29 20 / 18%);
+    transform: translateY(-1px);
+}
+
+.store-home .seasonal-campaign-hero__action:focus-visible {
+    outline: 3px solid var(--season-accent-dark);
+    outline-offset: 4px;
+}
+
+@media (min-width: 1024px) {
+    .store-home .seasonal-campaign-hero__copy {
+        width: min(470px, 36vw);
+    }
+
+    .store-home .seasonal-campaign-hero__copy h1 {
+        max-width: 17ch;
+        font-size: clamp(34px, 3.3vw, 46px);
+    }
+}
+
+@media (max-width: 767px) {
+    .store-home .seasonal-campaign-hero__copy {
+        top: 7%;
+        width: min(440px, calc(100% - 36px));
+        gap: 12px;
+    }
+
+    .store-home .seasonal-campaign-hero__copy h1 {
+        max-width: 21ch;
+        font-size: clamp(27px, 7.2vw, 34px);
+        line-height: 1.12;
+    }
+
 }
 
 /* Banners: a gold medallion glyph above the message. */
@@ -253,4 +483,5 @@
     .home-maker-spotlight-link {
         transition: none;
     }
+
 }

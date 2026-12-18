@@ -7,6 +7,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { useLocalization } from "@/components/layout/localization-provider";
 import { PonyoSelect } from "@/components/ui/ponyo-select";
 import { getInterestCountryOptions, regionName } from "@/lib/localization-options";
+import { useWishlistHandles } from "@/lib/wishlist";
 import { getShippingStatus } from "@/lib/product-shipping";
 import { ponyoApi, PONYO_API_BASE_URL, type CustomerProfile, type ProductReview, type ProductReviewSummary } from "@/services/ponyo-api.client";
 import { optimizeJpegPhoto } from "@/lib/optimize-jpeg-photo";
@@ -220,6 +221,7 @@ export function ProductWaitlistForm({ productId, productName }: { productId: str
 
 export function ProductActionPanel({
   productId,
+  productSlug,
   productName,
   reservationsOpen,
   reservationDeadline,
@@ -227,6 +229,7 @@ export function ProductActionPanel({
   shippingCountries,
 }: {
   productId: string;
+  productSlug: string;
   productName: string;
   reservationsOpen: boolean;
   reservationDeadline?: string | null;
@@ -251,9 +254,75 @@ export function ProductActionPanel({
     return () => window.cancelAnimationFrame(frame);
   }, [targetId]);
 
-  return shippingStatus === "deliverable"
-    ? <ProductReservationPanel productId={productId} productName={productName} reservationsOpen={reservationsOpen} reservationDeadline={reservationDeadline} productionStatus={productionStatus} country={country} />
-    : <ProductInterestPanel productId={productId} productName={productName} defaultCountry={country} shippingCountries={shippingCountries} />;
+  return <>
+    {shippingStatus === "deliverable"
+      ? <ProductReservationPanel productId={productId} productName={productName} reservationsOpen={reservationsOpen} reservationDeadline={reservationDeadline} productionStatus={productionStatus} country={country} />
+      : <ProductInterestPanel productId={productId} productName={productName} defaultCountry={country} shippingCountries={shippingCountries} />}
+    <ProductPreorderReminder productId={productId} productSlug={productSlug} open={reservationsOpen} deadline={reservationDeadline} productionStatus={productionStatus} />
+  </>;
+}
+
+function ProductPreorderReminder({
+  productId,
+  productSlug,
+  open,
+  deadline,
+  productionStatus,
+}: {
+  productId: string;
+  productSlug: string;
+  open: boolean;
+  deadline?: string | null;
+  productionStatus?: string;
+}) {
+  const { t } = useLocalization();
+  const isSaved = useWishlistHandles().includes(productSlug);
+  const [formOpen, setFormOpen] = useState(false);
+  const [email, setEmail] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
+
+  if (!open || productionStatus !== "collecting" || !deadline) return null;
+
+  async function submitReminder(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setSaving(true);
+    setError("");
+    setMessage("");
+    try {
+      await ponyoApi.subscribeProductPreorderReminder(productId, email.trim());
+      setMessage(t("product.reminder.success", "You’re all set. We’ll email you once, about 24 hours before this preorder closes."));
+      setEmail("");
+    } catch (submitError) {
+      setError(submitError instanceof Error ? submitError.message : t("product.reminder.error", "We couldn’t save your reminder. Please try again."));
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return <section className="product-preorder-reminder" aria-labelledby="product-preorder-reminder-title">
+    <div>
+      <p className="eyebrow">{t("product.reminder.eyebrow", "A LITTLE HEADS-UP")}</p>
+      <h2 id="product-preorder-reminder-title">{t("product.reminder.title", "A reminder for your saved favorite")}</h2>
+      <p>{t("product.reminder.body", "Choose to get one email about 24 hours before this preorder closes. No account needed.")}</p>
+    </div>
+    {!isSaved
+      ? <p className="product-preorder-reminder-note">{t("product.reminder.save_first", "Save this product with the heart above first, then you can choose a reminder.")}</p>
+      : <>
+        <button className="product-preorder-reminder-toggle" type="button" aria-expanded={formOpen} aria-controls="product-preorder-reminder-form" onClick={() => { setFormOpen((current) => !current); setError(""); }}>
+          {formOpen ? t("product.reminder.close_form", "Not now") : t("product.reminder.opt_in", "Email me before it closes")}
+          <span aria-hidden="true">{formOpen ? "−" : "→"}</span>
+        </button>
+        {formOpen && <form id="product-preorder-reminder-form" onSubmit={(event) => void submitReminder(event)}>
+          <label>{t("product.reminder.email", "Email address")}<input type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder={t("static.account.email_placeholder", "you@example.com")} required maxLength={320} /></label>
+          {error && <p className="api-form-error" role="alert">{error}</p>}
+          {message && <p className="product-form-success" role="status">{message}</p>}
+          <button className="product-review-submit" type="submit" disabled={saving}>{saving ? t("product.reminder.saving", "Saving reminder…") : t("product.reminder.submit", "Set my one-time reminder")}<span aria-hidden="true">→</span></button>
+          <small>{t("product.reminder.privacy", "Your email is used only for this one-time preorder reminder.")}</small>
+        </form>}
+      </>}
+  </section>;
 }
 
 function ProductReservationPanel({

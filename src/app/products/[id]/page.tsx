@@ -80,7 +80,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
         </div>
         <div className="product-detail-copy"><ProductPurchasePanel product={displayProduct} />{storefrontFeatures.commerce && <p className="product-payment-caption"><LocalizedText as="span" translationKey="pages.product.payment_caption" fallback="Secure checkout powered by Ponyo." /></p>}</div>
       </section>
-      {(storefrontFeatures.productReservations || hasWaitlist || product.reservationsOpen) && <ProductActionPanel productId={product.id} productName={product.name} shippingCountries={product.shippingCountries} reservationsOpen={product.reservationsOpen === true} reservationDeadline={product.reservationDeadline} productionStatus={product.productionStatus} />}
+      {(storefrontFeatures.productReservations || hasWaitlist || product.reservationsOpen) && <ProductActionPanel productId={product.id} productSlug={product.slug} productName={product.name} shippingCountries={product.shippingCountries} reservationsOpen={product.reservationsOpen === true} reservationDeadline={product.reservationDeadline} productionStatus={product.productionStatus} />}
       {product.makerSlug && <Link className="product-brand-story" href={`/makers/${encodeURIComponent(product.makerSlug)}`}>
         <span className="product-brand-story-seal" aria-hidden="true">✧</span>
         <div className="product-brand-story-copy">

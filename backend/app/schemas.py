@@ -262,6 +262,18 @@ class ProductInterestRequest(BaseModel):
     country: str = Field(min_length=2, max_length=100)
 
 
+class ProductPreorderReminderRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    email: EmailStr
+
+
+class ProductPreorderReminderUnsubscribeRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    token: str = Field(min_length=1, max_length=4096)
+
+
 class MakerApplicationFields(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
 

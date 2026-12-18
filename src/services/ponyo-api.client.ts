@@ -1051,6 +1051,16 @@ export const ponyoApi = {
 			`/products/${encodeURIComponent(productId)}/interests`,
 			{ method: "POST", body: JSON.stringify(input) },
 		),
+	subscribeProductPreorderReminder: (productId: string, email: string) =>
+		apiRequest<{ accepted: boolean }>(
+			`/products/${encodeURIComponent(productId)}/preorder-reminders`,
+			{ method: "POST", body: JSON.stringify({ email }) },
+		),
+	unsubscribeProductPreorderReminder: (token: string) =>
+		apiRequest<{ accepted: boolean }>("/preorder-reminders/unsubscribe", {
+			method: "POST",
+			body: JSON.stringify({ token }),
+		}),
 	getProductReviews: (productId: string) =>
 		apiRequest<ProductReviewSummary>(
 			`/products/${encodeURIComponent(productId)}/reviews`,

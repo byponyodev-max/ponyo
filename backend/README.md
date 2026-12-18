@@ -12,6 +12,8 @@ Interactive API docs are available at `http://localhost:8000/docs` in local deve
 
 Seeded demo products support two separate non-payment flows: reservations for destinations confirmed as shippable, and interest registrations for unsupported or unconfirmed destinations. Admins set each product's reservation status and target independently and configure confirmed shipping destinations; a null destination list means shipping has not been confirmed, while an empty list means confirmed unavailable everywhere. Checkout and reservation submissions block products whose destination is unknown or excludes the customer's country, but the catalog keeps those products visible and prioritizes deliverable items. Interest registrations are stored separately from reservations, accept supported country codes or a free-text country/region, and are reported separately by product and country in Admin. When a product's reservation target is reached, the API records the timestamp, creates a `product.reservation_minimum_reached` outbox event, and shows the status in the Admin Reservations report. This is an internal signal for the team to review production; it does not place a maker order automatically. Neither flow takes payment.
 
+Guests can optionally request one email reminder for a saved product with an open reservation deadline. `POST /v1/products/{product_id}/preorder-reminders` stores the address only after opt-in; the reservation worker queues the reminder on the final reservation day (within 24 hours of the configured close), and signed unsubscribe links deactivate it. These reminders do not require a customer account and do not subscribe the address to marketing email. Apply migration `20261218_0038` before deploying this feature; SMTP must be configured for delivery.
+
 Shipping checkout and admin destination controls currently support Japan (`JP`) and South Korea (`KR`) only. Interest submissions remain available for other country/region values so the team can measure unserved demand.
 
 ### Product and supplier workflow
@@ -66,6 +68,7 @@ Storefront database entities, supplier demo fixtures, relationships and rollout 
 - CSRF token, register, login, current account/profile updates, saved addresses, and persistent customer wishlist
 - Pending registration, 24-hour single-use email verification, and resend recovery; account sessions are issued only after verification
 - Product ratings/reviews and durable per-product coming-soon waitlists
+- Guest opt-in one-time preorder deadline reminders for saved products, with signed unsubscribe links
 - One-hour, single-use password reset requests and confirmation (`SMTP_HOST`, `SMTP_FROM_EMAIL`, and SMTP credentials must be configured for delivery)
 - SMTP STARTTLS transactional email for verification/reset plus durable order, payment, shipping, delivery, cancellation and successful-refund notifications with retry tracking; see [operations reliability](../docs/operations-reliability.md)
 - Database-backed customer/supplier/admin roles with explicit role guards; public registration cannot assign elevated roles. The `/admin-portal` UI and `/v1/admin/*` APIs require an admin session.

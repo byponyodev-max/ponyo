@@ -22,7 +22,12 @@ export function LocalizationPicker({ compact = false }: { compact?: boolean }) {
   useEffect(() => {
     if (!open) return;
     const onPointerDown = (event: PointerEvent) => {
-      if (!wrapper.current?.contains(event.target as Node)) setOpen(false);
+      const target = event.target;
+      if (!(target instanceof Node)) return;
+      const targetElement = target instanceof Element ? target : target.parentElement;
+      const clickedInsidePicker = wrapper.current?.contains(target);
+      const clickedInsideSelect = targetElement?.closest("[data-ponyo-select-popover]");
+      if (!clickedInsidePicker && !clickedInsideSelect) setOpen(false);
     };
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") setOpen(false);

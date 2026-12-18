@@ -143,6 +143,21 @@ class ProductInterest(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)
 
 
+class ProductPreorderReminder(Base):
+    __tablename__ = "product_preorder_reminders"
+    __table_args__ = (
+        UniqueConstraint("product_id", "email", name="uq_product_preorder_reminders_product_email"),
+        Index("ix_product_preorder_reminders_due", "active", "sent_at", "product_id"),
+    )
+
+    id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid4)
+    product_id: Mapped[UUID] = mapped_column(ForeignKey("products.id", ondelete="CASCADE"), index=True)
+    email: Mapped[str] = mapped_column(String(320), index=True)
+    active: Mapped[bool] = mapped_column(Boolean, default=True, server_default=true())
+    sent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)
+
+
 class MakerApplication(Base):
     __tablename__ = "maker_applications"
 

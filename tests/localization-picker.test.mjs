@@ -172,6 +172,14 @@ test("country and language changes call their own preference handlers", () => {
 	assert.equal(selectedLanguage, "ko");
 });
 
+test("clicking a portaled country or language option does not dismiss the globe panel", () => {
+	const picker = readFileSync(new URL("../src/components/layout/localization-picker.tsx", import.meta.url), "utf8");
+	const select = readFileSync(new URL("../src/components/ui/ponyo-select.tsx", import.meta.url), "utf8");
+	assert.match(picker, /clickedInsideSelect = targetElement\?\.closest\("\[data-ponyo-select-popover\]"\)/);
+	assert.match(select, /data-ponyo-select-popover=""/);
+	assert.match(picker, /if \(!clickedInsidePicker && !clickedInsideSelect\) setOpen\(false\)/);
+});
+
 test("currency conversion recovers after temporary rate API failures", async () => {
 	const states = [];
 	const refs = [];

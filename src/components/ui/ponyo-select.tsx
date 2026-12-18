@@ -245,6 +245,7 @@ export function PonyoSelect({
           style={position}
           role="dialog"
           aria-label={label}
+          data-ponyo-select-popover=""
         >
           <header className={styles.heading}>
             <span aria-hidden="true">✦</span>

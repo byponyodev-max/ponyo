@@ -7,10 +7,12 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.db import get_db
 from app.email_notifications import contact_notification_recipient, send_contact_notification
 from app.models import ContactRequest as ContactRequestModel
-from app.models import NewsletterSubscription, OutboxEvent, utc_now
+from app.models import NewsletterSubscription, OutboxEvent, ProductPreorderReminder, utc_now
 from app.newsletter import consent_timestamp, subscription_from_unsubscribe_token
+from app.preorder_reminders import consent_timestamp as preorder_consent_timestamp
+from app.preorder_reminders import subscription_from_unsubscribe_token as preorder_subscription_from_unsubscribe_token
 from app.rate_limit import enforce_rate_limit
-from app.schemas import AcceptedOut, ContactRequest as ContactRequestIn, NewsletterRequest, NewsletterUnsubscribeRequest
+from app.schemas import AcceptedOut, ContactRequest as ContactRequestIn, NewsletterRequest, NewsletterUnsubscribeRequest, ProductPreorderReminderUnsubscribeRequest
 from app.security import require_csrf
 
 router = APIRouter(tags=["storefront forms"])
@@ -58,6 +60,26 @@ async def unsubscribe_newsletter(
         db.add(OutboxEvent(event_type="newsletter.unsubscription_created", payload={
             "subscriptionId": str(subscription.id),
         }))
+        await db.commit()
+    return {"data": AcceptedOut().model_dump()}
+
+
+@router.post("/preorder-reminders/unsubscribe", response_model=dict)
+async def unsubscribe_preorder_reminder(
+    payload: ProductPreorderReminderUnsubscribeRequest,
+    request: Request,
+    db: AsyncSession = Depends(get_db),
+):
+    await enforce_rate_limit(request, "preorder-reminder-unsubscribe", 10, 3600)
+    try:
+        reminder_id, consent_at = preorder_subscription_from_unsubscribe_token(payload.token)
+    except (jwt.InvalidTokenError, KeyError, TypeError, ValueError):
+        raise HTTPException(status_code=400, detail="This reminder link is invalid.") from None
+    reminder = await db.get(ProductPreorderReminder, reminder_id)
+    if reminder is None or preorder_consent_timestamp(reminder) != consent_at:
+        raise HTTPException(status_code=400, detail="This reminder link is invalid.")
+    if reminder.active:
+        reminder.active = False
         await db.commit()
     return {"data": AcceptedOut().model_dump()}
 

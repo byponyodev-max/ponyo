@@ -15,7 +15,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.currency import CURRENCY_DIGITS
 from app.db import SessionLocal
 from app.email_notifications import ponyo_branded_email_html, send_transactional_email
-from app.models import ContactRequest, EmailInboxMessage, EmailNotification, OutboxEvent, utc_now
+from app.models import ContactRequest, EmailInboxMessage, EmailNotification, OutboxEvent, ProductPreorderReminder, utc_now
+from app.preorder_reminders import consent_timestamp
 
 logger = logging.getLogger("ponyo.email_queue")
 MAX_ATTEMPTS = 10
@@ -204,6 +205,57 @@ def _content(notification: EmailNotification) -> tuple[str, str, str]:
             footnote=footnote,
         )
         return subject, text, html_body
+    if template == "preorder_deadline_reminder":
+        product_name = " ".join(str(payload["productName"]).split())[:240]
+        product_url = str(payload.get("productUrl", "")).strip()
+        unsubscribe_url = str(payload.get("unsubscribeUrl", "")).strip()
+        parsed_product_url = urlsplit(product_url)
+        parsed_unsubscribe_url = urlsplit(unsubscribe_url)
+        product_url = product_url if (
+            parsed_product_url.scheme == "https"
+            and parsed_product_url.netloc
+            and not parsed_product_url.username
+            and not parsed_product_url.password
+        ) or (
+            parsed_product_url.scheme == "http"
+            and parsed_product_url.hostname in {"localhost", "127.0.0.1"}
+        ) else ""
+        unsubscribe_url = unsubscribe_url if (
+            parsed_unsubscribe_url.scheme == "https"
+            and parsed_unsubscribe_url.netloc
+            and not parsed_unsubscribe_url.username
+            and not parsed_unsubscribe_url.password
+        ) or (
+            parsed_unsubscribe_url.scheme == "http"
+            and parsed_unsubscribe_url.hostname in {"localhost", "127.0.0.1"}
+        ) else ""
+        if not product_url or not unsubscribe_url:
+            raise ValueError("Preorder reminder links are invalid.")
+        subject = f"A reminder: {product_name} preorder closes soon"
+        intro = f"The reservation window for {product_name} is set to close within the next 24 hours."
+        deadline = str(payload.get("reservationDeadline", "")).strip()
+        text = (
+            f"Hello,\n\n{intro}\n"
+            + (f"Last day: {deadline}\n" if deadline else "")
+            + f"\nView the product: {product_url}\n\n"
+            "You received this one-time email because you asked for a reminder about a saved product. "
+            f"Stop this reminder: {unsubscribe_url}\n\nWith care, The Ponyo team"
+        )
+        safe_unsubscribe_url = html.escape(unsubscribe_url, quote=True)
+        html_body = ponyo_branded_email_html(
+            eyebrow="A LITTLE PONYO REMINDER",
+            title="Your saved preorder closes soon.",
+            intro=intro,
+            content_html=(
+                _detail_panel([("Product", product_name), *([("Last day", deadline)] if deadline else [])])
+                + '<p style="margin:18px 0 0;color:#75645a;font-size:12px;line-height:19px">'
+                + f'<a href="{safe_unsubscribe_url}" style="color:#a2502f">Stop this reminder</a></p>'
+            ),
+            action_label="View product",
+            action_url=product_url,
+            footnote="You asked for this one-time reminder about a saved product. No further emails are sent for this reminder.",
+        )
+        return subject, text, html_body
     if template == "newsletter_campaign":
         subject = str(payload["subject"]).strip()[:200]
         body = str(payload["body"]).strip()[:10000].replace("\r\n", "\n").replace("\r", "\n")
@@ -359,6 +411,22 @@ async def send_one(db: AsyncSession) -> bool:
             reply_message.delivery_status = "sending"
     await db.commit()
     try:
+        if notification.template == "preorder_deadline_reminder":
+            reminder_id = UUID(str(notification.payload.get("reminderId", "")))
+            consent_at = notification.payload.get("consentAt")
+            reminder = await db.get(ProductPreorderReminder, reminder_id)
+            if (
+                reminder is None
+                or not reminder.active
+                or not isinstance(consent_at, int)
+                or consent_timestamp(reminder) != consent_at
+            ):
+                current = await db.get(EmailNotification, notification.id, populate_existing=True)
+                current.status = "cancelled"
+                current.lease_until = None
+                current.last_error = None
+                await db.commit()
+                return True
         subject, text_body, html_body = _content(notification)
         message_digest = hashlib.sha256(notification.notification_key.encode()).hexdigest()
         message_id = f"<{message_digest}@mail.byponyo.com>"

@@ -381,14 +381,19 @@ test("product cards omit reserve actions while retaining full-card product navig
 
 test("wishlist hearts work on cards and product details without changing the purchase panel", () => {
 	const cardSource = read("../src/components/product/product-card.tsx");
+	const cardActionsCss = read("../src/app/product-card-actions.css");
 	const purchasePanel = read("../src/components/product/product-purchase-panel.tsx");
 	const gallery = read("../src/components/product/product-gallery.tsx");
 	const page = read("../src/app/products/[id]/page.tsx");
 	assert.match(cardSource, /useWishlistHandles/);
 	assert.match(cardSource, /saveWishlist/);
 	assert.match(cardSource, /className=\{`wishlist-toggle\$\{isSaved \? " is-saved" : ""\}`\}/);
+	const cardPriceRow = cardSource.match(/<div className="shop-product-bottom">([\s\S]*?)<\/div>/)?.[1] ?? "";
+	assert.match(cardPriceRow, /className=\{`wishlist-toggle/);
 	assert.match(cardSource, /aria-pressed=\{isSaved\}/);
 	assert.match(cardSource, /onClick=\{toggleWishlist\}/);
+	assert.match(cardActionsCss, /\.shop-product-card \.shop-product-bottom \.wishlist-toggle\s*\{[^}]*width:\s*32px;[^}]*height:\s*32px;[^}]*position:\s*relative;[^}]*inset:\s*auto;/s);
+	assert.match(cardActionsCss, /@media \(max-width: 767px\)[\s\S]*?\.shop-product-card \.shop-product-bottom \.wishlist-toggle\s*\{[^}]*width:\s*30px;[^}]*height:\s*30px;/);
 	assert.doesNotMatch(purchasePanel, /useWishlistHandles|product-save/);
 	assert.match(gallery, /className=\{`product-gallery-wishlist\$\{saved \? " is-saved" : ""\}`\}/);
 	assert.match(gallery, /aria-label=\{saved \? t\("product\.action\.remove_saved", "Remove from wishlist"\) : t\("product\.action\.save", "Save to wishlist"\)\}/);

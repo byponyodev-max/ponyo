@@ -18,8 +18,9 @@ from app.db import SessionLocal
 from app.config import settings
 from app.email_queue import enqueue_email_notification
 from app.inventory import restore_variant_stock, settle_supplier_stock
-from app.models import Order, OrderItem, OrderStatusHistory, OutboxEvent, Product, ProductReservation, ProductVariant
+from app.models import Order, OrderItem, OrderStatusHistory, OutboxEvent, Product, ProductPreorderReminder, ProductReservation, ProductVariant
 from app.payments import record_transaction
+from app.preorder_reminders import consent_timestamp, unsubscribe_url
 
 logger = logging.getLogger("ponyo.reservation_expiry")
 BATCH_SIZE = 100
@@ -250,11 +251,64 @@ async def expire_product_reservation_campaigns(
     return closed
 
 
+async def enqueue_due_preorder_deadline_reminders(
+    db: AsyncSession,
+    now: datetime | None = None,
+) -> int:
+    """Queue each opted-in reminder on the product's final reservation day."""
+    now = now or datetime.now(timezone.utc)
+    if now.tzinfo is None:
+        now = now.replace(tzinfo=timezone.utc)
+    rows = (await db.execute(
+        select(ProductPreorderReminder, Product)
+        .join(Product, Product.id == ProductPreorderReminder.product_id)
+        .where(
+            ProductPreorderReminder.active.is_(True),
+            ProductPreorderReminder.sent_at.is_(None),
+            Product.reservations_open.is_(True),
+            Product.production_status == "collecting",
+            Product.published.is_(True),
+            Product.reservation_deadline == now.date(),
+        )
+        .order_by(ProductPreorderReminder.created_at, ProductPreorderReminder.id)
+        .limit(BATCH_SIZE)
+        .with_for_update(skip_locked=True)
+    )).all()
+    if not rows:
+        await db.rollback()
+        return 0
+
+    for reminder, product in rows:
+        reminder.sent_at = now
+        event = OutboxEvent(event_type="product.preorder_deadline_reminder_due", payload={
+            "productId": str(product.id),
+            "reminderId": str(reminder.id),
+        })
+        enqueue_email_notification(
+            db,
+            event,
+            template="preorder_deadline_reminder",
+            recipient=reminder.email,
+            payload={
+                "productName": product.name,
+                "productUrl": f"{settings.storefront_base_url.rstrip('/')}/products/{product.slug}",
+                "reservationDeadline": product.reservation_deadline.isoformat(),
+                "unsubscribeUrl": unsubscribe_url(reminder),
+                "reminderId": str(reminder.id),
+                "consentAt": consent_timestamp(reminder),
+            },
+            notification_key=f"preorder_deadline_reminder:{reminder.id}:{consent_timestamp(reminder)}",
+        )
+    await db.commit()
+    return len(rows)
+
+
 async def recover_expired_reservations(session_factory=SessionLocal) -> None:
     """Recover checkout reservations and process product campaign deadlines."""
     while True:
         try:
             async with session_factory() as db:
+                await enqueue_due_preorder_deadline_reminders(db)
                 await expire_product_reservation_campaigns(db)
                 if settings.stripe_secret_key:
                     await expire_reservations(db)

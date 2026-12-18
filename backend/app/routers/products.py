@@ -9,9 +9,9 @@ from sqlalchemy.orm import selectinload
 
 from app.db import get_db
 from app.media import storefront_image_url
-from app.models import Brand, Customer, Order, OrderItem, OutboxEvent, Product, ProductCategory, ProductInterest, ProductReservation, ProductReview, ProductTranslation, ProductVariant, ProductWaitlistEntry, utc_now
+from app.models import Brand, Customer, Order, OrderItem, OutboxEvent, Product, ProductCategory, ProductInterest, ProductPreorderReminder, ProductReservation, ProductReview, ProductTranslation, ProductVariant, ProductWaitlistEntry, utc_now
 from app.catalog_stock import available_quantities, sellable_variant
-from app.schemas import PRODUCT_SIZE_TIERS, ProductInterestRequest, ProductOut, ProductReservationRequest, ProductReviewCreate, ProductWaitlistRequest, VariantOut
+from app.schemas import PRODUCT_SIZE_TIERS, ProductInterestRequest, ProductOut, ProductPreorderReminderRequest, ProductReservationRequest, ProductReviewCreate, ProductWaitlistRequest, VariantOut
 from app.security import get_current_customer, get_optional_customer, require_csrf
 from app.rate_limit import enforce_rate_limit
 from app.translations import TRANSLATION_LOCALES, TranslationUnavailableError, get_product_translation
@@ -545,6 +545,58 @@ async def register_product_interest(
         ProductInterest.country == country,
     )) or 0
     return {"data": {"accepted": True, "interestCount": count, "country": country}}
+
+
+@router.post("/{product_id}/preorder-reminders", response_model=dict)
+async def subscribe_product_preorder_reminder(
+    product_id: UUID,
+    payload: ProductPreorderReminderRequest,
+    request: Request,
+    db: AsyncSession = Depends(get_db),
+):
+    require_csrf(request)
+    await enforce_rate_limit(request, "product-preorder-reminder", 5, 3600)
+    product = await db.scalar(
+        select(Product)
+        .where(Product.id == product_id, Product.published.is_(True))
+        .with_for_update()
+    )
+    if product is None:
+        raise HTTPException(status_code=404, detail="Product not found.")
+    now = utc_now()
+    if (
+        not product.reservations_open
+        or product.production_status != "collecting"
+        or product.reservation_deadline is None
+        or product.reservation_deadline < now.date()
+    ):
+        raise HTTPException(status_code=409, detail="This preorder reminder is no longer available.")
+
+    email = str(payload.email).lower().strip()
+    reminder = await db.scalar(select(ProductPreorderReminder).where(
+        ProductPreorderReminder.product_id == product.id,
+        ProductPreorderReminder.email == email,
+    ).with_for_update())
+    if reminder is not None:
+        if not reminder.active:
+            reminder.active = True
+            reminder.sent_at = None
+            reminder.created_at = now
+            await db.commit()
+        return {"data": {"accepted": True}}
+
+    db.add(ProductPreorderReminder(product_id=product.id, email=email))
+    try:
+        await db.commit()
+    except IntegrityError:
+        await db.rollback()
+        duplicate = await db.scalar(select(ProductPreorderReminder.id).where(
+            ProductPreorderReminder.product_id == product.id,
+            ProductPreorderReminder.email == email,
+        ))
+        if duplicate is None:
+            raise
+    return {"data": {"accepted": True}}
 
 
 @router.post("/{product_id}/waitlist", response_model=dict)

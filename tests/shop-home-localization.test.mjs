@@ -221,11 +221,53 @@ test("seasonal homepage campaign copy and art direction are localized", () => {
 	assertSeasonalImageAssets(seasonalHero);
 	assert.match(seasonalHero, /media="\(max-width: 767px\)"/);
 	assert.match(seasonalHero, /t\("home\.hero\.sentence"/);
+	assert.match(seasonalHero, /const syncCampaign = \(\) => setCampaign\(getSeasonalCampaign\(new Date\(\)\)\)/);
+	assert.match(seasonalHero, /window\.setInterval\(syncCampaign, 60_000\)/);
+	assert.match(seasonalHero, /document\.addEventListener\("visibilitychange", syncCampaign\)/);
+	assert.doesNotMatch(seasonalHero, /seasonal-campaign-hero__preview|isPreviewingCampaign|previewNextCampaign|seasonalCampaignKeys/);
 	assert.doesNotMatch(seasonalHero, /home\.seasonal\.\$\{campaign\}\.(?:eyebrow|title|body)/);
-	assert.equal([...seasonalHero.matchAll(/<Link /g)].length, 1, "the hero has exactly one button");
+	assert.equal([...seasonalHero.matchAll(/<Link /g)].length, 1, "the hero has one collection link");
 	assert.match(seasonalHero, /href="\/collections\/all"/);
-	assert.doesNotMatch(seasonalHero, /seasonal-campaign-preview|previewCampaign|seasonalCampaignKeys/);
 	assert.doesNotMatch(seasonalHero, /process\.env\.NODE_ENV/);
+	const homeEditorialStyles = readFileSync(new URL("../src/app/home-editorial.css", import.meta.url), "utf8");
+	const localizedTypographyStyles = readFileSync(new URL("../src/app/localized-typography.css", import.meta.url), "utf8");
+	assert.doesNotMatch(homeEditorialStyles, /seasonal-campaign-hero__preview/);
+	for (const season of ["spring", "summer", "autumn", "halloween", "winter", "christmas"]) {
+		assert.match(homeEditorialStyles, new RegExp(`data-season="${season}"`));
+	}
+	assert.match(localizedTypographyStyles, /@media \(min-width: 1024px\)[\s\S]*?:is\(html:lang\(ja\), html:lang\(ko\)\) main\.store-main \.seasonal-campaign-hero__copy\s*\{[^}]*width:\s*min\(620px,\s*48vw\);/s);
+	assert.match(localizedTypographyStyles, /:is\(html:lang\(ja\), html:lang\(ko\)\) main\.store-main \.seasonal-campaign-hero__copy h1\s*\{[^}]*font-size:\s*clamp\(2rem,\s*3vw,\s*2\.375rem\) !important;[^}]*text-wrap:\s*pretty;/s);
+	assert.match(homeEditorialStyles, /@media \(max-width: 767px\)[\s\S]*?seasonal-campaign-hero__copy h1/);
+	assert.match(homeEditorialStyles, /@media \(min-width: 1024px\)[\s\S]*?seasonal-campaign-hero__copy h1/);
+	assert.match(homeEditorialStyles, /\.seasonal-campaign-hero__copy\s*\{[^}]*background:\s*transparent;[^}]*box-shadow:\s*none;[^}]*backdrop-filter:\s*none;/s);
+	assert.match(homeEditorialStyles, /font-family:\s*var\(--season-title-family\)/);
+	assert.match(homeEditorialStyles, /font-size:\s*clamp\(34px,\s*3\.3vw,\s*46px\)/);
+	assert.match(homeEditorialStyles, /\.seasonal-campaign-hero__copy--brand h1\s*\{[^}]*font-weight:\s*var\(--season-title-weight\);[^}]*-webkit-text-stroke:\s*var\(--season-title-outline\);/s);
+	assert.match(homeEditorialStyles, /\.seasonal-campaign-hero__copy h1\s*\{[^}]*text-shadow:\s*var\(--season-title-shadow\);/s);
+	assert.match(homeEditorialStyles, /\.seasonal-campaign-hero\[data-season="summer"\][\s\S]*?--season-title-family:\s*"Trebuchet MS"/);
+	assert.match(homeEditorialStyles, /\.seasonal-campaign-hero\[data-season="halloween"\][\s\S]*?--season-title-family:\s*"Palatino Linotype"[\s\S]*?--season-title-weight:\s*400;/);
+	assert.match(homeEditorialStyles, /\.seasonal-campaign-hero\[data-season="halloween"\][\s\S]*?--season-title-ink:\s*#38294b;/);
+	assert.match(homeEditorialStyles, /\.seasonal-campaign-hero\[data-season="halloween"\][\s\S]*?--season-title-outline:\s*1\.3px rgb\(255 255 255 \/ 98%\);/);
+	assert.match(homeEditorialStyles, /\.seasonal-campaign-hero__action\s*\{[^}]*background:\s*var\(--season-button-bg\);[^}]*box-shadow:\s*var\(--season-button-glow\);[^}]*color:\s*var\(--season-button-ink\);/s);
+	assert.match(homeEditorialStyles, /\.seasonal-campaign-hero__action\s*\{[^}]*min-height:\s*54px;[^}]*font-size:\s*14px;/s);
+	const seasonalOverlayBlocks = [...homeEditorialStyles.matchAll(/\.store-home \.seasonal-campaign-hero\[data-season="(spring|summer|autumn|halloween|winter|christmas)"\]\s*\{([\s\S]*?)\n\}/g)]
+		.map(([, , styles]) => styles.match(/--season-overlay:\s*([\s\S]*?);/)?.[1]);
+	assert.equal(seasonalOverlayBlocks.length, 6);
+	assert.ok(seasonalOverlayBlocks.every((overlay) => overlay?.includes("linear-gradient(90deg")), "each season gets a seamless text-side wash");
+	const seasonalTitleWeights = [...homeEditorialStyles.matchAll(/\.store-home \.seasonal-campaign-hero\[data-season="(spring|summer|autumn|halloween|winter|christmas)"\]\s*\{([\s\S]*?)\n\}/g)]
+		.map(([, , styles]) => Number(styles.match(/--season-title-weight:\s*(\d+)/)?.[1]));
+	assert.equal(seasonalTitleWeights.length, 6);
+	assert.ok(seasonalTitleWeights.every((weight) => weight <= 500), "seasonal title weights stay light enough to read elegantly");
+	const seasonalButtonBackgrounds = [...homeEditorialStyles.matchAll(/\.store-home \.seasonal-campaign-hero\[data-season="(spring|summer|autumn|halloween|winter|christmas)"\]\s*\{([\s\S]*?)\n\}/g)]
+		.map(([, , styles]) => styles.match(/--season-button-bg:\s*([^;]+);/)?.[1]);
+	assert.equal(seasonalButtonBackgrounds.length, 6);
+	assert.equal(new Set(seasonalButtonBackgrounds).size, 6, "each season has a distinct, restrained CTA palette");
+	assert.match(homeEditorialStyles, /\.seasonal-campaign-hero\[data-season="spring"\][\s\S]*?--season-button-bg:\s*linear-gradient\(180deg,\s*#9b6670,\s*#754752\);/);
+	assert.match(homeEditorialStyles, /\.seasonal-campaign-hero\[data-season="summer"\][\s\S]*?--season-button-bg:\s*linear-gradient\(180deg,\s*#a2523d,\s*#73392f\);/);
+	assert.match(homeEditorialStyles, /\.seasonal-campaign-hero\[data-season="halloween"\][\s\S]*?--season-button-border:\s*#e6c27a;/);
+	assert.match(homeEditorialStyles, /\.seasonal-campaign-hero\[data-season="halloween"\][\s\S]*?--season-button-bg:\s*linear-gradient\(180deg,\s*#664273,\s*#402d53\);/);
+	assert.match(homeEditorialStyles, /\.seasonal-campaign-hero\[data-season="christmas"\][\s\S]*?--season-button-bg:\s*linear-gradient\(180deg,\s*#934c50,\s*#69363b\);/);
+	assert.match(homeEditorialStyles, /\.seasonal-campaign-hero__action::after\s*\{[^}]*content:\s*"→";/);
 });
 
 test("shop metadata, labels, filters, counts, and empty states are wired to translations", () => {

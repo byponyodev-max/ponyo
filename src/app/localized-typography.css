@@ -21,6 +21,18 @@ main.store-main :is(h1, h2) {
     font-size: clamp(1.75rem, 4.2vw, 3rem) !important;
 }
 
+@media (min-width: 1024px) {
+    :is(html:lang(ja), html:lang(ko)) main.store-main .seasonal-campaign-hero__copy {
+        width: min(620px, 48vw);
+    }
+
+    :is(html:lang(ja), html:lang(ko)) main.store-main .seasonal-campaign-hero__copy h1 {
+        max-width: none;
+        font-size: clamp(2rem, 3vw, 2.375rem) !important;
+        text-wrap: pretty;
+    }
+}
+
 :is(html:lang(ja), html:lang(ko), html:lang(zh-CN)) main.store-main .eyebrow {
     letter-spacing: .02em !important;
     line-height: 1.5;
