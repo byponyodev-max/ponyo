@@ -107,7 +107,7 @@ test("home icon is slightly larger than the other mobile navigation icons", () =
     assert.match(styles, /\.mobile-tab-bar a:first-child \.tab-icon\s*\{[^}]*width:\s*26px;[^}]*height:\s*26px;[^}]*font-size:\s*26px;/);
 });
 
-test("desktop and mobile navigation share the same seven destinations", () => {
+test("desktop and mobile navigation share the same eight destinations", () => {
     const styles = read("src/app/theme-parity-polish.css");
     const navigationStyles = read("src/app/store-navigation.css");
     const header = read("src/components/layout/site-header.tsx");
@@ -115,23 +115,31 @@ test("desktop and mobile navigation share the same seven destinations", () => {
     assert.match(header, /STORE_NAVIGATION\.map\(\(item\)/);
     assert.match(header, /className="store-header-desktop-nav">[\s\S]*<DesktopSiteNavigation/);
     assert.match(header, /className="mobile-store-navigation"/);
-    assert.match(navigationStyles, /grid-template-areas:\s*"brand spacer search actions";/);
+    assert.match(navigationStyles, /grid-template-areas:\s*"brand search spacer actions";/);
     assert.match(navigationStyles, /\.store-header \.store-header-main \.store-brand-group\s*\{\s*display:\s*contents;/);
     assert.match(navigationStyles, /\.store-header \.store-header-main \.store-logo\s*\{[^}]*left:\s*50%;[^}]*transform:\s*translate\(-50%, -50%\);/s);
-    assert.match(navigationStyles, /grid-template-columns:\s*38px minmax\(0, 1fr\) 40px max-content;/);
+    assert.match(navigationStyles, /grid-template-columns:\s*38px 40px minmax\(0, 1fr\) max-content;/);
     assert.match(navigationStyles, /\.store-header \.store-header-main \.store-search-trigger\s*\{[^}]*width:\s*40px;[^}]*height:\s*40px;/s);
     assert.match(navigationStyles, /\.store-header \.store-header-main \.store-search-trigger > span:first-child\s*\{\s*display:\s*none;/);
     assert.match(navigationStyles, /\.store-header \.store-header-main \.store-search-trigger-icon\s*\{[^}]*background:\s*linear-gradient\(135deg,\s*#e1c47b,\s*#c59a4e\);/s);
     assert.match(navigationStyles, /\.store-header \.store-header-main \.store-actions\s*\{[^}]*display:\s*flex !important;/s);
-    assert.match(navigationStyles, /grid-template-areas:\s*"menu brand search actions";/);
+    assert.match(navigationStyles, /grid-template-areas:\s*"menu search spacer actions";/);
     assert.match(navigationStyles, /\.store-header \.store-header-main \.store-search-root:not\(\.is-compact-search-open\)\s*>\s*\.store-search-trigger\s*\{[^}]*width:\s*36px;[^}]*height:\s*36px;/s);
     assert.match(navigationStyles, /\.store-header \.store-header-main \.store-search-root:not\(\.is-compact-search-open\) \.store-search-trigger-icon\s*\{[^}]*width:\s*34px;[^}]*height:\s*34px;[^}]*flex:\s*0 0 34px;[^}]*background:\s*linear-gradient\(135deg,\s*#e1c47b,\s*#c59a4e\);/s);
-    assert.match(navigationStyles, /\.store-header \.store-header-main \.store-brand-group\s*\{[^}]*left:\s*50%;[^}]*transform:\s*translate\(-50%, -50%\);/s);
+    assert.match(navigationStyles, /\.store-header \.store-header-main \.store-logo\s*\{[^}]*left:\s*50%;[^}]*transform:\s*translate\(-50%, -50%\);/s);
     assert.match(styles, /\.store-header-desktop-nav\s*\{[^}]*display:\s*flex;/);
     assert.match(header, /className="store-header-main"[\s\S]*className="store-icon-button menu-toggle"/);
     assert.doesNotMatch(header, /campaign-announcement|desktopMenuOpen/);
     assert.match(styles, /body\s*\{[^}]*padding-bottom:\s*calc\(67px \+ env\(safe-area-inset-bottom\)\);/);
     assert.match(styles, /\.mobile-tab-bar\s*\{[^}]*position:\s*fixed;[^}]*bottom:\s*0;[^}]*display:\s*grid;/);
+    assert.match(header, /\{pathname !== "\/" && <nav className="mobile-tab-bar"/);
+    assert.match(navigationStyles, /@media \(max-width: 767px\)\s*\{\s*body:has\(\.store-home\)\s*\{\s*padding-bottom:\s*0;/);
+    assert.match(navigationStyles, /grid-template-columns:\s*38px 36px minmax\(0, 1fr\) max-content;[^}]*grid-template-areas:\s*"menu search spacer actions";/);
+    assert.match(navigationStyles, /@media \(max-width: 360px\)[\s\S]*?grid-template-columns:\s*34px 32px minmax\(0, 1fr\) max-content;/);
+    assert.match(navigationStyles, /width:\s*min\(780px, calc\(50vw - 90px\)\);/);
+    assert.doesNotMatch(navigationStyles, /data-search-open\] \.store-logo\s*\{[^}]*transform:/s);
+    assert.match(navigationStyles, /data-search-open\] \.predictive-search-form\s*\{[^}]*padding:\s*0 12px 0 16px;/s);
+    assert.match(navigationStyles, /\.store-header-desktop-nav \.desktop-site-navigation\s*\{\s*gap:\s*clamp\(22px, 2\.2vw, 38px\);/);
 });
 
 test("header hover feedback is limited to hover-capable pointers", () => {
@@ -150,6 +158,52 @@ test("mobile menu footer keeps gold details without the mascot or tagline", () =
     assert.doesNotMatch(header, /mobile-menu-ornament-tagline|mobile-menu-ornament-mascot|mobile-menu-ornament-shadow/);
     assert.doesNotMatch(navigationStyles, /mobile-menu-ornament-tagline|mobile-menu-ornament-mascot|mobile-menu-ornament-shadow|mobile-menu-float|mobile-menu-shadow/);
     assert.doesNotMatch(translations, /navigation\.store\.menu_tagline/);
+});
+
+test("homepage section titles use modern type and generous spacing on desktop and mobile", () => {
+    const styles = read("src/app/home-editorial.css");
+    const navigationStyles = read("src/app/store-navigation.css");
+    assert.match(styles, /\.store-home \.home-live-shelf#new-arrivals \.section-title,[\s\S]*font-family:\s*var\(--font-nunito\)/);
+    assert.match(styles, /font-size:\s*clamp\(34px, 3\.4vw, 46px\);[^}]*font-weight:\s*700;[^}]*letter-spacing:\s*-\.025em;/s);
+    assert.match(styles, /\.store-home \.home-live-shelf#new-arrivals \.section-title,[\s\S]*font-size:\s*clamp\(36px, 3\.6vw, 48px\);/);
+    assert.match(styles, /\.store-home \.home-live-shelf#new-arrivals \.view-all,[\s\S]*margin-top:\s*12px;/);
+    assert.match(styles, /\.store-home p:not\(\.eyebrow\)\s*\{\s*line-height:\s*1\.85 !important;/);
+    assert.match(styles, /#new-arrivals,[\s\S]*padding-block:\s*clamp\(76px, 8vw, 108px\);/);
+    assert.match(styles, /\.store-home #new-arrivals \.section-head\s*\{\s*margin-bottom:\s*28px;/);
+    assert.match(styles, /\.store-home #new-arrivals \.section-head \.eyebrow\s*\{\s*margin-bottom:\s*18px;/);
+    assert.match(styles, /\.store-home #new-arrivals \.section-sub\s*\{\s*margin-top:\s*clamp\(18px, 2vw, 26px\);\s*line-height:\s*1\.9 !important;/);
+    assert.match(styles, /@media \(max-width: 767px\)[\s\S]*font-size:\s*clamp\(28px, 7vw, 36px\);[\s\S]*padding-block:\s*clamp\(52px, 12vw, 68px\);/);
+    assert.match(styles, /@media \(max-width: 767px\)[\s\S]*?\.store-home \.home-live-shelf#new-arrivals \.section-title,[\s\S]*?font-size:\s*clamp\(30px, 7\.5vw, 39px\);/);
+    assert.match(styles, /@media \(max-width: 767px\)[\s\S]*?\.store-home \.home-live-shelf#new-arrivals \.view-all,[\s\S]*?margin-top:\s*8px;/);
+    assert.match(styles, /@media \(max-width: 767px\)[\s\S]*?\.store-home #new-arrivals \.section-head\s*\{\s*margin-bottom:\s*20px;[^}]*\}\s*\.store-home #new-arrivals \.section-head \.eyebrow\s*\{\s*margin-bottom:\s*14px;[^}]*\}\s*\.store-home #new-arrivals \.section-sub\s*\{\s*margin-top:\s*16px;/);
+    assert.match(styles, /\.store-main:not\(\.product-page\) \.shop-product-card\s*\{\s*border:\s*1\.5px solid #d5c5b9;\s*background:\s*transparent;/);
+    assert.match(styles, /\.store-home > \.lifestyle-break\s*\{[^}]*min-height:\s*clamp\(340px, 34vw, 460px\);[^}]*margin-block:\s*clamp\(24px, 3vw, 42px\);/s);
+    const dominaStyles = read("src/app/domina-responsive.css");
+    assert.match(dominaStyles, /\.domina-page \.domina-products \.shop-product-card\s*\{[^}]*background:\s*transparent;/s);
+    assert.match(navigationStyles, /\.mobile-store-navigation-group\s*\{\s*padding-block:\s*3px;/);
+});
+
+test("How it works copy matches section typography and keeps static accents", () => {
+    const component = read("src/components/home/home-how-it-works.tsx");
+    const styles = read("src/app/home-editorial.css");
+    assert.match(component, /number:\s*"01"/);
+    assert.match(component, /home-how-step-index" aria-hidden="true">\{step\.number\}/);
+    assert.doesNotMatch(component, /home-how-step-sparkle/);
+    assert.match(styles, /\.home-how-step strong::before\s*\{[^}]*background:\s*linear-gradient\(90deg, #c49a5b, #e9d49e 62%, transparent\);[^}]*content:\s*"";/s);
+    assert.match(styles, /\.home-how-step--reserve strong::before\s*\{[^}]*#d98267/);
+    assert.doesNotMatch(styles, /home-how-title-line|home-how-sparkle-drift|home-how-step-sparkle/);
+    assert.match(styles, /\.store-home \.home-how-it-works \.section-head > div\s*\{\s*width:\s*100%;[^}]*align-items:\s*center;[^}]*text-align:\s*center;/s);
+    assert.match(styles, /\.store-home \.home-how-it-works \.section-title::before\s*\{[^}]*background:\s*#b78b45;/);
+    const xlStyles = read("src/app/theme-parity-polish.css");
+    assert.match(styles, /\.store-home \.home-how-it-works \.section-sub\s*\{[^}]*max-width:\s*44ch;[^}]*margin:\s*14px auto 0;[^}]*color:\s*#80664c;[^}]*font-size:\s*14px;[^}]*line-height:\s*1\.85;[^}]*text-wrap:\s*balance;/s);
+    assert.match(xlStyles, /\.store-home #domina-products \.section-sub\s*\{[^}]*font-size:\s*14px;/s);
+    assert.match(styles, /\.home-how-steps\s*\{\s*margin:\s*clamp\(38px, 4vw, 48px\) 0 0;/);
+    assert.match(styles, /\.store-home \.home-live-shelf#new-arrivals \.section-title,[\s\S]*?\.store-home \.home-how-it-works \.section-title\s*\{\s*font-size:\s*clamp\(36px, 3\.6vw, 48px\);/);
+    assert.match(styles, /@media \(max-width: 767px\)[\s\S]*?\.store-home \.home-how-it-works \.section-sub\s*\{\s*margin-top:\s*14px;[^}]*font-size:\s*14px;[^}]*line-height:\s*1\.75;/s);
+    assert.match(styles, /@media \(max-width: 767px\)[\s\S]*?\.store-home \.home-live-shelf#new-arrivals \.section-title,[\s\S]*?\.store-home \.home-how-it-works \.section-title\s*\{\s*font-size:\s*clamp\(30px, 7\.5vw, 39px\);/);
+    assert.match(styles, /@media \(max-width: 767px\)[\s\S]*?\.home-how-steps\s*\{\s*margin-top:\s*34px;/);
+    assert.match(styles, /@media \(min-width: 768px\)[\s\S]*?\.store-home \.home-live-shelf#best-sellers\s*\{\s*padding-bottom:\s*clamp\(48px, 5\.2vw, 70px\);[\s\S]*?\.store-home \.home-how-it-works\s*\{\s*padding-block:\s*clamp\(38px, 4\.2vw, 56px\);[\s\S]*?\.store-home \.home-live-shelf#domina-products\s*\{\s*padding-top:\s*clamp\(48px, 5\.2vw, 70px\);/);
+    assert.match(styles, /@media \(max-width: 767px\)[\s\S]*?\.store-home \.home-how-it-works\s*\{\s*padding-block:\s*clamp\(42px, 10vw, 54px\);/);
 });
 
 test("Categories is mobile-only and the desktop menu covers its destinations", () => {

@@ -107,8 +107,8 @@
 
 @media (min-width: 1024px) {
     .store-header .store-header-main {
-        grid-template-columns: 38px minmax(0, 1fr) 40px max-content;
-        grid-template-areas: "brand spacer search actions";
+        grid-template-columns: 38px 40px minmax(0, 1fr) max-content;
+        grid-template-areas: "brand search spacer actions";
         justify-content: initial;
         column-gap: clamp(12px, 2vw, 28px);
     }
@@ -140,7 +140,7 @@
     .store-header .store-header-main .store-search-root {
         grid-area: search;
         width: 40px;
-        justify-self: end;
+        justify-self: start;
     }
 
     .store-header .store-header-main .store-search-trigger {
@@ -371,6 +371,7 @@
 }
 
 .mobile-store-navigation-group {
+    padding-block: 3px;
     border-bottom: 1px solid #f0e4d2;
 }
 
@@ -763,9 +764,9 @@
         width: calc(100% - 24px);
         min-height: 0;
         padding: 8px 0 10px;
-        grid-template-columns: 38px minmax(0, 1fr) 36px max-content;
+        grid-template-columns: 38px 36px minmax(0, 1fr) max-content;
         grid-template-rows: 42px;
-        grid-template-areas: "menu brand search actions";
+        grid-template-areas: "menu search spacer actions";
         gap: 6px;
     }
 
@@ -802,8 +803,7 @@
     .store-header .store-header-main .store-search-root:not(.is-compact-search-open) {
         grid-area: search;
         width: 36px;
-        justify-self: end;
-        transform: translateX(4px);
+        justify-self: start;
     }
 
     .store-header .store-header-main .store-search-root:not(.is-compact-search-open) > .store-search-trigger {
@@ -854,7 +854,7 @@
 
     @media (max-width: 360px) {
         .store-header .store-header-main {
-            grid-template-columns: 34px minmax(0, 1fr) 32px max-content;
+            grid-template-columns: 34px 32px minmax(0, 1fr) max-content;
             gap: 6px;
         }
 
@@ -1258,6 +1258,622 @@
     }
 }
 
+.ponyo-chat-trigger {
+    width: 88px;
+    height: 88px;
+    position: fixed;
+    right: max(14px, env(safe-area-inset-right));
+    bottom: max(14px, env(safe-area-inset-bottom));
+    z-index: 9999;
+    padding: 0;
+    border: 0;
+    display: block;
+    overflow: visible;
+    background: transparent;
+    box-shadow: none;
+    cursor: pointer;
+    transition: opacity .18s ease, transform .18s ease;
+}
+
+.ponyo-chat-trigger:hover {
+    transform: translateY(-3px) scale(1.03);
+}
+
+.ponyo-chat-trigger[aria-expanded="true"] {
+    opacity: 0;
+    pointer-events: none;
+    transform: scale(.88);
+}
+
+.ponyo-chat-trigger:focus-visible,
+.ponyo-chat-close:focus-visible,
+.ponyo-chat-send:focus-visible {
+    outline: 2px solid #ae843f;
+    outline-offset: 3px;
+}
+
+.ponyo-chat-trigger-image {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: contain;
+}
+
+.ponyo-chat-sr-only {
+    width: 1px;
+    height: 1px;
+    position: absolute;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    clip-path: inset(50%);
+}
+
+.ponyo-chat-panel {
+    width: min(390px, calc(100vw - 32px));
+    height: min(620px, calc(100dvh - 32px));
+    position: fixed;
+    right: max(16px, env(safe-area-inset-right));
+    bottom: max(16px, env(safe-area-inset-bottom));
+    z-index: 10000;
+    border: 1px solid #eadcc5;
+    border-radius: 20px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: #fffdf9;
+    box-shadow: 0 18px 56px rgb(57 37 25 / 22%);
+    color: #38291f;
+    animation: ponyo-chat-enter .2s ease-out both;
+}
+
+@keyframes ponyo-chat-enter {
+    from {
+        opacity: 0;
+        transform: translateY(8px) scale(.98);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.ponyo-chat-header {
+    min-height: 76px;
+    padding: 15px 16px;
+    border-bottom: 1px solid #efe5d7;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: linear-gradient(120deg, #fffaf0, #fffdf9);
+}
+
+.ponyo-chat-heading {
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+}
+
+.ponyo-chat-avatar {
+    width: 42px;
+    height: 42px;
+    border: 1px solid #e6d4ad;
+    border-radius: 50%;
+    display: grid;
+    flex: 0 0 42px;
+    overflow: hidden;
+    place-items: center;
+    background: #fff;
+}
+
+.ponyo-chat-avatar img {
+    width: 100%;
+    height: 100%;
+    padding: 4px;
+    display: block;
+    object-fit: contain;
+}
+
+.ponyo-chat-heading h2 {
+    margin: 0;
+    color: #39291f;
+    font-family: var(--sans);
+    font-size: 15px;
+    font-weight: 750;
+    letter-spacing: .01em;
+}
+
+.ponyo-chat-heading p {
+    margin: 4px 0 0;
+    color: #8a7463;
+    font-size: 11px;
+    line-height: 1.4;
+}
+
+.ponyo-chat-close,
+.ponyo-chat-send {
+    border: 0;
+    border-radius: 50%;
+    display: grid;
+    flex: 0 0 auto;
+    place-items: center;
+    cursor: pointer;
+}
+
+.ponyo-chat-close {
+    width: 36px;
+    height: 36px;
+    background: transparent;
+    color: #846c5a;
+}
+
+.ponyo-chat-close:hover {
+    background: #f5ecde;
+}
+
+.ponyo-chat-close svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-width: 1.8;
+}
+
+.ponyo-chat-messages {
+    min-height: 0;
+    padding: 17px 15px;
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.ponyo-chat-welcome,
+.ponyo-chat-message,
+.ponyo-chat-thinking,
+.ponyo-chat-error {
+    max-width: 88%;
+    margin: 0;
+    padding: 11px 13px;
+    border-radius: 15px 15px 15px 5px;
+    color: #574334;
+    font-size: 13px;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+
+.ponyo-chat-welcome,
+.ponyo-chat-message-assistant,
+.ponyo-chat-thinking {
+    background: #f6f0e7;
+}
+
+.ponyo-chat-message-user {
+    align-self: flex-end;
+    border-radius: 15px 15px 5px 15px;
+    background: #ead9b7;
+    color: #47321f;
+}
+
+.ponyo-chat-thinking {
+    color: #8a7463;
+    font-size: 12px;
+}
+
+.ponyo-chat-error {
+    border: 1px solid #efd6ce;
+    background: #fff5f1;
+    color: #8b3f2a;
+    font-size: 12px;
+}
+
+.ponyo-chat-form {
+    min-height: 52px;
+    margin: 0 14px;
+    padding: 6px 6px 6px 13px;
+    border: 1px solid #e7d9c3;
+    border-radius: 16px;
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    background: #fff;
+}
+
+.ponyo-chat-form:focus-within {
+    border-color: #c4a364;
+    box-shadow: 0 0 0 3px rgb(198 162 79 / 12%);
+}
+
+.ponyo-chat-form textarea {
+    min-width: 0;
+    min-height: 34px;
+    max-height: 92px;
+    padding: 7px 0;
+    border: 0;
+    flex: 1 1 auto;
+    resize: none;
+    background: transparent;
+    color: #38291f;
+    font: inherit;
+    font-size: 13px;
+    line-height: 1.5;
+    outline: 0;
+}
+
+.ponyo-chat-form textarea::placeholder {
+    color: #a38e7b;
+}
+
+.ponyo-chat-send {
+    width: 38px;
+    height: 38px;
+    background: linear-gradient(135deg, #e1c47b, #c59a4e);
+    color: #382519;
+    transition: filter .16s ease, transform .16s ease;
+}
+
+.ponyo-chat-send:hover:not(:disabled) {
+    filter: brightness(1.05);
+    transform: translateY(-1px);
+}
+
+.ponyo-chat-send:disabled {
+    cursor: not-allowed;
+    filter: grayscale(.35);
+    opacity: .58;
+}
+
+.ponyo-chat-send svg {
+    width: 19px;
+    height: 19px;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.8;
+}
+
+.ponyo-chat-disclaimer {
+    margin: 9px 16px 13px;
+    color: #9a8775;
+    font-size: 9px;
+    line-height: 1.45;
+    text-align: center;
+}
+
+@media (max-width: 767px) {
+    .ponyo-chat-trigger {
+        width: 68px;
+        height: 68px;
+        right: max(10px, env(safe-area-inset-right));
+        bottom: max(10px, env(safe-area-inset-bottom));
+    }
+
+    body:has(.mobile-tab-bar):not(:has(.product-page .mobile-sticky-purchase--reservation)) .ponyo-chat-trigger {
+        bottom: calc(67px + 6px);
+    }
+
+    .ponyo-chat-panel {
+        width: auto;
+        height: min(620px, calc(100dvh - 24px));
+        right: max(12px, env(safe-area-inset-right));
+        bottom: max(12px, env(safe-area-inset-bottom));
+        left: max(12px, env(safe-area-inset-left));
+        border-radius: 18px;
+    }
+
+    .ponyo-chat-header {
+        min-height: 72px;
+        padding: 13px 14px;
+    }
+
+    .ponyo-chat-messages {
+        padding: 15px 13px;
+    }
+
+    .ponyo-chat-disclaimer {
+        margin-bottom: 11px;
+    }
+}
+
+@media (max-width: 360px) {
+    .ponyo-chat-trigger {
+        width: 60px;
+        height: 60px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ponyo-chat-panel,
+    .ponyo-chat-trigger,
+    .ponyo-chat-send {
+        animation: none;
+        transition: none;
+    }
+}
+
+.footer-assistant-trigger {
+    min-height: 0;
+    margin-top: 0;
+    padding: 4px 0;
+    border: 0;
+    display: inline-flex;
+    align-items: center;
+    background: none;
+    color: #f1ddd6;
+    font: inherit;
+    font-size: 14px;
+    cursor: pointer;
+    transition: color .18s ease;
+}
+
+.footer-assistant-trigger:hover {
+    color: #fff9f3;
+    text-decoration: underline;
+}
+
+.footer-assistant-trigger:focus-visible {
+    outline: 2px solid #e8cd86;
+    outline-offset: 3px;
+}
+
+@media (min-width: 1024px) {
+    .store-header .desktop-site-submenu--animals {
+        width: min(460px, calc(100vw - 32px));
+        min-width: 0;
+        padding: 16px;
+        right: auto;
+        left: 50%;
+        transform: translateX(-50%);
+    }
+
+    .desktop-site-animal-menu {
+        position: relative;
+        width: 100%;
+    }
+
+    .desktop-site-animal-heading {
+        margin: 0 0 14px;
+        text-align: center;
+    }
+
+    .desktop-site-animal-heading h2 {
+        margin: 0;
+        color: #966c2f;
+        font-family: inherit;
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: .14em;
+        text-transform: uppercase;
+    }
+
+    .desktop-site-animal-heading h2::before,
+    .desktop-site-animal-heading h2::after {
+        color: #c6a24f;
+        font-family: var(--font-heading), Georgia, serif;
+        font-size: 9px;
+        vertical-align: 1px;
+    }
+
+    .desktop-site-animal-heading h2::before {
+        margin-right: 8px;
+        content: "\2726";
+    }
+
+    .desktop-site-animal-heading h2::after {
+        margin-left: 8px;
+        content: "\2727";
+    }
+
+    .desktop-site-animal-heading p {
+        margin: 4px 0 0;
+        color: #7a6251;
+        font-size: 11.5px;
+        line-height: 1.55;
+    }
+
+    .desktop-site-animal-menu::before {
+        width: 62px;
+        height: 62px;
+        position: absolute;
+        top: -16px;
+        right: -16px;
+        background: url("/images/ornaments/gold-vine-corner.svg") no-repeat top right / contain;
+        content: "";
+        opacity: .3;
+        pointer-events: none;
+    }
+
+    .desktop-site-animal-grid {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 8px;
+    }
+
+    .desktop-site-animal-card {
+        min-width: 0;
+        flex: 0 0 calc((100% - 24px) / 4);
+        min-height: 82px;
+        padding: 8px 6px;
+        border: 1px solid #eee3d2;
+        border-radius: 12px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        background: linear-gradient(145deg, #fffdfa, #faf4e9);
+        color: #514031;
+        text-align: center;
+        text-decoration: none;
+        transition: background-color .18s ease, border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+    }
+
+    .desktop-site-animal-card-image {
+        width: 44px;
+        height: 44px;
+        border: 1px solid rgb(180 140 70 / 20%);
+        border-radius: 50%;
+        display: grid;
+        flex: 0 0 44px;
+        place-items: center;
+        overflow: hidden;
+        background: #fff;
+    }
+
+    .desktop-site-animal-card-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        transition: transform .18s ease;
+    }
+
+    .desktop-site-animal-card-name {
+        color: inherit;
+        font-size: 12px;
+        font-weight: 750;
+        line-height: 1.3;
+    }
+
+    .desktop-site-animal-card:hover,
+    .desktop-site-animal-card[aria-current="page"] {
+        border-color: #d7bc81;
+        background: linear-gradient(145deg, #fffaf0, #f8edda);
+        box-shadow: 0 7px 16px rgb(104 75 37 / 10%);
+        color: #8c492f;
+        transform: translateY(-2px);
+    }
+
+    .desktop-site-animal-card:hover .desktop-site-animal-card-image img,
+    .desktop-site-animal-card[aria-current="page"] .desktop-site-animal-card-image img {
+        transform: scale(1.06);
+    }
+
+    .desktop-site-animal-card:focus-visible {
+        outline: 2px solid #b89554;
+        outline-offset: 2px;
+    }
+
+    .desktop-site-submenu .desktop-site-animal-all {
+        width: max-content;
+        max-width: 100%;
+        margin: 12px auto 2px;
+    }
+
+    .desktop-site-animal-all:hover {
+        filter: brightness(1.05);
+    }
+}
+
+.mobile-store-submenu--animals {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+}
+
+.mobile-store-submenu--animals > a {
+    min-width: 0;
+    min-height: 66px;
+    padding: 7px;
+    border: 1px solid #eee2d0;
+    display: grid;
+    grid-template-columns: 42px minmax(0, 1fr);
+    justify-content: initial;
+    gap: 8px;
+    background: #fffdfa;
+}
+
+.mobile-store-submenu--animals > a > .mobile-store-submenu-image {
+    width: 42px;
+    height: 42px;
+    border: 1px solid rgb(180 140 70 / 20%);
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    background: #fff;
+}
+
+.mobile-store-submenu-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.mobile-store-submenu--animals > a > .mobile-store-submenu-label {
+    color: #765d4c;
+    font-size: 11px;
+    line-height: 1.3;
+}
+
+.mobile-store-submenu--animals > a > .mobile-store-submenu-arrow {
+    display: none;
+}
+
+.collections-directory-links--animals {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.collections-directory-links--animals > .collections-directory-animal-link {
+    min-width: 0;
+    min-height: 58px;
+    padding: 6px;
+    border: 1px solid #eee2d0;
+    border-radius: 12px;
+    justify-content: flex-start;
+    gap: 7px;
+    background: #fffdfa;
+}
+
+.collections-directory-animal-image {
+    width: 40px;
+    height: 40px;
+    border: 1px solid rgb(180 140 70 / 20%);
+    border-radius: 50%;
+    display: grid;
+    flex: 0 0 40px;
+    place-items: center;
+    overflow: hidden;
+    background: #fff;
+}
+
+.collections-directory-animal-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.collections-directory-links--animals .collections-directory-animal-label {
+    min-width: 0;
+    flex: 1;
+    color: #765d4c;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.collections-directory-links--animals .collections-directory-animal-arrow {
+    flex: 0 0 auto;
+    color: #b28a42;
+    font-size: 11px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .desktop-site-animal-card {
+        transition: none;
+    }
+}
+
 /* Desktop search expands leftward first, then reveals suggestions below the settled field. */
 
 @media (min-width: 1024px) {
@@ -1266,7 +1882,8 @@
     }
 
     .store-header .store-header-main[data-search-open] .store-search-root {
-        width: min(1100px, calc(100vw - 460px));
+        width: min(780px, calc(50vw - 90px));
+        justify-self: start;
     }
 
     /* Geometry is keyed on the root's own class so it holds from the first rendered frame,
@@ -1282,15 +1899,6 @@
         transform: none;
     }
 
-    .store-header .store-header-main .store-logo {
-        transition: transform 420ms cubic-bezier(.22, .68, .2, 1);
-    }
-
-    .store-header .store-header-main[data-search-open] .store-logo {
-        /* Centre of the wordmark moves from the header midpoint to clamp(130px, 10vw, 190px). */
-        transform: translate(calc(-50% - (min(840px, 50vw - 24px) - clamp(130px, 10vw, 190px))), -50%);
-    }
-
     .store-header .store-header-main[data-search-open] .predictive-search-popover {
         box-sizing: border-box;
         overflow: hidden;
@@ -1301,7 +1909,7 @@
 
     .store-header .store-header-main[data-search-open] .predictive-search-form {
         min-height: 38px;
-        padding: 0 0 0 16px;
+        padding: 0 12px 0 16px;
         border-bottom: 0;
         justify-content: flex-end;
     }
@@ -1357,6 +1965,18 @@
     .store-header .store-header-main[data-search-open] .predictive-search-popover,
     .store-header .store-header-main[data-search-open] .predictive-results {
         animation: none;
+    }
+}
+
+@media (max-width: 767px) {
+    body:has(.store-home) {
+        padding-bottom: 0;
+    }
+}
+
+@media (min-width: 1024px) {
+    .store-header-desktop-nav .desktop-site-navigation {
+        gap: clamp(22px, 2.2vw, 38px);
     }
 }
 

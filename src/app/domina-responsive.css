@@ -869,9 +869,9 @@
 }
 
 .domina-page .domina-products .shop-product-card {
-    border: 1px solid #ded0ab;
+    border: 1.5px solid #d5c5b9;
     border-radius: 2px;
-    background: #fffdf8;
+    background: transparent;
     box-shadow: 0 9px 24px rgb(62 44 26 / 7%);
 }
 

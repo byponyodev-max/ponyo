@@ -255,17 +255,29 @@
 /* How it works */
 
 .store-home .home-how-it-works {
-    padding-block: clamp(36px, 5vw, 64px);
+    padding-block: clamp(52px, 6vw, 80px);
 }
 
 .store-home .home-how-it-works .section-head > div {
+    width: 100%;
     display: flex;
     flex-direction: column;
     align-items: center;
     text-align: center;
 }
 
+.store-home .home-how-it-works .section-head .eyebrow {
+    margin: 0 0 12px;
+    color: #94703f;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .2em;
+}
+
 .store-home .home-how-it-works .section-title {
+    position: relative;
+    margin: 0;
+    padding: 0 0 18px;
     color: #91621b;
     font-family: var(--font-italianno), cursive;
     font-size: clamp(44px, 6vw, 68px);
@@ -274,14 +286,44 @@
     -webkit-text-stroke: .9px #91621b;
 }
 
+.store-home .home-how-it-works .section-title::before {
+    width: 5px;
+    height: 5px;
+    position: absolute;
+    bottom: 3px;
+    left: 50%;
+    border-radius: 1px;
+    background: #b78b45;
+    content: "";
+    transform: translateX(-50%) rotate(45deg);
+}
+
+.store-home .home-how-it-works .section-title::after {
+    width: 64px;
+    height: 1px;
+    position: absolute;
+    right: auto;
+    bottom: 5px;
+    left: 50%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, transparent, #c49a5b 18%, #c49a5b 40%, transparent 40%, transparent 60%, #c49a5b 60%, #c49a5b 82%, transparent);
+    opacity: .9;
+    transform: translateX(-50%);
+}
+
 .store-home .home-how-it-works .section-sub {
-    max-width: 48ch;
-    margin: 9px auto 0;
+    max-width: 44ch;
+    margin: 14px auto 0;
+    color: #80664c;
+    font-family: var(--font-nunito), "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Noto Sans KR", sans-serif;
+    font-size: 14px;
+    line-height: 1.85;
     text-align: center;
+    text-wrap: balance;
 }
 
 .home-how-steps {
-    margin: clamp(22px, 3vw, 34px) 0 0;
+    margin: clamp(38px, 4vw, 48px) 0 0;
     padding: 0;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -292,17 +334,44 @@
 .home-how-step {
     position: relative;
     padding: clamp(20px, 2.6vw, 30px) clamp(18px, 2.4vw, 30px) clamp(22px, 2.6vw, 30px);
-    border: 1px solid #ead9b7;
+    border: 1px solid #e8d2a3;
     border-radius: 22px;
     display: flex;
     flex-direction: column;
     gap: 10px;
-    background: linear-gradient(160deg, #fffdf9, #fbf3e6);
-    box-shadow: 0 10px 28px rgb(104 75 37 / 8%);
+    background: linear-gradient(145deg, #fffefa, #fbf2e3 68%, #fffaf1);
+    box-shadow: 0 12px 32px rgb(104 75 37 / 9%), inset 0 1px rgb(255 255 255 / 90%);
+}
+
+.home-how-step-index {
+    position: absolute;
+    top: clamp(20px, 2.2vw, 28px);
+    right: clamp(20px, 2.4vw, 32px);
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    color: #9a7436;
+    font-family: var(--font-heading);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .16em;
+}
+
+.home-how-step-index::before {
+    width: 26px;
+    height: 1px;
+    background: currentColor;
+    content: "";
+    opacity: .58;
 }
 
 .home-how-step--reserve {
-    background: linear-gradient(160deg, #fffaf7, #f9ece4);
+    border-color: #ebc8b3;
+    background: linear-gradient(145deg, #fffaf7, #faece3 68%, #fff8f1);
+}
+
+.home-how-step--reserve .home-how-step-index {
+    color: #bb755f;
 }
 
 .home-how-step-badge {
@@ -329,10 +398,29 @@
 }
 
 .home-how-step strong {
+    position: relative;
+    align-self: flex-start;
+    padding-bottom: 9px;
     color: #3b2b24;
     font-family: var(--font-heading);
-    font-size: clamp(20px, 2vw, 24px);
+    font-size: clamp(22px, 2.1vw, 26px);
     letter-spacing: -.01em;
+    line-height: 1.15;
+}
+
+.home-how-step strong::before {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: 2px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #c49a5b, #e9d49e 62%, transparent);
+    content: "";
+}
+
+.home-how-step--reserve strong::before {
+    background: linear-gradient(90deg, #d98267, #efc3a9 62%, transparent);
 }
 
 .home-how-step p {
@@ -342,16 +430,46 @@
     line-height: 1.65;
 }
 
+@media (min-width: 768px) {
+    .store-home .home-live-shelf#best-sellers {
+        padding-bottom: clamp(48px, 5.2vw, 70px);
+    }
+
+    .store-home .home-how-it-works {
+        padding-block: clamp(38px, 4.2vw, 56px);
+    }
+
+    .store-home .home-live-shelf#domina-products {
+        padding-top: clamp(48px, 5.2vw, 70px);
+    }
+}
+
 @media (max-width: 640px) {
     .home-how-steps {
         grid-template-columns: 1fr;
     }
 }
 
+@media (max-width: 767px) {
+    .store-home .home-how-it-works {
+        padding-block: clamp(42px, 10vw, 54px);
+    }
+
+    .store-home .home-how-it-works .section-sub {
+        margin-top: 14px;
+        font-size: 14px;
+        line-height: 1.75;
+    }
+
+    .home-how-steps {
+        margin-top: 34px;
+    }
+}
+
 /* Maker spotlight */
 
 .store-home .home-maker-spotlight {
-    padding-block: clamp(36px, 5vw, 64px);
+    padding-block: clamp(52px, 6vw, 80px);
 }
 
 .home-maker-spotlight-intro {
@@ -484,4 +602,122 @@
         transition: none;
     }
 
+}
+
+/* Homepage headings and copy use a more relaxed, contemporary reading rhythm. */
+.store-home p:not(.eyebrow) {
+    line-height: 1.85 !important;
+}
+
+.store-home .home-live-shelf#new-arrivals .section-title,
+.store-home .home-live-shelf#best-sellers .section-title,
+.store-home .home-live-shelf#domina-products .section-title,
+.store-home .home-how-it-works .section-title,
+.store-home .home-maker-spotlight-copy .section-title,
+.store-home .home-banner h2 {
+    font-family: var(--font-nunito), "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Noto Sans KR", sans-serif;
+    font-size: clamp(34px, 3.4vw, 46px);
+    font-style: normal;
+    font-weight: 700;
+    letter-spacing: -.025em;
+    line-height: 1.2;
+    text-shadow: none;
+    -webkit-text-stroke: 0 transparent;
+    animation: none;
+}
+
+.store-home .home-live-shelf#new-arrivals .section-title,
+.store-home .home-live-shelf#best-sellers .section-title,
+.store-home .home-live-shelf#domina-products .section-title,
+.store-home .home-how-it-works .section-title {
+    font-size: clamp(36px, 3.6vw, 48px);
+}
+
+.store-home .home-live-shelf#new-arrivals .view-all,
+.store-home .home-live-shelf#best-sellers .view-all,
+.store-home .home-live-shelf#domina-products .view-all {
+    margin-top: 12px;
+}
+
+.store-home .home-live-shelf#new-arrivals,
+.store-home .home-live-shelf#best-sellers,
+.store-home .home-live-shelf#domina-products {
+    padding-block: clamp(76px, 8vw, 108px);
+}
+
+.store-home #new-arrivals .section-head {
+    margin-bottom: 28px;
+}
+
+.store-home #new-arrivals .section-head .eyebrow {
+    margin-bottom: 18px;
+}
+
+.store-home #new-arrivals .section-sub {
+    margin-top: clamp(18px, 2vw, 26px);
+    line-height: 1.9 !important;
+}
+
+.store-main:not(.product-page) .shop-product-card {
+    border: 1.5px solid #d5c5b9;
+    background: transparent;
+}
+
+.store-main:not(.product-page) .shop-product-image.is-transparent-cutout {
+    background: transparent;
+}
+
+.store-home > .lifestyle-break {
+    min-height: clamp(340px, 34vw, 460px);
+    margin-block: clamp(24px, 3vw, 42px);
+}
+
+@media (min-width: 1024px) {
+    .store-home > .lifestyle-break {
+        min-height: clamp(450px, 28vw, 520px);
+        margin-block: clamp(30px, 3vw, 48px);
+    }
+}
+
+@media (max-width: 767px) {
+    .store-home .home-live-shelf#new-arrivals .section-title,
+    .store-home .home-live-shelf#best-sellers .section-title,
+    .store-home .home-live-shelf#domina-products .section-title,
+    .store-home .home-how-it-works .section-title {
+        font-size: clamp(30px, 7.5vw, 39px);
+    }
+
+    .store-home .home-maker-spotlight-copy .section-title,
+    .store-home .home-banner h2 {
+        font-size: clamp(28px, 7vw, 36px);
+    }
+
+    .store-home .home-live-shelf#new-arrivals .view-all,
+    .store-home .home-live-shelf#best-sellers .view-all,
+    .store-home .home-live-shelf#domina-products .view-all {
+        margin-top: 8px;
+    }
+
+    .store-home .home-live-shelf#new-arrivals,
+    .store-home .home-live-shelf#best-sellers,
+    .store-home .home-live-shelf#domina-products {
+        padding-block: clamp(52px, 12vw, 68px);
+    }
+
+    .store-home #new-arrivals .section-head {
+        margin-bottom: 20px;
+    }
+
+    .store-home #new-arrivals .section-head .eyebrow {
+        margin-bottom: 14px;
+    }
+
+    .store-home #new-arrivals .section-sub {
+        margin-top: 16px;
+    }
+
+    .store-home > .lifestyle-break {
+        min-height: 320px;
+        margin-block: 24px;
+    }
 }

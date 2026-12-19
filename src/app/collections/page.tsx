@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { SiteFrame } from "@/components/layout/site-frame";
@@ -33,16 +34,26 @@ export default async function CollectionsPage() {
 								<Link className="collections-directory-arrow" href={item.href} aria-label={translate(item.key, item.title)}>→</Link>
 							</div>
 							{item.children && (
-								<div className="collections-directory-links">
+								<div className={`collections-directory-links${item.id === "animals" ? " collections-directory-links--animals" : ""}`}>
 									{item.children.map((child) => (
-										<Link href={child.href} key={child.id}>{translate(child.key, child.title)}<span aria-hidden="true">↗</span></Link>
+										<Link href={child.href} key={child.id} className={item.id === "animals" ? "collections-directory-animal-link" : undefined}>
+											{item.id === "animals" && child.image && (
+												<span className="collections-directory-animal-image">
+													<Image src={child.image} alt="" width={40} height={40} />
+												</span>
+											)}
+											{item.id === "animals" ? (
+												<span className="collections-directory-animal-label">{translate(child.key, child.title)}</span>
+											) : translate(child.key, child.title)}
+											<span className={item.id === "animals" ? "collections-directory-animal-arrow" : undefined} aria-hidden="true">↗</span>
+										</Link>
 									))}
 								</div>
 							)}
 						</section>
 					))}
 				</nav>
-				<p className="collections-desktop-note">{translate("navigation.store.desktop_menu_note", "Browse the seven collections in the menu above.")}</p>
+				<p className="collections-desktop-note">{translate("navigation.store.desktop_menu_note", "Browse the eight collections in the menu above.")}</p>
 			</div>
 		</SiteFrame>
 	);

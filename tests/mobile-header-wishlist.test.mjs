@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import vm from "node:vm";
 import ts from "typescript";
@@ -7,13 +7,23 @@ import ts from "typescript";
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 const header = read("../src/components/layout/site-header.tsx");
 const navigationSource = read("../src/lib/store-navigation.ts");
+const animalsContext = { exports: {} };
+vm.runInNewContext(ts.transpileModule(read("../src/lib/product-animals.ts"), {
+	compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
+}).outputText, animalsContext);
 const navigationContext = { exports: {} };
 vm.runInNewContext(ts.transpileModule(navigationSource, {
 	compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
-}).outputText, navigationContext);
+}).outputText, {
+	...navigationContext,
+	require: (specifier) => {
+		assert.equal(specifier, "@/lib/product-animals");
+		return animalsContext.exports;
+	},
+});
 const navigation = navigationContext.exports.STORE_NAVIGATION;
 
-test("the shared menu exposes the requested seven top-level destinations and subcategories", () => {
+test("the shared menu exposes the requested eight top-level destinations and subcategories", () => {
 	assert.deepEqual(
 		Array.from(navigation, ({ id, title }) => [id, title]),
 		[
@@ -24,16 +34,22 @@ test("the shared menu exposes the requested seven top-level destinations and sub
 			["soft-home", "Soft home"],
 			["makers", "Makers"],
 			["gifts", "Gifts"],
+			["animals", "Animals"],
 		],
 	);
 	const children = (id) => Array.from(
 		navigation.find((item) => item.id === id).children ?? [],
 		({ title }) => title,
 	);
-	assert.deepEqual(children("plush"), ["Animals", "Characters", "Food & objects"]);
+	assert.deepEqual(children("plush"), ["Characters", "Food & objects"]);
 	assert.deepEqual(children("soft-home"), ["Cushions", "Chairs & sofas", "Beds", "Rugs", "Wall pieces"]);
 	assert.deepEqual(children("makers"), ["All makers", "Featured maker", "Made to order"]);
 	assert.deepEqual(children("gifts"), ["By price", "By occasion"]);
+	const animalLinks = navigation.find((item) => item.id === "animals").children;
+	assert.deepEqual(Array.from(animalLinks, ({ title }) => title), ["Bears", "Bunnies", "Cats", "Dogs", "Foxes", "Pandas", "Penguins"]);
+	assert.ok(Array.from(animalLinks, ({ image }) => image).every((image) => (
+		typeof image === "string" && existsSync(new URL(`../public${image}`, import.meta.url))
+	)));
 });
 
 test("desktop and mobile headers consume the same menu data and expose globe and guest favorites", () => {
@@ -49,6 +65,11 @@ test("desktop and mobile headers consume the same menu data and expose globe and
 	assert.doesNotMatch(header, /campaign-announcement|MenuPreferences|collections\/all\?view=wishlist/);
 });
 
+test("desktop navigation spaces its menu destinations with a responsive gap", () => {
+	const styles = read("../src/app/store-navigation.css");
+	assert.match(styles, /\.store-header-desktop-nav \.desktop-site-navigation\s*\{\s*gap:\s*clamp\(22px,\s*2\.2vw,\s*38px\);/);
+});
+
 test("Categories is a mobile directory while desktop directs shoppers to the shared menu", () => {
 	const page = read("../src/app/collections/page.tsx");
 	const styles = read("../src/app/store-navigation.css");
@@ -57,6 +78,26 @@ test("Categories is a mobile directory while desktop directs shoppers to the sha
 	assert.match(styles, /@media \(min-width: 768px\)[\s\S]*?\.collections-landing-page \.collections-landing\s*\{\s*display:\s*none;/);
 	assert.match(styles, /\.collections-mobile-directory,\s*\.collections-desktop-note\s*\{\s*display:\s*none;/);
 	assert.match(styles, /\.collections-desktop-note\s*\{[^}]*display:\s*block;/);
+	assert.match(header, /desktop-site-animal-card-image/);
+	assert.match(header, /mobile-store-submenu-image/);
+	assert.match(page, /collections-directory-animal-image/);
+});
+
+test("desktop Animals dropdown is centered beneath its trigger and uses compact hover cards", () => {
+	const styles = read("../src/app/store-navigation.css");
+	assert.match(styles, /\.desktop-site-animal-grid\s*\{[^}]*display:\s*flex;[^}]*flex-wrap:\s*wrap;[^}]*justify-content:\s*center;/s);
+	assert.match(styles, /\.store-header \.desktop-site-submenu--animals\s*\{[^}]*width:\s*min\(460px,[^}]*left:\s*50%;[^}]*transform:\s*translateX\(-50%\);/s);
+	assert.match(styles, /\.desktop-site-animal-heading\s*\{[^}]*text-align:\s*center;/s);
+	assert.match(styles, /\.desktop-site-animal-heading h2\s*\{[^}]*font-size:\s*10px;[^}]*letter-spacing:\s*\.14em;/s);
+	assert.match(styles, /\.desktop-site-animal-heading p\s*\{[^}]*font-size:\s*11\.5px;/s);
+	assert.match(styles, /\.desktop-site-animal-card-name\s*\{[^}]*font-size:\s*12px;/s);
+	assert.match(styles, /\.desktop-site-animal-menu::before\s*\{[^}]*gold-vine-corner\.svg/s);
+	assert.match(styles, /\.desktop-site-animal-card\s*\{[^}]*flex:\s*0 0 calc\(\(100% - 24px\) \/ 4\);/s);
+	assert.match(styles, /\.desktop-site-animal-card:hover,\s*\.desktop-site-animal-card\[aria-current="page"\]\s*\{[^}]*background:[^;]+;[^}]*transform:\s*translateY\(-2px\);/s);
+	assert.match(styles, /\.desktop-site-submenu \.desktop-site-animal-all\s*\{[^}]*width:\s*max-content;[^}]*margin:\s*12px auto 2px;/s);
+	assert.match(header, /home\.aisles\.animal_sub/);
+	assert.match(header, /className="desktop-site-showcase-cta desktop-site-animal-all"/);
+	assert.doesNotMatch(header, /className="desktop-site-animal-all"[\s\S]*?<span aria-hidden="true">→<\/span>/);
 });
 
 test("currency is derived from country and the preference panel only offers country and language", () => {

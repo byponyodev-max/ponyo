@@ -40,3 +40,12 @@ test("transparent demo images no longer describe the removed white background", 
 	assert.equal(image.src, "/images/catalog/demo-seed/transparent/cloud-cubbies-shelf.png?v=2");
 	assert.equal(image.alt, "Cloud Cubbies Shelf, a shelf home accent");
 });
+
+test("product cards use transparent demo cutouts and keep their image area transparent", () => {
+	const productCard = readFileSync(new URL("../src/components/product/product-card.tsx", import.meta.url), "utf8");
+	const styles = readFileSync(new URL("../src/app/home-editorial.css", import.meta.url), "utf8");
+	assert.match(productCard, /transparentDemoCatalogImage\(\{\s*src:\s*productImageUrl,\s*alt:\s*product\.imageAlt,\s*\}\)/s);
+	assert.match(productCard, /productImage\.src\.includes\("\/images\/catalog\/demo-seed\/transparent\/"\)/);
+	assert.match(productCard, /<Image src=\{productImage\.src\} alt=\{productImage\.alt\}/);
+	assert.match(styles, /\.store-main:not\(\.product-page\) \.shop-product-image\.is-transparent-cutout\s*\{\s*background:\s*transparent;/);
+});

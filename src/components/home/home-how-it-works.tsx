@@ -5,6 +5,7 @@ import { useLocalization } from "@/components/layout/localization-provider";
 const steps = [
   {
     id: "preorder",
+    number: "01",
     glyph: "✦",
     titleKey: "home.how.preorder_title",
     title: "Pre-order",
@@ -13,6 +14,7 @@ const steps = [
   },
   {
     id: "reserve",
+    number: "02",
     glyph: "♡",
     titleKey: "home.how.reserve_title",
     title: "Reserve",
@@ -35,6 +37,7 @@ export function HomeHowItWorks() {
       <ol className="home-how-steps">
         {steps.map((step) => (
           <li className={`home-how-step home-how-step--${step.id}`} key={step.id}>
+            <span className="home-how-step-index" aria-hidden="true">{step.number}</span>
             <span className="home-how-step-badge" aria-hidden="true">
               <i>{step.glyph}</i>
             </span>

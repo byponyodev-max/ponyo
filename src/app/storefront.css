@@ -205,6 +205,7 @@
     place-items: center;
     border-radius: 50%;
     background: #fffaf5;
+    cursor: pointer;
 }
 
 .store-logo-mark svg {

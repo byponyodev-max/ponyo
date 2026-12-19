@@ -25,6 +25,7 @@ test("retired XL page redirects to Giant while Giant products use the canonical 
 test("New Discoveries is a six-item homepage grid while new-arrivals keeps its own route", () => {
 	const home = read("../src/app/page.tsx");
 	const homeStyles = read("../src/app/theme-parity-polish.css");
+	const homeEditorialStyles = read("../src/app/home-editorial.css");
 	const collections = read("../src/app/collections/page.tsx");
 	const shop = read("../src/app/shop/page.tsx");
 	const products = read("../src/services/product.service.ts");
@@ -38,7 +39,8 @@ test("New Discoveries is a six-item homepage grid while new-arrivals keeps its o
 	assert.doesNotMatch(home, /marketplace-aisles|AisleCard|selectAisleProducts|getProductCategories|categoryData/);
 	assert.match(homeStyles, /\.store-home #new-arrivals \.product-grid\s*\{[^}]*grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)/s);
 	assert.match(homeStyles, /\.store-home #new-arrivals \.section-head>div\s*\{[^}]*align-items:\s*center;[^}]*text-align:\s*center;/s);
-	assert.match(homeStyles, /\.store-home #new-arrivals \.section-title\s*\{[^}]*color:\s*#91621b !important;[^}]*font-family:\s*var\(--font-italianno\),\s*cursive !important;[^}]*font-weight:\s*600;[^}]*-webkit-text-stroke:\s*\.9px #91621b;/s);
+	assert.match(homeEditorialStyles, /\.store-home \.home-live-shelf#new-arrivals \.section-title,[\s\S]*?font-family:\s*var\(--font-nunito\)/s);
+	assert.doesNotMatch(homeStyles, /\.store-home #new-arrivals \.section-title\s*\{[^}]*font-family:\s*var\(--font-italianno\),\s*cursive !important;/s);
 	assert.equal((homeStyles.match(/^\.store-home #new-arrivals \.section-title\s*\{/gm) ?? []).length, 1);
 	assert.match(homeStyles, /\.store-home #new-arrivals \.section-title::before\s*\{[^}]*width:\s*5px;[^}]*transform:\s*translateX\(-50%\) rotate\(45deg\);/s);
 	assert.match(homeStyles, /\.store-home #new-arrivals \.section-title::after\s*\{[^}]*width:\s*64px;[^}]*linear-gradient\(/s);
@@ -56,6 +58,7 @@ test("New Discoveries is a six-item homepage grid while new-arrivals keeps its o
 test("Best Sellers follows banner 1, then How it works, Ponyo XL, banner 2 and the maker spotlight", () => {
 	const home = read("../src/app/page.tsx");
 	const homeStyles = read("../src/app/theme-parity-polish.css");
+	const homeEditorialStyles = read("../src/app/home-editorial.css");
 	const lifestyle = home.indexOf('<section className="lifestyle-break">');
 	const bestSellers = home.indexOf('id="best-sellers"');
 	assert.ok(bestSellers > lifestyle, "Best Sellers follows the lifestyle banner");
@@ -71,11 +74,12 @@ test("Best Sellers follows banner 1, then How it works, Ponyo XL, banner 2 and t
 	assert.match(home, /Image src="\/images\/ponyo-homepage-3\.png"/);
 	assert.match(home, /home\.banner\.gift_guide_title/);
 	assert.match(home, /home\.banner\.gift_guide_cta/);
-	assert.match(homeStyles, /\.store-home #best-sellers \.section-title\s*\{[^}]*color:\s*#a64e68 !important;[^}]*font-family:\s*var\(--font-italianno\),\s*cursive !important;[^}]*font-weight:\s*600;[^}]*-webkit-text-stroke:\s*\.9px #a64e68;/s);
+	assert.match(homeEditorialStyles, /\.store-home \.home-live-shelf#new-arrivals \.section-title,[\s\S]*?\.store-home \.home-banner h2\s*\{[^}]*font-family:\s*var\(--font-nunito\)/s);
+	assert.doesNotMatch(homeStyles, /\.store-home #best-sellers \.section-title\s*\{[^}]*font-family:\s*var\(--font-italianno\),\s*cursive !important;/s);
 	assert.match(homeStyles, /\.store-home #best-sellers \.section-title::after\s*\{[^}]*linear-gradient\([^}]*#bb7180[^}]*#c49a5b/s);
 	assert.match(homeStyles, /\.store-home #best-sellers \.product-grid\s*\{[^}]*grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)/s);
 	assert.match(homeStyles, /@media \(min-width: 768px\)\s*\{\s*\.store-home #best-sellers \.product-grid\s*\{[^}]*repeat\(4,\s*minmax\(0,\s*1fr\)\)/s);
-	assert.match(homeStyles, /\.store-home #domina-products \.section-title\s*\{[^}]*color:\s*#91621b !important;[^}]*font-family:\s*var\(--font-italianno\),\s*cursive !important;/s);
+	assert.doesNotMatch(homeStyles, /\.store-home #domina-products \.section-title\s*\{[^}]*font-family:\s*var\(--font-italianno\),\s*cursive !important;/s);
 	assert.match(homeStyles, /\.store-home #domina-products \.section-title::after\s*\{[^}]*width:\s*64px;[^}]*linear-gradient\(/s);
 	assert.match(homeStyles, /\.store-home #domina-products \.section-sub\s*\{[^}]*max-width:\s*44ch;[^}]*margin:\s*9px auto 0;[^}]*font-size:\s*14px;[^}]*text-align:\s*center;/s);
 	assert.match(homeStyles, /\.store-home #domina-products \.view-all\s*\{[^}]*border:\s*1px solid #d5bd8d;[^}]*background:\s*linear-gradient\(135deg,\s*#fffaf0,\s*#f3e6ca\)/s);

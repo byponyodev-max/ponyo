@@ -3,6 +3,7 @@ import { SiteHeader } from "@/components/layout/site-header";
 import { NewsletterPanel } from "@/components/layout/newsletter-panel";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { LocalCartProvider } from "@/components/layout/local-cart-provider";
+import { PonyoChatWidget } from "@/components/layout/ponyo-chat-widget";
 
 export function SiteFrame({ children, className = "", showNewsletter }: { children: ReactNode; className?: string; showNewsletter?: boolean }) {
   const shouldShowNewsletter = showNewsletter ?? (
@@ -22,6 +23,7 @@ export function SiteFrame({ children, className = "", showNewsletter }: { childr
       </main>
       {shouldShowNewsletter && <NewsletterPanel />}
       <SiteFooter />
+      <PonyoChatWidget />
     </>
   );
 }

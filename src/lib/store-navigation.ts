@@ -1,8 +1,11 @@
+import { animalFilters } from "@/lib/product-animals";
+
 export type StoreNavigationLink = {
 	id: string;
 	key: string;
 	title: string;
 	href: string;
+	image?: string;
 };
 
 export type StoreNavigationItem = StoreNavigationLink & {
@@ -18,7 +21,6 @@ export const STORE_NAVIGATION: StoreNavigationItem[] = [
 		title: "Plush",
 		href: "/collections/plush",
 		children: [
-			{ id: "animals", key: "navigation.store.animals", title: "Animals", href: "/collections/plush?group=animals" },
 			{ id: "characters", key: "navigation.store.characters", title: "Characters", href: "/collections/plush?group=characters" },
 			{ id: "food-objects", key: "navigation.store.food_objects", title: "Food & objects", href: "/collections/plush?group=food-objects" },
 		],
@@ -57,5 +59,18 @@ export const STORE_NAVIGATION: StoreNavigationItem[] = [
 			{ id: "by-price", key: "navigation.store.by_price", title: "By price", href: "/collections/all?sort_by=price-ascending" },
 			{ id: "by-occasion", key: "navigation.store.by_occasion", title: "By occasion", href: "/collections/all?gift=occasion" },
 		],
+	},
+	{
+		id: "animals",
+		key: "navigation.store.animals",
+		title: "Animals",
+		href: "/collections/plush?group=animals",
+		children: animalFilters.slice(1).map(({ name, key, slug, image }) => ({
+			id: slug,
+			key,
+			title: name,
+			href: `/collections/all?animal=${slug}`,
+			image,
+		})),
 	},
 ];

@@ -78,7 +78,7 @@ function getAccessoryPreviewProducts(products: Product[]) {
 const desktopNavigationItems: DesktopNavigationItem[] = STORE_NAVIGATION.map((entry) => ({
   id: entry.id,
   item: { title: entry.title, key: entry.key, href: entry.href },
-  submenu: entry.children?.map(({ title, key, href }) => ({ title, key, href })),
+  submenu: entry.children?.map(({ title, key, href, image }) => ({ title, key, href, image })),
 }));
 
 type MenuCategoryArtwork = {
@@ -213,7 +213,7 @@ function DesktopSiteNavigation({
   const previewCache = useRef(new Map<string, Product[]>());
   const navigationRef = useRef<HTMLElement>(null);
   const suppressFocusOpen = useRef(false);
-  const shouldLoadPreviews = activeGroup === "explore-all" || activeGroup === "animals" || activeGroup === "accessories";
+  const shouldLoadPreviews = activeGroup === "explore-all" || activeGroup === "accessories";
 
   useEffect(() => {
     if (!shouldLoadPreviews) return;
@@ -453,7 +453,34 @@ function DesktopSiteNavigation({
                     </div>
                   </>
                 )}
-                {!featuredCategory && !showcase && submenu.map((submenuItem) => (
+                {!featuredCategory && !showcase && id === "animals" && (
+                  <section className="desktop-site-animal-menu" aria-label={t("home.aisles.animal_title", "Shop by animal")}>
+                    <div className="desktop-site-animal-heading">
+                      <h2>{t("home.aisles.animal_title", "Shop by animal")}</h2>
+                      <p>{t("home.aisles.animal_sub", "Bears, bunnies, cats, and more plush friends.")}</p>
+                    </div>
+                    <div className="desktop-site-animal-grid">
+                      {submenu.map((submenuItem) => (
+                        <Link
+                          className="desktop-site-animal-card"
+                          href={submenuItem.href}
+                          key={submenuItem.href}
+                          aria-current={isCurrent(submenuItem.href) ? "page" : undefined}
+                          onClick={() => setActiveGroup(null)}
+                        >
+                          <span className="desktop-site-animal-card-image">
+                            {submenuItem.image && <Image src={submenuItem.image} alt="" width={68} height={68} />}
+                          </span>
+                          <span className="desktop-site-animal-card-name">{t(submenuItem.key, submenuItem.title)}</span>
+                        </Link>
+                      ))}
+                    </div>
+                    <Link className="desktop-site-showcase-cta desktop-site-animal-all" href={item.href} onClick={() => setActiveGroup(null)}>
+                      {t("navigation.store.shop_category", "Shop {{category}}", { category: t(item.key, item.title) })}
+                    </Link>
+                  </section>
+                )}
+                {!featuredCategory && !showcase && id !== "animals" && submenu.map((submenuItem) => (
                   <Link
                     href={submenuItem.href}
                     key={submenuItem.href}
@@ -630,7 +657,15 @@ export function SiteHeader() {
             </span>
           </button>
           <div className="store-brand-group">
-            <Link href="/" className="store-logo-mark" aria-hidden="true" tabIndex={-1}><Image src="/ponyo-jellyfish.png" alt="" width={40} height={40} className="store-logo-image" /></Link>
+            <button
+              type="button"
+              className="store-logo-mark"
+              aria-label={t("ponyo.chat.open", "Chat with Ponyo")}
+              aria-haspopup="dialog"
+              onClick={() => window.dispatchEvent(new Event("ponyo:chat-open"))}
+            >
+              <Image src="/ponyo-jellyfish.png" alt="" width={40} height={40} className="store-logo-image" />
+            </button>
             <Link href="/" className="store-logo" aria-label={t("home.header.home", "Ponyo home")}>PONYO</Link>
           </div>
           <StoreSearch />
@@ -708,8 +743,14 @@ export function SiteHeader() {
                         onClick={() => setExpandedMobileGroup(expanded ? null : item.id)}
                       ><span aria-hidden="true">{expanded ? "−" : "+"}</span></button>}
                     </div>
-                    {item.children && <div className="mobile-store-submenu" id={`mobile-submenu-${item.id}`} hidden={!expanded}>
-                      {item.children.map((child) => <Link href={child.href} key={child.id} onClick={() => setMenuOpen(false)}>{t(child.key, child.title)}<span aria-hidden="true">→</span></Link>)}
+                    {item.children && <div className={`mobile-store-submenu${item.id === "animals" ? " mobile-store-submenu--animals" : ""}`} id={`mobile-submenu-${item.id}`} hidden={!expanded}>
+                      {item.children.map((child) => (
+                        <Link href={child.href} key={child.id} onClick={() => setMenuOpen(false)}>
+                          {child.image && <span className="mobile-store-submenu-image"><Image src={child.image} alt="" width={46} height={46} /></span>}
+                          <span className="mobile-store-submenu-label">{t(child.key, child.title)}</span>
+                          <span className="mobile-store-submenu-arrow" aria-hidden="true">→</span>
+                        </Link>
+                      ))}
                     </div>}
                   </section>
                 );
@@ -723,11 +764,11 @@ export function SiteHeader() {
         </div>
       </dialog>
 
-      <nav className="mobile-tab-bar" aria-label={t("tabbar.label", "Quick navigation")}>
+      {pathname !== "/" && <nav className="mobile-tab-bar" aria-label={t("tabbar.label", "Quick navigation")}>
         <Link href="/" aria-current={pathname === "/" ? "page" : undefined}><span className="tab-icon">⌂</span><small>{t("tabbar.home", "Home")}</small></Link>
         <Link href="/collections/all" className={isAllRoute ? "is-current" : ""} aria-current={isAllRoute ? "page" : undefined}><span className="tab-icon tab-icon--all"><PonyoGlyph /></span><small>{t("tabbar.all", "All")}</small></Link>
         <Link href="/collections" className={isCategoryRoute ? "is-current" : ""} aria-current={isCategoryRoute ? "page" : undefined} aria-label={t("tabbar.categories", "Browse categories")}><span className="tab-icon"><CategoryGlyph /></span><small>{t("tabbar.categories", "Categories")}</small></Link>
-      </nav>
+      </nav>}
 
       {storefrontFeatures.customerAccounts && <AccountDrawer />}
 

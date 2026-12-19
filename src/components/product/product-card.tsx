@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useLocalization } from "@/components/layout/localization-provider";
+import { transparentDemoCatalogImage } from "@/lib/product-detail-images";
 import { saveWishlist, useWishlistHandles } from "@/lib/wishlist";
 import type { Product } from "@/types/product";
 
@@ -12,7 +13,12 @@ export function ProductCard({ product, compact = false }: { product: Product; co
   const savedHandles = useWishlistHandles();
   const isSaved = savedHandles.includes(product.slug);
   const productImageUrl = typeof product.image === "string" ? product.image : "";
-  const isTransparentCutout = productImageUrl.includes("/supplier-edited/");
+  const productImage = transparentDemoCatalogImage({
+    src: productImageUrl,
+    alt: product.imageAlt,
+  });
+  const isTransparentCutout = productImage.src.includes("/images/catalog/demo-seed/transparent/") ||
+    productImage.src.includes("/supplier-edited/");
   const productName = t(`product.names.${product.slug}`, product.name);
   const makerName = product.makerName?.trim() || product.supplierName;
   const productPrice = formatPrice(product.priceAmount, product.currency);
@@ -27,7 +33,7 @@ export function ProductCard({ product, compact = false }: { product: Product; co
       <article className={`shop-product-card${compact ? " is-compact" : ""}`}>
         <Link className="shop-product-card-link" href={`/products/${product.id}#product-gallery-top`} aria-label={productLinkLabel} title={`${productName} - ${makerName} - ${productPrice}`} />
         <div className={`shop-product-image${isTransparentCutout ? " is-transparent-cutout" : ""}`}>
-          <Image src={product.image} alt={product.imageAlt} fill unoptimized={productImageUrl.startsWith("http")} sizes="(max-width: 600px) 46vw, (max-width: 1000px) 30vw, 23vw" />
+          <Image src={productImage.src} alt={productImage.alt} fill unoptimized={productImageUrl.startsWith("http")} sizes="(max-width: 600px) 46vw, (max-width: 1000px) 30vw, 23vw" />
         </div>
         <div className="shop-product-info">
           <span className="shop-product-title" title={productName}>{productName}</span>

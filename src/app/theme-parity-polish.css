@@ -24243,7 +24243,7 @@ textarea):focus-visible {
     background: transparent;
     box-shadow: none;
     color: #91621b !important;
-    font-family: var(--font-italianno), cursive !important;
+    font-family: var(--font-italianno), cursive;
     font-size: clamp(58px, 7vw, 76px);
     font-style: normal;
     font-weight: 600;
@@ -24385,7 +24385,7 @@ textarea):focus-visible {
     background: transparent;
     box-shadow: none;
     color: #a64e68 !important;
-    font-family: var(--font-italianno), cursive !important;
+    font-family: var(--font-italianno), cursive;
     font-size: clamp(58px, 7vw, 76px);
     font-style: normal;
     font-weight: 600;
@@ -24528,7 +24528,7 @@ textarea):focus-visible {
     background: transparent;
     box-shadow: none;
     color: #91621b !important;
-    font-family: var(--font-italianno), cursive !important;
+    font-family: var(--font-italianno), cursive;
     font-size: clamp(58px, 7vw, 76px);
     font-style: normal;
     font-weight: 600;
