@@ -96,6 +96,9 @@ load("../src/components/product/product-card.tsx", {
 	"@/lib/localization-options": {
 		regionName: (code) => code,
 	},
+	"@/lib/product-detail-images": {
+		transparentDemoCatalogImage: (image) => image,
+	},
 	"@/lib/product-shipping": {
 		getProductShippingStatus: (item, country) => {
 			if (item.shippingCountries == null) return "unconfirmed";
