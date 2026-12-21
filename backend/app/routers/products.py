@@ -513,7 +513,12 @@ async def register_product_interest(
         raise HTTPException(status_code=404, detail="Product not found.")
 
     country_code = shipping_country_code(payload.country)
-    if country_code and product.shipping_countries and country_code in product.shipping_countries:
+    if (
+        product.reservations_open
+        and country_code
+        and product.shipping_countries
+        and country_code in product.shipping_countries
+    ):
         raise HTTPException(
             status_code=409,
             detail="This product ships to the selected country. Reserve a spot instead.",

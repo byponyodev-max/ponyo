@@ -51,13 +51,11 @@ export function ProductCardAction({ product, productName }: ProductCardActionPro
 
   if (storefrontFeatures.productReservations) {
     const shippingStatus = getProductShippingStatus(product, country);
-    if (shippingStatus === "deliverable" && !product.reservationsOpen) return null;
-    const canShipToCountry = shippingStatus === "deliverable";
-    const target = canShipToCountry ? "product-reservation" : "product-interest";
+    if (shippingStatus === "deliverable" && !product.reservationsOpen && !needsNotify) return null;
     return (
       <div className="product-card-action-wrap">
-        <Link className="product-card-action is-reservation" href={`/products/${encodeURIComponent(product.id)}#${target}`}>
-          <span className="product-card-action-label">{canShipToCountry ? t("product.action.reserve_spot", "Reserve a spot") : t("product.action.register_interest", "Register interest")}</span>
+        <Link className="product-card-action is-reservation" href={`/products/${encodeURIComponent(product.id)}#product-reserve`}>
+          <span className="product-card-action-label">{t("product.action.reserve_spot", "Reserve a spot")}</span>
           <span className="product-card-action-icon"><ProductActionIcon type="arrow" /></span>
         </Link>
       </div>

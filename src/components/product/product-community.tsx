@@ -6,7 +6,7 @@ import { useId, useMemo, useRef } from "react";
 import { useEffect, useState, type FormEvent } from "react";
 import { useLocalization } from "@/components/layout/localization-provider";
 import { PonyoSelect } from "@/components/ui/ponyo-select";
-import { getInterestCountryOptions, regionName } from "@/lib/localization-options";
+import { deliveryCountries, getInterestCountryOptions, regionName } from "@/lib/localization-options";
 import { useWishlistHandles } from "@/lib/wishlist";
 import { getShippingStatus } from "@/lib/product-shipping";
 import { ponyoApi, PONYO_API_BASE_URL, type CustomerProfile, type ProductReview, type ProductReviewSummary } from "@/services/ponyo-api.client";
@@ -260,6 +260,156 @@ export function ProductActionPanel({
       : <ProductInterestPanel productId={productId} productName={productName} defaultCountry={country} shippingCountries={shippingCountries} />}
     <ProductPreorderReminder productId={productId} productSlug={productSlug} open={reservationsOpen} deadline={reservationDeadline} productionStatus={productionStatus} />
   </>;
+}
+
+export function ProductReservePanel({
+  productId,
+  reservationsOpen,
+  shippingCountries,
+}: {
+  productId: string;
+  reservationsOpen: boolean;
+  shippingCountries?: string[] | null;
+}) {
+  const { country, language, t } = useLocalization();
+  const countryOptions = useMemo(
+    () => deliveryCountries.map(({ code }) => ({ code, label: regionName(code, language, code) })),
+    [language],
+  );
+  const [isOpen, setIsOpen] = useState(false);
+  const [email, setEmail] = useState("");
+  const [selectedCountry, setSelectedCountry] = useState(country);
+  const [saving, setSaving] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
+  const [error, setError] = useState("");
+  const panelRef = useRef<HTMLElement>(null);
+
+  const validCountry = countryOptions.some(({ code }) => code === selectedCountry)
+    ? selectedCountry
+    : countryOptions[0]?.code ?? country;
+  const isReservation = Boolean(reservationsOpen && shippingCountries?.includes(validCountry));
+  const targetId = "product-reserve";
+
+  useEffect(() => {
+    let firstFrame = 0;
+    let secondFrame = 0;
+    const showPanel = () => {
+      setIsOpen(true);
+      firstFrame = window.requestAnimationFrame(() => {
+        secondFrame = window.requestAnimationFrame(() => panelRef.current?.focus());
+      });
+    };
+    const onOpen = () => showPanel();
+    window.addEventListener("ponyo:open-product-reserve", onOpen);
+    if (window.location.hash === `#${targetId}`) showPanel();
+    return () => {
+      window.removeEventListener("ponyo:open-product-reserve", onOpen);
+      window.cancelAnimationFrame(firstFrame);
+      window.cancelAnimationFrame(secondFrame);
+    };
+  }, [targetId]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setIsOpen(false);
+      if (window.location.hash === `#${targetId}`) {
+        window.history.replaceState(null, "", `${window.location.pathname}${window.location.search}`);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isOpen, targetId]);
+
+  function closePanel() {
+    setIsOpen(false);
+    if (window.location.hash === `#${targetId}`) {
+      window.history.replaceState(null, "", `${window.location.pathname}${window.location.search}`);
+    }
+  }
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setSaving(true);
+    setError("");
+    try {
+      if (!PONYO_API_BASE_URL) {
+        throw new Error(t("product.reservation.service_unavailable", "The reservation service is not configured right now."));
+      }
+      if (isReservation) {
+        await ponyoApi.submitProductReservation(productId, {
+          email: email.trim(),
+          country: validCountry,
+        });
+      } else {
+        await ponyoApi.submitProductInterest(productId, {
+          email: email.trim(),
+          country: validCountry,
+        });
+      }
+      setSubmitted(true);
+      setEmail("");
+    } catch (submitError) {
+      setError(submitError instanceof Error
+        ? submitError.message
+        : t("product.reservation.error", "Your reserve request could not be saved."));
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  if (!isOpen) return null;
+
+  const titleId = `${targetId}-title`;
+  return <section
+    className="product-reserve-panel"
+    id={targetId}
+    ref={panelRef}
+    role="dialog"
+    aria-modal="false"
+    aria-labelledby={titleId}
+    tabIndex={-1}
+  >
+    <header>
+      <div>
+        <p className="eyebrow">{submitted
+          ? t("product.reserve.thank_you_eyebrow", "A LITTLE PONYO THANK-YOU")
+          : t("product.reservation.eyebrow", "RESERVE A SPOT · NO PAYMENT")}</p>
+        <h2 id={titleId}>{submitted
+          ? t("product.reserve.thank_you_title", "Thank you!")
+          : t("product.reservation.title", "Reserve a spot")}</h2>
+      </div>
+      <button className="product-reserve-panel-close" type="button" onClick={closePanel} aria-label={t("general.close", "Close")}>×</button>
+    </header>
+    {submitted
+      ? <div className="product-reserve-success" role="status">
+        <p>{t("product.reserve.thank_you_body", "Your free reserve request is saved. No payment was taken.")}</p>
+      </div>
+      : <>
+        <p>{t("product.reserve.description", "Leave your email and country for a free, non-binding reserve request. This is not an order, and no payment is taken.")}</p>
+        <form onSubmit={(event) => void submit(event)}>
+        <label>{t("product.reservation.email", "Email address")}<input type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder={t("static.account.email_placeholder", "you@example.com")} required maxLength={320} /></label>
+        <label htmlFor={`${targetId}-country`}>{t("product.reservation.country", "Country or region")}<PonyoSelect
+          id={`${targetId}-country`}
+          name="country"
+          autoComplete="country-name"
+          value={validCountry}
+          onChange={setSelectedCountry}
+          required
+          label={t("product.reservation.country", "Country or region")}
+          options={countryOptions.map(({ code, label }) => ({ value: code, label }))}
+          searchable
+          searchPlaceholder={t("general.search", "Search")}
+          emptyMessage={t("localization.no_matches", "No matches yet. Try another search.")}
+        /></label>
+        {error && <p className="api-form-error" role="alert">{error}</p>}
+        <button className="product-review-submit" type="submit" disabled={saving}>{saving
+          ? t("product.reservation.saving", "Saving your request…")
+          : t("product.reservation.submit", "Reserve a spot")}</button>
+        </form>
+      </>}
+  </section>;
 }
 
 function ProductPreorderReminder({

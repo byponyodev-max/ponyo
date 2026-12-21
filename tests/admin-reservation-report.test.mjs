@@ -71,38 +71,36 @@ test("admin product rows expose each product's shipping confirmation state and r
   assert.ok(catalogEditor.includes("Unconfirmed means reservations are blocked for every country"));
 });
 
-test("available destinations reserve while other destinations register separate interest", () => {
-  assert.match(productPurchasePanel, /shippingStatus === "deliverable"[\s\S]*product\.reservationsOpen[\s\S]*href="#product-reservation"[\s\S]*href="#product-interest"/);
+test("one free reserve flow supports upcoming products and Ponyo countries", () => {
+  assert.match(productPurchasePanel, /const reservePanelAvailable = shippingStatus !== "deliverable" \|\| waitlistEligible \|\| product\.reservationsOpen/);
+  assert.match(productPurchasePanel, /const reserveTarget = "product-reserve"/);
+  assert.match(productPurchasePanel, /disabled=\{readyForPreorder \? !storefrontFeatures\.commerce \|\| previewOnly : !reservePanelAvailable\}/);
   const productCardAction = readFileSync(new URL("../src/components/product/product-card-action.tsx", import.meta.url), "utf8");
-  assert.match(productCardAction, /href=\{`\/products\/\$\{encodeURIComponent\(product\.id\)\}#\$\{target\}`\}/);
-  assert.match(productCommunity, /shippingStatus === "deliverable"[\s\S]*<ProductReservationPanel[\s\S]*<ProductInterestPanel/);
-  assert.match(productCommunity, /window\.location\.hash !== `#\$\{targetId\}`[\s\S]*target\.scrollIntoView/);
-  assert.match(productCommunity, /id="product-interest"[^>]*tabIndex=\{-1\}/);
-  assert.match(productCommunity, /import \{ getInterestCountryOptions, regionName \} from "@\/lib\/localization-options"/);
-  const interestPanel = productCommunity.slice(productCommunity.indexOf("function ProductInterestPanel"));
-  assert.match(interestPanel, /getInterestCountryOptions\(language, shippingCountries\)/);
-  assert.match(interestPanel, /options=\{interestCountries\.map/);
-  assert.match(interestPanel, /searchable/);
-  assert.doesNotMatch(interestPanel, /"OTHER"|otherCountry|supportedShippingCountries/);
-  assert.match(productDetailStyles, /\.product-page \.product-details-accordion dl div \{[^}]*border: 0;[^}]*border-bottom: 1px solid rgb\(198 162 79 \/ 42%\);[^}]*border-radius: 0/);
-  assert.match(productDetailStyles, /\.product-page \.product-details-accordion dd \{[^}]*margin: 0;/);
-  assert.match(productDetailStyles, /\.product-page \.product-details-accordion dl div \{[^}]*grid-template-columns: minmax\(128px, \.8fr\) minmax\(0, 1\.2fr\)/);
-  assert.match(productDetailStyles, /\.product-page \.product-details-accordion dd \{[^}]*width: 100%;[^}]*max-width: none;[^}]*text-align: left;/);
+  assert.match(productCardAction, /href=\{`\/products\/\$\{encodeURIComponent\(product\.id\)\}#product-reserve`\}/);
+  assert.match(productDetailPage, /<ProductReservePanel/);
+  assert.doesNotMatch(productDetailPage, /<ProductActionPanel/);
+  assert.match(productCommunity, /import \{ deliveryCountries, getInterestCountryOptions, regionName \} from "@\/lib\/localization-options"/);
+  const reservePanel = productCommunity.slice(productCommunity.indexOf("export function ProductReservePanel"), productCommunity.indexOf("function ProductPreorderReminder"));
+  assert.match(reservePanel, /deliveryCountries\.map\(\(\{ code \}\) => \(\{ code, label: regionName\(code, language, code\) \}\)\)/);
+  assert.doesNotMatch(reservePanel, /worldwideCountryCodes|getInterestCountryOptions/);
+  assert.match(reservePanel, /const isReservation = Boolean\(reservationsOpen && shippingCountries\?\.includes\(validCountry\)\)/);
+  assert.match(reservePanel, /options=\{countryOptions\.map/);
+  assert.match(reservePanel, /searchable/);
+  assert.match(reservePanel, /id=\{targetId\}/);
   assert.match(apiClient, /submitProductReservation:[\s\S]*\/products\/\$\{encodeURIComponent\(productId\)\}\/reservations/);
   assert.match(apiClient, /submitProductInterest:[\s\S]*\/products\/\$\{encodeURIComponent\(productId\)\}\/interests/);
-  assert.match(productCommunity, /product\.reservation\.title", "Reserve a spot"/);
-  assert.match(productCommunity, /product\.interest\.body",[\s\S]*separate from reserving an available item/);
+  assert.match(reservePanel, /product\.reservation\.title", "Reserve a spot"/);
+  assert.match(reservePanel, /product\.reserve\.description/);
+  assert.match(reservePanel, /product\.reserve\.thank_you_title/);
+  assert.doesNotMatch(reservePanel, /product\.interest\./);
 });
 
 test("product detail layout has refined desktop spacing and compact mobile panels", () => {
   assert.match(productDetailStyles, /\.product-page \.product-detail-layout \{[^}]*grid-template-columns: minmax\(0, 1\.08fr\) minmax\(390px, \.84fr\)/);
   assert.match(productDetailStyles, /\.product-page \.product-detail-copy \{[^}]*border-top: 3px solid #c6a24f/);
   assert.match(productDetailStyles, /@media \(max-width: 767px\) \{[\s\S]*?\.product-page \.product-detail-copy \{[^}]*width: calc\(100% - 24px\)/);
-  assert.match(productDetailStyles, /@media \(max-width: 767px\) \{[\s\S]*?\.product-page \.product-reservation \{[^}]*scroll-margin-top: 88px/);
-  assert.match(productDetailStyles, /\.product-page \.product-add-button,[\s\S]*?border: 1px solid #e7c56e;[\s\S]*?border-radius: 999px/);
-  assert.match(productDetailStyles, /\.product-page \.product-details-accordion dl \{[^}]*grid-template-columns: minmax\(0, 1fr\);[^}]*border-top: 1px solid #d6b458/);
-  assert.match(productDetailStyles, /@media \(max-width: 767px\) \{[\s\S]*?\.product-page \.product-details-accordion dl \{[^}]*grid-template-columns: minmax\(0, 1fr\);[^}]*border-top: 1px solid #d6b458/);
-  assert.match(productDetailStyles, /@media \(max-width: 767px\) \{[\s\S]*?\.product-page \.product-details-accordion dl div \{[^}]*border: 0;[^}]*border-bottom: 1px solid rgb\(198 162 79 \/ 42%\);[^}]*border-radius: 0/);
+  assert.match(productDetailStyles, /\.product-page \.product-materials-care \{[^}]*border-top: 1px solid #e4dac8/);
+  assert.match(productDetailStyles, /\.product-page \.product-sticky-action-button \{[^}]*min-height: 52px/);
   assert.doesNotMatch(productDetailPage, /JellyfishArtwork|product-brand-story-art|product-brand-story-jellyfish/);
   assert.doesNotMatch(productDetailStyles, /product-jellyfish-float|product-sparkle-twinkle/);
   assert.match(productDetailStyles, /@keyframes product-exclusive-glow/);
@@ -111,21 +109,28 @@ test("product detail layout has refined desktop spacing and compact mobile panel
   assert.match(productDetailStyles, /\.product-page \.product-brand-story-actions \{[^}]*display: flex/);
   assert.match(productDetailStyles, /\.product-page \.product-brand-story-copy > p:not\(\.eyebrow\) \{[^}]*-webkit-line-clamp: 3/);
   assert.doesNotMatch(productDetailPage, /product-gallery-jellyfish/);
-  assert.match(productPurchasePanel, /<details><summary>\{t\("product\.details\.title"/);
+  assert.doesNotMatch(productDetailPage, /className="product-details-accordion"/);
 });
 
-test("product reservation form uses restrained premium detailing", () => {
-  assert.match(productDetailStyles, /\.product-page #product-reservation\s*\{[^}]*border-top: 3px solid #d0b266;[^}]*linear-gradient\(135deg, #30231d, #4b372a 52%, #30231d\)/);
-  assert.match(productDetailStyles, /\.product-page #product-reservation \.product-review-submit\s*\{[^}]*background: linear-gradient\(135deg, #dfc783, #c2a15c\);/);
-  assert.match(productDetailStyles, /\.product-page #product-reservation \.product-review-submit::after\s*\{\s*display: none;/);
-  assert.match(productDetailStyles, /\.product-page \.product-reservation\s*\{[^}]*margin: 60px auto 40px;/);
+test("the reserve form is a compact floating panel", () => {
+  assert.match(productDetailStyles, /\.product-page \.product-reserve-panel,\s*\.product-page #product-reservation\.product-reserve-panel,\s*\.product-page #product-interest\.product-reserve-panel\s*\{[^}]*position: fixed/);
+  assert.match(productDetailStyles, /\.product-page \.product-reserve-panel form \{[^}]*display: grid/);
+  assert.match(productDetailStyles, /\.product-page \.product-reserve-panel \.product-review-submit \{[^}]*min-height: 50px/);
 });
 
-test("storefront keeps reservation progress without showing the target status message", () => {
-  assert.match(productCommunity, /<strong>\{reservationCount\}\{target \? <span> \/ \{target\}<\/span> : ""\}<\/strong>/);
-  assert.match(productCommunity, /className="product-reservation-progress"/);
-  assert.match(productCommunity, /product\.reservation\.progress", "\{\{progress\}\}% of the reservation target reached"/);
-  assert.doesNotMatch(productCommunity, /status\.target_not_reached|Reservation target not reached/);
+test("the compact reserve flow sends open supported reservations and otherwise records requests", () => {
+  const reservePanel = productCommunity.slice(productCommunity.indexOf("export function ProductReservePanel"), productCommunity.indexOf("function ProductPreorderReminder"));
+  assert.match(reservePanel, /const isReservation = Boolean\(reservationsOpen && shippingCountries\?\.includes\(validCountry\)\)/);
+  assert.match(reservePanel, /submitProductReservation/);
+  assert.match(reservePanel, /submitProductInterest/);
+  assert.match(reservePanel, /This is not an order, and no payment is taken/);
+  assert.match(reservePanel, /const \[submitted, setSubmitted\] = useState\(false\)/);
+  assert.match(reservePanel, /setSubmitted\(true\)/);
+  assert.match(reservePanel, /submitted\s*\? t\("product\.reserve\.thank_you_title", "Thank you!"\)/);
+  assert.match(reservePanel, /submitted\s*\? <div className="product-reserve-success" role="status">[\s\S]*?product\.reserve\.thank_you_body[\s\S]*?<\/div>\s*: <>[\s\S]*?<form onSubmit=/);
+  assert.doesNotMatch(reservePanel, /JellyfishArtwork|product-reserve-success-art/);
+  assert.doesNotMatch(reservePanel, /product-form-success/);
+  assert.doesNotMatch(reservePanel, /product-reservation-progress|reservationCount/);
   assert.match(apiClient, /getProductReservations: \(productId: string\) =>\s*apiRequest<\{ reservationCount: number; target: number \| null; open: boolean; deadline: string \| null; productionStatus: string \}>/);
   assert.match(apiClient, /submitProductReservation: \(productId: string, input: \{ email: string; country: string \}\) =>\s*apiRequest<\{ accepted: boolean; reservationCount: number; target: number \| null; open: boolean; productionStatus: string \}>/);
   const productTypes = readFileSync(new URL("../src/types/product.ts", import.meta.url), "utf8");

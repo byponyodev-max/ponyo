@@ -255,15 +255,20 @@ test("location modal keeps the sign-in action in markup but hidden during phase 
 	assert.match(source, /delivery\.sign_in_addresses/);
 });
 
-test("reservation action keeps destination gating without showing shipping or currency labels", () => {
+test("single product action respects shipment, open reservations, and disabled checkout", () => {
 	const source = readFileSync(
 		new URL("../src/components/product/product-purchase-panel.tsx", import.meta.url),
 		"utf8",
 	);
-	assert.match(source, /shippingStatus === "deliverable"[\s\S]*?product\.reservationsOpen[\s\S]*?href="#product-reservation"/);
+	assert.match(source, /const readyForPreorder = shippingStatus === "deliverable" && !waitlistEligible && !product\.reservationsOpen/);
+	assert.match(source, /const reservePanelAvailable = shippingStatus !== "deliverable" \|\| waitlistEligible \|\| product\.reservationsOpen/);
+	assert.match(source, /disabled=\{readyForPreorder \? !storefrontFeatures\.commerce \|\| previewOnly : !reservePanelAvailable\}/);
+	assert.match(source, /product\.action\.preorder/);
+	assert.match(source, /product\.action\.reserve_spot/);
+	assert.doesNotMatch(source, /href="#product-reservation"|href="#product-interest"|product-purchase-actions/);
 	assert.match(source, /!storefrontFeatures\.productReservations && <p className=\{`product-destination-status/);
 	assert.doesNotMatch(source, /product-reservation-market|product\.shipping\.destination_currency/);
 	assert.doesNotMatch(source, /static\.product\.reservation_note/);
 	assert.match(source, /const hideOpenReservationStatus = storefrontFeatures\.productReservations && shippingStatus === "deliverable" && product\.reservationsOpen/);
-	assert.match(source, /\{!hideOpenReservationStatus && <div><dt>\{t\("product\.details\.availability"/);
+	assert.match(source, /product\.reservation\.closed/);
 });

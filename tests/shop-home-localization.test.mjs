@@ -186,6 +186,8 @@ test("How it works and the maker spotlight are localized for every storefront lo
 	assert.match(spotlight, /t\("home\.see_all_short", "See all"\)/);
 	assert.match(spotlight, /maker\.profileImageUrl/);
 	assert.match(spotlight, /home-maker-spotlight-monogram/);
+	assert.match(spotlightStyles, /\.home-maker-spotlight-link \{[^}]*min-width: 178px;[^}]*min-height: 52px;[^}]*padding: 0 24px;[^}]*background: linear-gradient\(135deg, #fff8e6, #eed9a5\)/);
+	assert.match(spotlightStyles, /\.home-maker-spotlight-link:focus-visible \{[^}]*outline: 2px solid #b99245/);
 	assert.match(spotlightStyles, /grid-template-columns: repeat\(3, minmax\(0, 1fr\)\)/);
 	assert.match(spotlightStyles, /width: min\(100%, 900px\)/);
 	assert.match(spotlightStyles, /\.store-home \.home-maker-spotlight\s*\{[^}]*background:\s*transparent;[^}]*box-shadow:\s*none;/s);

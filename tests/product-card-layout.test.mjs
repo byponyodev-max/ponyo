@@ -32,7 +32,7 @@ const item = (id, categoryName = "Cats", tags = []) => ({
 	tags,
 });
 
-test("recommendations prefer related products and fill six distinct slots without the current product", () => {
+test("recommendations contain only distinct products from the same category", () => {
 	const products = [
 		product,
 		item("other-1"),
@@ -46,18 +46,20 @@ test("recommendations prefer related products and fill six distinct slots withou
 	];
 	assert.deepEqual(
 		Array.from(selectRelatedProducts(products, product), ({ id }) => id),
-		["bear", "premium", "other-1", "other-2", "other-3", "other-4"],
+		["bear"],
 	);
 	assert.equal(selectRelatedProducts([product], product).length, 0);
 	assert.equal(
-		selectRelatedProducts([product, item("only")], product).length,
+		selectRelatedProducts([product, item("same-category", "Bears"), item("other")], product).length,
 		1,
 	);
-	assert.equal(selectRelatedProducts(products.slice(1), product).length, 6);
+	assert.equal(selectRelatedProducts(products.slice(1), product).length, 1);
 });
 
 test("the detail page passes six-item selection to its recommendations grid using the full catalog request", () => {
 	const page = read("../src/app/products/[id]/page.tsx");
+	const homepageShelf = read("../src/components/product/product-shelf.tsx");
+	const cardStyles = read("../src/app/home-editorial.css");
 	assert.match(page, /getLocalizedProducts\("\?limit=100"\)/);
 	assert.match(
 		page,
@@ -67,6 +69,10 @@ test("the detail page passes six-item selection to its recommendations grid usin
 		page,
 		/className="related-products store-container"[\s\S]*<ProductGrid products=\{related\}/,
 	);
+	assert.match(homepageShelf, /<ProductGrid products=\{products\} rail=\{rail\} compact=\{compact\} \/>/);
+	assert.match(cardStyles, /\.store-main \.shop-product-card\s*\{\s*border: 1\.5px solid #d5c5b9;\s*background: transparent;/);
+	assert.match(cardStyles, /\.store-main \.shop-product-image\.is-transparent-cutout\s*\{\s*background: transparent;/);
+	assert.doesNotMatch(cardStyles, /\.store-main:not\(\.product-page\) \.shop-product-card/);
 });
 
 test("the detail page removes the proof section but keeps maker links and verified exclusivity", () => {

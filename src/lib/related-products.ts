@@ -1,15 +1,11 @@
 import type { Product } from "@/types/product";
 
-/** Prefer category/tag matches, then fill the six-card shelf with other products. */
+/** Return up to six other products from the same category. */
 export function selectRelatedProducts(products: Product[], product: Product): Product[] {
   const seen = new Set([product.id]);
-  const candidates = products.filter((item) => {
-    if (seen.has(item.id)) return false;
+  return products.filter((item) => {
+    if (item.categoryName !== product.categoryName || seen.has(item.id)) return false;
     seen.add(item.id);
     return true;
-  });
-  const isRelated = (item: Product) => item.categoryName === product.categoryName
-    || Boolean(item.tags?.some((tag) => product.tags?.includes(tag)));
-
-  return [...candidates.filter(isRelated), ...candidates.filter((item) => !isRelated(item))].slice(0, 6);
+  }).slice(0, 6);
 }

@@ -147,6 +147,29 @@ async def test_interest_registration_accepts_free_text_unserved_country(test_cli
         assert await db.scalar(select(func.count()).select_from(ProductReservation)) == 0
 
 
+async def test_coming_soon_interest_accepts_a_country_the_product_can_ship_to(test_client):
+    client, factory = test_client
+    product_id, _ = await add_product(factory, slug="coming-soon-shippable-interest")
+    async with factory() as db:
+        product = await db.get(Product, product_id)
+        product.shipping_countries = ["JP"]
+        product.reservations_open = False
+        await db.commit()
+
+    response = await client.post(
+        f"/v1/products/{product_id}/interests",
+        headers={"X-CSRF-Token": await csrf_token(client)},
+        json={"email": "coming-soon@example.com", "country": "JP"},
+    )
+    assert response.status_code == 200, response.text
+    async with factory() as db:
+        entry = await db.scalar(
+            select(ProductInterest).where(ProductInterest.product_id == product_id)
+        )
+        assert entry.country == "JP"
+        assert await db.scalar(select(func.count()).select_from(ProductReservation)) == 0
+
+
 async def test_reservation_and_unserved_interest_are_separate_country_gated_records(test_client):
     client, factory = test_client
     product_id, _ = await add_product(factory, slug="split-reservation-interest")
