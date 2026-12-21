@@ -93,17 +93,6 @@ export function SiteFooter() {
             <nav className="footer-column" key={group.title} aria-label={t(group.titleKey, group.title)}>
               <h2>{t(group.titleKey, group.title)}</h2>
               {group.links.filter(([key]) => key !== "home.footer.journal" || storefrontFeatures.plushJournal).map(([key, fallback, href]) => <Link href={href} key={key}>{t(key, fallback)}</Link>)}
-              {group.titleKey === "home.footer.support" && (
-                <button
-                  type="button"
-                  className="footer-assistant-trigger"
-                  aria-label={t("ponyo.chat.open", "Chat with Ponyo")}
-                  aria-haspopup="dialog"
-                  onClick={() => window.dispatchEvent(new Event("ponyo:chat-open"))}
-                >
-                  <span>{t("ponyo.chat.footer", "Ponyo Assistant")}</span>
-                </button>
-              )}
             </nav>
           ))}
         </div>

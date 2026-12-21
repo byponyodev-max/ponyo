@@ -41,7 +41,8 @@ test("the shared menu exposes the requested eight top-level destinations and sub
 		navigation.find((item) => item.id === id).children ?? [],
 		({ title }) => title,
 	);
-	assert.deepEqual(children("plush"), ["Characters", "Food & objects"]);
+	assert.deepEqual(children("plush"), ["Animals", "Characters", "Food & objects"]);
+	assert.ok(navigation.some((item) => item.id === "animals"), "Animals remains a highlighted top-level section");
 	assert.deepEqual(children("soft-home"), ["Cushions", "Chairs & sofas", "Beds", "Rugs", "Wall pieces"]);
 	assert.deepEqual(children("makers"), ["All makers", "Featured maker", "Made to order"]);
 	assert.deepEqual(children("gifts"), ["By price", "By occasion"]);

@@ -212,6 +212,12 @@
 }
 
 @media (min-width: 1024px) {
+    .store-home .seasonal-campaign-hero {
+        height: calc(100svh - 98px);
+        min-height: 0;
+        max-height: none;
+    }
+
     .store-home .seasonal-campaign-hero__copy {
         width: min(470px, 36vw);
     }
@@ -223,6 +229,13 @@
 }
 
 @media (max-width: 767px) {
+    .store-home .seasonal-campaign-hero {
+        height: calc(100vh - 60px);
+        height: calc(100svh - 60px);
+        min-height: calc(100vh - 60px);
+        min-height: calc(100svh - 60px);
+    }
+
     .store-home .seasonal-campaign-hero__copy {
         top: 7%;
         width: min(440px, calc(100% - 36px));
@@ -452,7 +465,7 @@
 
 @media (max-width: 767px) {
     .store-home .home-how-it-works {
-        padding-block: clamp(42px, 10vw, 54px);
+        padding-block: clamp(54px, 13vw, 68px);
     }
 
     .store-home .home-how-it-works .section-sub {
@@ -469,29 +482,67 @@
 /* Maker spotlight */
 
 .store-home .home-maker-spotlight {
-    padding-block: clamp(52px, 6vw, 80px);
+    margin-block: clamp(48px, 6vw, 76px);
+    padding: clamp(28px, 4vw, 48px) 0 0;
+    border-top: 1px solid #e9e3dc;
+    background: transparent;
+    box-shadow: none;
 }
 
 .home-maker-spotlight-intro {
     display: grid;
-    grid-template-columns: minmax(0, 420px) minmax(0, 1fr);
+    grid-template-columns: minmax(200px, 260px) minmax(0, 1fr);
     align-items: center;
-    gap: clamp(20px, 4vw, 56px);
+    gap: clamp(24px, 5vw, 72px);
 }
 
 .home-maker-spotlight-photo {
+    width: min(100%, 300px);
     position: relative;
-    aspect-ratio: 4 / 5;
+    aspect-ratio: 1;
+    justify-self: center;
     overflow: hidden;
-    border: 1px solid #ead9b7;
-    border-radius: 26px;
-    background: radial-gradient(circle at 50% 30%, #fffaf0, #f6e8d2);
-    box-shadow: 0 16px 38px rgb(104 75 37 / 14%);
+    border: 1px solid #e5ddd3;
+    border-radius: 50%;
+    background: #f5f1ec;
+    box-shadow: 0 10px 28px rgb(63 45 34 / 10%);
+}
+
+.home-maker-spotlight-photo::after {
+    position: absolute;
+    inset: 8px;
+    border: 1px solid rgb(255 255 255 / 80%);
+    border-radius: inherit;
+    content: "";
+    pointer-events: none;
 }
 
 .home-maker-spotlight-photo img {
     object-fit: cover;
+    border-radius: inherit;
     transition: transform .4s ease;
+}
+
+.home-maker-spotlight-monogram {
+    width: 100%;
+    height: 100%;
+    display: grid;
+    place-items: center;
+    color: #806037;
+    font-family: var(--font-heading), Georgia, serif;
+    font-size: clamp(100px, 13vw, 156px);
+    line-height: 1;
+    text-shadow: 0 2px #fff8e9, 0 12px 25px rgb(91 61 34 / 16%);
+}
+
+.home-maker-spotlight-monogram i {
+    position: absolute;
+    top: 21%;
+    right: 24%;
+    color: #b28a47;
+    font-family: var(--font-body), sans-serif;
+    font-size: 19px;
+    font-style: normal;
 }
 
 .home-maker-spotlight-photo:hover img {
@@ -534,13 +585,13 @@
     align-self: flex-start;
     min-height: 44px;
     margin-top: 10px;
-    padding: 0 22px;
-    border: 1px solid #d5bd8d;
+    padding: 0 2px;
+    border-bottom: 1px solid #b8a797;
     border-radius: 999px;
     display: inline-flex;
     align-items: center;
-    background: linear-gradient(135deg, #fffaf0, #f3e6ca);
-    color: #7a5a2c;
+    background: transparent;
+    color: #654e3d;
     font-size: 13px;
     font-weight: 800;
     text-decoration: none;
@@ -549,11 +600,19 @@
 
 .home-maker-spotlight-link:hover {
     transform: translateY(-1px);
-    box-shadow: 0 8px 18px rgb(104 75 37 / 14%);
+    color: #39291f;
 }
 
 .home-maker-spotlight-pieces {
-    margin-top: clamp(24px, 3vw, 40px);
+    width: min(100%, 900px);
+    margin: clamp(26px, 3.5vw, 42px) auto 0;
+    padding-top: clamp(18px, 2.5vw, 28px);
+    border-top: 1px solid #e9e3dc;
+}
+
+.home-maker-spotlight-products {
+    width: min(100%, 900px);
+    margin-inline: auto;
 }
 
 .home-maker-spotlight-pieces-label {
@@ -561,7 +620,7 @@
     display: flex;
     align-items: center;
     gap: 12px;
-    color: #8a6a3a;
+    color: #796759;
     font-size: 11px;
     font-weight: 800;
     letter-spacing: .14em;
@@ -571,7 +630,7 @@
 .home-maker-spotlight-pieces-label::after {
     height: 1px;
     flex: 1;
-    background: linear-gradient(90deg, #e1ca91, transparent);
+    background: linear-gradient(90deg, #cfc4b8, transparent);
     content: "";
 }
 
@@ -579,18 +638,90 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
+.home-maker-spotlight-see-all {
+    display: none;
+}
+
 @media (max-width: 900px) {
+    .home-maker-spotlight-intro {
+        grid-template-columns: minmax(170px, 220px) minmax(0, 1fr);
+        gap: 24px;
+    }
+
+    .home-maker-spotlight-photo {
+        max-width: 220px;
+    }
+}
+
+@media (max-width: 640px) {
+    .store-home .home-maker-spotlight {
+        padding: 30px 0 0;
+    }
+
     .home-maker-spotlight-intro {
         grid-template-columns: 1fr;
     }
 
     .home-maker-spotlight-photo {
-        max-width: 420px;
-        aspect-ratio: 5 / 4;
+        width: min(100%, 200px);
     }
-}
 
-@media (max-width: 640px) {
+    .store-home .home-maker-spotlight {
+        margin-block: 52px;
+    }
+
+    .home-maker-spotlight-products {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: stretch;
+        gap: 12px;
+    }
+
+    .home-maker-spotlight-products > .product-grid {
+        display: contents;
+    }
+
+    .home-maker-spotlight-see-all {
+        min-height: clamp(210px, 58vw, 248px);
+        padding: 18px 12px;
+        border: 1px solid #e3ddd5;
+        border-radius: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        background: #f8f6f3;
+        box-shadow: none;
+        color: #59483c;
+        text-align: center;
+        text-decoration: none;
+    }
+
+    .home-maker-spotlight-see-all-mark {
+        width: 42px;
+        height: 42px;
+        border: 1px solid #d6ccc1;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        color: #765d49;
+        font-size: 19px;
+    }
+
+    .home-maker-spotlight-see-all-label {
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: .12em;
+        line-height: 1.5;
+        text-transform: uppercase;
+    }
+
+    .home-maker-spotlight-see-all-arrow {
+        font-size: 20px;
+        line-height: 1;
+    }
+
     .store-home .home-maker-spotlight-pieces .product-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
@@ -701,7 +832,7 @@
     .store-home .home-live-shelf#new-arrivals,
     .store-home .home-live-shelf#best-sellers,
     .store-home .home-live-shelf#domina-products {
-        padding-block: clamp(52px, 12vw, 68px);
+        padding-block: clamp(64px, 14vw, 82px);
     }
 
     .store-home #new-arrivals .section-head {
@@ -718,6 +849,6 @@
 
     .store-home > .lifestyle-break {
         min-height: 320px;
-        margin-block: 24px;
+        margin-block: 34px;
     }
 }

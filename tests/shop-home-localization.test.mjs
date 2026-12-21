@@ -140,10 +140,13 @@ test("New Discoveries copy is warm and localized for every app locale", () => {
 
 test("Best Sellers clearly identifies its P0 products as temporary curated picks", () => {
 	const homePage = readFileSync(new URL("../src/app/page.tsx", import.meta.url), "utf8");
+	const homeStyles = readFileSync(new URL("../src/app/theme-parity-polish.css", import.meta.url), "utf8");
 	assert.match(homePage, /selectDistinctHomepageShelves\(products\)/);
 	assert.match(homePage, /id="best-sellers"/);
 	assert.match(homePage, /products=\{bestSellers\}/);
 	assert.match(homePage, /description="A few curated favorites for now\. Sales rankings are coming as Ponyo grows\."/);
+	assert.match(translations.en["home.best_sellers.sub"], /^A few curated favorites for now\.\nSales rankings are coming as Ponyo grows\.$/);
+	assert.match(homeStyles, /\.store-home #best-sellers \.section-sub\s*\{[^}]*white-space:\s*pre-line;/s);
 	for (const language of ["en", "id", "ja", "ko", "zh-CN", "es"]) {
 		assert.ok(translations[language]?.["home.best_sellers.title"]?.trim(), `${language} is missing the Best Sellers title`);
 		assert.match(translations[language]?.["home.best_sellers.sub"] ?? "", /ranking|peringkat|ランキング|순위|排名/i, `${language} explains the temporary ranking state`);
@@ -172,11 +175,23 @@ test("How it works and the maker spotlight are localized for every storefront lo
 	const homePage = readFileSync(new URL("../src/app/page.tsx", import.meta.url), "utf8");
 	const howItWorks = readFileSync(new URL("../src/components/home/home-how-it-works.tsx", import.meta.url), "utf8");
 	const spotlight = readFileSync(new URL("../src/components/home/home-maker-spotlight.tsx", import.meta.url), "utf8");
+	const spotlightStyles = readFileSync(new URL("../src/app/home-editorial.css", import.meta.url), "utf8");
 	assert.match(homePage, /<HomeHowItWorks \/>/);
-	assert.match(homePage, /featuredMaker && <HomeMakerSpotlight maker=\{featuredMaker\} \/>/);
+	assert.match(homePage, /spotlightMaker && <HomeMakerSpotlight maker=\{spotlightMaker\} \/>/);
+	assert.match(homePage, /ponyoApi\.getMakerProfile\(featuredMaker\.slug\)/);
 	assert.match(howItWorks, /home\.how\.preorder_body/);
 	assert.match(howItWorks, /home\.how\.reserve_body/);
 	assert.match(spotlight, /ProductGrid products=\{maker\.products\} preserveOrder/);
+	assert.match(spotlight, /home-maker-spotlight-see-all/);
+	assert.match(spotlight, /t\("home\.see_all_short", "See all"\)/);
+	assert.match(spotlight, /maker\.profileImageUrl/);
+	assert.match(spotlight, /home-maker-spotlight-monogram/);
+	assert.match(spotlightStyles, /grid-template-columns: repeat\(3, minmax\(0, 1fr\)\)/);
+	assert.match(spotlightStyles, /width: min\(100%, 900px\)/);
+	assert.match(spotlightStyles, /\.store-home \.home-maker-spotlight\s*\{[^}]*background:\s*transparent;[^}]*box-shadow:\s*none;/s);
+	assert.doesNotMatch(spotlightStyles, /\.store-home \.home-maker-spotlight::before/);
+	assert.match(spotlightStyles, /@media \(max-width: 640px\)[\s\S]*?\.home-maker-spotlight-products > \.product-grid\s*\{\s*display: contents;/);
+	assert.match(spotlightStyles, /@media \(max-width: 640px\)[\s\S]*?\.home-maker-spotlight-see-all\s*\{[^}]*display: flex;/);
 	for (const language of ["en", "id", "ja", "ko", "zh-CN", "es"]) {
 		for (const key of ["home.hero.sentence", "home.how.title", "home.how.preorder_title", "home.how.preorder_body", "home.how.reserve_title", "home.how.reserve_body", "home.maker.eyebrow", "home.maker.cta", "home.maker.pieces_label"]) {
 			assert.ok(translations[language]?.[key]?.trim(), `${language} is missing ${key}`);
@@ -238,6 +253,8 @@ test("seasonal homepage campaign copy and art direction are localized", () => {
 	assert.match(localizedTypographyStyles, /@media \(min-width: 1024px\)[\s\S]*?:is\(html:lang\(ja\), html:lang\(ko\)\) main\.store-main \.seasonal-campaign-hero__copy\s*\{[^}]*width:\s*min\(620px,\s*48vw\);/s);
 	assert.match(localizedTypographyStyles, /:is\(html:lang\(ja\), html:lang\(ko\)\) main\.store-main \.seasonal-campaign-hero__copy h1\s*\{[^}]*font-size:\s*clamp\(2rem,\s*3vw,\s*2\.375rem\) !important;[^}]*text-wrap:\s*pretty;/s);
 	assert.match(homeEditorialStyles, /@media \(max-width: 767px\)[\s\S]*?seasonal-campaign-hero__copy h1/);
+	assert.match(homeEditorialStyles, /@media \(max-width: 767px\)[\s\S]*?\.store-home \.seasonal-campaign-hero\s*\{[^}]*height:\s*calc\(100vh - 60px\);[^}]*height:\s*calc\(100svh - 60px\);[^}]*min-height:\s*calc\(100vh - 60px\);[^}]*min-height:\s*calc\(100svh - 60px\);/);
+	assert.match(homeEditorialStyles, /@media \(min-width: 1024px\)[\s\S]*?\.store-home \.seasonal-campaign-hero\s*\{[^}]*height:\s*calc\(100svh - 98px\);/);
 	assert.match(homeEditorialStyles, /@media \(min-width: 1024px\)[\s\S]*?seasonal-campaign-hero__copy h1/);
 	assert.match(homeEditorialStyles, /\.seasonal-campaign-hero__copy\s*\{[^}]*background:\s*transparent;[^}]*box-shadow:\s*none;[^}]*backdrop-filter:\s*none;/s);
 	assert.match(homeEditorialStyles, /font-family:\s*var\(--season-title-family\)/);

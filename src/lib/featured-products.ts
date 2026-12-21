@@ -34,6 +34,7 @@ export type FeaturedMaker = {
   name: string;
   story: string;
   location: string;
+  profileImageUrl?: string | null;
   products: Product[];
 };
 

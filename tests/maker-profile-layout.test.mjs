@@ -12,7 +12,9 @@ test("maker profile keeps its monogram, fixed luxury palette, and full-bleed res
   assert.match(page, /className="maker-profile-hero"/);
   assert.doesNotMatch(page, /maker-profile-hero--/);
   assert.doesNotMatch(page, /maker-profile-portrait-image/);
-  assert.doesNotMatch(page, /import Image from "next\/image"/);
+  assert.match(page, /import Image from "next\/image"/);
+  assert.match(page, /maker\.profileImageUrl/);
+  assert.match(page, /maker-profile-monogram/);
   assert.doesNotMatch(page, /JellyfishArtwork id="maker-profile-silver" tone="silver"/);
   assert.match(page, /JellyfishArtwork id="maker-profile-gold" tone="gold"/);
   assert.match(page, /maker-profile-stats/);
@@ -29,6 +31,7 @@ test("maker profile keeps its monogram, fixed luxury palette, and full-bleed res
   assert.match(styles, /@media \(min-width: 1024px\) \{\s*\.maker-profile-collection \.maker-profile-product-grid \{\s*grid-template-columns: repeat\(5, minmax\(0, 1fr\)\)/);
   assert.match(styles, /@media \(max-width: 680px\) \{[\s\S]*?\.maker-profile-collection \.maker-profile-product-grid \{\s*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/);
   assert.match(styles, /\.maker-profile-filter-panel\[hidden\]\s*\{\s*display: none;/);
+  assert.match(styles, /\.maker-profile-portrait img \{[^}]*object-fit: cover;/);
   for (const locale of ["en", "ja", "ko"]) {
     const localeStart = translations.indexOf(`\t${locale}: {`);
     const localeEnd = translations.indexOf("\n\t},", localeStart);

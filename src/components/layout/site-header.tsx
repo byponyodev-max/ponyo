@@ -657,15 +657,9 @@ export function SiteHeader() {
             </span>
           </button>
           <div className="store-brand-group">
-            <button
-              type="button"
-              className="store-logo-mark"
-              aria-label={t("ponyo.chat.open", "Chat with Ponyo")}
-              aria-haspopup="dialog"
-              onClick={() => window.dispatchEvent(new Event("ponyo:chat-open"))}
-            >
+            <span className="store-logo-mark" aria-hidden="true">
               <Image src="/ponyo-jellyfish.png" alt="" width={40} height={40} className="store-logo-image" />
-            </button>
+            </span>
             <Link href="/" className="store-logo" aria-label={t("home.header.home", "Ponyo home")}>PONYO</Link>
           </div>
           <StoreSearch />

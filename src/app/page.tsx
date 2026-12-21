@@ -8,6 +8,7 @@ import { getLocalizedProducts } from "@/services/localized-products.server";
 import { LocalizedText } from "@/components/layout/localization-provider";
 import { getTranslations } from "next-intl/server";
 import { selectDistinctHomepageShelves, selectFeaturedMaker } from "@/lib/featured-products";
+import { PONYO_API_BASE_URL, ponyoApi } from "@/services/ponyo-api.client";
 import { HomeHowItWorks } from "@/components/home/home-how-it-works";
 import { HomeMakerSpotlight } from "@/components/home/home-maker-spotlight";
 import { filterProductsByCountryAvailability } from "@/lib/product-shipping";
@@ -25,6 +26,15 @@ export default async function Home() {
   const products = filterProductsByCountryAvailability(catalogProducts, country, "available");
   const { newDiscoveries, bestSellers, giantPlush } = selectDistinctHomepageShelves(products);
   const featuredMaker = selectFeaturedMaker(products);
+  let spotlightMaker = featuredMaker;
+  if (featuredMaker && PONYO_API_BASE_URL) {
+    try {
+      const profile = await ponyoApi.getMakerProfile(featuredMaker.slug);
+      spotlightMaker = { ...featuredMaker, profileImageUrl: profile.maker.profileImageUrl };
+    } catch (error) {
+      console.error("Could not load the featured maker profile image.", error);
+    }
+  }
   const initialCampaign = getSeasonalCampaign(new Date());
 
   return (
@@ -64,7 +74,7 @@ export default async function Home() {
         </div>
       </section>
 
-      {featuredMaker && <HomeMakerSpotlight maker={featuredMaker} />}
+      {spotlightMaker && <HomeMakerSpotlight maker={spotlightMaker} />}
 
     </SiteFrame>
   );

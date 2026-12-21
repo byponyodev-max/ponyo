@@ -21,6 +21,7 @@ export const STORE_NAVIGATION: StoreNavigationItem[] = [
 		title: "Plush",
 		href: "/collections/plush",
 		children: [
+			{ id: "animals", key: "navigation.store.animals", title: "Animals", href: "/collections/plush?group=animals" },
 			{ id: "characters", key: "navigation.store.characters", title: "Characters", href: "/collections/plush?group=characters" },
 			{ id: "food-objects", key: "navigation.store.food_objects", title: "Food & objects", href: "/collections/plush?group=food-objects" },
 		],

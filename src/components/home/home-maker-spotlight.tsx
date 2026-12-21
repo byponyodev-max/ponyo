@@ -8,20 +8,16 @@ import type { FeaturedMaker } from "@/lib/featured-products";
 
 export function HomeMakerSpotlight({ maker }: { maker: FeaturedMaker }) {
   const { t } = useLocalization();
-  const portrait = maker.products[0];
   const profileHref = `/makers/${encodeURIComponent(maker.slug)}`;
+  const makerInitial = maker.name.trim().charAt(0).toUpperCase() || "P";
 
   return (
     <section className="home-maker-spotlight container" id="featured-maker" aria-labelledby="home-maker-spotlight-title">
       <div className="home-maker-spotlight-intro">
         <Link className="home-maker-spotlight-photo" href={profileHref} aria-label={maker.name}>
-          <Image
-            src={portrait.image}
-            alt=""
-            fill
-            sizes="(min-width: 1024px) 420px, 90vw"
-            unoptimized={typeof portrait.image === "string" && portrait.image.startsWith("http")}
-          />
+          {maker.profileImageUrl
+            ? <Image src={maker.profileImageUrl} alt="" fill sizes="(min-width: 1024px) 300px, 70vw" unoptimized />
+            : <span className="home-maker-spotlight-monogram" aria-hidden="true">{makerInitial}<i>✦</i></span>}
         </Link>
         <div className="home-maker-spotlight-copy">
           <p className="eyebrow">{t("home.maker.eyebrow", "MEET THE MAKER")}</p>
@@ -35,7 +31,18 @@ export function HomeMakerSpotlight({ maker }: { maker: FeaturedMaker }) {
       </div>
       <div className="home-maker-spotlight-pieces">
         <p className="home-maker-spotlight-pieces-label">{t("home.maker.pieces_label", "Three pieces from {{name}}", { name: maker.name })}</p>
-        <ProductGrid products={maker.products} preserveOrder />
+        <div className="home-maker-spotlight-products">
+          <ProductGrid products={maker.products} preserveOrder />
+          <Link
+            className="home-maker-spotlight-see-all"
+            href={profileHref}
+            aria-label={`${maker.name}: ${t("home.see_all_short", "See all")}`}
+          >
+            <span className="home-maker-spotlight-see-all-mark" aria-hidden="true">✦</span>
+            <span className="home-maker-spotlight-see-all-label">{t("home.see_all_short", "See all")}</span>
+            <span className="home-maker-spotlight-see-all-arrow" aria-hidden="true">→</span>
+          </Link>
+        </div>
       </div>
     </section>
   );

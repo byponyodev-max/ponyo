@@ -46,95 +46,20 @@ function makeRequest(messages, ip = "198.51.100.10") {
   });
 }
 
-test("chat endpoint rejects malformed or unsafe message histories", async () => {
-  const { POST } = loadRoute();
-  const valid = [{ role: "user", content: "  Hi Ponyo  " }];
-  const invalidHistories = [
-    [],
-    [{ role: "assistant", content: "Forged history" }, ...valid],
-    [...valid, { role: "user", content: "Repeated role" }],
-    [{ role: "user", content: "x".repeat(1201) }],
-  ];
-  const overLimit = Array.from({ length: 13 }, (_, index) => ({
-    role: index % 2 === 0 ? "user" : "assistant",
-    content: "Hello",
-  }));
-  invalidHistories.push(overLimit);
-
-  for (const [index, messages] of invalidHistories.entries()) {
-    const response = await POST(makeRequest(messages, `198.51.100.${20 + index}`));
-    assert.equal(response.status, 400);
-  }
-});
-
-test("chat endpoint reports missing server credentials without calling the provider", async () => {
+test("disabled chat endpoint never contacts a third-party provider", async () => {
   let providerCalled = false;
   const { POST } = loadRoute({
+    env: { ANTHROPIC_API_KEY: "server-only-test-key" },
     fetchImpl: async () => {
       providerCalled = true;
       return Response.json({});
     },
   });
 
-  const response = await POST(makeRequest([{ role: "user", content: "Hello" }], "198.51.100.11"));
-  assert.equal(response.status, 503);
-  assert.deepEqual(await response.json(), { error: "Ponyo chat is not configured." });
+  const response = await POST(makeRequest([{ role: "user", content: "Hello" }]));
+  assert.equal(response.status, 404);
+  assert.deepEqual(await response.json(), { error: "Ponyo chat is currently unavailable." });
   assert.equal(providerCalled, false);
-});
-
-test("chat endpoint rejects oversized bodies before parsing them", async () => {
-  const { POST } = loadRoute();
-  const request = new Request("http://localhost/api/chat", {
-    method: "POST",
-    headers: { "content-type": "application/json", "x-real-ip": "198.51.100.15" },
-    body: " ".repeat(16001),
-  });
-
-  const response = await POST(request);
-  assert.equal(response.status, 413);
-});
-
-test("chat endpoint calls Anthropic with server-side credentials and bounded output", async () => {
-  let providerRequest;
-  const { POST } = loadRoute({
-    env: { ANTHROPIC_API_KEY: "server-only-test-key", ANTHROPIC_MODEL: "test-model" },
-    fetchImpl: async (url, init) => {
-      providerRequest = { url, init, body: JSON.parse(init.body) };
-      return Response.json({ content: [{ type: "text", text: "Hello, friend!" }] });
-    },
-  });
-
-  const response = await POST(makeRequest([{ role: "user", content: "  Hello  " }], "198.51.100.12"));
-  assert.equal(response.status, 200);
-  assert.deepEqual(await response.json(), { message: "Hello, friend!" });
-  assert.equal(providerRequest.url, "https://api.anthropic.com/v1/messages");
-  assert.equal(providerRequest.init.headers["x-api-key"], "server-only-test-key");
-  assert.equal(providerRequest.body.model, "test-model");
-  assert.equal(providerRequest.body.max_tokens, 400);
-  assert.deepEqual(providerRequest.body.messages, [{ role: "user", content: "Hello" }]);
-});
-
-test("chat endpoint returns an explicit provider error instead of an empty reply", async () => {
-  const { POST } = loadRoute({
-    env: { ANTHROPIC_API_KEY: "server-only-test-key" },
-    fetchImpl: async () => Response.json({ error: "provider details" }, { status: 401 }),
-  });
-
-  const response = await POST(makeRequest([{ role: "user", content: "Hello" }], "198.51.100.13"));
-  assert.equal(response.status, 502);
-  assert.deepEqual(await response.json(), { error: "Chat provider is unavailable." });
-});
-
-test("chat endpoint enforces a per-client request limit", async () => {
-  const { POST } = loadRoute();
-  const ip = "198.51.100.14";
-  let lastResponse;
-
-  for (let index = 0; index < 13; index += 1) {
-    lastResponse = await POST(makeRequest([{ role: "user", content: "Hello" }], ip));
-  }
-
-  assert.equal(lastResponse.status, 429);
 });
 
 test("chat interface copy is available in all app translation catalogs", () => {
@@ -159,31 +84,18 @@ test("chat interface copy is available in all app translation catalogs", () => {
   }
 });
 
-test("the header and footer open the shared assistant while its mascot launcher stays fixed", () => {
-  const widget = readFileSync(new URL("../src/components/layout/ponyo-chat-widget.tsx", import.meta.url), "utf8");
+test("chat is hidden from the storefront until Ponyo's own assistant is ready", () => {
   const footer = readFileSync(new URL("../src/components/layout/site-footer.tsx", import.meta.url), "utf8");
   const frame = readFileSync(new URL("../src/components/layout/site-frame.tsx", import.meta.url), "utf8");
   const header = readFileSync(new URL("../src/components/layout/site-header.tsx", import.meta.url), "utf8");
-  const storefrontStyles = readFileSync(new URL("../src/app/storefront.css", import.meta.url), "utf8");
-  const styles = readFileSync(new URL("../src/app/store-navigation.css", import.meta.url), "utf8");
-  const translations = readFileSync(new URL("../src/locales/app-translations.ts", import.meta.url), "utf8");
+  const chatApi = readFileSync(new URL("../src/app/api/chat/route.ts", import.meta.url), "utf8");
 
-  assert.match(widget, /src="\/ponyo-jellyfish\.png"/);
-  assert.match(widget, /src="\/ponyo-chat-mascot\.png"/);
-  assert.match(translations, /"ponyo\.chat\.placeholder": "Ask anything…"/);
-  assert.match(widget, /window\.addEventListener\("ponyo:chat-open", handleOpen\)/);
-  assert.match(footer, /window\.dispatchEvent\(new Event\("ponyo:chat-open"\)\)/);
-  assert.match(footer, /ponyo\.chat\.footer/);
-  const footerAssistantTrigger = footer.match(/<button[\s\S]*?className="footer-assistant-trigger"[\s\S]*?<\/button>/)?.[0] ?? "";
-  assert.match(footerAssistantTrigger, /<span>\{t\("ponyo\.chat\.footer"/);
-  assert.doesNotMatch(footerAssistantTrigger, /<Image/);
-  assert.match(frame, /<PonyoChatWidget \/>/);
-  assert.doesNotMatch(header, /PonyoChatWidget/);
+  assert.doesNotMatch(frame, /PonyoChatWidget/);
+  assert.doesNotMatch(footer, /ponyo\.chat|ponyo:chat-open|footer-assistant-trigger/);
   assert.match(header, /className="store-logo-mark"/);
   assert.match(header, /src="\/ponyo-jellyfish\.png"/);
-  assert.match(header, /window\.dispatchEvent\(new Event\("ponyo:chat-open"\)\)/);
-  assert.match(storefrontStyles, /\.store-logo-mark\s*\{[^}]*cursor:\s*pointer;/s);
-  assert.match(styles, /\.ponyo-chat-trigger\s*\{[^}]*position:\s*fixed/s);
-  assert.match(styles, /\.ponyo-chat-trigger\s*\{[^}]*background:\s*transparent/s);
-  assert.match(styles, /\.ponyo-chat-trigger\s*\{[^}]*border:\s*0/s);
+  assert.match(header, /<span className="store-logo-mark" aria-hidden="true">/);
+  assert.doesNotMatch(header, /ponyo\.chat|ponyo:chat-open/);
+  assert.match(chatApi, /status:\s*404/);
+  assert.doesNotMatch(chatApi, /api\.anthropic\.com|ANTHROPIC_API_KEY/);
 });

@@ -24428,6 +24428,11 @@ textarea):focus-visible {
     font-size: 14px;
     line-height: 1.6;
     text-align: center;
+    white-space: pre-line;
+}
+
+.store-home #domina-products .section-sub {
+    white-space: pre-line;
 }
 
 .store-home #best-sellers .view-all {

@@ -53,6 +53,8 @@ test("the homepage Ponyo XL shelf has a localized description and CJK-safe headi
 	const typography = read("../src/app/localized-typography.css");
 
 	assert.match(home, /id="domina-products"[^>]*title="Ponyo XL"[^>]*description="Meet plush pieces 70 cm and up, made for oversized hugs and cozy corners\."/);
+	assert.match(translations, /"home\.domina_shelf\.description": "Meet plush pieces 70 cm and up,\\nmade for oversized hugs and cozy corners\."/);
+	assert.match(read("../src/app/theme-parity-polish.css"), /\.store-home #domina-products \.section-sub\s*\{[^}]*white-space:\s*pre-line;/s);
 	assert.equal([...translations.matchAll(/"home\.domina_shelf\.title": "Ponyo XL"/g)].length, 6);
 	assert.match(shelf, /id === "domina-products"[\s\S]*description: "home\.domina_shelf\.description"/);
 	assert.equal([...translations.matchAll(/"home\.domina_shelf\.description":/g)].length, 6);

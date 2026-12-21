@@ -172,7 +172,7 @@ test("homepage section titles use modern type and generous spacing on desktop an
     assert.match(styles, /\.store-home #new-arrivals \.section-head\s*\{\s*margin-bottom:\s*28px;/);
     assert.match(styles, /\.store-home #new-arrivals \.section-head \.eyebrow\s*\{\s*margin-bottom:\s*18px;/);
     assert.match(styles, /\.store-home #new-arrivals \.section-sub\s*\{\s*margin-top:\s*clamp\(18px, 2vw, 26px\);\s*line-height:\s*1\.9 !important;/);
-    assert.match(styles, /@media \(max-width: 767px\)[\s\S]*font-size:\s*clamp\(28px, 7vw, 36px\);[\s\S]*padding-block:\s*clamp\(52px, 12vw, 68px\);/);
+    assert.match(styles, /@media \(max-width: 767px\)[\s\S]*font-size:\s*clamp\(28px, 7vw, 36px\);[\s\S]*padding-block:\s*clamp\(64px, 14vw, 82px\);/);
     assert.match(styles, /@media \(max-width: 767px\)[\s\S]*?\.store-home \.home-live-shelf#new-arrivals \.section-title,[\s\S]*?font-size:\s*clamp\(30px, 7\.5vw, 39px\);/);
     assert.match(styles, /@media \(max-width: 767px\)[\s\S]*?\.store-home \.home-live-shelf#new-arrivals \.view-all,[\s\S]*?margin-top:\s*8px;/);
     assert.match(styles, /@media \(max-width: 767px\)[\s\S]*?\.store-home #new-arrivals \.section-head\s*\{\s*margin-bottom:\s*20px;[^}]*\}\s*\.store-home #new-arrivals \.section-head \.eyebrow\s*\{\s*margin-bottom:\s*14px;[^}]*\}\s*\.store-home #new-arrivals \.section-sub\s*\{\s*margin-top:\s*16px;/);
@@ -203,7 +203,7 @@ test("How it works copy matches section typography and keeps static accents", ()
     assert.match(styles, /@media \(max-width: 767px\)[\s\S]*?\.store-home \.home-live-shelf#new-arrivals \.section-title,[\s\S]*?\.store-home \.home-how-it-works \.section-title\s*\{\s*font-size:\s*clamp\(30px, 7\.5vw, 39px\);/);
     assert.match(styles, /@media \(max-width: 767px\)[\s\S]*?\.home-how-steps\s*\{\s*margin-top:\s*34px;/);
     assert.match(styles, /@media \(min-width: 768px\)[\s\S]*?\.store-home \.home-live-shelf#best-sellers\s*\{\s*padding-bottom:\s*clamp\(48px, 5\.2vw, 70px\);[\s\S]*?\.store-home \.home-how-it-works\s*\{\s*padding-block:\s*clamp\(38px, 4\.2vw, 56px\);[\s\S]*?\.store-home \.home-live-shelf#domina-products\s*\{\s*padding-top:\s*clamp\(48px, 5\.2vw, 70px\);/);
-    assert.match(styles, /@media \(max-width: 767px\)[\s\S]*?\.store-home \.home-how-it-works\s*\{\s*padding-block:\s*clamp\(42px, 10vw, 54px\);/);
+    assert.match(styles, /@media \(max-width: 767px\)[\s\S]*?\.store-home \.home-how-it-works\s*\{\s*padding-block:\s*clamp\(54px, 13vw, 68px\);/);
 });
 
 test("Categories is mobile-only and the desktop menu covers its destinations", () => {

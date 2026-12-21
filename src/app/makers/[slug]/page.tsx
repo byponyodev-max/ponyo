@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cookies } from "next/headers";
@@ -55,7 +56,9 @@ export default async function MakerProfilePage({ params }: { params: Promise<{ s
     <section className="maker-profile-hero">
       <div className="maker-profile-visual">
         <div className="maker-profile-portrait">
-          <span className="maker-profile-monogram" aria-label={`${maker.name} maker mark`}>{makerInitial}<i aria-hidden="true">✦</i></span>
+          {maker.profileImageUrl
+            ? <Image src={maker.profileImageUrl} alt="" fill sizes="(min-width: 1024px) 380px, 68vw" unoptimized />
+            : <span className="maker-profile-monogram" aria-label={`${maker.name} maker mark`}>{makerInitial}<i aria-hidden="true">✦</i></span>}
         </div>
         <span className="maker-profile-jellyfish maker-profile-jellyfish--gold" aria-hidden="true"><JellyfishArtwork id="maker-profile-gold" tone="gold" direction={-1} /></span>
         <span className="maker-profile-sparkle maker-profile-sparkle--one" aria-hidden="true">✦</span>
