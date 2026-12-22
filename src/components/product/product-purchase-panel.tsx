@@ -7,6 +7,15 @@ import { useRouter } from "next/navigation";
 import { useLocalization } from "@/components/layout/localization-provider";
 import { regionName } from "@/lib/localization-options";
 import { getProductShippingStatus } from "@/lib/product-shipping";
+import {
+  getProductOptionKind,
+  getVariantOptionValue,
+  groupProductVariantOptions,
+  productColorFill,
+  productOptionValuesMatch,
+  productVariantHasOption,
+  visibleProductOptionGroups,
+} from "@/lib/product-variant-options";
 import { storefrontFeatures } from "@/lib/storefront-features";
 import type { CartItem } from "@/lib/cart";
 import type { Product } from "@/types/product";
@@ -66,18 +75,13 @@ export function ProductPurchasePanel({ product }: { product: Product }) {
     : shippingStatus === "unavailable"
       ? t("product.shipping.unavailable", "Not shipping to {{country}}", { country: shippingCountry })
       : t("product.shipping.unconfirmed", "Shipping destinations not confirmed");
-  const optionGroups = Object.entries(product.variants?.reduce<Record<string, string[]>>((groups, variant) => {
-    for (const [name, value] of Object.entries(variant.options ?? {})) {
-      const current = groups[name] ?? [];
-      if (value && !current.includes(value)) groups[name] = [...current, value];
-    }
-    return groups;
-  }, {}) ?? {});
-  if (!optionGroups.some(([name]) => /color|colour/i.test(name)) && product.color) optionGroups.unshift(["Color", [product.color]]);
+  const optionGroups = groupProductVariantOptions(product.variants ?? []);
+  if (!optionGroups.some(([name]) => getProductOptionKind(name) === "color") && product.color) optionGroups.unshift(["Color", [product.color]]);
   const displaySize = product.size ?? [product.sizeTier, product.dimensions].filter(Boolean).join(" · ");
-  if (!optionGroups.some(([name]) => /size/i.test(name)) && displaySize) optionGroups.push(["Size", [displaySize]]);
-  const visibleOptionGroups = optionGroups.filter(([name, values]) => values.length > 1 || !/color|colour|size/i.test(name));
-  const productHasVariantOption = (name: string, value: string) => product.variants?.some((variant) => variant.options?.[name] === value) ?? false;
+  if (!optionGroups.some(([name]) => getProductOptionKind(name) === "size") && displaySize) optionGroups.push(["Size", [displaySize]]);
+  const visibleOptionGroups = visibleProductOptionGroups(optionGroups);
+  const productHasVariantOption = (name: string, value: string) =>
+    product.variants?.some((variant) => productVariantHasOption(variant.options, name, value)) ?? false;
 
   function makeCartItem(): CartItem {
     const image = typeof product.image === "string" ? product.image : product.image.src;
@@ -128,8 +132,15 @@ export function ProductPurchasePanel({ product }: { product: Product }) {
   }
 
   function selectOption(optionName: string, value: string) {
-    const options = Object.fromEntries(optionGroups.map(([name]) => [name, name === optionName ? value : selectedVariant?.options?.[name]]));
-    const match = product.variants?.find((variant) => Object.entries(options).every(([name, selected]) => !selected || variant.options?.[name] === selected));
+    const options = Object.fromEntries(optionGroups.map(([name]) => [
+      name,
+      name === optionName ? value : getVariantOptionValue(selectedVariant?.options, name),
+    ]));
+    const match = product.variants?.find((variant) => Object.entries(options).every(([name, selected]) => {
+      if (!selected) return true;
+      const candidate = getVariantOptionValue(variant.options, name);
+      return candidate !== undefined && productOptionValuesMatch(name, candidate, selected);
+    }));
     if (match) {
       setSelectedVariantId(match.id);
       if (match.galleryImages?.length) {
@@ -140,10 +151,9 @@ export function ProductPurchasePanel({ product }: { product: Product }) {
 
   const waitingStatuses = ["Coming Soon", "Waitlist", "Unavailable"];
   const waitlistEligible = availability === "unavailable" || waitingStatuses.includes(product.availabilityStatus ?? "");
+  const hideReserveRequestStatus = storefrontFeatures.productReservations && shippingStatus !== "deliverable";
   const statusLabel = storefrontFeatures.productReservations
-    ? shippingStatus !== "deliverable"
-      ? t("product.status.reserve_request_open", "Reserve request open")
-      : product.reservationsOpen
+    ? product.reservationsOpen
         ? t("product.status.reservation_open", "Reservation open")
         : waitlistEligible
           ? product.availabilityStatus === "Coming Soon"
@@ -174,27 +184,36 @@ export function ProductPurchasePanel({ product }: { product: Product }) {
   return (
     <>
       <div className="product-purchase-panel">
-        {!hideOpenReservationStatus && <div className="product-status-badges"><p className={`product-availability${waitlistEligible ? " is-muted" : ""}`}><span />{statusLabel}</p></div>}
+        {!hideOpenReservationStatus && !hideReserveRequestStatus && <div className="product-status-badges"><p className={`product-availability${waitlistEligible ? " is-muted" : ""}`}><span />{statusLabel}</p></div>}
         <div className="product-title-row"><div><h1>{productName}</h1></div><div className="product-heading-actions"><button className="product-share-button" type="button" onClick={() => void shareProduct()} aria-label={t("product.action.share", "Share this plush")}><ShareIcon /></button></div></div>
         <p className="product-maker-attribution"><span>{t("product.first_screen.maker", "Maker")}</span>{product.makerSlug ? <Link className="product-maker-link" href={`/makers/${encodeURIComponent(product.makerSlug)}`}>{makerName}<span aria-hidden="true">→</span></Link> : <strong>{makerName}</strong>}</p>
         {shareMessage && <p className="product-share-message" role="status">{shareMessage}</p>}
         <p className="product-detail-price">{formatPrice(price, currency)}{compareAtAmount && <del>{formatPrice(compareAtAmount, currency)}</del>}</p>
         {visibleOptionGroups.length > 0 && <div className="product-option-fields">
-            {visibleOptionGroups.map(([name, values]) => (
-              <fieldset className={`product-option-group${/color|colour/i.test(name) ? " is-color-option" : /size/i.test(name) ? " is-size-option" : ""}`} key={name}>
+            {visibleOptionGroups.map(([name, values]) => {
+              const optionKind = getProductOptionKind(name);
+              const selectedValue = getVariantOptionValue(selectedVariant?.options, name);
+              const displayedValue = values.find((value) =>
+                selectedValue !== undefined && productOptionValuesMatch(name, value, selectedValue),
+              ) ?? selectedValue ?? values[0];
+              return <fieldset className={`product-option-group${optionKind === "color" ? " is-color-option" : optionKind === "size" ? " is-size-option" : ""}`} key={name}>
                 <legend>
-                  {/color|colour/i.test(name) ? t("product.options.color", "Color") : /size/i.test(name) ? t("product.options.size", "Size") : name}
-                  <span>{selectedVariant?.options?.[name] ?? values[0]}</span>
+                  {optionKind === "color" ? t("product.options.color", "Color") : optionKind === "size" ? t("product.options.size", "Size") : name}
+                  <span>{displayedValue}</span>
                 </legend>
                 <div className="product-option-values">{values.map((value) => {
-                  const isSelected = selectedVariant?.options?.[name] === value;
+                  const isSelected = selectedValue !== undefined && productOptionValuesMatch(name, selectedValue, value);
                   const hasVariant = productHasVariantOption(name, value);
-                  const unavailable = hasVariant && !product.variants?.some((variant) => (variant.availability !== "unavailable" || storefrontFeatures.productReservations && product.reservationsOpen) && variant.options?.[name] === value);
-                  const colorStyle = /color|colour/i.test(name) ? { "--option-color": colorFill(value) } as CSSProperties : undefined;
-                  return <button key={value} type="button" style={colorStyle} className={`${isSelected || (!hasVariant && values.length === 1) ? "is-selected" : ""}${unavailable ? " is-unavailable" : ""}`} aria-pressed={isSelected || (!hasVariant && values.length === 1)} disabled={unavailable || !hasVariant && values.length === 1} onClick={() => selectOption(name, value)}>{/color|colour/i.test(name) && <span className="product-color-swatch" style={{ background: colorFill(value) }} aria-hidden="true" data-color={value.toLowerCase()} />}{value}</button>;
+                  const unavailable = hasVariant && !product.variants?.some((variant) =>
+                    (variant.availability !== "unavailable" || storefrontFeatures.productReservations && product.reservationsOpen)
+                    && productVariantHasOption(variant.options, name, value),
+                  );
+                  const color = optionKind === "color" ? productColorFill(value) : undefined;
+                  const colorStyle = color ? { "--option-color": color } as CSSProperties : undefined;
+                  return <button key={value} type="button" style={colorStyle} className={`${isSelected || (!hasVariant && values.length === 1) ? "is-selected" : ""}${unavailable ? " is-unavailable" : ""}`} aria-pressed={isSelected || (!hasVariant && values.length === 1)} disabled={unavailable || !hasVariant && values.length === 1} onClick={() => selectOption(name, value)}>{color && <span className="product-color-swatch" style={{ background: color }} aria-hidden="true" data-color={value.toLowerCase()} />}{value}</button>;
                 })}</div>
-              </fieldset>
-            ))}
+              </fieldset>;
+            })}
           </div>}
         <div className="product-first-screen-facts-wrap">
           <span className="product-first-screen-reader" aria-hidden="true">
@@ -235,21 +254,6 @@ function formatDeliveryMonth(value: string | null | undefined, language: string)
 function formatCompactDimensions(value: string): string {
   const measurements = value.match(/\d+(?:[.,]\d+)?/g) ?? [];
   return measurements.length >= 2 ? measurements.slice(0, 3).join("×") : value;
-}
-
-function colorFill(value: string): string {
-  const colors: Record<string, string> = {
-    cream: "#f0e5ce", white: "#fffdf7", pink: "#e9adbd", rose: "#dba3a0",
-    mint: "#99b4a1", green: "#99b4a1", blue: "#93adca", grey: "#92918e",
-    gray: "#92918e", yellow: "#e7c96b", charcoal: "#45413f", black: "#34302e",
-    orange: "#df956d", caramel: "#bb805b", taupe: "#a68e7e",
-  };
-  const parts = value.toLowerCase().split(/\s+and\s+|\s*\/\s*/).map((part) =>
-    colors[part.trim()] ?? Object.entries(colors).find(([name]) => part.includes(name))?.[1] ?? "#d7d0c3",
-  );
-  return parts.length > 1
-    ? `linear-gradient(135deg, ${parts[0]} 0 50%, ${parts[1]} 50% 100%)`
-    : parts[0];
 }
 
 function ShareIcon() {

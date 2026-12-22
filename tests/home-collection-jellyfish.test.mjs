@@ -46,7 +46,7 @@ test("only the all-collection page gets subtle, non-interactive cream jellyfish"
 	assert.match(styles, /@media \(prefers-reduced-motion: reduce\)[\s\S]*?\.collection-all-jellyfish-floater,[\s\S]*?animation:\s*none;/);
 });
 
-test("the homepage Ponyo XL shelf has a localized description and CJK-safe heading sizes", () => {
+test("the homepage Ponyo XL shelf has a localized description and language-neutral heading rules", () => {
 	const home = read("../src/app/page.tsx");
 	const shelf = read("../src/components/product/product-shelf.tsx");
 	const translations = read("../src/locales/app-translations.ts");
@@ -58,11 +58,8 @@ test("the homepage Ponyo XL shelf has a localized description and CJK-safe headi
 	assert.equal([...translations.matchAll(/"home\.domina_shelf\.title": "Ponyo XL"/g)].length, 6);
 	assert.match(shelf, /id === "domina-products"[\s\S]*description: "home\.domina_shelf\.description"/);
 	assert.equal([...translations.matchAll(/"home\.domina_shelf\.description":/g)].length, 6);
-	assert.match(typography, /html:lang\(ja\)/);
-	assert.match(typography, /html:lang\(ko\)/);
-	assert.match(typography, /html:lang\(zh-CN\)/);
-	assert.match(typography, /font-size: clamp\(1\.75rem, 4\.2vw, 3rem\) !important/);
-	assert.match(typography, /line-height: 1\.25 !important/);
+	assert.doesNotMatch(typography, /html:lang\(/);
+	assert.match(typography, /main\.store-main :is\(h1, h2\)\s*\{[^}]*overflow-wrap:\s*break-word;[^}]*text-wrap:\s*balance;/s);
 });
 
 test("three Ponyo jellyfish float on separate homepage paths without blocking content", () => {

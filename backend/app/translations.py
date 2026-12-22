@@ -158,6 +158,8 @@ async def get_product_translation(
         ProductTranslation.locale == locale,
     ))
     if cached and cached.source_hash == current_hash:
+        if cached.provider == "ponyo-demo" and cached.name == product.name:
+            await _translate_missing_demo_names([(product, cached)], locale, db)
         return cached
 
     translated = await _translate_product(product, target_language)
@@ -169,6 +171,50 @@ async def get_product_translation(
     cached.source_hash = current_hash
     cached.provider = "libretranslate"
     return cached
+
+
+async def translate_cached_demo_product_names(
+    products: Iterable[Product],
+    locale: str,
+    db: AsyncSession,
+) -> None:
+    products = list(products)
+    if not products:
+        return
+    translations = await db.scalars(select(ProductTranslation).where(
+        ProductTranslation.product_id.in_([product.id for product in products]),
+        ProductTranslation.locale == locale,
+    ))
+    cached_by_product_id = {row.product_id: row for row in translations}
+    candidates = [
+        (product, cached)
+        for product in products
+        if (cached := cached_by_product_id.get(product.id)) is not None
+        and cached.source_hash == source_hash(product)
+        and cached.provider == "ponyo-demo"
+        and cached.name == product.name
+    ]
+    await _translate_missing_demo_names(candidates, locale, db)
+
+
+async def _translate_missing_demo_names(
+    candidates: list[tuple[Product, ProductTranslation]],
+    locale: str,
+    db: AsyncSession,
+) -> None:
+    if not candidates:
+        return
+    entries = [
+        (f"catalog.product.name.{product.id}", product.name)
+        for product, _ in candidates
+    ]
+    translated = await get_app_translations(entries, locale, db)
+    for (product, cached), (key, _) in zip(candidates, entries, strict=True):
+        name = translated.get(key)
+        if not name:
+            raise TranslationUnavailableError("LibreTranslate could not translate the product name.")
+        cached.name = name
+        cached.provider = "libretranslate"
 
 
 async def ensure_product_translations(product: Product, db: AsyncSession) -> None:

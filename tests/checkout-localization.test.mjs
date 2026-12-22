@@ -21,6 +21,7 @@ vm.runInNewContext(compile(dictionarySource), dictionaryContext);
 const translations = dictionaryContext.exports.checkoutTranslations;
 const locales = ["en", "es", "id", "ja", "ko", "zh-CN"];
 const sourceText = read("src/components/layout/checkout-page-client.tsx");
+const checkoutPage = read("src/app/checkout/page.tsx");
 const source = ts.createSourceFile(
     "checkout.tsx",
     sourceText,
@@ -110,6 +111,12 @@ test("every checkout call has an exact literal fallback and all five reviewed di
         rowKeys.length,
         "Duplicate translation row",
     );
+});
+
+test("checkout metadata uses the resolved page locale", () => {
+    assert.match(checkoutPage, /import \{ getLocale \} from "next-intl\/server"/);
+    assert.match(checkoutPage, /const language = await getLocale\(\)/);
+    assert.doesNotMatch(checkoutPage, /ponyo-language|next\/headers/);
 });
 
 test("visible JSX copy, accessible names and placeholders are wired; trademark SVG artwork is unchanged", () => {

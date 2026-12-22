@@ -49,6 +49,12 @@ test("maker profile keeps its monogram, fixed luxury palette, and full-bleed res
   assert.doesNotMatch(styles, /#3f594b|#5f765f|#60776a/);
 });
 
+test("maker profile data uses the same resolved locale as the page", () => {
+  assert.match(page, /import \{ getLocale \} from "next-intl\/server"/);
+  assert.match(page, /const locale = await getLocale\(\)/);
+  assert.doesNotMatch(page, /ponyo-language|next\/headers/);
+});
+
 test("maker profile sort uses a themed custom dropdown instead of the native select", () => {
   assert.doesNotMatch(collection, /<select|<option/);
   assert.doesNotMatch(styles, /\.maker-profile-sort (?:select|option)/);

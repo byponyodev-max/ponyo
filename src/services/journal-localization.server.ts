@@ -1,12 +1,10 @@
 import "server-only";
 
-import { cookies } from "next/headers";
-import { languages } from "@/lib/localization-options";
+import { getLocale } from "next-intl/server";
 import { journalUI, type JournalUIKey } from "@/locales/journal-ui";
 
 export async function getJournalLocalization() {
-  const selected = (await cookies()).get("ponyo-language")?.value;
-  const locale = languages.find(({ code }) => code === selected)?.code ?? "en";
+  const locale = await getLocale();
 
   function ui(key: JournalUIKey, fallback?: string, values: Record<string, string | number> = {}) {
     const template = journalUI[locale]?.[key] ?? journalUI.en[key] ?? fallback ?? key;

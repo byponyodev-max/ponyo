@@ -32,7 +32,6 @@ export const appTranslations: AppTranslations = {
 		"product.status.reservation_open": "Reservation open",
 		"product.status.reservation_closed": "Reservations closed",
 		"product.status.interest_open": "Interest open",
-		"product.status.reserve_request_open": "Free reserve request available",
 		"product.status.preorder": "Pre-order",
 		"product.shipping.deliverable": "Ships to {{country}}",
 		"product.shipping.unavailable": "Not shipping to {{country}}",
@@ -1208,7 +1207,6 @@ export const appTranslations: AppTranslations = {
 		"product.status.reservation_open": "予約受付中",
 		"product.status.reservation_closed": "予約受付終了",
 		"product.status.interest_open": "関心受付中",
-		"product.status.reserve_request_open": "無料の予約リクエスト受付中",
 		"product.waitlist.eyebrow": "入荷のお知らせ",
 		"product.waitlist.title": "いち早くお知らせします",
 		"product.waitlist.card_body":
@@ -2240,7 +2238,6 @@ export const appTranslations: AppTranslations = {
 		"product.status.reservation_open": "예약 접수 중",
 		"product.status.reservation_closed": "예약 마감",
 		"product.status.interest_open": "관심 접수 중",
-		"product.status.reserve_request_open": "무료 예약 요청 가능",
 		"product.waitlist.eyebrow": "입고 소식",
 		"product.waitlist.title": "가장 먼저 소식을 받아보세요",
 		"product.waitlist.card_body":

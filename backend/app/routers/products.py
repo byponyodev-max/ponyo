@@ -14,7 +14,12 @@ from app.catalog_stock import available_quantities, sellable_variant
 from app.schemas import PRODUCT_SIZE_TIERS, ProductInterestRequest, ProductOut, ProductPreorderReminderRequest, ProductReservationRequest, ProductReviewCreate, ProductWaitlistRequest, VariantOut
 from app.security import get_current_customer, get_optional_customer, require_csrf
 from app.rate_limit import enforce_rate_limit
-from app.translations import TRANSLATION_LOCALES, TranslationUnavailableError, get_product_translation
+from app.translations import (
+    TRANSLATION_LOCALES,
+    TranslationUnavailableError,
+    get_product_translation,
+    translate_cached_demo_product_names,
+)
 from app.translations import _get_nested
 from app.shipping import shipping_country_code
 
@@ -281,6 +286,11 @@ async def list_products(
         db,
         [variant for product in rows for member in product_family_members(product) for variant in member.variants],
     )
+    if locale != "en":
+        try:
+            await translate_cached_demo_product_names(rows, locale, db)
+        except TranslationUnavailableError as error:
+            raise HTTPException(503, "Product translation is unavailable.") from error
     for product in rows:
         try:
             translation = await get_product_translation(product, locale, db) if locale != "en" else None

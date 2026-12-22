@@ -1,12 +1,12 @@
 import { SiteFrame } from "@/components/layout/site-frame";
 import { CheckoutPageClient } from "@/components/layout/checkout-page-client";
-import { cookies } from "next/headers";
+import { getLocale } from "next-intl/server";
 import { checkoutTranslations } from "@/locales/checkout-translations";
 import { storefrontFeatures } from "@/lib/storefront-features";
 import { notFound } from "next/navigation";
 
 export async function generateMetadata() {
-  const language = (await cookies()).get("ponyo-language")?.value ?? "en";
+  const language = await getLocale();
   return { title: checkoutTranslations[language]?.["checkout.heading"] ?? "Secure checkout" };
 }
 

@@ -1,6 +1,6 @@
 import "server-only";
 
-import { cookies } from "next/headers";
+import { getLocale } from "next-intl/server";
 import { getProductById, getProducts } from "@/services/product.service";
 import { requestAppTranslations, type AppTranslationEntry } from "@/services/app-translations.server";
 import { PONYO_API_BASE_URL, type ProductCategory } from "@/services/ponyo-api.client";
@@ -73,7 +73,7 @@ async function localizePreviewProducts(products: Product[], locale: string) {
 }
 
 async function selectedLocale() {
-	return (await cookies()).get("ponyo-language")?.value ?? "en";
+	return getLocale();
 }
 
 export async function getLocalizedProducts(query = "", locale?: string) {

@@ -101,3 +101,103 @@ async def test_libretranslate_translates_every_customer_visible_product_field(mo
     assert fields["makerProcess"] == "ja:A maker process."
     assert fields["makerLocation"] == "ja:Japan"
     assert fields["makerSpecialties"]["0"] == "ja:Plush toys"
+
+
+@pytest.mark.asyncio
+async def test_seeded_demo_name_fallback_is_translated_without_replacing_reviewed_fields(monkeypatch):
+    product = SimpleNamespace(
+        id="product-1",
+        name="Honey Accent Chair",
+        description="Source description",
+        category=None,
+        category_name="Furniture",
+        product_type="Chair",
+        materials="Upholstery fabric.",
+        dimensions="85 cm",
+        dispatch_time="Ships soon",
+        size_tier="Large",
+        image_alt="A chair",
+        images=[],
+        variants=[],
+        brand=None,
+    )
+    cached = SimpleNamespace(
+        product_id=product.id,
+        source_hash=translations.source_hash(product),
+        name=product.name,
+        description="Reviewed Japanese description",
+        fields={"makerStory": "Reviewed Japanese maker story"},
+        provider="ponyo-demo",
+    )
+    calls = []
+
+    async def fake_get_app_translations(entries, locale, _db):
+        calls.append((entries, locale))
+        return {entries[0][0]: "ハニーアクセントチェア"}
+
+    class FakeDb:
+        async def scalar(self, _query):
+            return cached
+
+    monkeypatch.setattr(translations, "get_app_translations", fake_get_app_translations)
+
+    result = await translations.get_product_translation(product, "ja", FakeDb())
+
+    assert result.name == "ハニーアクセントチェア"
+    assert result.description == "Reviewed Japanese description"
+    assert result.fields == {"makerStory": "Reviewed Japanese maker story"}
+    assert result.provider == "libretranslate"
+    assert calls == [([(f"catalog.product.name.{product.id}", product.name)], "ja")]
+
+
+@pytest.mark.asyncio
+async def test_catalog_name_fallbacks_are_translated_in_one_batch(monkeypatch):
+    products = [
+        SimpleNamespace(
+            id=f"product-{index}",
+            name=name,
+            description="Source description",
+            category=None,
+            category_name="Furniture",
+            product_type="Chair",
+            materials="Upholstery fabric.",
+            dimensions="85 cm",
+            dispatch_time="Ships soon",
+            size_tier="Large",
+            image_alt="A chair",
+            images=[],
+            variants=[],
+            brand=None,
+        )
+        for index, name in enumerate(("Honey Accent Chair", "Cloud Sofa"))
+    ]
+    cached = [
+        SimpleNamespace(
+            product_id=product.id,
+            source_hash=translations.source_hash(product),
+            name=product.name,
+            description="Reviewed description",
+            fields={},
+            provider="ponyo-demo",
+        )
+        for product in products
+    ]
+    calls = []
+
+    async def fake_get_app_translations(entries, locale, _db):
+        calls.append((entries, locale))
+        return {key: f"{locale}:{text}" for key, text in entries}
+
+    class FakeDb:
+        async def scalars(self, _query):
+            return cached
+
+    monkeypatch.setattr(translations, "get_app_translations", fake_get_app_translations)
+
+    await translations.translate_cached_demo_product_names(products, "ko", FakeDb())
+
+    assert [item.name for item in cached] == ["ko:Honey Accent Chair", "ko:Cloud Sofa"]
+    assert all(item.provider == "libretranslate" for item in cached)
+    assert len(calls) == 1
+    assert calls[0][1] == "ko"
+    assert len(calls[0][0]) == 2

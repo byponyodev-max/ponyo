@@ -78,7 +78,12 @@ test("the product summary places maker and price before option selectors and hid
 	const optionsPosition = purchasePanel.indexOf('className="product-option-fields"');
 	const makerPosition = purchasePanel.indexOf('className="product-maker-attribution"');
 	assert.ok(makerPosition < pricePosition && pricePosition < optionsPosition);
-	assert.match(purchasePanel, /const visibleOptionGroups = optionGroups\.filter\(\(\[name, values\]\) => values\.length > 1 \|\| !\/color\|colour\|size\/i\.test\(name\)\)/);
+	assert.match(purchasePanel, /const visibleOptionGroups = visibleProductOptionGroups\(optionGroups\)/);
+	assert.match(purchasePanel, /getProductOptionKind\(name\) === "color"/);
+	assert.match(purchasePanel, /groupProductVariantOptions\(product\.variants \?\? \[\]\)/);
+	assert.match(purchasePanel, /productOptionValuesMatch\(name, candidate, selected\)/);
+	assert.match(purchasePanel, /productVariantHasOption\(variant\.options, name, value\)/);
+	assert.match(purchasePanel, /productColorFill\(value\)/);
 	assert.doesNotMatch(purchasePanel, /singleColorOption|singleColorValue|product-single-color/);
 	assert.match(purchasePanel, /formatCompactDimensions\(fact\.value\)/);
 });

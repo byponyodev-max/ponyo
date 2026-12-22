@@ -9,7 +9,6 @@ from pydantic import ValidationError
 from sqlalchemy import select
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.orm import selectinload
 from starlette.datastructures import UploadFile as StarletteUploadFile
 
 from app.db import get_db
@@ -23,10 +22,16 @@ from app.maker_application_storage import (
 )
 from app.models import Brand, MakerApplication, Product
 from app.rate_limit import enforce_rate_limit
-from app.routers.products import product_response
+from app.routers.products import product_load_options, product_response
 from app.schemas import MakerApplicationCreate, MakerApplicationFields
 from app.security import require_csrf
-from app.translations import TRANSLATION_LOCALES, TranslationUnavailableError, _get_nested, get_product_translation
+from app.translations import (
+    TRANSLATION_LOCALES,
+    TranslationUnavailableError,
+    _get_nested,
+    get_product_translation,
+    translate_cached_demo_product_names,
+)
 
 router = APIRouter(prefix="/makers", tags=["makers"])
 logger = logging.getLogger(__name__)
@@ -48,18 +53,14 @@ async def get_maker_profile(
         select(Product)
         .where(Product.brand_id == maker.id, Product.published.is_(True))
         .order_by(Product.name, Product.id)
-        .options(
-            selectinload(Product.variants),
-            selectinload(Product.category),
-            selectinload(Product.brand),
-            selectinload(Product.images),
-        )
+        .options(*product_load_options())
     )).all()
     translations = {}
     if locale != "en":
         if not products:
             raise HTTPException(503, "Maker translation is unavailable.")
         try:
+            await translate_cached_demo_product_names(products, locale, db)
             for product in products:
                 translations[product.id] = await get_product_translation(product, locale, db)
         except TranslationUnavailableError as error:

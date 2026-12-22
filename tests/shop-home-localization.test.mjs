@@ -252,8 +252,8 @@ test("seasonal homepage campaign copy and art direction are localized", () => {
 	for (const season of ["spring", "summer", "autumn", "halloween", "winter", "christmas"]) {
 		assert.match(homeEditorialStyles, new RegExp(`data-season="${season}"`));
 	}
-	assert.match(localizedTypographyStyles, /@media \(min-width: 1024px\)[\s\S]*?:is\(html:lang\(ja\), html:lang\(ko\)\) main\.store-main \.seasonal-campaign-hero__copy\s*\{[^}]*width:\s*min\(620px,\s*48vw\);/s);
-	assert.match(localizedTypographyStyles, /:is\(html:lang\(ja\), html:lang\(ko\)\) main\.store-main \.seasonal-campaign-hero__copy h1\s*\{[^}]*font-size:\s*clamp\(2rem,\s*3vw,\s*2\.375rem\) !important;[^}]*text-wrap:\s*pretty;/s);
+	assert.doesNotMatch(localizedTypographyStyles, /html:lang\(/);
+	assert.match(localizedTypographyStyles, /main\.store-main :is\(h1, h2\)\s*\{[^}]*overflow-wrap:\s*break-word;[^}]*text-wrap:\s*balance;/s);
 	assert.match(homeEditorialStyles, /@media \(max-width: 767px\)[\s\S]*?seasonal-campaign-hero__copy h1/);
 	assert.match(homeEditorialStyles, /@media \(max-width: 767px\)[\s\S]*?\.store-home \.seasonal-campaign-hero\s*\{[^}]*height:\s*calc\(100vh - 60px\);[^}]*height:\s*calc\(100svh - 60px\);[^}]*min-height:\s*calc\(100vh - 60px\);[^}]*min-height:\s*calc\(100svh - 60px\);/);
 	assert.match(homeEditorialStyles, /@media \(min-width: 1024px\)[\s\S]*?\.store-home \.seasonal-campaign-hero\s*\{[^}]*height:\s*calc\(100svh - 98px\);/);

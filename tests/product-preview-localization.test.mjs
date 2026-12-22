@@ -38,7 +38,7 @@ function loadPreviewCatalog() {
 	return { productService, translationCatalog };
 }
 
-function loadProductsRoute({ apiBase = "", translations = async () => ({}) } = {}) {
+function loadProductsRoute({ apiBase = "", requestLocale = "en", translations = async () => ({}) } = {}) {
 	const { productService, translationCatalog } = loadPreviewCatalog();
 	const productCategories = compile("../src/lib/product-categories.ts", { exports: {}, require: () => ({}) });
 	const translationRequests = [];
@@ -46,9 +46,7 @@ function loadProductsRoute({ apiBase = "", translations = async () => ({}) } = {
 		exports: {},
 		require: (id) => {
 			if (id === "server-only") return {};
-			if (id === "next/headers") {
-				return { cookies: async () => ({ get: () => ({ value: "en" }) }) };
-			}
+			if (id === "next-intl/server") return { getLocale: async () => requestLocale };
 			if (id === "@/services/product.service") return productService;
 			if (id === "@/services/ponyo-api.client") return { PONYO_API_BASE_URL: apiBase };
 			if (id === "@/lib/product-categories") return productCategories;
@@ -82,8 +80,23 @@ function loadProductsRoute({ apiBase = "", translations = async () => ({}) } = {
 			throw new Error(`Unexpected dependency: ${id}`);
 		},
 	});
-	return { ...route, productCategories, productService, translationCatalog, translationRequests };
+	return { ...route, productCategories, productService, translationCatalog, translationRequests, localizationService: service };
 }
+
+test("preview product localization follows the resolved request locale without a language cookie", async () => {
+	for (const locale of ["ja", "ko"]) {
+		const localized = loadProductsRoute({
+			requestLocale: locale,
+			translations: async (requestedLocale, entries) => {
+				assert.equal(requestedLocale, locale);
+				return Object.fromEntries(entries.map(({ key, text }) => [key, `${locale}: ${text}`]));
+			},
+		});
+		await localized.localizationService.getLocalizedProducts();
+		assert.ok(localized.translationRequests.length > 0);
+		assert.ok(localized.translationRequests.every(({ locale: requestedLocale }) => requestedLocale === locale));
+	}
+});
 
 test("reviewed preview translations take precedence over automatic translations", async () => {
 	for (const locale of ["ja", "ko"]) {
@@ -225,7 +238,7 @@ test("English preview data stays unchanged and configured backend products bypas
 		exports: {},
 		require: (id) => {
 			if (id === "server-only") return {};
-			if (id === "next/headers") return { cookies: async () => ({ get: () => ({ value: "en" }) }) };
+			if (id === "next-intl/server") return { getLocale: async () => "en" };
 			if (id === "@/services/product.service") {
 				return {
 					getProducts: async (_query, locale) => {

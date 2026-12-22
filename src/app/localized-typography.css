@@ -4,38 +4,3 @@ main.store-main :is(h1, h2) {
     overflow-wrap: break-word;
     text-wrap: balance;
 }
-
-:is(html:lang(ja), html:lang(ko), html:lang(zh-CN)) main.store-main :is(h1, h2) {
-    font-family: var(--font-body), sans-serif !important;
-    font-style: normal !important;
-    letter-spacing: normal !important;
-    line-height: 1.25 !important;
-    white-space: normal !important;
-}
-
-:is(html:lang(ja), html:lang(ko), html:lang(zh-CN)) main.store-main h1 {
-    font-size: clamp(1.875rem, 5.2vw, 3.25rem) !important;
-}
-
-:is(html:lang(ja), html:lang(ko), html:lang(zh-CN)) main.store-main h2 {
-    font-size: clamp(1.75rem, 4.2vw, 3rem) !important;
-}
-
-@media (min-width: 1024px) {
-    :is(html:lang(ja), html:lang(ko)) main.store-main .seasonal-campaign-hero__copy {
-        width: min(620px, 48vw);
-    }
-
-    :is(html:lang(ja), html:lang(ko)) main.store-main .seasonal-campaign-hero__copy h1 {
-        max-width: none;
-        font-size: clamp(2rem, 3vw, 2.375rem) !important;
-        text-wrap: pretty;
-    }
-}
-
-:is(html:lang(ja), html:lang(ko), html:lang(zh-CN)) main.store-main .eyebrow {
-    letter-spacing: .02em !important;
-    line-height: 1.5;
-    max-width: 100%;
-    text-wrap: balance;
-}

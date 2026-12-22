@@ -96,7 +96,7 @@ test("one free reserve flow supports upcoming products and Ponyo countries", () 
 });
 
 test("product detail layout has refined desktop spacing and compact mobile panels", () => {
-  assert.match(productDetailStyles, /\.product-page \.product-detail-layout \{[^}]*grid-template-columns: minmax\(0, 1\.08fr\) minmax\(390px, \.84fr\)/);
+  assert.match(productDetailStyles, /\.product-page \.product-detail-layout \{[^}]*grid-template-columns: minmax\(0, \.88fr\) minmax\(0, 1\.12fr\)/);
   assert.match(productDetailStyles, /\.product-page \.product-detail-copy \{[^}]*border-top: 3px solid #c6a24f/);
   assert.match(productDetailStyles, /@media \(max-width: 767px\) \{[\s\S]*?\.product-page \.product-detail-copy \{[^}]*width: calc\(100% - 24px\)/);
   assert.match(productDetailStyles, /\.product-page \.product-materials-care \{[^}]*border-top: 1px solid #e4dac8/);

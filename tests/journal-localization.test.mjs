@@ -62,19 +62,17 @@ test("English and unsupported journal locales retain canonical copy and alias id
   }
 });
 
-test("journal server locale validates cookies and localizes Japanese/Korean dates", async () => {
-  const { languages } = load("../src/lib/localization-options.ts");
-  for (const [cookie, expected] of [["ja", "ja"], ["ko", "ko"], ["invalid", "en"], [undefined, "en"]]) {
+test("journal server locale follows the resolved request locale and localizes Japanese/Korean dates", async () => {
+  for (const requestedLocale of ["en", "ja", "ko"]) {
     const { getJournalLocalization } = load("../src/services/journal-localization.server.ts", {
       "server-only": {},
-      "next/headers": { cookies: async () => ({ get: () => ({ value: cookie }) }) },
-      "@/lib/localization-options": { languages },
+      "next-intl/server": { getLocale: async () => requestedLocale },
       "@/locales/journal-ui": { journalUI },
     });
-    const { locale, ui, formatDate } = await getJournalLocalization();
-    assert.equal(locale, expected);
+    const { locale: resolvedLocale, ui, formatDate } = await getJournalLocalization();
+    assert.equal(resolvedLocale, requestedLocale);
     assert.ok(!ui("readTime", undefined, { minutes: 3 }).includes("{minutes}"));
-    if (locale === "ja") assert.match(formatDate("2026-11-05"), /2026年11月5日/);
-    if (locale === "ko") assert.match(formatDate("2026-11-05"), /2026년 11월 5일/);
+    if (resolvedLocale === "ja") assert.match(formatDate("2026-11-05"), /2026年11月5日/);
+    if (resolvedLocale === "ko") assert.match(formatDate("2026-11-05"), /2026년 11월 5일/);
   }
 });

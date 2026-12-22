@@ -14,21 +14,39 @@ export function ProductVariantGroupManager({ onGrouped, t }: { onGrouped: () => 
 	const [message, setMessage] = useState("");
 	const [error, setError] = useState("");
 
+	const fetchSuggestions = useCallback(() => ponyoApi.listAdminProductVariantGroupSuggestions(), []);
+
 	const loadSuggestions = useCallback(async () => {
 		setLoading(true);
 		try {
-			setSuggestions(await ponyoApi.listAdminProductVariantGroupSuggestions());
+			setSuggestions(await fetchSuggestions());
 			setError("");
 		} catch (cause) {
 			setError(cause instanceof ApiRequestError ? cause.message : t("variant_group_load_error", "Could not load product grouping suggestions."));
 		} finally {
 			setLoading(false);
 		}
-	}, [t]);
+	}, [fetchSuggestions, t]);
 
 	useEffect(() => {
-		void loadSuggestions();
-	}, [loadSuggestions]);
+		let cancelled = false;
+		void fetchSuggestions()
+			.then((nextSuggestions) => {
+				if (cancelled) return;
+				setSuggestions(nextSuggestions);
+				setError("");
+			})
+			.catch((cause: unknown) => {
+				if (cancelled) return;
+				setError(cause instanceof ApiRequestError ? cause.message : t("variant_group_load_error", "Could not load product grouping suggestions."));
+			})
+			.finally(() => {
+				if (!cancelled) setLoading(false);
+			});
+		return () => {
+			cancelled = true;
+		};
+	}, [fetchSuggestions, t]);
 
 	function draftFor(productId: string, sizeTier: string | null): VariantOptionDraft {
 		return drafts[productId] ?? { color: "", size: sizeTier ?? "" };

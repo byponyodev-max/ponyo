@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { cookies } from "next/headers";
+import { getLocale } from "next-intl/server";
 import { SiteFrame } from "@/components/layout/site-frame";
 import { LocalizedText } from "@/components/layout/localization-provider";
 import { MakerProfileCollection } from "@/components/makers/maker-profile-collection";
@@ -17,8 +17,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 export default async function MakerProfilePage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const savedLanguage = (await cookies()).get("ponyo-language")?.value;
-  const locale = savedLanguage === "ja" || savedLanguage === "ko" ? savedLanguage : "en";
+  const locale = await getLocale();
   let profileData;
   if (!PONYO_API_BASE_URL) {
     const products = await getLocalizedProducts("?limit=100", locale);
