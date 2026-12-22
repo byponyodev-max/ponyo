@@ -11,6 +11,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import settings
+from app.demo_translations import DEMO_PRODUCT_TRANSLATIONS
 from app.models import AppTranslation, Product, ProductTranslation
 
 
@@ -19,6 +20,14 @@ TRANSLATION_LOCALES = {"ja": "ja", "ko": "ko"}
 
 class TranslationUnavailableError(RuntimeError):
     pass
+
+
+def _has_reviewed_demo_name(product: Product, locale: str) -> bool:
+    reviewed = DEMO_PRODUCT_TRANSLATIONS.get(locale, {}).get(
+        getattr(product, "slug", ""),
+        {},
+    )
+    return "name" in reviewed
 
 
 def _product_translation_entries(product: Product) -> list[tuple[tuple[str, ...], str]]:
@@ -158,7 +167,11 @@ async def get_product_translation(
         ProductTranslation.locale == locale,
     ))
     if cached and cached.source_hash == current_hash:
-        if cached.provider == "ponyo-demo" and cached.name == product.name:
+        if (
+            cached.provider == "ponyo-demo"
+            and cached.name == product.name
+            and not _has_reviewed_demo_name(product, locale)
+        ):
             await _translate_missing_demo_names([(product, cached)], locale, db)
         return cached
 
@@ -193,6 +206,7 @@ async def translate_cached_demo_product_names(
         and cached.source_hash == source_hash(product)
         and cached.provider == "ponyo-demo"
         and cached.name == product.name
+        and not _has_reviewed_demo_name(product, locale)
     ]
     await _translate_missing_demo_names(candidates, locale, db)
 

@@ -1,5 +1,7 @@
 DEMO_PRODUCT_TRANSLATIONS = {
     "ja": {
+        "cloud-cubbies-shelf": {"name": "Cloud Cubbies Shelf"},
+        "cloud-soft-bunny": {"name": "Cloud-Soft Bunny"},
         "hoshi-cloud-bear": {
             "name": "Hoshi ふわふわ雲のくま",
             "description": "チェック柄のリボンをつけた、クリーム色のふんわり柔らかなテディベア。",
@@ -196,6 +198,8 @@ DEMO_PRODUCT_TRANSLATIONS = {
         },
     },
     "ko": {
+        "cloud-cubbies-shelf": {"name": "Cloud Cubbies Shelf"},
+        "cloud-soft-bunny": {"name": "Cloud-Soft Bunny"},
         "hoshi-cloud-bear": {
             "name": "Hoshi 구름 곰",
             "description": "클래식한 체크무늬 리본을 단 따뜻하고 폭신한 크림색 테디베어입니다.",
