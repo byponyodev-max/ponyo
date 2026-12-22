@@ -47,5 +47,5 @@ test("product cards use transparent demo cutouts and keep their image area trans
 	assert.match(productCard, /transparentDemoCatalogImage\(\{\s*src:\s*productImageUrl,\s*alt:\s*product\.imageAlt,\s*\}\)/s);
 	assert.match(productCard, /productImage\.src\.includes\("\/images\/catalog\/demo-seed\/transparent\/"\)/);
 	assert.match(productCard, /<Image src=\{productImage\.src\} alt=\{productImage\.alt\}/);
-	assert.match(styles, /\.store-main:not\(\.product-page\) \.shop-product-image\.is-transparent-cutout\s*\{\s*background:\s*transparent;/);
+	assert.match(styles, /\.store-main \.shop-product-image\.is-transparent-cutout\s*\{\s*background:\s*transparent;/);
 });

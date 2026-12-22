@@ -66,10 +66,10 @@ test("mobile product gallery meets the header and detail accordions have no whit
 test("mobile reservation footer replaces global quick navigation on product pages", () => {
     const productStyles = read("src/app/maker-reservation.css");
     const purchasePanel = read("src/components/product/product-purchase-panel.tsx");
-    assert.match(productStyles, /body:has\(\.product-page \.mobile-sticky-purchase--reservation\) \.mobile-tab-bar\s*\{\s*display:\s*none;/);
-    assert.match(productStyles, /body:has\(\.product-page \.mobile-sticky-purchase--reservation\)\s*\{\s*padding-bottom:\s*calc\(76px \+ env\(safe-area-inset-bottom\)\);/);
-    assert.match(productStyles, /\.product-page \.mobile-sticky-purchase--reservation\s*\{[^}]*bottom:\s*0;/);
-    assert.match(purchasePanel, /mobile-sticky-purchase--reservation[\s\S]*?static\.product\.home[\s\S]*?product\.action\.reserve_spot/);
+    assert.match(productStyles, /body:has\(\.product-page \.product-sticky-action\) \.mobile-tab-bar\s*\{\s*display:\s*none;/);
+    assert.match(productStyles, /body:has\(\.product-page \.product-sticky-action\)\s*\{\s*padding-bottom:\s*calc\(76px \+ env\(safe-area-inset-bottom\)\);/);
+    assert.match(productStyles, /\.product-page \.product-sticky-action\s*\{[^}]*position:\s*fixed;[^}]*bottom:\s*0;/);
+    assert.match(purchasePanel, /className="product-sticky-action"[\s\S]*?className="product-sticky-action-button"[\s\S]*?product\.action\.reserve_spot/);
 });
 
 test("mobile quick navigation has home, all plush, and category links", () => {
@@ -176,7 +176,7 @@ test("homepage section titles use modern type and generous spacing on desktop an
     assert.match(styles, /@media \(max-width: 767px\)[\s\S]*?\.store-home \.home-live-shelf#new-arrivals \.section-title,[\s\S]*?font-size:\s*clamp\(30px, 7\.5vw, 39px\);/);
     assert.match(styles, /@media \(max-width: 767px\)[\s\S]*?\.store-home \.home-live-shelf#new-arrivals \.view-all,[\s\S]*?margin-top:\s*8px;/);
     assert.match(styles, /@media \(max-width: 767px\)[\s\S]*?\.store-home #new-arrivals \.section-head\s*\{\s*margin-bottom:\s*20px;[^}]*\}\s*\.store-home #new-arrivals \.section-head \.eyebrow\s*\{\s*margin-bottom:\s*14px;[^}]*\}\s*\.store-home #new-arrivals \.section-sub\s*\{\s*margin-top:\s*16px;/);
-    assert.match(styles, /\.store-main:not\(\.product-page\) \.shop-product-card\s*\{\s*border:\s*1\.5px solid #d5c5b9;\s*background:\s*transparent;/);
+    assert.match(styles, /\.store-main \.shop-product-card\s*\{\s*border:\s*1\.5px solid #d5c5b9;\s*background:\s*transparent;/);
     assert.match(styles, /\.store-home > \.lifestyle-break\s*\{[^}]*min-height:\s*clamp\(340px, 34vw, 460px\);[^}]*margin-block:\s*clamp\(24px, 3vw, 42px\);/s);
     const dominaStyles = read("src/app/domina-responsive.css");
     assert.match(dominaStyles, /\.domina-page \.domina-products \.shop-product-card\s*\{[^}]*background:\s*transparent;/s);
