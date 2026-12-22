@@ -26,7 +26,7 @@ export function CatalogFilterPanel({ categories, category, animal, size, minimum
     ["Small", "shop.size.small"],
     ["Medium", "shop.size.medium"],
     ["Large", "shop.size.large"],
-    ["Giant", "shop.size.giant"],
+    ["XL", "shop.size.xl"],
   ] as const;
 
   useEffect(() => {

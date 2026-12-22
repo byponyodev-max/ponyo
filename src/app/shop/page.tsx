@@ -120,7 +120,7 @@ export default async function ShopPage({ searchParams, action = "/collections/al
   const gift = first(query.gift) ?? "";
   const productType = (first(query.type) ?? "").trim();
   const requestedSize = first(query.size) ?? first(query["filter.p.m.ponyo.size_tier"]) ?? "";
-  const size = category === "giant" ? "" : requestedSize.toLowerCase() === "xl" ? "Giant" : requestedSize;
+  const size = category === "giant" ? "" : requestedSize;
   const availability = first(query["filter.v.availability"]) ?? "";
   const sort = first(query.sort_by) ?? (isNewArrivals ? "created-descending" : "best-selling");
   const productQuery = isNewArrivals
@@ -128,7 +128,7 @@ export default async function ShopPage({ searchParams, action = "/collections/al
     : search ? new URLSearchParams({ q: search, limit: "100" }).toString() : "";
   const localizedSize = (value: string) => {
     const key = value.toLowerCase();
-    return ["small", "medium", "large", "giant"].includes(key) ? t(`shop.size.${key}`) : value;
+    return ["small", "medium", "large", "xl"].includes(key) ? t(`shop.size.${key}`) : value;
   };
   const selectedAnimal = animalFilters.find((filter) => filter.slug === animal);
   const [products, categoryData] = await Promise.all([getLocalizedProducts(productQuery), getProductCategories()]);

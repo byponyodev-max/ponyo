@@ -382,7 +382,7 @@ export default function SupplierPortalPage() {
 			</div>
 			{section === "products" ? <>
 				<div className="sp-section-heading" id="supplier-products"><div><span className="sp-eyebrow">YOUR APPROVED PONYO LISTINGS</span><h2>Products &amp; inventory</h2></div><span className="sp-order-total">{listings.length} listings</span></div>
-				<div className="sp-listing-note"><span aria-hidden="true">✦</span><p>Submit production capacity, wholesale cost, MOQ and lead-time changes for Ponyo review. Approved wholesale costs set the public retail price at 20% above wholesale; no changes reach the storefront before approval.</p></div>
+				<div className="sp-listing-note"><span aria-hidden="true">✦</span><p>Submit production capacity, wholesale cost, MOQ and lead-time changes for Ponyo review. Approved wholesale costs set the public retail price at 20% above wholesale; no changes reach the storefront before approval. Related color/size listings may be grouped by Ponyo, while stock and supplier terms stay variant-specific.</p></div>
 				<section className="sp-product-submission-card">
 					<div className="sp-section-heading"><div><span className="sp-eyebrow">NEW PONYO PRODUCT</span><h2>Let’s introduce your product</h2><p>Share the details once. Ponyo will review your draft before it can appear in the storefront.</p></div></div>
 					<ol className="sp-product-flow" aria-label="Product submission steps">
@@ -399,7 +399,7 @@ export default function SupplierPortalPage() {
 								<label className="sp-product-submission-wide">Product description<textarea name="description" required minLength={20} maxLength={5000} rows={4} placeholder="Describe the design, story, and details customers should know." /></label>
 								<label>Materials<input name="materials" required minLength={2} maxLength={2000} placeholder="e.g. Cotton, polyester filling" /></label>
 								<label>Product type<input name="productType" maxLength={100} placeholder="e.g. Plush toy" /></label>
-								<label>Size tier<select name="sizeTier" defaultValue=""><option value="">Select a size tier</option><option>Small</option><option>Medium</option><option>Large</option><option>Giant</option></select></label>
+								<label>Size tier<select name="sizeTier" defaultValue=""><option value="">Select a size tier</option><option>Small</option><option>Medium</option><option>Large</option><option>XL</option></select></label>
 								<label>Dimensions<input name="dimensions" maxLength={80} placeholder="e.g. 30 × 20 × 15 cm" /></label>
 							</div>
 						</section>
@@ -427,7 +427,7 @@ export default function SupplierPortalPage() {
 				{listings.length ? <div className="sp-listing-grid">{listings.map((listing) => {
 					const draft = listingDrafts[listing.offerId] ?? listingDraft(listing);
 					return <article className="sp-listing-card" key={listing.offerId}>
-						<div className="sp-listing-heading"><span className="sp-line-item-art">♡</span><div><span className="sp-eyebrow">{listing.isPrimary ? "PRIMARY PONYO MAKER" : listing.active ? "PONYO APPROVED" : "PAUSED LISTING"}</span><h3>{listing.productName}</h3><small>{listing.variantTitle} · Variant SKU {listing.variantSku}</small></div><span className={`sp-status ${listing.pendingChange ? "sp-status--manual_review" : listing.active ? "sp-status--confirmed" : "sp-status--manual_review"}`}>{listing.pendingChange ? "Changes pending" : listing.active ? "Live" : "Paused"}</span></div>
+						<div className="sp-listing-heading"><span className="sp-line-item-art">♡</span><div><span className="sp-eyebrow">{listing.isPrimary ? "PRIMARY PONYO MAKER" : listing.active ? "PONYO APPROVED" : "PAUSED LISTING"}</span><h3>{listing.productName}</h3><small>{listing.variantTitle} · Variant SKU {listing.variantSku}{Object.entries(listing.variantOptions ?? {}).length ? ` · ${Object.entries(listing.variantOptions ?? {}).map(([name, value]) => `${name}: ${value}`).join(" · ")}` : ""}</small></div><span className={`sp-status ${listing.pendingChange ? "sp-status--manual_review" : listing.active ? "sp-status--confirmed" : "sp-status--manual_review"}`}>{listing.pendingChange ? "Changes pending" : listing.active ? "Live" : "Paused"}</span></div>
 						<div className="sp-listing-retail"><span>Storefront retail price</span><strong>{supplierAmount(listing.retailPriceAmount, listing.currency, formatPrice)}</strong><small>{listing.isPrimary ? "After approval: wholesale cost + 20%" : "Managed by Ponyo; only the primary maker sets retail pricing."}</small></div>
 						{listing.pendingChange && <p className="sp-waiting-note">Your latest changes were submitted on {formatDate(listing.pendingChange.submittedAt)} and are waiting for Ponyo approval.</p>}
 						<form className="sp-listing-form" onSubmit={(event) => void handleSaveListing(event, listing)}>

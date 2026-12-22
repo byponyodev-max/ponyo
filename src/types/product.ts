@@ -12,6 +12,10 @@ export type ProductVariant = {
 	title: string;
 	options?: Record<string, string>;
 	galleryImages?: { src: string; alt: string }[];
+	dimensions?: string | null;
+	weightGrams?: number | null;
+	editionCount?: number | null;
+	estimatedDeliveryDate?: string | null;
 	previewOnly?: boolean;
 	priceAmount: number;
 	currency: string;

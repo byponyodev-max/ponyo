@@ -22,13 +22,13 @@ Backend framework 404/405 errors, request validation, business HTTP errors, and 
 | Method | Path | Purpose |
 | --- | --- | --- |
 | GET | `/v1/health` | connectivity check (`SELECT 1`), not a schema/migration readiness check |
-| GET | `/v1/products` | public, published catalog; search, category/brand/availability/price/size filters, sorting, pagination, and `locale` |
-| GET | `/v1/products/{product_id}` | published product detail and variants; UUID is canonical, legacy slugs remain readable for redirects |
+| GET | `/v1/products` | public, published catalog; grouped variant families appear once; search, category/brand/availability/price/size filters, sorting, pagination, and `locale` |
+| GET | `/v1/products/{product_id}` | published product family and variants; UUID is canonical, legacy product IDs/slugs remain readable |
 | GET | `/v1/categories`, `/v1/categories/{identifier}` | published-product-backed categories; detail accepts UUID or slug |
 | GET | `/v1/brands`, `/v1/brands/{identifier}` | published-product-backed brands; detail accepts UUID or slug |
 | GET | `/v1/products/{product_id}/variants` | active variants, prices, options, and sellable availability |
 | GET | `/v1/products/{product_id}/variants/{variant_id}` | active variant scoped to the published product |
-| GET | `/v1/products/{product_id}/images` | ordered, sanitized gallery images with legacy primary-image fallback |
+| GET | `/v1/products/{product_id}/images` | ordered, sanitized family gallery images with legacy primary-image fallback |
 | GET | `/v1/products/{product_id}/availability` | current sellable availability and quantity per active variant; does not reserve stock |
 | GET | `/v1/products/{product_id}/reviews` | public rating summary and published customer reviews |
 | POST | `/v1/products/{product_id}/reviews` | submit or update a signed-in customer's review (CSRF protected) |
@@ -58,7 +58,9 @@ Backend framework 404/405 errors, request validation, business HTTP errors, and 
 
 ### Product response
 
-Optional `categoryId`, `brandId`, `brandName`, `images[]` (`url`, `alt`) and `galleryImages[]` (`src`, `alt`) expose normalized catalog relations. Supplier costs/contact details/internal offer SKUs are never public. Compatibility `supplierName` is the public brand label, not a supplier business identifier.
+Optional `categoryId`, `brandId`, `brandName`, `images[]` (`url`, `alt`) and `galleryImages[]` (`src`, `alt`) expose normalized catalog relations. Each active variant includes its own `galleryImages[]`; selecting that variant switches to the images belonging to its original product listing. Supplier costs/contact details/internal offer SKUs are never public. Compatibility `supplierName` is the public brand label, not a supplier business identifier.
+
+Admin can review conservative maker/name matches through `GET /v1/admin/products/variant-group-suggestions` and explicitly group them with CSRF-protected `POST /v1/admin/products/variant-groups`, sending `{ "members": [{ "productId": "uuid", "options": { "Color": "Cream" } }] }`. Grouping is never automatic: the Admin confirms each member's color/size. Only products with compatible maker, name, category, currency, and publication/reservation settings can be grouped. Public catalog lists show the family once; existing child product IDs still resolve to the family. Each product's variants, images, SKU, retail price, inventory, and supplier offers remain attached to their original records.
 
 `GET /v1/products` returns `{ "data": Product[], "page": 1, "limit": 24, "total": 123 }`. A product has unique database `id` (canonical detail URL identifier), unique `sku`, `slug` (catalog handle, not the canonical URL), `name`, `description`, `priceAmount` (integer minor units), `currency`, `availability`, `categoryName`, `supplierName` (public label only), `image`, `imageAlt`, `tags`, optional size/dimensions/dispatch metadata, `variantId` for the default purchasable variant, and `variants[]` with opaque `id`, unique `sku`, title, price, currency, and availability. Never expose supplier credentials/internal costs.
 
@@ -76,7 +78,7 @@ Category/brand lists accept `q`, `page`, and `limit` and return `{ "data": [{ "i
 
 Variant routes return existing public variant fields only, never supplier costs, contacts, or internal offer SKUs. Inactive variants, unpublished products, and variants belonging to another product return 404 for detail. Product identifiers on these catalog subroutes accept UUID or legacy slug.
 
-Image responses contain `{ "id", "url", "alt", "position" }`, ordered by stored position. Missing gallery rows fall back to the legacy product image with null ID. URLs pass through the catalog-image allowlist and fallback resolver; the configured public product-image bucket permits only `supplier-submissions/` and `supplier-edited/` objects, never arbitrary remote image hosts.
+Image responses contain `{ "id", "url", "alt", "position", "productId" }`, ordered by stored position. `productId` identifies which family member owns the image. If the family has no gallery rows, the root legacy product image is returned with null ID. URLs pass through the catalog-image allowlist and fallback resolver; the configured public product-image bucket permits only `supplier-submissions/` and `supplier-edited/` objects, never arbitrary remote image hosts.
 
 Admin reviews supplier submissions with `GET /v1/admin/supplier-product-submissions`. Approving one creates an unpublished product, default variant, supplier offer, and inventory record. `PATCH /v1/admin/supplier-product-submissions/{submission_id}/draft` updates the editable unpublished listing, Admin-controlled retail price, linked supplier terms/capacity, and gallery selection; gallery indexes refer only to that submission's source photos. `POST /v1/admin/products/{product_id}/card-image` accepts multipart PNG field `image` for an approved unpublished supplier product. It validates real PNG content, requires transparent pixels, limits the image to 10 MB and 6000×6000 pixels, preserves alpha, and stores the result under `supplier-edited/`. This cutout becomes both the card image and first detail slide. Publication returns 409 until that cutout exists; translation checks and separate checkout activation continue to apply.
 

@@ -113,7 +113,7 @@ test("shared keys fill gaps in both app-owned and reference locale dictionaries"
     }
 });
 
-test("eight prepared size keys preserve measurements and localized Giant labels", () => {
+test("eight prepared size keys preserve measurements and localized XL labels", () => {
     const suffixes = ["small", "medium", "large", "giant", "under_25", "range_medium", "range_large", "range_giant"];
     assert.deepEqual(sharedKeys.filter((key) => key.startsWith("home.size.")), suffixes.map((key) => `home.size.${key}`).sort());
     for (const locale of locales) {
@@ -121,8 +121,8 @@ test("eight prepared size keys preserve measurements and localized Giant labels"
             assert.deepEqual(translations[locale][`home.size.${key}`].match(/\d+/g), numbers, `${locale}:${key}`);
         }
     }
-    assert.deepEqual(suffixes.slice(0, 4).map((key) => translations.ja[`home.size.${key}`]), ["小さめ", "ふつう", "大きめ", "特大"]);
-    assert.deepEqual(suffixes.slice(0, 4).map((key) => translations.ko[`home.size.${key}`]), ["소형", "중형", "대형", "특대형"]);
+    assert.deepEqual(suffixes.slice(0, 4).map((key) => translations.ja[`home.size.${key}`]), ["小さめ", "ふつう", "大きめ", "XL"]);
+    assert.deepEqual(suffixes.slice(0, 4).map((key) => translations.ko[`home.size.${key}`]), ["소형", "중형", "대형", "XL"]);
 });
 
 test("Giant labels and current Giant product names use localized terminology", () => {
@@ -152,6 +152,7 @@ test("Giant labels and current Giant product names use localized terminology", (
     for (const locale of ["ja", "ko"]) {
         assert.ok(appTranslations[locale]["shop.category.giant_plush"]);
         assert.ok(appTranslations[locale]["shop.size.giant"]);
+        assert.ok(appTranslations[locale]["shop.size.xl"]);
         for (const value of Object.values(appTranslations[locale])) {
             assert.doesNotMatch(value, /\bGiant\b/, `${locale} app copy`);
         }

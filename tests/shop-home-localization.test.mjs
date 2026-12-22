@@ -37,7 +37,7 @@ const shopKeys = [
 	"shop.category.designer_cushions", "shop.category.character_pillows", "shop.category.soft_furniture",
 	"shop.category.chairs", "shop.category.beds", "shop.category.seating", "shop.category.wall_decor",
 	"shop.size.small",
-	"shop.size.medium", "shop.size.large", "shop.size.giant", "shop.badge.rare", "shop.badge.premium",
+	"shop.size.medium", "shop.size.large", "shop.size.giant", "shop.size.xl", "shop.badge.rare", "shop.badge.premium",
 	"shop.badge.new", "shop.filter.categories_aria",
 	"shop.filter.product_categories_aria", "shop.filter.products_aria", "shop.filter.active_aria",
 	"shop.filter.more_ways",
@@ -306,7 +306,7 @@ test("shop metadata, labels, filters, counts, and empty states are wired to tran
 	assert.ok(defaultDescription, "shop description translation is missing");
 	assert.doesNotMatch(defaultDescription, /filter by|filter berdasarkan|絞り込|筛选|필터링/i);
 	assert.doesNotMatch(shopPage, /shop\.badge\.(?:rare|premium|new)/);
-	for (const key of ["shop.filter.filters", "shop.filter.category", "shop.filter.price_range", "shop.filter.show_results", "shop.size.small", "shop.size.medium", "shop.size.large", "shop.size.giant"]) {
+	for (const key of ["shop.filter.filters", "shop.filter.category", "shop.filter.price_range", "shop.filter.show_results", "shop.size.small", "shop.size.medium", "shop.size.large", "shop.size.xl"]) {
 		assert.ok(filterPanel.includes(key), `filter panel does not use ${key}`);
 	}
 	assert.match(filterPanel, /t\("shop\.filter\.animal", "Animal"\)/);

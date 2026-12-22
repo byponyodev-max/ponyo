@@ -6,7 +6,7 @@ All 15 requested entity tables are defined in SQLAlchemy, versioned by Alembic, 
 
 | Requirement | Table | Integration |
 | --- | --- | --- |
-| Products | products | Catalog and checkout; nullable category/brand FKs for legacy imports |
+| Products | products | Catalog and checkout; nullable category/brand FKs and self-referencing catalog-family parent |
 | Categories | product_categories | Unique slug, optional parent; product category FK |
 | Brands | brands | Unique slug; explicitly marked demo records |
 | Variants | product_variants | Product FK, unique SKU, storefront price and sellable-stock projection |
@@ -30,6 +30,7 @@ erDiagram
   BRANDS ||--o{ PRODUCTS : brands
   PRODUCTS ||--o{ PRODUCT_IMAGES : gallery
   PRODUCTS ||--o{ PRODUCT_VARIANTS : variants
+  PRODUCTS o|--o{ PRODUCTS : catalog_family
   PRODUCT_VARIANTS ||--o{ SUPPLIER_OFFERS : sourced_via
   SUPPLIERS ||--o{ SUPPLIER_OFFERS : supplies
   SUPPLIER_OFFERS ||--o| SUPPLIER_INVENTORY : stock
@@ -44,6 +45,8 @@ erDiagram
 ```
 
 One product can have multiple variants, and each variant can have offers from multiple suppliers. The offer is the normalized product–supplier relationship; no duplicate product–supplier join table is required. Brands are not automatically suppliers. Historical `supplier_name` remains a compatibility display snapshot, not an authoritative supplier identity.
+
+Revision `20261222_0039` adds admin-confirmed product families for listings that differ only by color or size. The parent product is the public catalog entry; child product IDs remain resolvable for old links, while their active variants and product-owned images are exposed as variants with matching galleries. Product variant IDs/SKUs, prices, stock, supplier offers, and primary-maker approval remain independent. Admin suggestions are not applied until an administrator confirms the family and each member's color/size options.
 
 Foreign keys, unique constraints and checks enforce references, nonnegative costs/stock/lead times, positive cart quantities/minimum order quantity, reserved stock no greater than on-hand, exactly one cart owner, and unique cart lines/gallery positions/event keys. SQLite foreign keys are enabled per application connection. Supplier offers referenced by orders cannot be deleted; product/category/brand links and legacy snapshots remain backward compatible.
 

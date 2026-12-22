@@ -4290,3 +4290,103 @@
         flex-wrap: wrap;
     }
 }
+
+.ad-variant-group-manager {
+    margin-bottom: 24px;
+}
+
+.ad-variant-group-manager > p {
+    margin: 14px 18px;
+}
+
+.ad-variant-group-list {
+    display: grid;
+    gap: 14px;
+    padding: 0 16px 16px;
+}
+
+.ad-variant-group-card {
+    display: grid;
+    gap: 14px;
+    padding: 16px;
+    border: 1px solid #eee1d9;
+    border-radius: 16px;
+    background: #fffdfb;
+}
+
+.ad-variant-group-card > div:first-child {
+    display: grid;
+    gap: 4px;
+}
+
+.ad-variant-group-card small {
+    color: #88766d;
+}
+
+.ad-variant-group-members {
+    display: grid;
+    gap: 10px;
+}
+
+.ad-variant-group-member {
+    display: grid;
+    grid-template-columns: minmax(160px, 1fr) repeat(2, minmax(120px, 180px));
+    align-items: end;
+    gap: 12px;
+    padding-top: 10px;
+    border-top: 1px solid #f0e7e1;
+}
+
+.ad-variant-group-member > span {
+    display: grid;
+    gap: 4px;
+    align-self: center;
+}
+
+.ad-variant-group-member label {
+    display: grid;
+    gap: 5px;
+    color: #66564d;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.ad-variant-group-member input {
+    min-width: 0;
+    height: 38px;
+    padding: 0 10px;
+    border: 1px solid #e9ddd5;
+    border-radius: 9px;
+    background: white;
+}
+
+.ad-variant-group-card > button {
+    justify-self: start;
+}
+
+.ad-variant-group-message {
+    color: #346447;
+}
+
+.ad-variant-group-error {
+    color: #9b3434;
+}
+
+@media (max-width: 640px) {
+    .ad-variant-group-manager .ad-panel-heading {
+        align-items: flex-start;
+        flex-wrap: wrap;
+    }
+
+    .ad-variant-group-list {
+        padding: 0 12px 12px;
+    }
+
+    .ad-variant-group-member {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .ad-variant-group-member > span {
+        grid-column: 1 / -1;
+    }
+}

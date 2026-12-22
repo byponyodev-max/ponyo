@@ -32,6 +32,7 @@ LATER_COLUMNS = {
     "products": {
         "reservation_deadline", "production_status", "production_approved_at",
         "preorder_invites_sent_at", "reservation_target_missed_at", "checkout_enabled",
+        "catalog_parent_id",
     },
     "suppliers": {"created_at"},
     "supplier_offers": {"is_primary"},

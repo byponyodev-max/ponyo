@@ -194,7 +194,7 @@ function artToneFor(color: string): NonNullable<Product["artTone"]> {
 function previewProduct(group: DemoGroup, row: string[], index: number): Product {
 	const [sourceName = "", kind = "", color = "", rawSize = "", rawDimensions = ""] = row;
 	const name = sourceName.replace(/\s+XL$/i, " Giant");
-	const size = group === "giant" ? "Giant" : rawSize;
+	const size = group === "giant" ? "XL" : rawSize;
 	const rawMeasurement = group === "giant" ? rawSize : rawDimensions;
 	const dimensions = productDimensions(group, kind, name, rawMeasurement);
 	const categoryName = group === "plush" ? "Plush" : group === "giant" ? "Giant" : "Home";

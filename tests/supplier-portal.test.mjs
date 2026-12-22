@@ -51,6 +51,9 @@ test("supplier listings submit capacity and wholesale changes for Ponyo approval
     assert.ok(portal.includes("Storefront retail price"));
     assert.ok(portal.includes("Storefront terms will update only after Ponyo approval"));
     assert.ok(portal.includes("Approved wholesale costs set the public retail price at 20% above wholesale"));
+    assert.ok(api.includes("variantOptions?: Record<string, string>"));
+    assert.ok(portal.includes("Object.entries(listing.variantOptions ?? {})"));
+    assert.ok(portal.includes("Related color/size listings may be grouped by Ponyo"));
 });
 
 test("supplier product intake is grouped into clear review steps", () => {

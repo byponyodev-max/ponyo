@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.orm import selectinload
+from sqlalchemy.orm import aliased, selectinload
 
 from app.db import get_db
 from app.media import storefront_image_url
@@ -21,11 +21,37 @@ from app.shipping import shipping_country_code
 router = APIRouter(prefix="/products", tags=["catalog"])
 
 
+def product_load_options():
+    return (
+        selectinload(Product.variants),
+        selectinload(Product.category),
+        selectinload(Product.brand),
+        selectinload(Product.images),
+        selectinload(Product.catalog_children).selectinload(Product.variants),
+        selectinload(Product.catalog_children).selectinload(Product.images),
+    )
+
+
+def product_family_members(product: Product) -> list[Product]:
+    return [product, *product.catalog_children]
+
+
+def product_family_ids(product: Product) -> list[UUID]:
+    return [member.id for member in product_family_members(product)]
+
+
 async def product_by_id(product_id: UUID, db: AsyncSession) -> Product:
     product = await db.scalar(
         select(Product).where(Product.id == product_id, Product.published.is_(True))
-        .options(selectinload(Product.variants), selectinload(Product.category), selectinload(Product.brand), selectinload(Product.images))
+        .options(*product_load_options())
     )
+    if product and product.catalog_parent_id:
+        product = await db.scalar(
+            select(Product).where(
+                Product.id == product.catalog_parent_id,
+                Product.published.is_(True),
+            ).options(*product_load_options())
+        )
     if not product:
         raise HTTPException(status_code=404, detail="Product not found.")
     return product
@@ -42,24 +68,45 @@ def product_response(product: Product, translation: ProductTranslation | None = 
         value = _get_nested(translated_fields, path)
         return value if isinstance(value, str) and value else fallback
 
-    variants = [
-        VariantOut(
-            id=str(variant.id),
-            sku=variant.sku,
-            title=localized(("variants", str(variant.id), "title"), variant.title),
-            priceAmount=variant.price_amount,
-            currency=variant.currency,
-            compareAtAmount=variant.compare_at_amount,
-            availability="available" if (quantities.get(variant.id, 0) if quantities is not None else variant.stock_quantity) > 0 else "unavailable",
-            options={
-                localized(("variants", str(variant.id), "options", str(index), "key"), key):
-                localized(("variants", str(variant.id), "options", str(index), "value"), value)
-                for index, (key, value) in enumerate(sorted((variant.options or {}).items()))
-            },
-        )
-        for variant in product.variants
-        if variant.active
-    ]
+    variants = []
+    for variant_product in product_family_members(product):
+        images = [
+            {
+                "src": storefront_image_url(image.url),
+                "alt": localized(("imageAlts", str(image.id)), image.alt),
+            }
+            for image in variant_product.images
+        ]
+        if not images:
+            images = [{
+                "src": storefront_image_url(variant_product.image_url),
+                "alt": localized(("imageAlt",), variant_product.image_alt),
+            }]
+        for variant in variant_product.variants:
+            if not variant.active:
+                continue
+            options = dict(variant.options or {})
+            if variant_product.size_tier and not any(key.casefold() == "size" for key in options):
+                options["Size"] = variant_product.size_tier
+            variants.append(VariantOut(
+                id=str(variant.id),
+                sku=variant.sku,
+                title=localized(("variants", str(variant.id), "title"), variant.title),
+                priceAmount=variant.price_amount,
+                currency=variant.currency,
+                compareAtAmount=variant.compare_at_amount,
+                availability="available" if (quantities.get(variant.id, 0) if quantities is not None else variant.stock_quantity) > 0 else "unavailable",
+                options={
+                    localized(("variants", str(variant.id), "options", str(index), "key"), key):
+                    localized(("variants", str(variant.id), "options", str(index), "value"), value)
+                    for index, (key, value) in enumerate(sorted(options.items()))
+                },
+                galleryImages=images,
+                dimensions=variant_product.dimensions,
+                weightGrams=variant_product.weight_grams,
+                editionCount=variant_product.edition_count,
+                estimatedDeliveryDate=variant_product.estimated_delivery_date,
+            ))
     default_variant = next((variant for variant in variants if variant.availability == "available"), variants[0] if variants else None)
     availability = "available" if default_variant and default_variant.availability == "available" else "unavailable"
     return ProductOut(
@@ -132,7 +179,15 @@ async def list_products(
 ):
     if locale not in {"en", *TRANSLATION_LOCALES}:
         raise HTTPException(422, "Unsupported product locale.")
-    query = select(Product).where(Product.published.is_(True)).options(selectinload(Product.variants), selectinload(Product.category), selectinload(Product.brand), selectinload(Product.images))
+    query = select(Product).where(
+        Product.published.is_(True),
+        Product.catalog_parent_id.is_(None),
+    ).options(*product_load_options())
+    family_member = aliased(Product)
+    family_product_ids = select(family_member.id).where(or_(
+        family_member.id == Product.id,
+        family_member.catalog_parent_id == Product.id,
+    )).correlate(Product)
     if q:
         term = f"%{q.strip()}%"
         translated_match = select(ProductTranslation.id).where(
@@ -161,7 +216,10 @@ async def list_products(
         query = query.where(Product.category_id == category_id)
     if brand_id:
         query = query.where(Product.brand_id == brand_id)
-    in_stock = select(ProductVariant.id).where(ProductVariant.product_id == Product.id, sellable_variant()).correlate(Product).exists()
+    in_stock = select(ProductVariant.id).where(
+        ProductVariant.product_id.in_(family_product_ids),
+        sellable_variant(),
+    ).correlate(Product).exists()
     if availability:
         query = query.where(in_stock if availability == "available" else ~in_stock)
     if min_price is not None and max_price is not None and min_price > max_price:
@@ -174,9 +232,20 @@ async def list_products(
         )
         if canonical_size is None:
             raise HTTPException(422, "Unsupported size tier.")
-        query = query.where(Product.size_tier.ilike(canonical_size))
+        matching_size = select(family_member.id).where(
+            or_(family_member.id == Product.id, family_member.catalog_parent_id == Product.id),
+            family_member.size_tier.ilike(canonical_size),
+        ).correlate(Product).exists()
+        matching_variant_size = select(ProductVariant.id).where(
+            ProductVariant.product_id.in_(family_product_ids),
+            or_(
+                ProductVariant.options["Size"].as_string().ilike(canonical_size),
+                ProductVariant.options["size"].as_string().ilike(canonical_size),
+            ),
+        ).correlate(Product).exists()
+        query = query.where(or_(matching_size, matching_variant_size))
     variant_price = select(func.min(ProductVariant.price_amount)).where(
-        ProductVariant.product_id == Product.id,
+        ProductVariant.product_id.in_(family_product_ids),
         sellable_variant(),
     ).correlate(Product).scalar_subquery()
     if min_price is not None or max_price is not None:
@@ -186,7 +255,7 @@ async def list_products(
         if max_price is not None:
             price_conditions.append(ProductVariant.price_amount <= max_price)
         eligible_product = select(ProductVariant.id).where(
-            ProductVariant.product_id == Product.id,
+            ProductVariant.product_id.in_(family_product_ids),
             *price_conditions,
         ).exists()
         query = query.where(eligible_product)
@@ -208,7 +277,10 @@ async def list_products(
     total = int(await db.scalar(count_query) or 0)
     rows = (await db.scalars(query.offset((page - 1) * limit).limit(limit))).all()
     data = []
-    quantities = await available_quantities(db, [variant for product in rows for variant in product.variants])
+    quantities = await available_quantities(
+        db,
+        [variant for product in rows for member in product_family_members(product) for variant in member.variants],
+    )
     for product in rows:
         try:
             translation = await get_product_translation(product, locale, db) if locale != "en" else None
@@ -235,8 +307,13 @@ async def get_product(
         # Accept legacy product handles so storefront routes can redirect old links to canonical IDs.
         product_filter = Product.slug == product_id
     product = await db.scalar(
-        select(Product).where(product_filter, Product.published.is_(True)).options(selectinload(Product.variants), selectinload(Product.category), selectinload(Product.brand), selectinload(Product.images))
+        select(Product).where(product_filter, Product.published.is_(True)).options(*product_load_options())
     )
+    if product and product.catalog_parent_id:
+        product = await db.scalar(select(Product).where(
+            Product.id == product.catalog_parent_id,
+            Product.published.is_(True),
+        ).options(*product_load_options()))
     if not product:
         raise HTTPException(status_code=404, detail="Product not found.")
     try:
@@ -248,7 +325,10 @@ async def get_product(
     return {"data": product_response(
         product,
         translation,
-        await available_quantities(db, product.variants),
+        await available_quantities(
+            db,
+            [variant for member in product_family_members(product) for variant in member.variants],
+        ),
     ).model_dump(mode="json")}
 
 
@@ -257,9 +337,12 @@ async def catalog_product(identifier: str, db: AsyncSession) -> Product:
         condition = Product.id == UUID(identifier)
     except ValueError:
         condition = Product.slug == identifier
-    product = await db.scalar(select(Product).where(condition, Product.published.is_(True)).options(
-        selectinload(Product.variants), selectinload(Product.images), selectinload(Product.brand), selectinload(Product.category),
-    ))
+    product = await db.scalar(select(Product).where(condition, Product.published.is_(True)).options(*product_load_options()))
+    if product and product.catalog_parent_id:
+        product = await db.scalar(select(Product).where(
+            Product.id == product.catalog_parent_id,
+            Product.published.is_(True),
+        ).options(*product_load_options()))
     if not product:
         raise HTTPException(404, "Product not found.")
     return product
@@ -268,14 +351,20 @@ async def catalog_product(identifier: str, db: AsyncSession) -> Product:
 @router.get("/{product_id}/variants")
 async def list_product_variants(product_id: str, db: AsyncSession = Depends(get_db)):
     product = await catalog_product(product_id, db)
-    data = product_response(product, quantities=await available_quantities(db, product.variants))
+    data = product_response(product, quantities=await available_quantities(
+        db,
+        [variant for member in product_family_members(product) for variant in member.variants],
+    ))
     return {"data": [variant.model_dump(mode="json") for variant in data.variants]}
 
 
 @router.get("/{product_id}/variants/{variant_id}")
 async def get_product_variant(product_id: str, variant_id: UUID, db: AsyncSession = Depends(get_db)):
     product = await catalog_product(product_id, db)
-    data = product_response(product, quantities=await available_quantities(db, product.variants))
+    data = product_response(product, quantities=await available_quantities(
+        db,
+        [variant for member in product_family_members(product) for variant in member.variants],
+    ))
     variant = next((variant for variant in data.variants if variant.id == str(variant_id)), None)
     if variant is None:
         raise HTTPException(404, "Product variant not found.")
@@ -285,36 +374,49 @@ async def get_product_variant(product_id: str, variant_id: UUID, db: AsyncSessio
 @router.get("/{product_id}/images")
 async def get_product_images(product_id: str, db: AsyncSession = Depends(get_db)):
     product = await catalog_product(product_id, db)
-    images = [{"id": str(image.id), "url": storefront_image_url(image.url), "alt": image.alt, "position": image.sort_order} for image in product.images]
+    images = [
+        {"id": str(image.id), "url": storefront_image_url(image.url), "alt": image.alt, "position": image.sort_order,
+         "productId": str(member.id)}
+        for member in product_family_members(product)
+        for image in member.images
+    ]
     if not images:
-        images = [{"id": None, "url": storefront_image_url(product.image_url), "alt": product.image_alt, "position": 0}]
+        images = [{
+            "id": None,
+            "url": storefront_image_url(product.image_url),
+            "alt": product.image_alt,
+            "position": 0,
+            "productId": str(product.id),
+        }]
     return {"data": images}
 
 
 @router.get("/{product_id}/availability")
 async def get_product_availability(product_id: str, db: AsyncSession = Depends(get_db)):
     product = await catalog_product(product_id, db)
-    quantities = await available_quantities(db, product.variants)
+    variants = [variant for member in product_family_members(product) for variant in member.variants]
+    quantities = await available_quantities(db, variants)
     return {"data": {
         "productId": str(product.id), "availability": "available" if any(quantities.values()) else "unavailable",
         "availabilityStatus": product.availability_status,
-        "variants": [{"variantId": str(variant.id), "availability": "available" if quantities.get(variant.id, 0) > 0 else "unavailable", "availableQuantity": quantities.get(variant.id, 0)} for variant in product.variants if variant.active],
+        "variants": [{"variantId": str(variant.id), "availability": "available" if quantities.get(variant.id, 0) > 0 else "unavailable", "availableQuantity": quantities.get(variant.id, 0)} for variant in variants if variant.active],
     }}
 
 
 @router.get("/{product_id}/reviews", response_model=dict)
 async def list_product_reviews(product_id: UUID, db: AsyncSession = Depends(get_db)):
-    await product_by_id(product_id, db)
+    product = await product_by_id(product_id, db)
+    family_ids = product_family_ids(product)
     reviews = await db.scalars(
-        select(ProductReview).where(ProductReview.product_id == product_id, ProductReview.published.is_(True))
+        select(ProductReview).where(ProductReview.product_id.in_(family_ids), ProductReview.published.is_(True))
         .order_by(ProductReview.created_at.desc()).limit(100)
     )
     rows = list(reviews)
     review_count = int(await db.scalar(
-        select(func.count(ProductReview.id)).where(ProductReview.product_id == product_id, ProductReview.published.is_(True))
+        select(func.count(ProductReview.id)).where(ProductReview.product_id.in_(family_ids), ProductReview.published.is_(True))
     ) or 0)
     average = float(await db.scalar(
-        select(func.avg(ProductReview.rating)).where(ProductReview.product_id == product_id, ProductReview.published.is_(True))
+        select(func.avg(ProductReview.rating)).where(ProductReview.product_id.in_(family_ids), ProductReview.published.is_(True))
     ) or 0)
     return {"data": {
         "averageRating": round(average, 1),
@@ -338,9 +440,10 @@ async def create_product_review(
 ):
     require_csrf(request)
     await enforce_rate_limit(request, "product-review", 5, 3600)
-    await product_by_id(product_id, db)
+    product = await product_by_id(product_id, db)
+    family_ids = product_family_ids(product)
     review = await db.scalar(select(ProductReview).where(
-        ProductReview.product_id == product_id,
+        ProductReview.product_id.in_(family_ids),
         ProductReview.customer_id == customer.id,
     ))
     if not review:
@@ -350,12 +453,12 @@ async def create_product_review(
             .join(ProductVariant, ProductVariant.id == OrderItem.variant_id)
             .where(
                 Order.customer_id == customer.id,
-                ProductVariant.product_id == product_id,
+                ProductVariant.product_id.in_(family_ids),
                 Order.payment_status == "paid",
             ).limit(1)
         ))
         review = ProductReview(
-            product_id=product_id,
+            product_id=product.id,
             customer_id=customer.id,
             reviewer_name=customer.first_name.strip() or "Ponyo customer",
             verified_purchase=verified_purchase,
@@ -384,8 +487,8 @@ async def create_product_review(
 @router.get("/{product_id}/reservations", response_model=dict)
 async def get_product_reservations(product_id: UUID, db: AsyncSession = Depends(get_db)):
     product = await product_by_id(product_id, db)
-    count = await db.scalar(select(func.count()).select_from(ProductReservation).where(
-        ProductReservation.product_id == product.id,
+    count = await db.scalar(select(func.count(func.distinct(ProductReservation.email))).where(
+        ProductReservation.product_id.in_(product_family_ids(product)),
     )) or 0
     return {"data": {
         "reservationCount": count,
@@ -405,21 +508,22 @@ async def create_product_reservation(
 ):
     require_csrf(request)
     await enforce_rate_limit(request, "product-reservation", 10, 3600)
+    product = await product_by_id(product_id, db)
     product = await db.scalar(
-        select(Product)
-        .where(Product.id == product_id, Product.published.is_(True))
-        .with_for_update()
+        select(Product).where(Product.id == product.id, Product.published.is_(True)).with_for_update()
+        .options(*product_load_options())
     )
     if product is None:
         raise HTTPException(status_code=404, detail="Product not found.")
+    family_ids = product_family_ids(product)
     email = str(payload.email).lower().strip()
     existing = await db.scalar(select(ProductReservation.id).where(
-        ProductReservation.product_id == product.id,
+        ProductReservation.product_id.in_(family_ids),
         ProductReservation.email == email,
     ))
     if existing is not None:
-        count = await db.scalar(select(func.count()).select_from(ProductReservation).where(
-            ProductReservation.product_id == product.id,
+        count = await db.scalar(select(func.count(func.distinct(ProductReservation.email))).where(
+            ProductReservation.product_id.in_(family_ids),
         )) or 0
         return {"data": {
             "accepted": True,
@@ -452,8 +556,8 @@ async def create_product_reservation(
             "productId": str(product.id), "productName": product.name, "email": email,
         }))
         await db.flush()
-        count = await db.scalar(select(func.count()).select_from(ProductReservation).where(
-            ProductReservation.product_id == product.id,
+        count = await db.scalar(select(func.count(func.distinct(ProductReservation.email))).where(
+            ProductReservation.product_id.in_(family_ids),
         )) or 0
         if (
             reservation_target is not None
@@ -473,17 +577,17 @@ async def create_product_reservation(
     except IntegrityError:
         await db.rollback()
         duplicate = await db.scalar(select(ProductReservation.id).where(
-            ProductReservation.product_id == product_id,
+            ProductReservation.product_id.in_(family_ids),
             ProductReservation.email == email,
         ))
         if duplicate is None:
             raise
-        product = await db.get(Product, product_id)
+        product = await db.get(Product, product.id)
         if product is None:
             raise HTTPException(status_code=404, detail="Product not found.")
 
-    count = await db.scalar(select(func.count()).select_from(ProductReservation).where(
-        ProductReservation.product_id == product_id,
+    count = await db.scalar(select(func.count(func.distinct(ProductReservation.email))).where(
+        ProductReservation.product_id.in_(family_ids),
     )) or 0
     return {"data": {
         "accepted": True,
@@ -504,13 +608,14 @@ async def register_product_interest(
 ):
     require_csrf(request)
     await enforce_rate_limit(request, "product-interest", 10, 3600)
-    product = await db.scalar(
-        select(Product)
-        .where(Product.id == product_id, Product.published.is_(True))
-        .with_for_update()
-    )
+    product = await product_by_id(product_id, db)
+    product = await db.scalar(select(Product).where(
+        Product.id == product.id,
+        Product.published.is_(True),
+    ).with_for_update().options(*product_load_options()))
     if product is None:
         raise HTTPException(status_code=404, detail="Product not found.")
+    family_ids = product_family_ids(product)
 
     country_code = shipping_country_code(payload.country)
     if (
@@ -527,7 +632,7 @@ async def register_product_interest(
     email = str(payload.email).lower().strip()
     country = country_code or payload.country.strip()
     existing = await db.scalar(select(ProductInterest.id).where(
-        ProductInterest.product_id == product.id,
+        ProductInterest.product_id.in_(family_ids),
         ProductInterest.email == email,
         ProductInterest.country == country,
     ))
@@ -538,7 +643,7 @@ async def register_product_interest(
         except IntegrityError:
             await db.rollback()
             duplicate = await db.scalar(select(ProductInterest.id).where(
-                ProductInterest.product_id == product_id,
+                ProductInterest.product_id.in_(family_ids),
                 ProductInterest.email == email,
                 ProductInterest.country == country,
             ))
@@ -546,7 +651,7 @@ async def register_product_interest(
                 raise
 
     count = await db.scalar(select(func.count()).select_from(ProductInterest).where(
-        ProductInterest.product_id == product_id,
+        ProductInterest.product_id.in_(family_ids),
         ProductInterest.country == country,
     )) or 0
     return {"data": {"accepted": True, "interestCount": count, "country": country}}
@@ -561,13 +666,14 @@ async def subscribe_product_preorder_reminder(
 ):
     require_csrf(request)
     await enforce_rate_limit(request, "product-preorder-reminder", 5, 3600)
-    product = await db.scalar(
-        select(Product)
-        .where(Product.id == product_id, Product.published.is_(True))
-        .with_for_update()
-    )
+    product = await product_by_id(product_id, db)
+    product = await db.scalar(select(Product).where(
+        Product.id == product.id,
+        Product.published.is_(True),
+    ).with_for_update().options(*product_load_options()))
     if product is None:
         raise HTTPException(status_code=404, detail="Product not found.")
+    family_ids = product_family_ids(product)
     now = utc_now()
     if (
         not product.reservations_open
@@ -579,7 +685,7 @@ async def subscribe_product_preorder_reminder(
 
     email = str(payload.email).lower().strip()
     reminder = await db.scalar(select(ProductPreorderReminder).where(
-        ProductPreorderReminder.product_id == product.id,
+        ProductPreorderReminder.product_id.in_(family_ids),
         ProductPreorderReminder.email == email,
     ).with_for_update())
     if reminder is not None:
@@ -596,7 +702,7 @@ async def subscribe_product_preorder_reminder(
     except IntegrityError:
         await db.rollback()
         duplicate = await db.scalar(select(ProductPreorderReminder.id).where(
-            ProductPreorderReminder.product_id == product.id,
+            ProductPreorderReminder.product_id.in_(family_ids),
             ProductPreorderReminder.email == email,
         ))
         if duplicate is None:
@@ -617,7 +723,7 @@ async def join_product_waitlist(
     product = await product_by_id(product_id, db)
     email = str(payload.email).lower().strip()
     existing = await db.scalar(select(ProductWaitlistEntry).where(
-        ProductWaitlistEntry.product_id == product_id,
+        ProductWaitlistEntry.product_id.in_(product_family_ids(product)),
         ProductWaitlistEntry.email == email,
     ))
     if existing:
@@ -627,7 +733,7 @@ async def join_product_waitlist(
             await db.commit()
         return {"data": {"accepted": True}}
     entry = ProductWaitlistEntry(
-        product_id=product_id,
+        product_id=product.id,
         customer_id=customer.id if customer and customer.email == email else None,
         email=email,
         first_name=payload.firstName.strip() or (customer.first_name if customer and customer.email == email else ""),

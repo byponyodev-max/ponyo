@@ -72,8 +72,8 @@ test("the Giant collection hides the size filter", () => {
 	const source = read("../src/components/product/catalog-filter-panel.tsx");
 	const shopPage = read("../src/app/shop/page.tsx");
 	assert.match(source, /\{category !== "giant" && <label htmlFor="catalog-size-filter">/);
-	assert.match(source, /\["Giant", "shop\.size\.giant"\]/);
-	assert.match(source, /\["Small", "shop\.size\.small"\][\s\S]*\["Medium", "shop\.size\.medium"\][\s\S]*\["Large", "shop\.size\.large"\][\s\S]*\["Giant", "shop\.size\.giant"\]/);
+	assert.match(source, /\["XL", "shop\.size\.xl"\]/);
+	assert.match(source, /\["Small", "shop\.size\.small"\][\s\S]*\["Medium", "shop\.size\.medium"\][\s\S]*\["Large", "shop\.size\.large"\][\s\S]*\["XL", "shop\.size\.xl"\]/);
 	assert.match(shopPage, /category === "giant" \? "" : requestedSize/);
 });
 

@@ -79,7 +79,7 @@ def test_demo_translations_cover_every_live_catalog_color():
 def test_giant_demo_products_use_the_canonical_size_and_keep_asset_slugs():
     product = next(item for item in PRODUCTS if item["slug"] == "clementine-fox-xl")
     assert product["name"] == "Clementine Fox Giant"
-    assert product["size"] == "Giant"
+    assert product["size"] == "XL"
     assert product["type"] == "Giant Plush"
     assert product["image"].endswith("/clementine-fox-xl.webp")
 
@@ -232,6 +232,28 @@ async def test_seed_products_is_idempotent_without_replenishing_stock(monkeypatc
             product.reservations_open = False
             product.reservation_target = 40
             product.is_demo = False
+            frog_root = await db.scalar(select(Product).where(Product.slug == "clover-frog"))
+            frog_variant = await db.scalar(select(Product).where(Product.slug == "clover-frog-giant"))
+            frog_variant_row = await db.scalar(select(ProductVariant).where(
+                ProductVariant.product_id == frog_variant.id,
+            ))
+            assert frog_root.catalog_parent_id is None
+            assert frog_variant.catalog_parent_id == frog_root.id
+            assert frog_variant_row.options == {"Size": "XL", "Color": "Green"}
+            chair_root = await db.scalar(select(Product).where(Product.slug == "honey-accent-chair"))
+            chair_variant = await db.scalar(select(Product).where(Product.slug == "rose-lounge-chair"))
+            chair_root_variant = await db.scalar(select(ProductVariant).where(
+                ProductVariant.product_id == chair_root.id,
+            ))
+            chair_variant_row = await db.scalar(select(ProductVariant).where(
+                ProductVariant.product_id == chair_variant.id,
+            ))
+            assert chair_root.catalog_parent_id is None
+            assert chair_variant.catalog_parent_id == chair_root.id
+            assert chair_root_variant.options == {"Size": "Large", "Color": "Gold"}
+            assert chair_variant_row.options == {"Size": "Large", "Color": "Pink"}
+            assert chair_variant_row.price_amount == 36_000
+            assert chair_variant.edition_count == 125
             xl_product = await db.scalar(select(Product).where(Product.slug == "penguin-pal-giant"))
             xl_image = await db.scalar(select(ProductImage).where(
                 ProductImage.product_id == xl_product.id,

@@ -190,6 +190,9 @@ class Product(Base):
     )
 
     id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid4)
+    catalog_parent_id: Mapped[UUID | None] = mapped_column(
+        ForeignKey("products.id", ondelete="SET NULL"), nullable=True, index=True,
+    )
     sku: Mapped[str] = mapped_column(String(120), unique=True, default=new_product_sku)
     slug: Mapped[str] = mapped_column(String(180), unique=True, index=True)
     name: Mapped[str] = mapped_column(String(240), index=True)
@@ -228,6 +231,12 @@ class Product(Base):
     published: Mapped[bool] = mapped_column(Boolean, default=False, index=True)
     checkout_enabled: Mapped[bool] = mapped_column(Boolean, default=True, server_default=true())
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)
+    catalog_parent: Mapped[Product | None] = relationship(
+        remote_side=lambda: [Product.id], back_populates="catalog_children",
+    )
+    catalog_children: Mapped[list[Product]] = relationship(
+        back_populates="catalog_parent", order_by="Product.name",
+    )
     variants: Mapped[list[ProductVariant]] = relationship(back_populates="product", cascade="all, delete-orphan")
     category: Mapped[ProductCategory | None] = relationship()
     brand: Mapped[Brand | None] = relationship()
@@ -720,7 +729,7 @@ class SupplierProductSubmission(Base):
         CheckConstraint("minimum_order_quantity > 0", name="ck_supplier_product_submissions_minimum"),
         CheckConstraint("lead_time_days >= 0", name="ck_supplier_product_submissions_lead_time"),
         CheckConstraint(
-            "size_tier IS NULL OR size_tier IN ('Small', 'Medium', 'Large', 'Giant')",
+            "size_tier IS NULL OR size_tier IN ('Small', 'Medium', 'Large', 'XL')",
             name="ck_supplier_product_submissions_size_tier",
         ),
         UniqueConstraint("product_id", name="uq_supplier_product_submissions_product"),

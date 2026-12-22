@@ -4,7 +4,7 @@ from types import SimpleNamespace
 from uuid import uuid4
 from sqlalchemy import select
 
-from app.models import Brand, Customer, EmailNotification, NewsletterSubscription, Order, OrderItem, Product, ProductInterest, ProductReservation, ProductVariant, ProductWaitlistEntry, Supplier
+from app.models import Brand, Customer, EmailNotification, NewsletterSubscription, Order, OrderItem, Product, ProductImage, ProductInterest, ProductReservation, ProductVariant, ProductWaitlistEntry, Supplier
 from app.security import hash_password, verify_password
 from test_api import (
 	add_product,
@@ -28,6 +28,100 @@ async def admin_session(client, factory, *, role="admin", email="ops@example.com
 
 async def post(client, path, body):
 	return await client.post(path, json=body, headers={"X-CSRF-Token": await csrf_token(client)})
+
+
+async def test_admin_confirms_product_variants_and_storefront_uses_each_gallery(test_client):
+	client, factory = test_client
+	await admin_session(client, factory, email="variant-groups@example.com")
+	first_id, first_variant_id = await add_product(factory, slug="variant-group-first")
+	second_id, second_variant_id = await add_product(factory, slug="variant-group-second")
+	async with factory() as db:
+		first = await db.get(Product, first_id)
+		second = await db.get(Product, second_id)
+		first.name = second.name = "Cloud Bunny"
+		first.supplier_name = second.supplier_name = "Cloud Studio"
+		first.published = second.published = True
+		first.dimensions = "Height 24 × Width 15 × Depth 12 cm"
+		first.weight_grams = 218
+		first.edition_count = 300
+		first.estimated_delivery_date = datetime(2027, 4, 1, tzinfo=timezone.utc).date()
+		second.dimensions = "Height 95 × Width 59 × Depth 46 cm"
+		second.weight_grams = 3040
+		second.edition_count = 100
+		second.estimated_delivery_date = datetime(2027, 6, 1, tzinfo=timezone.utc).date()
+		db.add_all([
+			ProductImage(product_id=first_id, url="/images/mascots/animal/bunny.png", alt="Cream bunny", sort_order=0),
+			ProductImage(product_id=second_id, url="/images/mascots/animal/bear.png", alt="Cocoa bunny", sort_order=0),
+		])
+		await db.commit()
+
+	suggestions = await client.get("/v1/admin/products/variant-group-suggestions")
+	assert suggestions.status_code == 200, suggestions.text
+	assert any({row["id"] for row in group["products"]} == {str(first_id), str(second_id)}
+		for group in suggestions.json()["data"])
+
+	grouped = await post(client, "/v1/admin/products/variant-groups", {
+		"members": [
+			{"productId": str(first_id), "options": {"Color": "Cream", "Size": "Small"}},
+			{"productId": str(second_id), "options": {"Color": "Cocoa", "Size": "Large"}},
+		],
+	})
+	assert grouped.status_code == 200, grouped.text
+	assert grouped.json()["data"]["catalogMemberCount"] == 2
+
+	listed = await client.get("/v1/products")
+	assert listed.status_code == 200, listed.text
+	assert [row["id"] for row in listed.json()["data"]] == [str(first_id)]
+	size_filter = await client.get("/v1/products", params={"size": "Large"})
+	assert size_filter.status_code == 200, size_filter.text
+	assert [row["id"] for row in size_filter.json()["data"]] == [str(first_id)]
+	detail = await client.get(f"/v1/products/{second_id}")
+	assert detail.status_code == 200, detail.text
+	assert detail.json()["data"]["id"] == str(first_id)
+	variants = {variant["id"]: variant for variant in detail.json()["data"]["variants"]}
+	assert variants[str(first_variant_id)]["options"]["Color"] == "Cream"
+	assert variants[str(first_variant_id)]["options"]["Size"] == "Small"
+	assert variants[str(first_variant_id)]["galleryImages"][0]["alt"] == "Cream bunny"
+	assert variants[str(first_variant_id)]["dimensions"] == "Height 24 × Width 15 × Depth 12 cm"
+	assert variants[str(first_variant_id)]["weightGrams"] == 218
+	assert variants[str(first_variant_id)]["editionCount"] == 300
+	assert variants[str(first_variant_id)]["estimatedDeliveryDate"] == "2027-04-01"
+	assert variants[str(second_variant_id)]["options"]["Color"] == "Cocoa"
+	assert variants[str(second_variant_id)]["options"]["Size"] == "Large"
+	assert variants[str(second_variant_id)]["galleryImages"][0]["alt"] == "Cocoa bunny"
+	assert variants[str(second_variant_id)]["dimensions"] == "Height 95 × Width 59 × Depth 46 cm"
+	assert variants[str(second_variant_id)]["weightGrams"] == 3040
+	assert variants[str(second_variant_id)]["editionCount"] == 100
+	assert variants[str(second_variant_id)]["estimatedDeliveryDate"] == "2027-06-01"
+
+	admin_products = await client.get("/v1/admin/products")
+	assert admin_products.status_code == 200, admin_products.text
+	assert len(admin_products.json()["data"]["items"]) == 1
+	assert admin_products.json()["data"]["items"][0]["variantCount"] == 2
+
+	third_id, _ = await add_product(factory, slug="variant-group-third")
+	async with factory() as db:
+		third = await db.get(Product, third_id)
+		third.name = "Cloud Bunny"
+		third.supplier_name = "Cloud Studio"
+		third.published = True
+		await db.commit()
+	suggestions = await client.get("/v1/admin/products/variant-group-suggestions")
+	assert suggestions.status_code == 200, suggestions.text
+	assert any(
+		{row["id"] for row in group["products"]} == {str(first_id), str(third_id)}
+		and next(row for row in group["products"] if row["id"] == str(first_id))["alreadyGrouped"]
+		for group in suggestions.json()["data"]
+	)
+	extended = await post(client, "/v1/admin/products/variant-groups", {
+		"members": [
+			{"productId": str(first_id), "options": {}},
+			{"productId": str(third_id), "options": {"Color": "Honey"}},
+		],
+	})
+	assert extended.status_code == 200, extended.text
+	assert extended.json()["data"]["catalogMemberCount"] == 3
+	assert extended.json()["data"]["variantCount"] == 3
 
 
 async def test_admin_can_search_and_page_newsletter_subscribers(test_client):

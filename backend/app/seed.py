@@ -19,7 +19,7 @@ from app.security import hash_password
 from app.storefront_data import link_demo_catalog
 from app.translations import _product_translation_entries, _set_nested, source_hash
 
-from app.demo_products import PRODUCTS, PRODUCT_COLORS, PRODUCT_STATUSES
+from app.demo_products import DEMO_VARIANT_GROUPS, PRODUCTS, PRODUCT_COLORS, PRODUCT_STATUSES
 
 _DEMO_CATEGORY_TRANSLATIONS = {
     "ja": {"Plush": "ぬいぐるみ", "Giant": "特大ぬいぐるみ", "Home": "ホーム雑貨"},
@@ -350,11 +350,38 @@ async def seed_local_supplier_test_account() -> str | None:
         return password
 
 
+async def _seed_demo_variant_groups(db, products_by_slug: dict[str, Product]) -> None:
+    grouped_slugs = set()
+    for root_slug, child_options in DEMO_VARIANT_GROUPS.items():
+        root = products_by_slug.get(root_slug)
+        if root is None:
+            raise RuntimeError(f"Missing demo variant group root: {root_slug}")
+        if root_slug in grouped_slugs:
+            raise RuntimeError(f"Demo product cannot belong to multiple variant groups: {root_slug}")
+        grouped_slugs.add(root_slug)
+        for child_slug, options in child_options.items():
+            child = products_by_slug.get(child_slug)
+            if child is None:
+                raise RuntimeError(f"Missing demo variant group member: {child_slug}")
+            if child_slug in grouped_slugs or child.id == root.id:
+                raise RuntimeError(f"Demo product cannot belong to multiple variant groups: {child_slug}")
+            grouped_slugs.add(child_slug)
+            child.catalog_parent = root
+            variants = (await db.scalars(
+                select(ProductVariant).where(ProductVariant.product_id == child.id)
+            )).all()
+            if not variants:
+                raise RuntimeError(f"Demo variant group member has no variants: {child_slug}")
+            for variant in variants:
+                variant.options = {**(variant.options or {}), **options}
+
+
 async def seed_products(*, allow_production: bool = False) -> None:
     if settings.environment == "production" and not allow_production:
         raise RuntimeError("Demo catalog and supplier seeds must not run in production.")
     async with SessionLocal() as db:
         active_slugs = {item["slug"] for item in PRODUCTS}
+        products_by_slug = {}
         existing_products = (await db.scalars(select(Product))).all()
         for product in existing_products:
             if product.slug not in active_slugs and (allow_production or product.is_demo):
@@ -424,6 +451,7 @@ async def seed_products(*, allow_production: bool = False) -> None:
                 product.is_demo = True
                 product.published = True
                 product.checkout_enabled = False
+            products_by_slug[item["slug"]] = product
             variant = await db.scalar(select(ProductVariant).where(ProductVariant.product_id == product.id, ProductVariant.title == "Default"))
             if variant is None:
                 db.add(ProductVariant(
@@ -444,6 +472,8 @@ async def seed_products(*, allow_production: bool = False) -> None:
                 variant.price_amount = item["price"]
                 # Re-running the fixture must not replenish previously reserved/sold stock.
                 variant.active = True
+        await db.flush()
+        await _seed_demo_variant_groups(db, products_by_slug)
         await db.flush()
         await link_demo_catalog(db, allow_production=allow_production)
         await _seed_demo_translations(db)

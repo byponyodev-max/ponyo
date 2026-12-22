@@ -108,24 +108,26 @@ async def test_root_category_filters_keep_plush_and_giant_separate(test_client):
         giant_product = await db.get(Product, giant)
         giant_product.name = "Clover Turtle XL"
         giant_product.category_name = "Giant"
-        giant_product.size_tier = "Giant"
+        giant_product.size_tier = "XL"
         giant_product.tags = ["giant"]
         await link_demo_catalog(db)
         await db.commit()
 
     plush = await get_data(client, category="plush")
     giant_products = await get_data(client, category="giant")
-    giant_size_products = await get_data(client, size="Giant")
+    giant_size_products = await get_data(client, size="XL")
     assert {row["id"] for row in plush} == {str(bunny), str(bear)}
     assert [row["id"] for row in giant_products] == [str(giant)]
     assert [row["id"] for row in giant_size_products] == [str(giant)]
-    assert giant_products[0]["name"] == "Clover Turtle Giant"
+    assert giant_products[0]["name"] == "Clover Turtle XL"
 
 
-async def test_removed_xl_size_filter_is_rejected(discovery_catalog):
+async def test_size_filter_accepts_only_xl_for_the_fourth_tier(discovery_catalog):
     client, *_ = discovery_catalog
-    response = await client.get("/v1/products", params={"size": "XL"})
-    assert response.status_code == 422
+    xl_response = await client.get("/v1/products", params={"size": "XL"})
+    giant_response = await client.get("/v1/products", params={"size": "Giant"})
+    assert xl_response.status_code == 200
+    assert giant_response.status_code == 422
 
 
 @pytest.mark.parametrize("sort", [
@@ -308,7 +310,11 @@ async def test_public_views_never_expose_supplier_costs_or_identifiers(discovery
         await db.commit()
         supplier_ids = [str(value) for value in (await db.scalars(select(Supplier.id))).all()]
         offer_ids = [str(value) for value in (await db.scalars(select(SupplierOffer.id))).all()]
-    variant_fields = {"id", "sku", "title", "priceAmount", "currency", "compareAtAmount", "availability", "options"}
+    variant_fields = {
+        "id", "sku", "title", "priceAmount", "currency", "compareAtAmount",
+        "availability", "options", "galleryImages", "dimensions", "weightGrams",
+        "editionCount", "estimatedDeliveryDate",
+    }
     for path in ["/v1/products", f"/v1/products/{product_id}",
                  f"/v1/products/{product_id}/variants", f"/v1/products/{product_id}/variants/{variant_id}",
                  f"/v1/products/{product_id}/availability", f"/v1/products/{product_id}/images"]:
@@ -336,9 +342,9 @@ async def test_images_are_position_ordered_and_vendor_urls_are_safe(test_client)
     for identifier in [str(product_id), "test-bunny"]:
         images = await get_data(client, f"/v1/products/{identifier}/images")
         assert images == [
-            {"id": str(image_ids[0]), "url": "/images/mascots/animal/bunny.png", "alt": "Bunny first", "position": 1},
-            {"id": str(image_ids[1]), "url": "/images/mascots/animal/bear.png", "alt": "Bear second", "position": 4},
-            {"id": str(image_ids[2]), "url": "/images/ponyo-plushies.png", "alt": "Fallback", "position": 8},
+            {"id": str(image_ids[0]), "url": "/images/mascots/animal/bunny.png", "alt": "Bunny first", "position": 1, "productId": str(product_id)},
+            {"id": str(image_ids[1]), "url": "/images/mascots/animal/bear.png", "alt": "Bear second", "position": 4, "productId": str(product_id)},
+            {"id": str(image_ids[2]), "url": "/images/ponyo-plushies.png", "alt": "Fallback", "position": 8, "productId": str(product_id)},
         ]
         detail = await get_data(client, f"/v1/products/{identifier}")
         assert detail["image"] == images[0]["url"]
@@ -351,7 +357,7 @@ async def test_images_without_rows_use_safe_legacy_fallback(test_client):
     client, sessions = test_client
     product_id, _ = await add_product(sessions)
     assert await get_data(client, f"/v1/products/{product_id}/images") == [
-        {"id": None, "url": "/images/ponyo-plushies.png", "alt": "Bunny", "position": 0},
+        {"id": None, "url": "/images/ponyo-plushies.png", "alt": "Bunny", "position": 0, "productId": str(product_id)},
     ]
 
 

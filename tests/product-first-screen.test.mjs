@@ -32,6 +32,10 @@ test("the product first screen includes maker, localized measurements, delivery 
 	assert.match(purchasePanel, /product\.weightGrams/);
 	assert.match(purchasePanel, /product\.estimatedDeliveryDate/);
 	assert.match(purchasePanel, /product\.editionCount/);
+	assert.match(purchasePanel, /selectedVariantHasFacts/);
+	assert.match(purchasePanel, /selectedVariant\.weightGrams/);
+	assert.match(purchasePanel, /selectedVariant\.estimatedDeliveryDate/);
+	assert.match(purchasePanel, /selectedVariant\.editionCount/);
 	assert.match(purchasePanel, /className="product-first-screen-facts-wrap"/);
 	assert.match(purchasePanel, /className="product-first-screen-reader" aria-hidden="true"/);
 	assert.match(purchasePanel, /reading-book\.gif/);
@@ -106,6 +110,27 @@ test("the desktop maker shelf keeps compact, consistently sized cards in one row
 	assert.match(productStyles, /\.product-page \.product-more-from-maker-grid \.shop-product-bottom\s*\{[^}]*margin-top: auto;/);
 });
 
+test("product detail sections share a centered desktop width and roomier vertical rhythm", () => {
+	assert.match(productStyles, /\.product-page\s*\{\s*--product-section-width: min\(1240px, calc\(100% - 72px\)\);\s*--product-section-gap: clamp\(64px, 5vw, 76px\);/);
+	assert.match(productStyles, /\.product-page \.product-brand-story,\s*\.product-page \.product-materials-care,\s*\.product-page \.product-more-from-maker,\s*\.product-page \.product-reviews,\s*\.product-page \.related-products\s*\{\s*width: var\(--product-section-width\);\s*margin-left: auto;\s*margin-right: auto;/);
+	assert.match(productStyles, /\.product-page \.product-brand-story\s*\{\s*min-height: 196px;\s*margin-top: var\(--product-section-gap\);/);
+	assert.match(productStyles, /\.product-page \.product-materials-care,\s*\.product-page \.product-more-from-maker,\s*\.product-page \.product-reviews,\s*\.product-page \.related-products\s*\{\s*margin-top: var\(--product-section-gap\);/);
+	assert.match(productStyles, /@media \(max-width: 767px\)\s*\{\s*\.product-page\s*\{\s*--product-section-width: calc\(100% - 32px\);\s*--product-section-gap: 48px;/);
+});
+
+test("desktop gallery and product details stretch to equal natural heights without an inner scrollbar", () => {
+	const desktopProductStyles = productStyles.slice(productStyles.lastIndexOf("@media (min-width: 1024px)"));
+	assert.match(desktopProductStyles, /\.product-page \.product-detail-layout\s*\{\s*height: auto;\s*grid-template-columns: minmax\(0, \.88fr\) minmax\(0, 1\.12fr\);\s*align-items: stretch;/);
+	assert.match(desktopProductStyles, /\.product-page \.product-gallery-column\s*\{\s*height: 100%;\s*min-height: 0;\s*align-content: stretch;/);
+	assert.match(desktopProductStyles, /\.product-page \.product-gallery-hero\s*\{\s*height: 100%;\s*min-height: 0;/);
+	assert.match(desktopProductStyles, /\.product-page \.product-image-caption\s*\{\s*margin: 0;\s*padding: 8px 12px;\s*position: absolute;\s*bottom: 16px;\s*left: 16px;/);
+	assert.match(desktopProductStyles, /\.product-page \.product-gallery-stage\s*\{\s*min-height: 0;\s*flex: 1 1 auto;/);
+	assert.match(desktopProductStyles, /\.product-page \.product-gallery-track,\s*\.product-page \.product-gallery-slide,\s*\.product-page \.product-gallery-zoom\s*\{\s*height: 100%;\s*min-height: 0;/);
+	assert.match(desktopProductStyles, /\.product-page \.product-detail-copy\s*\{\s*height: auto;\s*min-height: 0;\s*overflow: visible;/);
+	assert.doesNotMatch(desktopProductStyles, /overflow-y:\s*auto|height:\s*min\(740px/);
+	assert.match(desktopProductStyles, /\.product-page \.product-short-description,\s*\.product-page \.product-trust\s*\{\s*display: none;/);
+});
+
 test("the only purchase action is fixed at the viewport bottom and checkout stays disabled", () => {
 	assert.match(purchasePanel, /className="product-sticky-action"/);
 	assert.match(purchasePanel, /product\.action\.preorder/);
@@ -128,6 +153,11 @@ test("the only purchase action is fixed at the viewport bottom and checkout stay
 	assert.match(productStyles, /\.product-page \.product-reserve-success\s*\{[^}]*border-top: 1px solid #e8dfcd;[^}]*text-align: center;/);
 	assert.match(productStyles, /\.product-page \.product-reserve-panel,\s*\.product-page #product-reservation\.product-reserve-panel,\s*\.product-page #product-interest\.product-reserve-panel\s*\{[^}]*border: 1px solid #c9b987;[^}]*0 0 0 2px rgb\(178 156 112 \/ 8%\)/);
 	assert.match(productStyles, /\.product-page \.product-reserve-panel \.product-review-submit\s*\{[^}]*min-height: 50px;[^}]*linear-gradient\(135deg, #3b2b21, #5a422d\)/);
+});
+
+test("reservation panel submit centers its label and hides the decorative star", () => {
+	assert.match(productStyles, /\.product-page \.product-reserve-panel \.product-review-submit\s*\{[^}]*display: flex;[^}]*justify-content: center;[^}]*text-align: center;/);
+	assert.match(productStyles, /\.product-page \.product-reserve-panel \.product-review-submit::after\s*\{\s*display: none;/);
 });
 
 test("maker spotlight foregrounds the maker with a restrained warm card", () => {

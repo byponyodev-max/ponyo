@@ -52,6 +52,7 @@ def _taxonomy_query(model: type[ProductCategory] | type[Brand]) -> Select[Any]:
                 Product,
                 and_(
                     Product.published.is_(True),
+                    Product.catalog_parent_id.is_(None),
                     or_(Product.category_id == model.id, Product.category_id == child.id),
                 ),
             )
@@ -69,7 +70,7 @@ def _taxonomy_query(model: type[ProductCategory] | type[Brand]) -> Select[Any]:
     product_key = Product.brand_id
     counts = (
         select(product_key.label("taxonomy_id"), func.count(Product.id).label("productCount"))
-        .where(Product.published.is_(True))
+        .where(Product.published.is_(True), Product.catalog_parent_id.is_(None))
         .group_by(product_key)
         .subquery()
     )

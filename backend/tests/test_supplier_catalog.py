@@ -41,11 +41,11 @@ async def test_supplier_size_tier_uses_only_the_four_canonical_values():
         "minimumOrderQuantity": 2,
         "leadTimeDays": 14,
     }
-    for size_tier in ("Small", "Medium", "Large", "Giant"):
+    for size_tier in ("Small", "Medium", "Large", "XL"):
         assert SupplierProductSubmissionCreate(**payload, sizeTier=size_tier).sizeTier == size_tier
     assert SupplierProductSubmissionCreate(**payload, sizeTier="").sizeTier is None
     with pytest.raises(ValidationError):
-        SupplierProductSubmissionCreate(**payload, sizeTier="XL")
+        SupplierProductSubmissionCreate(**payload, sizeTier="Giant")
 
 
 async def create_supplier_listing(client, factory):

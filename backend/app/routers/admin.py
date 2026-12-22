@@ -78,6 +78,7 @@ from app.schemas import (
     AdminProductPublicationRequest,
     AdminProductReservationSettings,
     AdminProductProductionApprovalRequest,
+    AdminProductVariantGroupRequest,
     AdminSupplierOfferChangeDecision,
     AdminSupplierProductDraftUpdate,
     AdminSupplierStatusRequest,
@@ -105,10 +106,10 @@ MESSAGE_ID_PATTERN = re.compile(r"<[^<>\s]+>")
 logger = logging.getLogger("ponyo.admin")
 
 
-def reservation_filters(product_id: UUID | None, country: str | None, q: str | None):
+def reservation_filters(product_ids: list[UUID] | None, country: str | None, q: str | None):
     filters = []
-    if product_id is not None:
-        filters.append(ProductReservation.product_id == product_id)
+    if product_ids is not None:
+        filters.append(ProductReservation.product_id.in_(product_ids))
     if country and country.strip():
         filters.append(ProductReservation.country.ilike(country.strip()))
     if q and q.strip():
@@ -119,6 +120,16 @@ def reservation_filters(product_id: UUID | None, country: str | None, q: str | N
             Product.name.ilike(pattern, escape="\\"),
         ))
     return filters
+
+
+async def admin_catalog_product_ids(db: AsyncSession, product_id: UUID | None) -> list[UUID] | None:
+    if product_id is None:
+        return None
+    product = await db.scalar(select(Product).where(Product.id == product_id))
+    root_id = product.catalog_parent_id if product and product.catalog_parent_id else product_id
+    return list((await db.scalars(select(Product.id).where(
+        or_(Product.id == root_id, Product.catalog_parent_id == root_id),
+    ))).all())
 
 
 def safe_csv_cell(value: str) -> str:
@@ -281,10 +292,18 @@ def order_summary(order: Order) -> dict:
     }
 
 
-def product_summary(product: Product) -> dict:
+def product_summary(
+    product: Product,
+    *,
+    catalog_member_count: int = 1,
+    catalog_variant_count: int | None = None,
+    catalog_stock_quantity: int | None = None,
+) -> dict:
     variants = [variant for variant in product.variants if variant.active]
     return {
         "id": str(product.id),
+        "catalogParentId": str(product.catalog_parent_id) if product.catalog_parent_id else None,
+        "catalogMemberCount": catalog_member_count,
         "sku": product.sku,
         "slug": product.slug,
         "name": product.name,
@@ -299,9 +318,12 @@ def product_summary(product: Product) -> dict:
         "checkoutEnabled": product.checkout_enabled,
         "createdAt": product.created_at.isoformat(),
         "image": product.images[0].url if product.images else product.image_url,
-        "variantCount": len(variants),
-        "stockQuantity": sum(max(0, variant.stock_quantity) for variant in variants),
-        "availability": "available" if any(variant.stock_quantity > 0 for variant in variants) else "unavailable",
+        "variantCount": catalog_variant_count if catalog_variant_count is not None else len(variants),
+        "stockQuantity": catalog_stock_quantity if catalog_stock_quantity is not None else sum(max(0, variant.stock_quantity) for variant in variants),
+        "availability": "available" if (
+            catalog_stock_quantity > 0 if catalog_stock_quantity is not None
+            else any(variant.stock_quantity > 0 for variant in variants)
+        ) else "unavailable",
         "materials": product.materials,
         "weightGrams": product.weight_grams,
         "editionCount": product.edition_count,
@@ -335,8 +357,12 @@ async def dashboard(_admin: Customer = Depends(require_roles("admin")), db: Asyn
     order_count = await db.scalar(select(func.count()).select_from(Order)) or 0
     paid_count = await db.scalar(select(func.count()).select_from(Order).where(Order.payment_status == "paid")) or 0
     active_suppliers = await db.scalar(select(func.count()).select_from(Supplier).where(Supplier.active.is_(True))) or 0
-    active_products = await db.scalar(select(func.count()).select_from(Product).where(Product.published.is_(True))) or 0
-    pending_products = await db.scalar(select(func.count()).select_from(Product).where(Product.published.is_(False))) or 0
+    active_products = await db.scalar(select(func.count()).select_from(Product).where(
+        Product.published.is_(True), Product.catalog_parent_id.is_(None),
+    )) or 0
+    pending_products = await db.scalar(select(func.count()).select_from(Product).where(
+        Product.published.is_(False), Product.catalog_parent_id.is_(None),
+    )) or 0
     pending_orders = await db.scalar(select(func.count()).select_from(Order).where(Order.status == "pending_payment")) or 0
     awaiting_fulfillment = await db.scalar(select(func.count()).select_from(Order).where(
         Order.payment_status == "paid", Order.fulfillment_status.in_(["unfulfilled", "queued", "on_hold", "supplier_confirmed"]),
@@ -391,7 +417,7 @@ async def dashboard(_admin: Customer = Depends(require_roles("admin")), db: Asyn
         .options(selectinload(Order.items), selectinload(Order.shipments))
     )).all()
     recent_products = (await db.scalars(
-        select(Product).where(Product.published.is_(False)).order_by(Product.created_at.desc()).limit(8)
+        select(Product).where(Product.published.is_(False), Product.catalog_parent_id.is_(None)).order_by(Product.created_at.desc()).limit(8)
         .options(selectinload(Product.variants), selectinload(Product.category), selectinload(Product.brand), selectinload(Product.images))
     )).all()
     suppliers = (await db.execute(
@@ -774,14 +800,210 @@ async def get_order(order_id: UUID, _admin: Customer = Depends(require_roles("ad
     }}
 
 
+def product_variant_group_key(product: Product) -> tuple:
+    maker = str(product.brand_id) if product.brand_id else (product.supplier_name or "").strip().casefold()
+    name = " ".join(product.name.split()).casefold()
+    category = str(product.category_id) if product.category_id else (product.category_name or "").strip().casefold()
+    return (
+        maker,
+        name,
+        category,
+        (product.product_type or "").strip().casefold(),
+        product.currency.upper(),
+        product.published,
+        product.checkout_enabled,
+        product.reservations_open,
+        product.reservation_target,
+        product.reservation_deadline,
+        product.production_status,
+        tuple(sorted(product.shipping_countries or [])),
+    )
+
+
+async def admin_product_family(db: AsyncSession, product_id: UUID) -> tuple[Product | None, list[Product]]:
+    options = (
+        selectinload(Product.variants),
+        selectinload(Product.category),
+        selectinload(Product.brand),
+        selectinload(Product.images),
+        selectinload(Product.catalog_children).selectinload(Product.variants),
+        selectinload(Product.catalog_children).selectinload(Product.images),
+    )
+    product = await db.scalar(
+        select(Product).where(Product.id == product_id).with_for_update().options(*options)
+    )
+    if product is None:
+        return None, []
+    if product.catalog_parent_id:
+        product = await db.scalar(
+            select(Product).where(Product.id == product.catalog_parent_id).with_for_update().options(*options)
+        )
+    return product, [product, *product.catalog_children] if product else []
+
+
+def product_family_summary(product: Product, members: list[Product]) -> dict:
+    variants = [variant for member in members for variant in member.variants if variant.active]
+    return product_summary(
+        product,
+        catalog_member_count=len(members),
+        catalog_variant_count=len(variants),
+        catalog_stock_quantity=sum(max(0, variant.stock_quantity) for variant in variants),
+    )
+
+
+@router.get("/products/variant-group-suggestions", response_model=dict)
+async def list_product_variant_group_suggestions(
+    _admin: Customer = Depends(require_roles("admin")),
+    db: AsyncSession = Depends(get_db),
+):
+    products = (await db.scalars(
+        select(Product)
+        .where(Product.catalog_parent_id.is_(None))
+        .options(selectinload(Product.brand), selectinload(Product.category))
+        .options(selectinload(Product.catalog_children).selectinload(Product.variants))
+        .order_by(Product.name, Product.created_at, Product.id)
+        .limit(1000)
+    )).all()
+    groups: dict[tuple, list[Product]] = {}
+    for product in products:
+        groups.setdefault(product_variant_group_key(product), []).append(product)
+    suggestions = []
+    for members in groups.values():
+        if len(members) < 2:
+            continue
+        suggestions.append({
+            "name": members[0].name,
+            "makerName": members[0].brand.name if members[0].brand else members[0].supplier_name,
+            "products": [{
+                "id": str(product.id),
+                "name": product.name,
+                "sku": product.sku,
+                "sizeTier": product.size_tier,
+                "published": product.published,
+                "alreadyGrouped": bool(product.catalog_children),
+                "catalogMemberCount": 1 + len(product.catalog_children),
+            } for product in members],
+        })
+    return {"data": suggestions}
+
+
+@router.post("/products/variant-groups", response_model=dict)
+async def group_product_variants(
+    payload: AdminProductVariantGroupRequest,
+    request: Request,
+    _admin: Customer = Depends(require_roles("admin")),
+    db: AsyncSession = Depends(get_db),
+):
+    require_csrf(request)
+    await enforce_rate_limit(request, "admin-product-variant-group", 20, 60)
+    product_ids = [member.productId for member in payload.members]
+    products = (await db.scalars(
+        select(Product)
+        .where(Product.id.in_(product_ids))
+        .order_by(Product.id)
+        .with_for_update()
+        .options(
+            selectinload(Product.variants),
+            selectinload(Product.brand),
+            selectinload(Product.category),
+            selectinload(Product.images),
+            selectinload(Product.catalog_children).selectinload(Product.variants),
+            selectinload(Product.catalog_children).selectinload(Product.images),
+        )
+    )).all()
+    by_id = {product.id: product for product in products}
+    if len(by_id) != len(product_ids):
+        raise HTTPException(404, "One or more products were not found.")
+    ordered_products = [by_id[product_id] for product_id in product_ids]
+    if any(product.catalog_parent_id is not None for product in ordered_products):
+        raise HTTPException(409, "Select catalog family roots, not individual variants already in a family.")
+    existing_roots = [product for product in ordered_products if product.catalog_children]
+    if len({product_variant_group_key(product) for product in ordered_products}) != 1:
+        raise HTTPException(
+            409,
+            "Only products with the same name, maker, category, currency, and publication/reservation settings can be grouped.",
+        )
+    family_roots = {product.id for product in existing_roots}
+    root = existing_roots[0] if existing_roots else ordered_products[0]
+    existing_members = [
+        member
+        for family_root in existing_roots
+        for member in [family_root, *family_root.catalog_children]
+    ]
+    new_products = [product for product in ordered_products if product.id not in family_roots]
+    all_members = [*existing_members, *new_products]
+    if len({product_variant_group_key(product) for product in all_members}) != 1:
+        raise HTTPException(409, "Every product in an existing family must match the selected maker, name, category, currency, and campaign settings.")
+    if any(not any(variant.active for variant in product.variants) for product in all_members):
+        raise HTTPException(409, "Every product must have at least one active variant.")
+    grouped_options = set()
+    for family_member in existing_members:
+        for variant in family_member.variants:
+            if variant.active:
+                option_key = tuple(sorted(
+                    (key.casefold(), value.casefold())
+                    for key, value in (variant.options or {}).items()
+                ))
+                if option_key in grouped_options:
+                    raise HTTPException(409, "The existing catalog family already has duplicate active variant options.")
+                grouped_options.add(option_key)
+
+    for member, product in zip(payload.members, ordered_products, strict=True):
+        if product.id in family_roots:
+            continue
+        if not member.options:
+            raise HTTPException(422, "Add a color or size for every new product being grouped.")
+        for variant in product.variants:
+            if not variant.active:
+                continue
+            options = dict(variant.options or {})
+            for key, value in member.options.items():
+                existing_key = next((name for name in options if name.casefold() == key.casefold()), key)
+                options[existing_key] = value
+            if product.size_tier and not any(key.casefold() == "size" for key in options):
+                options["Size"] = product.size_tier
+            option_key = tuple(sorted((key.casefold(), value.casefold()) for key, value in options.items()))
+            if option_key in grouped_options:
+                raise HTTPException(409, "Each active variant in a catalog group must have a unique color/size combination.")
+            grouped_options.add(option_key)
+            variant.options = options
+    for product in ordered_products:
+        if product.id != root.id:
+            product.catalog_parent = root
+    for family_root in existing_roots:
+        for child in list(family_root.catalog_children):
+            if child.id != root.id:
+                child.catalog_parent = root
+
+    await db.commit()
+    variant_count = sum(sum(variant.active for variant in product.variants) for product in all_members)
+    stock_quantity = sum(
+        max(0, variant.stock_quantity)
+        for product in all_members
+        for variant in product.variants
+        if variant.active
+    )
+    return {"data": product_summary(
+        root,
+        catalog_member_count=len(all_members),
+        catalog_variant_count=variant_count,
+        catalog_stock_quantity=stock_quantity,
+    )}
+
+
 @router.get("/products", response_model=dict)
 async def list_products(
     _admin: Customer = Depends(require_roles("admin")), db: AsyncSession = Depends(get_db),
     q: str | None = Query(default=None, max_length=120), published: bool | None = None,
     limit: int = Query(default=100, ge=1, le=200), offset: int = Query(default=0, ge=0),
 ):
-    query = select(Product).options(selectinload(Product.variants), selectinload(Product.category),
-                                    selectinload(Product.brand), selectinload(Product.images))
+    query = select(Product).where(Product.catalog_parent_id.is_(None)).options(
+        selectinload(Product.variants),
+        selectinload(Product.category),
+        selectinload(Product.brand),
+        selectinload(Product.images),
+        selectinload(Product.catalog_children).selectinload(Product.variants),
+    )
     if published is not None:
         query = query.where(Product.published.is_(published))
     if q:
@@ -789,7 +1011,17 @@ async def list_products(
         query = query.where(or_(Product.name.ilike(term), Product.sku.ilike(term), Product.slug.ilike(term)))
     total = await db.scalar(select(func.count()).select_from(query.order_by(None).subquery())) or 0
     rows = (await db.scalars(query.order_by(Product.created_at.desc(), Product.id).offset(offset).limit(limit))).all()
-    return {"data": {"items": [product_summary(product) for product in rows], "total": total, "limit": limit, "offset": offset}}
+    items = []
+    for product in rows:
+        members = [product, *product.catalog_children]
+        variants = [variant for member in members for variant in member.variants if variant.active]
+        items.append(product_summary(
+            product,
+            catalog_member_count=len(members),
+            catalog_variant_count=len(variants),
+            catalog_stock_quantity=sum(max(0, variant.stock_quantity) for variant in variants),
+        ))
+    return {"data": {"items": items, "total": total, "limit": limit, "offset": offset}}
 
 
 @router.patch("/products/{product_id}/publication", response_model=dict)
@@ -798,31 +1030,34 @@ async def set_product_publication(product_id: UUID, payload: AdminProductPublica
     require_csrf(request)
     await enforce_rate_limit(request, "admin-product-publication", 30, 60)
     published = payload.published
-    product = await db.scalar(select(Product).where(Product.id == product_id).with_for_update().options(
-        selectinload(Product.variants), selectinload(Product.category), selectinload(Product.brand), selectinload(Product.images)))
+    product, members = await admin_product_family(db, product_id)
     if not product:
         raise HTTPException(404, "Product not found.")
-    submission = await db.scalar(select(SupplierProductSubmission).where(
-        SupplierProductSubmission.product_id == product.id,
-    ).with_for_update())
-    if submission and published and f"/{EDITED_PRODUCT_IMAGE_PREFIX}/" not in product.image_url:
-        raise HTTPException(409, "Upload a transparent PNG as the primary product image before publishing.")
+    submissions = (await db.scalars(select(SupplierProductSubmission).where(
+        SupplierProductSubmission.product_id.in_([member.id for member in members]),
+    ).with_for_update())).all()
+    submission_by_product = {submission.product_id: submission for submission in submissions}
+    for member in members:
+        submission = submission_by_product.get(member.id)
+        if submission and published and f"/{EDITED_PRODUCT_IMAGE_PREFIX}/" not in member.image_url:
+            raise HTTPException(409, "Upload a transparent PNG as the primary product image before publishing.")
+        if submission and published and submission.status != "approved":
+            raise HTTPException(409, "Only an approved supplier submission can be published.")
     if published:
         try:
             await ensure_product_translations(product, db)
         except TranslationUnavailableError as error:
             raise HTTPException(503, "Product cannot be published until Japanese and Korean translations are ready.") from error
-    if submission:
-        if published and submission.status != "approved":
-            raise HTTPException(409, "Only an approved supplier submission can be published.")
-        if published:
-            submission.status = "published"
-        elif submission.status == "published":
-            submission.status = "approved"
-    product.published = published
+    for member in members:
+        submission = submission_by_product.get(member.id)
+        if submission:
+            if published:
+                submission.status = "published"
+            elif submission.status == "published":
+                submission.status = "approved"
+        member.published = published
     await db.commit()
-    await db.refresh(product)
-    return {"data": product_summary(product)}
+    return {"data": product_family_summary(product, members)}
 
 
 @router.patch("/products/{product_id}/checkout", response_model=dict)
@@ -835,17 +1070,15 @@ async def set_product_checkout(
 ):
     require_csrf(request)
     await enforce_rate_limit(request, "admin-product-checkout", 30, 60)
-    product = await db.scalar(select(Product).where(Product.id == product_id).with_for_update().options(
-        selectinload(Product.variants), selectinload(Product.category), selectinload(Product.brand), selectinload(Product.images),
-    ))
+    product, members = await admin_product_family(db, product_id)
     if product is None:
         raise HTTPException(404, "Product not found.")
     if payload.enabled and not product.published:
         raise HTTPException(409, "Publish the product before enabling checkout.")
-    product.checkout_enabled = payload.enabled
+    for member in members:
+        member.checkout_enabled = payload.enabled
     await db.commit()
-    await db.refresh(product)
-    return {"data": product_summary(product)}
+    return {"data": product_family_summary(product, members)}
 
 
 @router.patch("/products/{product_id}/category", response_model=dict)
@@ -858,9 +1091,7 @@ async def set_product_category(
 ):
     require_csrf(request)
     await enforce_rate_limit(request, "admin-product-category", 30, 60)
-    product = await db.scalar(select(Product).where(Product.id == product_id).with_for_update().options(
-        selectinload(Product.variants), selectinload(Product.category), selectinload(Product.brand), selectinload(Product.images),
-    ))
+    product, members = await admin_product_family(db, product_id)
     if product is None:
         raise HTTPException(404, "Product not found.")
     category = await db.scalar(select(ProductCategory).where(
@@ -877,33 +1108,42 @@ async def set_product_category(
     ).limit(1))
     if has_children:
         raise HTTPException(422, "Choose a product subcategory.")
-    product.category = category
-    product.category_name = category.name
+    for member in members:
+        member.category = category
+        member.category_name = category.name
     await db.commit()
-    await db.refresh(product)
-    return {"data": product_summary(product)}
+    return {"data": product_family_summary(product, members)}
 
 
 @router.get("/reservations", response_model=dict)
 async def list_product_reservations(_admin: Customer = Depends(require_roles("admin")), db: AsyncSession = Depends(get_db)):
     products = (await db.scalars(
-        select(Product).order_by(Product.name, Product.id)
-        .options(selectinload(Product.variants), selectinload(Product.category), selectinload(Product.brand), selectinload(Product.images))
+        select(Product).where(Product.catalog_parent_id.is_(None)).order_by(Product.name, Product.id)
+        .options(
+            selectinload(Product.variants), selectinload(Product.category), selectinload(Product.brand), selectinload(Product.images),
+            selectinload(Product.catalog_children).selectinload(Product.variants),
+        )
     )).all()
     counts = dict((await db.execute(
-        select(ProductReservation.product_id, func.count(ProductReservation.id))
-        .group_by(ProductReservation.product_id)
+        select(func.coalesce(Product.catalog_parent_id, Product.id), func.count(func.distinct(ProductReservation.email)))
+        .join(Product, Product.id == ProductReservation.product_id)
+        .group_by(func.coalesce(Product.catalog_parent_id, Product.id))
     )).all())
     country_counts: dict[UUID, list[dict[str, str | int]]] = {}
     for product_id, country, count in (await db.execute(
-        select(ProductReservation.product_id, ProductReservation.country, func.count(ProductReservation.id))
-        .group_by(ProductReservation.product_id, ProductReservation.country)
+        select(
+            func.coalesce(Product.catalog_parent_id, Product.id),
+            ProductReservation.country,
+            func.count(func.distinct(ProductReservation.email)),
+        )
+        .join(Product, Product.id == ProductReservation.product_id)
+        .group_by(func.coalesce(Product.catalog_parent_id, Product.id), ProductReservation.country)
         .order_by(ProductReservation.country)
     )).all():
         country_counts.setdefault(product_id, []).append({"country": country, "count": count})
     return {"data": [
         {
-            **product_summary(product),
+            **product_family_summary(product, [product, *product.catalog_children]),
             "reservationCount": counts.get(product.id, 0),
             "reservationsByCountry": country_counts.get(product.id, []),
             "reservationMinimumReachedAt": (
@@ -918,23 +1158,40 @@ async def list_product_reservations(_admin: Customer = Depends(require_roles("ad
 @router.get("/interests", response_model=dict)
 async def list_product_interests(_admin: Customer = Depends(require_roles("admin")), db: AsyncSession = Depends(get_db)):
     products = (await db.scalars(
-        select(Product).order_by(Product.name, Product.id)
-        .options(selectinload(Product.variants), selectinload(Product.category), selectinload(Product.brand), selectinload(Product.images))
+        select(Product).where(Product.catalog_parent_id.is_(None)).order_by(Product.name, Product.id)
+        .options(
+            selectinload(Product.variants), selectinload(Product.category), selectinload(Product.brand), selectinload(Product.images),
+            selectinload(Product.catalog_children).selectinload(Product.variants),
+        )
     )).all()
+    unique_interests = (
+        select(
+            func.coalesce(Product.catalog_parent_id, Product.id).label("catalog_id"),
+            ProductInterest.email.label("email"),
+            ProductInterest.country.label("country"),
+        )
+        .join(Product, Product.id == ProductInterest.product_id)
+        .group_by(
+            func.coalesce(Product.catalog_parent_id, Product.id),
+            ProductInterest.email,
+            ProductInterest.country,
+        )
+        .subquery()
+    )
     counts = dict((await db.execute(
-        select(ProductInterest.product_id, func.count(ProductInterest.id))
-        .group_by(ProductInterest.product_id)
+        select(unique_interests.c.catalog_id, func.count())
+        .group_by(unique_interests.c.catalog_id)
     )).all())
     country_counts: dict[UUID, list[dict[str, str | int]]] = {}
     for product_id, country, count in (await db.execute(
-        select(ProductInterest.product_id, ProductInterest.country, func.count(ProductInterest.id))
-        .group_by(ProductInterest.product_id, ProductInterest.country)
-        .order_by(ProductInterest.country)
+        select(unique_interests.c.catalog_id, unique_interests.c.country, func.count())
+        .group_by(unique_interests.c.catalog_id, unique_interests.c.country)
+        .order_by(unique_interests.c.country)
     )).all():
         country_counts.setdefault(product_id, []).append({"country": country, "count": count})
     return {"data": [
         {
-            **product_summary(product),
+            **product_family_summary(product, [product, *product.catalog_children]),
             "interestCount": counts.get(product.id, 0),
             "interestsByCountry": country_counts.get(product.id, []),
         }
@@ -953,9 +1210,10 @@ async def list_waitlist_products(
 ):
     response.headers["Cache-Control"] = "no-store"
     notification_key = literal("waitlist_availability:") + cast(ProductWaitlistEntry.id, String)
+    catalog_product_id = func.coalesce(Product.catalog_parent_id, Product.id)
     waitlist_counts = (
         select(
-            ProductWaitlistEntry.product_id.label("product_id"),
+            catalog_product_id.label("product_id"),
             func.count(ProductWaitlistEntry.id).label("entry_count"),
             func.sum(case((EmailNotification.id.is_(None), 1), else_=0)).label("waiting_count"),
             func.sum(case((EmailNotification.status.in_(("pending", "processing")), 1), else_=0)).label("queued_count"),
@@ -964,13 +1222,15 @@ async def list_waitlist_products(
             func.max(ProductWaitlistEntry.created_at).label("latest_joined_at"),
         )
         .outerjoin(EmailNotification, EmailNotification.notification_key == notification_key)
-        .group_by(ProductWaitlistEntry.product_id)
+        .join(Product, Product.id == ProductWaitlistEntry.product_id)
+        .group_by(catalog_product_id)
         .subquery()
     )
     available_products = (
-        select(ProductVariant.product_id.label("product_id"))
+        select(catalog_product_id.label("product_id"))
+        .join(ProductVariant, ProductVariant.product_id == Product.id)
         .where(sellable_variant())
-        .group_by(ProductVariant.product_id)
+        .group_by(catalog_product_id)
         .subquery()
     )
     query = (
@@ -986,7 +1246,7 @@ async def list_waitlist_products(
         )
         .join(waitlist_counts, waitlist_counts.c.product_id == Product.id)
         .outerjoin(available_products, available_products.c.product_id == Product.id)
-        .where(Product.published.is_(True))
+        .where(Product.published.is_(True), Product.catalog_parent_id.is_(None))
     )
     if q and q.strip():
         escaped = q.strip().replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
@@ -1029,17 +1289,18 @@ async def list_waitlist_entries(
     offset: int = Query(default=0, ge=0),
 ):
     response.headers["Cache-Control"] = "no-store"
-    product = await db.scalar(select(Product).where(Product.id == product_id, Product.published.is_(True)))
-    if product is None:
+    product, members = await admin_product_family(db, product_id)
+    if product is None or not product.published:
         raise HTTPException(404, "Waitlist product not found.")
+    family_ids = [member.id for member in members]
     notification_key = literal("waitlist_availability:") + cast(ProductWaitlistEntry.id, String)
     query = (
         select(ProductWaitlistEntry, EmailNotification.status, EmailNotification.sent_at)
         .outerjoin(EmailNotification, EmailNotification.notification_key == notification_key)
-        .where(ProductWaitlistEntry.product_id == product_id)
+        .where(ProductWaitlistEntry.product_id.in_(family_ids))
     )
     total = await db.scalar(
-        select(func.count()).select_from(ProductWaitlistEntry).where(ProductWaitlistEntry.product_id == product_id)
+        select(func.count()).select_from(ProductWaitlistEntry).where(ProductWaitlistEntry.product_id.in_(family_ids))
     ) or 0
     rows = (await db.execute(
         query.order_by(ProductWaitlistEntry.created_at, ProductWaitlistEntry.id).offset(offset).limit(limit)
@@ -1070,19 +1331,18 @@ async def notify_product_waitlist(
 ):
     require_csrf(request)
     await enforce_rate_limit(request, "admin-waitlist-notify", 10, 3600)
-    product = await db.scalar(
-        select(Product).where(Product.id == product_id, Product.published.is_(True)).with_for_update()
-    )
-    if product is None:
+    product, members = await admin_product_family(db, product_id)
+    if product is None or not product.published:
         raise HTTPException(404, "Waitlist product not found.")
+    family_ids = [member.id for member in members]
     available_variant = await db.scalar(
-        select(ProductVariant.id).where(ProductVariant.product_id == product_id, sellable_variant()).limit(1)
+        select(ProductVariant.id).where(ProductVariant.product_id.in_(family_ids), sellable_variant()).limit(1)
     )
     if available_variant is None:
         raise HTTPException(409, "This product has no available stock for a waitlist notification.")
     entries = list((await db.scalars(
         select(ProductWaitlistEntry)
-        .where(ProductWaitlistEntry.product_id == product_id)
+        .where(ProductWaitlistEntry.product_id.in_(family_ids))
         .order_by(ProductWaitlistEntry.created_at, ProductWaitlistEntry.id)
         .with_for_update()
     )).all())
@@ -1103,8 +1363,17 @@ async def notify_product_waitlist(
     existing_keys = set((await db.scalars(
         select(EmailNotification.notification_key).where(EmailNotification.notification_key.in_(keys))
     )).all())
+    unique_entries = {}
+    for entry in entries:
+        email_key = entry.email.casefold()
+        current = unique_entries.get(email_key)
+        if current is None or (
+            f"waitlist_availability:{entry.id}" in existing_keys
+            and f"waitlist_availability:{current.id}" not in existing_keys
+        ):
+            unique_entries[email_key] = entry
     new_entries = [
-        entry for entry in entries
+        entry for entry in unique_entries.values()
         if f"waitlist_availability:{entry.id}" not in existing_keys
     ]
     product_url = f"{mail_settings.storefront_base_url.rstrip('/')}/products/{product.slug}"
@@ -1130,8 +1399,8 @@ async def notify_product_waitlist(
     return {"data": {
         "productId": str(product.id),
         "queued": len(new_entries),
-        "alreadyQueued": len(existing_keys),
-        "total": len(entries),
+        "alreadyQueued": len(unique_entries) - len(new_entries),
+        "total": len(unique_entries),
     }}
 
 
@@ -1147,7 +1416,7 @@ async def list_reservation_entries(
     db: AsyncSession = Depends(get_db),
 ):
     response.headers["Cache-Control"] = "no-store"
-    filters = reservation_filters(product_id, country, q)
+    filters = reservation_filters(await admin_catalog_product_ids(db, product_id), country, q)
     base = select(ProductReservation, Product.name).join(Product, Product.id == ProductReservation.product_id)
     total = await db.scalar(
         select(func.count(ProductReservation.id))
@@ -1181,7 +1450,7 @@ async def export_reservation_entries(
     _admin: Customer = Depends(require_roles("admin")),
     db: AsyncSession = Depends(get_db),
 ):
-    filters = reservation_filters(product_id, country, q)
+    filters = reservation_filters(await admin_catalog_product_ids(db, product_id), country, q)
     _, rows = await reservation_export_data(db, filters)
     output = StringIO(newline="")
     writer = csv.writer(output, lineterminator="\r\n")
@@ -1212,7 +1481,7 @@ async def export_reservation_workbook(
     _admin: Customer = Depends(require_roles("admin")),
     db: AsyncSession = Depends(get_db),
 ):
-    filters = reservation_filters(product_id, country, q)
+    filters = reservation_filters(await admin_catalog_product_ids(db, product_id), country, q)
     total, rows = await reservation_export_data(db, filters)
     content = reservation_workbook(rows, {
         "product_id": str(product_id) if product_id else None,
@@ -1240,26 +1509,30 @@ async def set_product_reservation_settings(
 ):
     require_csrf(request)
     await enforce_rate_limit(request, "admin-product-reservations", 30, 60)
-    product = await db.scalar(select(Product).where(Product.id == product_id).with_for_update())
+    product, members = await admin_product_family(db, product_id)
     if product is None:
         raise HTTPException(404, "Product not found.")
-    reservation_count = await db.scalar(select(func.count()).select_from(ProductReservation).where(
-        ProductReservation.product_id == product.id,
+    family_ids = [member.id for member in members]
+    reservation_count = await db.scalar(select(func.count(func.distinct(ProductReservation.email))).where(
+        ProductReservation.product_id.in_(family_ids),
     )) or 0
     if payload.reservationDeadline is not None and payload.reservationDeadline < utc_now().date():
         raise HTTPException(422, "Choose a reservation deadline that has not passed.")
     if product.production_status in {"preorder_invited", "target_missed"}:
         raise HTTPException(409, "This reservation campaign is already complete and cannot be changed.")
-    product.reservations_open = payload.reservationsOpen
-    product.reservation_target = payload.reservationTarget
-    product.reservation_deadline = payload.reservationDeadline
+    for member in members:
+        member.reservations_open = payload.reservationsOpen
+        member.reservation_target = payload.reservationTarget
+        member.reservation_deadline = payload.reservationDeadline
     if payload.reservationTarget is None or reservation_count < payload.reservationTarget:
-        product.reservation_minimum_reached_at = None
-        product.production_status = "collecting"
+        for member in members:
+            member.reservation_minimum_reached_at = None
+            member.production_status = "collecting"
     elif product.reservation_minimum_reached_at is None:
-        product.reservation_minimum_reached_at = utc_now()
-        product.reservations_open = False
-        product.production_status = "target_reached"
+        for member in members:
+            member.reservation_minimum_reached_at = utc_now()
+            member.reservations_open = False
+            member.production_status = "target_reached"
         db.add(OutboxEvent(event_type="product.reservation_minimum_reached", payload={
             "productId": str(product.id),
             "productName": product.name,
@@ -1267,8 +1540,9 @@ async def set_product_reservation_settings(
             "target": payload.reservationTarget,
         }))
     else:
-        product.reservations_open = False
-        product.production_status = "target_reached"
+        for member in members:
+            member.reservations_open = False
+            member.production_status = "target_reached"
     await db.commit()
     return {"data": {
         "id": str(product.id),
@@ -1295,15 +1569,16 @@ async def approve_product_production(
     await enforce_rate_limit(request, "admin-production-approval", 20, 60)
     if not payload.confirmMakerReady:
         raise HTTPException(422, "Confirm that the maker is ready before opening the preorder invitation stage.")
-    product = await db.scalar(select(Product).where(Product.id == product_id).with_for_update())
+    product, members = await admin_product_family(db, product_id)
     if product is None:
         raise HTTPException(404, "Product not found.")
     if product.production_status == "preorder_invited":
         return {"data": {"productId": str(product.id), "status": product.production_status, "invitationsQueued": 0}}
     if product.production_status != "target_reached" or product.reservation_target is None:
         raise HTTPException(409, "The reservation target must be reached before production can be approved.")
-    reservation_count = await db.scalar(select(func.count()).select_from(ProductReservation).where(
-        ProductReservation.product_id == product.id,
+    family_ids = [member.id for member in members]
+    reservation_count = await db.scalar(select(func.count(func.distinct(ProductReservation.email))).where(
+        ProductReservation.product_id.in_(family_ids),
     )) or 0
     if reservation_count < product.reservation_target:
         raise HTTPException(409, "The current reservation count is below the production target.")
@@ -1319,12 +1594,15 @@ async def approve_product_production(
             raise HTTPException(503, "Transactional email is not configured.")
 
     reservations = list((await db.scalars(
-        select(ProductReservation).where(ProductReservation.product_id == product.id)
+        select(ProductReservation).where(ProductReservation.product_id.in_(family_ids))
         .order_by(ProductReservation.created_at, ProductReservation.id)
     )).all())
+    unique_reservations = {}
+    for reservation in reservations:
+        unique_reservations.setdefault(reservation.email.casefold(), reservation)
     product_url = f"{mail_settings.storefront_base_url.rstrip('/')}/products/{product.slug}"
     now = utc_now()
-    for reservation in reservations:
+    for reservation in unique_reservations.values():
         event = OutboxEvent(
             event_type="product.preorder_invitation_requested",
             payload={"productId": str(product.id), "reservationId": str(reservation.id)},
@@ -1342,14 +1620,15 @@ async def approve_product_production(
             },
             notification_key=f"reservation_preorder_invitation:{reservation.id}",
         )
-    product.production_approved_at = now
-    product.preorder_invites_sent_at = now
-    product.production_status = "preorder_invited"
+    for member in members:
+        member.production_approved_at = now
+        member.preorder_invites_sent_at = now
+        member.production_status = "preorder_invited"
     await db.commit()
     return {"data": {
         "productId": str(product.id),
         "status": product.production_status,
-        "invitationsQueued": len(reservations),
+        "invitationsQueued": len(unique_reservations),
         "paymentEnabled": False,
     }}
 
@@ -1495,9 +1774,7 @@ async def update_product_proof(
 ):
     require_csrf(request)
     await enforce_rate_limit(request, "admin-product-proof", 30, 60)
-    product = await db.scalar(select(Product).where(Product.id == product_id).with_for_update().options(
-        selectinload(Product.variants), selectinload(Product.category), selectinload(Product.brand), selectinload(Product.images),
-    ))
+    product, members = await admin_product_family(db, product_id)
     if product is None:
         raise HTTPException(404, "Product not found.")
     changes = payload.model_dump(exclude_unset=True)
@@ -1509,10 +1786,11 @@ async def update_product_proof(
         "onlyAtPonyo": "only_at_ponyo",
         "shippingCountries": "shipping_countries",
     }
-    for field, value in changes.items():
-        setattr(product, field_map[field], value)
+    for member in members:
+        for field, value in changes.items():
+            setattr(member, field_map[field], value)
     await db.commit()
-    return {"data": product_summary(product)}
+    return {"data": product_family_summary(product, members)}
 
 
 @router.get("/suppliers", response_model=dict)
@@ -1534,7 +1812,7 @@ async def list_suppliers(_admin: Customer = Depends(require_roles("admin")), db:
 async def list_brands(_admin: Customer = Depends(require_roles("admin")), db: AsyncSession = Depends(get_db)):
     rows = (await db.execute(
         select(Brand, func.count(Product.id))
-        .outerjoin(Product, Product.brand_id == Brand.id)
+        .outerjoin(Product, (Product.brand_id == Brand.id) & Product.catalog_parent_id.is_(None))
         .group_by(Brand.id)
         .order_by(Brand.name)
     )).all()

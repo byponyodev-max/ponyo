@@ -419,7 +419,7 @@ DEMO_FIELD_TRANSLATIONS = {
             "Wall Hanging": "ウォールハンギング", "Cushion": "クッション",
             "Throw Blanket": "ブランケット", "Rug": "ラグ",
         },
-        "sizes": {"Small": "小さめ", "Medium": "ふつう", "Large": "大きめ", "Giant": "特大"},
+        "sizes": {"Small": "小さめ", "Medium": "ふつう", "Large": "大きめ", "XL": "XL"},
         "colors": {
             "Cream": "クリーム色", "Mint green": "ミントグリーン", "Pink": "ピンク",
             "Cream and charcoal": "クリーム色とチャコール色",
@@ -467,7 +467,7 @@ DEMO_FIELD_TRANSLATIONS = {
             "Wall Hanging": "벽걸이 장식", "Cushion": "쿠션",
             "Throw Blanket": "담요", "Rug": "러그",
         },
-        "sizes": {"Small": "소형", "Medium": "중형", "Large": "대형", "Giant": "초대형"},
+        "sizes": {"Small": "소형", "Medium": "중형", "Large": "대형", "XL": "XL"},
         "colors": {
             "Cream": "크림색", "Mint green": "민트색", "Pink": "분홍색",
             "Cream and charcoal": "크림색과 차콜색",

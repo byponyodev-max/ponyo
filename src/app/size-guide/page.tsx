@@ -10,7 +10,7 @@ const sizeTiers = [
   { id: "small", size: "Small", image: "/images/size/small.png", min: 0, max: 25, rangeFallback: "Under 25 cm", title: "size.guide.small.title", range: "size.guide.small.range", feel: "size.guide.small.feel" },
   { id: "medium", size: "Medium", image: "/images/size/medium.png", min: 25, max: 45, rangeFallback: "25–<45 cm", title: "size.guide.medium.title", range: "size.guide.medium.range", feel: "size.guide.medium.feel" },
   { id: "large", size: "Large", image: "/images/size/large.png", min: 45, max: 70, rangeFallback: "45–<70 cm", title: "size.guide.large.title", range: "size.guide.large.range", feel: "size.guide.large.feel" },
-  { id: "giant", size: "Giant", image: "/images/size/giant.png", min: 70, max: Number.POSITIVE_INFINITY, rangeFallback: "70+ cm", title: "size.guide.giant.title", range: "size.guide.giant.range", feel: "size.guide.giant.feel" },
+  { id: "giant", size: "XL", image: "/images/size/giant.png", min: 70, max: Number.POSITIVE_INFINITY, rangeFallback: "70+ cm", title: "size.guide.giant.title", range: "size.guide.giant.range", feel: "size.guide.giant.feel" },
 ] as const;
 
 const sizeGuideImages = {
@@ -101,8 +101,8 @@ export default async function SizeGuidePage() {
               { name: "Small", range: "Under 25 cm", rangeKey: "under_25", image: sizeGuideImages.small, size: "Small" },
               { name: "Medium", range: "25–45 cm", rangeKey: "range_medium", image: sizeGuideImages.medium, size: "Medium" },
               { name: "Large", range: "45–70 cm", rangeKey: "range_large", image: sizeGuideImages.large, size: "Large" },
-              { name: "Giant", range: "70 cm +", rangeKey: "range_giant", image: sizeGuideImages.giant, size: "Giant" },
-            ].map((tile) => <Link className={`size-guide-tile size-guide-tile--${tile.name.toLowerCase()}${tile.name === "Giant" ? " size-guide-tile--xl" : ""}`} href={`/collections/all?filter.p.m.ponyo.size_tier=${tile.size}`} key={tile.name}><span><Image src={tile.image} alt={t("home.size.image_alt", { size: t(`shop.size.${tile.name.toLowerCase()}`) })} fill sizes="(max-width: 640px) 30vw, 265px" /></span><strong><LocalizedText translationKey={`shop.size.${tile.name.toLowerCase()}`} fallback={tile.name} /></strong><small><LocalizedText translationKey={`home.size.${tile.rangeKey}`} fallback={tile.range} /></small></Link>)}
+              { name: "XL", className: "giant", range: "70 cm +", rangeKey: "range_giant", image: sizeGuideImages.giant, size: "XL" },
+            ].map((tile) => <Link className={`size-guide-tile size-guide-tile--${tile.className ?? tile.name.toLowerCase()}${tile.name === "XL" ? " size-guide-tile--xl" : ""}`} href={`/collections/all?filter.p.m.ponyo.size_tier=${tile.size}`} key={tile.name}><span><Image src={tile.image} alt={t("home.size.image_alt", { size: t(`shop.size.${tile.name.toLowerCase()}`) })} fill sizes="(max-width: 640px) 30vw, 265px" /></span><strong><LocalizedText translationKey={`shop.size.${tile.name.toLowerCase()}`} fallback={tile.name} /></strong><small><LocalizedText translationKey={`home.size.${tile.rangeKey}`} fallback={tile.range} /></small></Link>)}
           </div>
           <Link className="size-guide-full-link" href="#size-guide-scale-title"><LocalizedText translationKey="size.guide.scale.title" fallback="Compare the size ranges" /> <span aria-hidden="true">→</span></Link>
         </section>

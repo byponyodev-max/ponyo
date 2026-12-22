@@ -587,6 +587,7 @@ test("footer has a themed image banner, animation, and social links", () => {
 		css,
 		/\.footer-plush-lineup[\s\S]*object-fit: cover;[\s\S]*object-position: center bottom;/,
 	);
+	assert.match(css, /@media \(min-width: 768px\) \{\s*\.footer-plush-lineup img\s*\{\s*transform: scale\(\.92\);\s*transform-origin: center bottom;/);
 	assert.match(css, /\.footer-social-links/);
 	assert.match(css, /\.footer-social-links\s*\{[^}]*flex-wrap:\s*nowrap;/);
 	assert.match(css, /@media \(min-width: 768px\) and \(max-width: 1100px\)[\s\S]*?\.footer-social-links\s*\{[^}]*grid-template-columns:\s*repeat\(4, minmax\(0, 1fr\)\);/);
@@ -628,7 +629,7 @@ test("desktop size guide scales square portraits rather than clipping shallow he
 		/a\.size-guide-tile img\s*\{[^}]*object-fit: cover;[^}]*object-position: center;[^}]*transform: none;/,
 	);
 	const page = read("../src/app/size-guide/page.tsx");
-	assert.ok(page.includes('tile.name === "Giant" ? " size-guide-tile--xl" : ""'));
+	assert.ok(page.includes('tile.name === "XL" ? " size-guide-tile--xl" : ""'));
 	assert.match(
 		css,
 		/\.store-home \.size-guide-tile--xl\s*\{[^}]*--size-portrait: 265px;/,

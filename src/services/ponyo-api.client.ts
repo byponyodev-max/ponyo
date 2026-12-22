@@ -95,6 +95,7 @@ export type SupplierListing = {
 	productName: string;
 	variantTitle: string;
 	variantSku: string;
+	variantOptions?: Record<string, string>;
 	retailPriceAmount: number;
 	currency: string;
 	supplierSku: string;
@@ -202,7 +203,7 @@ export type AdminSupplierProductDraftInput = {
 	minimumOrderQuantity: number;
 	leadTimeDays: number;
 	productType: string | null;
-	sizeTier: "Small" | "Medium" | "Large" | "Giant" | null;
+	sizeTier: "Small" | "Medium" | "Large" | "XL" | null;
 	dimensions: string | null;
 	imageAlt: string;
 	weightGrams: number | null;
@@ -276,6 +277,8 @@ export type AdminOrderDetail = AdminOrder & {
 
 export type AdminProduct = {
 	id: string;
+	catalogParentId: string | null;
+	catalogMemberCount: number;
 	sku: string;
 	slug: string;
 	name: string;
@@ -311,6 +314,20 @@ export type AdminProduct = {
 	reservationsByCountry?: Array<{ country: string; count: number }>;
 	interestCount?: number;
 	interestsByCountry?: Array<{ country: string; count: number }>;
+};
+
+export type AdminProductVariantGroupSuggestion = {
+	name: string;
+	makerName: string;
+	products: Array<{
+		id: string;
+		name: string;
+		sku: string;
+		sizeTier: string | null;
+		published: boolean;
+		alreadyGrouped: boolean;
+		catalogMemberCount: number;
+	}>;
 };
 
 export type ProductCategory = {
@@ -1321,6 +1338,13 @@ export const ponyoApi = {
 			offset: number;
 		}>(`/admin/products?${params.toString()}`);
 	},
+	listAdminProductVariantGroupSuggestions: () =>
+		apiRequest<AdminProductVariantGroupSuggestion[]>("/admin/products/variant-group-suggestions"),
+	groupAdminProductVariants: (members: Array<{ productId: string; options: Record<string, string> }>) =>
+		apiRequest<AdminProduct>("/admin/products/variant-groups", {
+			method: "POST",
+			body: JSON.stringify({ members }),
+		}),
 	listAdminReservations: () =>
 		apiRequest<AdminProduct[]>("/admin/reservations"),
 	listAdminInterests: () =>

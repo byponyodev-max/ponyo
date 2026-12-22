@@ -17,31 +17,44 @@ export function ProductPurchasePanel({ product }: { product: Product }) {
   const productName = t(`product.names.${product.slug}`, product.name);
   const productDescription = t(`product.descriptions.${product.slug}`, product.description);
   const missingFact = t("product.first_screen.not_provided", "Not provided");
+  const [quantity, setQuantity] = useState(1);
+  const [selectedVariantId, setSelectedVariantId] = useState(product.variantId ?? product.variants?.[0]?.id ?? "");
+  const [shareMessage, setShareMessage] = useState("");
+  const selectedVariant = product.variants?.find((variant) => variant.id === selectedVariantId) ?? product.variants?.[0];
+  const selectedVariantHasFacts = selectedVariant && (
+    selectedVariant.dimensions !== undefined
+    || selectedVariant.weightGrams !== undefined
+    || selectedVariant.editionCount !== undefined
+    || selectedVariant.estimatedDeliveryDate !== undefined
+  );
+  const dimensions = selectedVariantHasFacts ? selectedVariant.dimensions : product.dimensions;
+  const weightGrams = selectedVariantHasFacts ? selectedVariant.weightGrams : product.weightGrams;
+  const editionCount = selectedVariantHasFacts ? selectedVariant.editionCount : product.editionCount;
+  const estimatedDeliveryDate = selectedVariantHasFacts
+    ? selectedVariant.estimatedDeliveryDate
+    : product.estimatedDeliveryDate;
   const makerName = product.makerName?.trim() || product.supplierName.trim() || missingFact;
-  const sizeInCm = [product.dimensions, product.size].find((value) => value?.trim() && /\d/.test(value))?.trim() ?? null;
-  const deliveryMonth = formatDeliveryMonth(product.estimatedDeliveryDate, language);
+  const sizeInCm = [dimensions, selectedVariantHasFacts ? null : product.size]
+    .find((value) => value?.trim() && /\d/.test(value))?.trim() ?? null;
+  const deliveryMonth = formatDeliveryMonth(estimatedDeliveryDate, language);
   const firstScreenFacts = [
     { key: "size_cm", label: t("product.first_screen.size_cm", "Size (cm)"), value: sizeInCm },
     {
       key: "weight",
       label: t("product.first_screen.weight", "Weight"),
-      value: product.weightGrams != null && product.weightGrams >= 0
-        ? `${new Intl.NumberFormat(language).format(product.weightGrams)} g`
+      value: weightGrams != null && weightGrams >= 0
+        ? `${new Intl.NumberFormat(language).format(weightGrams)} g`
         : null,
     },
     { key: "delivery_month", label: t("product.first_screen.delivery_month", "Delivery month"), value: deliveryMonth },
     {
       key: "number_made",
       label: t("product.first_screen.number_made", "Number made"),
-      value: product.editionCount != null && product.editionCount >= 0
-        ? new Intl.NumberFormat(language).format(product.editionCount)
+      value: editionCount != null && editionCount >= 0
+        ? new Intl.NumberFormat(language).format(editionCount)
         : null,
     },
   ];
-  const [quantity, setQuantity] = useState(1);
-  const [selectedVariantId, setSelectedVariantId] = useState(product.variantId ?? product.variants?.[0]?.id ?? "");
-  const [shareMessage, setShareMessage] = useState("");
-  const selectedVariant = product.variants?.find((variant) => variant.id === selectedVariantId) ?? product.variants?.[0];
   const price = selectedVariant?.priceAmount ?? product.priceAmount;
   const currency = selectedVariant?.currency ?? product.currency;
   const compareAtAmount = selectedVariant?.compareAtAmount ?? product.compareAtAmount;

@@ -19,6 +19,7 @@ test("size guide uses its supplied illustrations and keeps its lower-left gold a
   assert.match(page, /image: "\/images\/size\/medium\.png"/);
   assert.match(page, /image: "\/images\/size\/large\.png"/);
   assert.match(page, /image: "\/images\/size\/giant\.png"/);
+  assert.match(page, /id: "giant", size: "XL"/);
   assert.match(page, /Image className="size-guide-page-reference" src=\{tier\.image\} alt=""/);
   assert.doesNotMatch(page, /JellyfishArtwork id="size-guide-page-silver" tone="silver"/);
   assert.match(page, /JellyfishArtwork id="size-guide-page-gold" tone="gold"/);

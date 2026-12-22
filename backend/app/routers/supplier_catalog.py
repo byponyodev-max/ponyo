@@ -61,6 +61,9 @@ def offer_payload(
 	product: Product,
 	pending_change: SupplierOfferChangeRequest | None = None,
 ) -> dict:
+	variant_options = dict(variant.options or {})
+	if product.size_tier and not any(key.casefold() == "size" for key in variant_options):
+		variant_options["Size"] = product.size_tier
 	return {
 		"offerId": str(offer.id),
 		"productId": str(product.id),
@@ -68,6 +71,7 @@ def offer_payload(
 		"productName": product.name,
 		"variantTitle": variant.title,
 		"variantSku": variant.sku,
+		"variantOptions": variant_options,
 		"retailPriceAmount": variant.price_amount,
 		"currency": variant.currency,
 		"isPrimary": offer.is_primary,

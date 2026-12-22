@@ -67,9 +67,28 @@ test("mobile reservation footer replaces global quick navigation on product page
     const productStyles = read("src/app/maker-reservation.css");
     const purchasePanel = read("src/components/product/product-purchase-panel.tsx");
     assert.match(productStyles, /body:has\(\.product-page \.product-sticky-action\) \.mobile-tab-bar\s*\{\s*display:\s*none;/);
-    assert.match(productStyles, /body:has\(\.product-page \.product-sticky-action\)\s*\{\s*padding-bottom:\s*calc\(76px \+ env\(safe-area-inset-bottom\)\);/);
+    assert.match(productStyles, /@media \(max-width: 767px\) \{[\s\S]*?\.product-page \.product-reserve-panel,[\s\S]*?max-height:\s*min\(72dvh, 560px\);/);
     assert.match(productStyles, /\.product-page \.product-sticky-action\s*\{[^}]*position:\s*fixed;[^}]*bottom:\s*0;/);
     assert.match(purchasePanel, /className="product-sticky-action"[\s\S]*?className="product-sticky-action-button"[\s\S]*?product\.action\.reserve_spot/);
+});
+
+test("footer starts without a blank strip and trims legal-row bottom space", () => {
+    const styles = read("src/app/theme-parity-polish.css");
+    assert.match(styles, /\.store-footer\s*\{\s*position:\s*relative;\s*margin-top:\s*80px;/);
+    assert.match(styles, /\.footer-wave\s*\{\s*height:\s*80px;/);
+    assert.match(styles, /\.store-footer\s*\{\s*margin-top:\s*56px;/);
+    assert.match(styles, /\.footer-wave\s*\{\s*height:\s*56px;/);
+    assert.match(styles, /\.footer-legal\s*\{\s*min-height:\s*0;\s*margin-top:\s*0;\s*padding:\s*16px 0 8px;/);
+    assert.match(styles, /\.footer-legal\s*\{\s*min-height:\s*0;\s*padding:\s*16px 0 12px;[^}]*gap:\s*8px;/);
+    assert.match(styles, /body:has\(\.product-page \.product-reserve-panel\) \.store-footer \.footer-inner\s*\{\s*padding-bottom:\s*12px;/);
+    assert.match(styles, /body:has\(\.product-page \.product-sticky-action\):not\(:has\(\.product-page \.product-reserve-panel\)\) \.store-footer \.footer-inner\s*\{\s*padding-bottom:\s*calc\(92px \+ env\(safe-area-inset-bottom\)\);/);
+    assert.match(styles, /@media \(max-width: 767px\) \{\s*body:has\(\.product-page \.product-sticky-action\):not\(:has\(\.product-page \.product-reserve-panel\)\) \.store-footer \.footer-inner\s*\{\s*padding-bottom:\s*24px;/);
+});
+
+test("mobile product footer has breathing room without a pale gap before Reserve", () => {
+    const productStyles = read("src/app/maker-reservation.css");
+    assert.match(productStyles, /body:has\(\.product-page \.product-sticky-action\):not\(:has\(\.product-page \.product-reserve-panel\)\)\s*\{\s*padding-bottom:\s*calc\(57px \+ max\(8px, env\(safe-area-inset-bottom\)\)\);/);
+    assert.match(productStyles, /body:has\(\.product-page \.product-sticky-action\):has\(\.product-page \.product-reserve-panel\)\s*\{\s*padding-bottom:\s*calc\(76px \+ env\(safe-area-inset-bottom\)\);/);
 });
 
 test("mobile quick navigation has home, all plush, and category links", () => {

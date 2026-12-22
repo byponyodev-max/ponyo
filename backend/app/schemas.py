@@ -10,7 +10,7 @@ from pydantic import AnyHttpUrl, BaseModel, ConfigDict, EmailStr, Field, field_v
 from app.shipping import SUPPORTED_SHIPPING_COUNTRIES
 
 
-PRODUCT_SIZE_TIERS = ("Small", "Medium", "Large", "Giant")
+PRODUCT_SIZE_TIERS = ("Small", "Medium", "Large", "XL")
 
 
 class VariantOut(BaseModel):
@@ -22,6 +22,11 @@ class VariantOut(BaseModel):
     compareAtAmount: int | None = None
     availability: str
     options: dict[str, str] = Field(default_factory=dict)
+    galleryImages: list[dict[str, str]] = Field(default_factory=list)
+    dimensions: str | None = None
+    weightGrams: int | None = None
+    editionCount: int | None = None
+    estimatedDeliveryDate: date | None = None
 
 
 class ProductOut(BaseModel):
@@ -589,6 +594,45 @@ class AdminProductProofRequest(BaseModel):
         return normalized
 
 
+class AdminProductVariantGroupMember(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    productId: UUID
+    options: dict[str, str] = Field(default_factory=dict)
+
+    @field_validator("options")
+    @classmethod
+    def validate_variant_options(cls, options: dict[str, str]) -> dict[str, str]:
+        if len(options) > 4:
+            raise ValueError("A variant may have no more than four options.")
+        normalized: dict[str, str] = {}
+        for name, value in options.items():
+            key = name.strip().casefold()
+            content = value.strip()
+            if key not in {"color", "colour", "size"}:
+                raise ValueError("Only color and size variant options can be grouped.")
+            if not content or len(content) > 80:
+                raise ValueError("Variant option values must contain 1 to 80 characters.")
+            canonical_key = "Size" if key == "size" else "Color"
+            if canonical_key in normalized:
+                raise ValueError("Each variant option may be provided only once.")
+            normalized[canonical_key] = content
+        return normalized
+
+
+class AdminProductVariantGroupRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    members: list[AdminProductVariantGroupMember] = Field(min_length=2, max_length=30)
+
+    @model_validator(mode="after")
+    def require_unique_products(self):
+        product_ids = [member.productId for member in self.members]
+        if len(set(product_ids)) != len(product_ids):
+            raise ValueError("A product may appear only once in a variant group.")
+        return self
+
+
 class AdminBrandProfileRequest(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
     profileImageUrl: AnyHttpUrl | None = None
@@ -683,7 +727,7 @@ class AdminSupplierProductDraftUpdate(BaseModel):
     minimumOrderQuantity: int = Field(gt=0, strict=True)
     leadTimeDays: int = Field(ge=0, strict=True)
     productType: str | None = Field(default=None, max_length=100)
-    sizeTier: Literal["Small", "Medium", "Large", "Giant"] | None = None
+    sizeTier: Literal["Small", "Medium", "Large", "XL"] | None = None
     dimensions: str | None = Field(default=None, max_length=80)
     imageAlt: str = Field(min_length=2, max_length=500)
     weightGrams: int | None = Field(default=None, ge=0, strict=True)

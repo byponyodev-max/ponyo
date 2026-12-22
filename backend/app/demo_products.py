@@ -207,7 +207,7 @@ def _product(group: str, row: list, index: int) -> dict:
     if group in {"plush", "giant"}:
         source_name, kind, color = row[:3]
         name = re.sub(r"\s+XL$", " Giant", source_name, flags=re.IGNORECASE)
-        size = row[3] if group == "plush" else "Giant"
+        size = row[3] if group == "plush" else "XL"
         raw_dimensions = row[4] if group == "plush" else row[3]
         category, product_type = (
             ("Collectible Plush", "Plush") if group == "plush"
@@ -266,6 +266,14 @@ PRODUCTS = [
     for group in ("plush", "giant", "home")
     for index, row in enumerate(_CATALOG[group])
 ]
+DEMO_VARIANT_GROUPS = {
+    "clover-frog": {
+        "clover-frog-giant": {"Size": "XL"},
+    },
+    "honey-accent-chair": {
+        "rose-lounge-chair": {"Color": "Pink"},
+    },
+}
 PRODUCT_COLORS = {product["slug"]: product["color"] for product in PRODUCTS}
 PRODUCT_STATUSES = {product["slug"]: product["status"] for product in PRODUCTS}
 DEMO_CATALOG_IMAGE_PATHS = frozenset(

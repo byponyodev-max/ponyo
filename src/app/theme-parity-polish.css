@@ -3235,7 +3235,7 @@ body {
 
 .store-footer {
     position: relative;
-    margin-top: 96px;
+    margin-top: 80px;
     padding: 0;
     background: #2e211d;
     color: #f1ddd6;
@@ -3369,9 +3369,9 @@ body {
 }
 
 .footer-legal {
-    min-height: 72px;
+    min-height: 0;
     margin-top: 0;
-    padding: 24px 0 0;
+    padding: 16px 0 8px;
     border-top: 0;
     color: #d7b6a7;
     display: flex;
@@ -5002,7 +5002,7 @@ body {
         font-size: 12px;
     }
     .store-footer {
-        margin-top: 96px;
+        margin-top: 56px;
     }
     .footer-inner {
         padding: 48px 16px 0;
@@ -5027,10 +5027,10 @@ body {
     }
     .footer-legal {
         min-height: 0;
-        padding: 24px 0 32px;
+        padding: 16px 0 12px;
         align-items: flex-start;
         flex-direction: column;
-        gap: 12px;
+        gap: 8px;
     }
     .footer-legal nav {
         gap: 16px;
@@ -9146,7 +9146,7 @@ body {
         opacity: .58;
     }
     .store-footer {
-        margin-top: 72px;
+        margin-top: 56px;
     }
     .footer-wave {
         height: 56px;
@@ -20112,10 +20112,8 @@ textarea):focus-visible {
 }
 
 @media (max-width: 767px) {
-    body:has(.product-page) .store-footer .footer-inner,
-    .product-page~.store-footer .footer-inner,
-    .store-main.product-page~.store-footer .footer-inner {
-        padding-bottom: calc(76px + env(safe-area-inset-bottom));
+    body:has(.product-page .product-reserve-panel) .store-footer .footer-inner {
+        padding-bottom: 12px;
     }
     #product-waitlist {
         scroll-margin-top: 18px;
@@ -20166,6 +20164,16 @@ textarea):focus-visible {
     }
     .mobile-sticky-purchase .product-add-button span {
         font-size: 13px;
+    }
+}
+
+body:has(.product-page .product-sticky-action):not(:has(.product-page .product-reserve-panel)) .store-footer .footer-inner {
+    padding-bottom: calc(92px + env(safe-area-inset-bottom));
+}
+
+@media (max-width: 767px) {
+    body:has(.product-page .product-sticky-action):not(:has(.product-page .product-reserve-panel)) .store-footer .footer-inner {
+        padding-bottom: 24px;
     }
 }
 

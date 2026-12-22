@@ -15,6 +15,13 @@
     filter: drop-shadow(0 10px 18px rgb(15 10 8 / 16%));
 }
 
+@media (min-width: 768px) {
+    .footer-plush-lineup img {
+        transform: scale(.92);
+        transform-origin: center bottom;
+    }
+}
+
 .footer-social {
     padding: 25px 0 30px;
     border-bottom: 1px solid rgb(255 232 222 / 18%);
