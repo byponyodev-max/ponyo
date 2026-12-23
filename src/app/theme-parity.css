@@ -2596,9 +2596,6 @@ body:has(.store-header) {
 }
 
 @media (max-width: 767px) {
-    body {
-        padding-bottom: calc(60px + env(safe-area-inset-bottom));
-    }
     .store-announcement {
         min-height: 34px;
         padding: 5px 12px;

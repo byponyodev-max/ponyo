@@ -117,6 +117,7 @@ test("the desktop maker shelf keeps compact, consistently sized cards in one row
 
 test("product detail sections share a centered desktop width and roomier vertical rhythm", () => {
 	assert.match(productStyles, /\.product-page\s*\{\s*--product-section-width: min\(1240px, calc\(100% - 72px\)\);\s*--product-section-gap: clamp\(64px, 5vw, 76px\);/);
+	assert.match(productStyles, /@media \(min-width: 768px\)\s*\{\s*\.product-page \.product-detail-layout\s*\{\s*width: var\(--product-section-width\);\s*margin-left: auto;\s*margin-right: auto;/);
 	assert.match(productStyles, /\.product-page \.product-brand-story,\s*\.product-page \.product-materials-care,\s*\.product-page \.product-more-from-maker,\s*\.product-page \.product-reviews,\s*\.product-page \.related-products\s*\{\s*width: var\(--product-section-width\);\s*margin-left: auto;\s*margin-right: auto;/);
 	assert.match(productStyles, /\.product-page \.product-brand-story\s*\{\s*min-height: 196px;\s*margin-top: var\(--product-section-gap\);/);
 	assert.match(productStyles, /\.product-page \.product-materials-care,\s*\.product-page \.product-more-from-maker,\s*\.product-page \.product-reviews,\s*\.product-page \.related-products\s*\{\s*margin-top: var\(--product-section-gap\);/);
@@ -194,7 +195,8 @@ test("product detail layout is compact on phones and side-by-side in short lands
 	assert.doesNotMatch(productStyles, /\.product-page \.product-first-screen-facts\s*\{[^}]*gold-vine-corner\.svg/);
 	assert.match(productStyles, /\.product-page \.product-first-screen-reader\s*\{[^}]*width: 38px;[^}]*top: -30px;[^}]*left: 8px;/);
 	assert.match(productStyles, /@media \(max-width: 767px\) \{[\s\S]*?\.product-page \.product-first-screen-reader\s*\{[^}]*width: 32px;[^}]*top: -24px;[^}]*left: 6px;/);
-	assert.match(productStyles, /@media \(prefers-reduced-motion: reduce\) \{\s*\.product-page \.product-first-screen-reader\s*\{\s*display: none;/);
+	assert.match(purchasePanel, /<source media="\(prefers-reduced-motion: reduce\)" srcSet="\/images\/ponyo-animation\/details\/reading-book-still\.png"/);
+	assert.doesNotMatch(productStyles, /product-first-screen-reader\s*\{\s*display:\s*none/);
 	assert.match(productStyles, /\.product-page \.product-first-screen-facts > div\s*\{[^}]*min-height: 64px;[^}]*align-items: center;[^}]*border-left: 1px solid rgb\(180 140 70 \/ 24%\);[^}]*text-align: center;/);
 	assert.match(productStyles, /\.product-page \.product-first-screen-facts > div:first-child\s*\{[^}]*padding-left: 0;[^}]*border-left: 0;/);
 	assert.match(productStyles, /\.product-page \.product-first-screen-facts dd\s*\{[^}]*font-size: clamp\(10px, 2\.8vw, 11\.5px\);[^}]*letter-spacing: normal;/);

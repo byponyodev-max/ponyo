@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import vm from "node:vm";
 import ts from "typescript";
@@ -306,7 +306,7 @@ test("shop metadata, labels, filters, counts, and empty states are wired to tran
 	assert.ok(defaultDescription, "shop description translation is missing");
 	assert.doesNotMatch(defaultDescription, /filter by|filter berdasarkan|絞り込|筛选|필터링/i);
 	assert.doesNotMatch(shopPage, /shop\.badge\.(?:rare|premium|new)/);
-	for (const key of ["shop.filter.filters", "shop.filter.category", "shop.filter.price_range", "shop.filter.show_results", "shop.size.small", "shop.size.medium", "shop.size.large", "shop.size.xl"]) {
+	for (const key of ["shop.filter.filters", "shop.filter.price_range", "shop.filter.show_results", "shop.size.small", "shop.size.medium", "shop.size.large", "shop.size.xl"]) {
 		assert.ok(filterPanel.includes(key), `filter panel does not use ${key}`);
 	}
 	assert.match(filterPanel, /t\("shop\.filter\.animal", "Animal"\)/);
@@ -316,7 +316,7 @@ test("shop metadata, labels, filters, counts, and empty states are wired to tran
 		assert.ok(sortSelect.includes(key), `sort menu does not use ${key}`);
 	}
 	assert.doesNotMatch(shopPage, /collection-sidebar/);
-	assert.match(shopPage, /<CatalogFilterPanel categories=\{filterCategories\}/);
+	assert.match(shopPage, /<CatalogFilterPanel category=\{category\} animal=\{animal\} size=\{size\}/);
 	assert.match(shopPage, /fillSlots fillColumns=\{\[2, 3, 6, 6\]\}/);
 	assert.doesNotMatch(shopPage, /collection-mobile-chips/);
 	assert.match(collectionStyles, /\.collection-page \.all-filters\[open\]>\.all-filters-panel\s*\{[^}]*width: calc\(100vw - 26px\);[^}]*max-width: calc\(100vw - 26px\);/);
@@ -403,20 +403,7 @@ test("homepage New Discoveries shelf and size guide use localized keys", () => {
 	assert.match(collections, /<CatalogFilterPanel/);
 	assert.doesNotMatch(collections, /shop\.filter\.product_category/);
 	assert.match(collections, /return getProductCategorySlug\(product\) === canonicalCategory/);
-	for (const image of [
-		"plush-header.jpg",
-		"giant-header.jpg",
-		"home-header.jpg",
-		"new-discoveries-header.jpg",
-	]) {
-		assert.ok(existsSync(new URL(`../public/images/collection-headers/${image}`, import.meta.url)), image);
-		assert.ok(collections.includes(`/images/collection-headers/${image}`), image);
-	}
-	assert.match(collections, /plush: "\/images\/collection-headers\/plush-header\.jpg"/);
-	assert.match(collections, /giant: "\/images\/collection-headers\/giant-header\.jpg"/);
-	assert.match(collections, /home: "\/images\/collection-headers\/home-header\.jpg"/);
-	assert.match(collections, /"new-arrivals": "\/images\/collection-headers\/new-discoveries-header\.jpg"/);
-	assert.match(collections, /category === "new-arrival" \? "new-arrivals" : category/);
+	assert.doesNotMatch(collections, /collection-heading-image|collectionImages|collectionImage\(/);
 	assert.match(productActions, /white-space:\s*normal/);
 	assert.match(productActions, /position:\s*absolute/);
 	assert.match(seasonalHero, /home\.seasonal\.cta/);

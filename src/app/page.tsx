@@ -25,7 +25,7 @@ export default async function Home() {
   const catalogProducts = await getLocalizedProducts("sort=newest&limit=100");
   const products = filterProductsByCountryAvailability(catalogProducts, country, "available");
   const { newDiscoveries, bestSellers, giantPlush } = selectDistinctHomepageShelves(products);
-  const featuredMaker = selectFeaturedMaker(products);
+  const featuredMaker = selectFeaturedMaker(products, new Date());
   let spotlightMaker = featuredMaker;
   if (featuredMaker && PONYO_API_BASE_URL) {
     try {

@@ -35,21 +35,41 @@ test("About Ponyo uses ornate gold accents throughout the page", () => {
     assert.match(styles, /\.about-page \.about-closing\s*\{[^}]*linear-gradient\(120deg, #35261d, #4a3728 55%, #302219\)/);
 });
 
-test("collection headers use an editorial eyebrow and retain their artwork on mobile", () => {
+test("collection headers use a calm text-first hierarchy with readable mobile spacing", () => {
     const shop = read("src/app/shop/page.tsx");
     const styles = read("src/app/collection-theme.css");
     const header = shop.match(/<header className=\{`collection-heading[\s\S]*?<\/header>/)?.[0] ?? "";
+    const copy = header.match(/<div className="collection-heading-copy">([\s\S]*?)<\/div>/)?.[1] ?? "";
     assert.ok(header, "collection header should exist");
-    assert.ok(header.indexOf('className="collection-heading-eyebrow"') < header.indexOf('<div className="collection-heading-copy">'));
+    assert.ok(copy.includes('className="collection-heading-eyebrow"'));
+    assert.ok(copy.indexOf('className="collection-heading-eyebrow"') < copy.indexOf("<h1>"));
+    assert.equal((header.match(/src="\/ponyo-jellyfish\.svg"/g) ?? []).length, 3);
+    assert.match(header, /collection-heading-mascot--main/);
+    assert.match(header, /collection-heading-mascot--friend/);
+    assert.match(header, /collection-heading-mascot--tiny/);
     assert.match(shop, /className="collection-heading-eyebrow"/);
-    assert.match(shop, /className="collection-heading-image-stamp"/);
-    assert.match(shop, /collection-heading-image/);
-    assert.match(styles, /\.collection-heading-eyebrow\s*\{[^}]*position:\s*absolute;[^}]*top:\s*24px;[^}]*right:\s*28px;/);
-    assert.match(styles, /@media \(max-width: 767px\)[\s\S]*?\.collection-page \.collection-heading-image\s*\{[^}]*display:\s*block;/);
+    assert.match(header, /<p>\{description\}<\/p>/);
+    assert.doesNotMatch(shop, /collection-heading-image|collectionImages|collectionImage\(/);
+    assert.doesNotMatch(styles, /collection-heading-image/);
+    assert.match(styles, /\.collection-heading-eyebrow\s*\{[^}]*color:\s*#806334;[^}]*letter-spacing:\s*\.18em;/);
+    assert.match(styles, /\.collection-page \.collection-heading h1\s*\{[^}]*color:\s*inherit;[^}]*font-weight:\s*700;/);
+    assert.match(styles, /\.collection-page \.collection-heading\s*\{[^}]*border:\s*0;[^}]*border-radius:\s*0;[^}]*box-shadow:\s*none;/);
+    assert.match(styles, /\.collection-page \.collection-heading\s*\{[^}]*background:\s*transparent !important;[^}]*color:\s*#4a3530;/);
+    assert.match(styles, /\.collection-page \.collection-heading-copy\s*\{[^}]*align-items:\s*center;[^}]*text-align:\s*center;/);
+    assert.match(styles, /\.collection-heading-mascot\s*\{[^}]*animation:\s*collection-heading-mascot-roam 7\.6s ease-in-out infinite;/);
+    assert.match(styles, /@keyframes collection-heading-mascot-roam[\s\S]*?translate3d\(var\(--mascot-drift-left\), -7px, 0\)[\s\S]*?translate3d\(var\(--mascot-drift-right\), 4px, 0\)/);
+    assert.match(styles, /@media \(prefers-reduced-motion: reduce\)[\s\S]*?\.collection-heading-mascot,[\s\S]*?animation:\s*none;/);
+    assert.match(styles, /\.collection-heading-eyebrow::before,\s*\.collection-heading-eyebrow::after\s*\{[^}]*border-top:\s*1px solid #b8945e;/);
+    assert.match(styles, /\.collection-page \.collection-heading h1::before\s*\{[^}]*border:\s*1px solid #b48a4a;[^}]*background:\s*transparent;/);
+    assert.doesNotMatch(styles, /background:\s*linear-gradient\(135deg, #3d2a20, #241812\)/);
+    assert.match(styles, /\.collection-page \.collection-heading-copy>p\s*\{[^}]*color:\s*#594637;[^}]*line-height:\s*1\.7;/);
+    assert.match(styles, /\.collection-page \.collection-heading\s*\{[^}]*margin:\s*10px auto 14px;/);
+    assert.match(styles, /\.collection-page \.collection-heading-copy\s*\{[^}]*padding:\s*8px 0 14px;/);
+    assert.match(styles, /\.collection-page \.collection-heading-copy>p\s*\{[^}]*max-width:\s*100%;[^}]*display:\s*block;[^}]*overflow:\s*visible;[^}]*-webkit-line-clamp:\s*unset;/);
     assert.match(styles, /\.collection-page \.collection-tone-cushions/);
     assert.match(styles, /\.collection-page \.collection-tone-soft-furniture/);
-    assert.match(styles, /\.collection-page \.collection-tone-new-arrivals[\s\S]*?linear-gradient\(120deg, #f2e3cc, #e4cba7 60%, #d0ad7b\)/);
-    assert.match(styles, /\.collection-heading-image-stamp\s*\{[^}]*border:\s*1px solid rgb\(246 226 183 \/ 76%\);/);
+    const transparentHeading = styles.match(/\.collection-page \.collection-heading\s*\{[^}]*background:\s*transparent !important;[^}]*\}/);
+    assert.ok(transparentHeading && transparentHeading.index > styles.lastIndexOf(".collection-page .collection-tone-trending"), "transparent heading style should override each category tone background");
 });
 
 test("mobile product gallery meets the header and detail accordions have no white cards", () => {
@@ -63,10 +83,9 @@ test("mobile product gallery meets the header and detail accordions have no whit
     assert.match(styles, /\.product-page \.product-details-accordion details,\s*\.product-page \.product-details-accordion details\[open\]\s*\{[^}]*background:\s*transparent;[^}]*box-shadow:\s*none;/);
 });
 
-test("mobile reservation footer replaces global quick navigation on product pages", () => {
+test("mobile reservation action remains fixed on product pages", () => {
     const productStyles = read("src/app/maker-reservation.css");
     const purchasePanel = read("src/components/product/product-purchase-panel.tsx");
-    assert.match(productStyles, /body:has\(\.product-page \.product-sticky-action\) \.mobile-tab-bar\s*\{\s*display:\s*none;/);
     assert.match(productStyles, /@media \(max-width: 767px\) \{[\s\S]*?\.product-page \.product-reserve-panel,[\s\S]*?max-height:\s*min\(72dvh, 560px\);/);
     assert.match(productStyles, /\.product-page \.product-sticky-action\s*\{[^}]*position:\s*fixed;[^}]*bottom:\s*0;/);
     assert.match(purchasePanel, /className="product-sticky-action"[\s\S]*?className="product-sticky-action-button"[\s\S]*?product\.action\.reserve_spot/);
@@ -79,8 +98,9 @@ test("footer starts without a blank strip and trims legal-row bottom space", () 
     assert.match(styles, /\.store-footer\s*\{\s*margin-top:\s*56px;/);
     assert.match(styles, /\.footer-wave\s*\{\s*height:\s*56px;/);
     assert.match(styles, /\.footer-legal\s*\{\s*min-height:\s*0;\s*margin-top:\s*0;\s*padding:\s*16px 0 8px;/);
-    assert.match(styles, /\.footer-legal\s*\{\s*min-height:\s*0;\s*padding:\s*16px 0 12px;[^}]*gap:\s*8px;/);
+    assert.match(styles, /\.footer-legal\s*\{\s*min-height:\s*0;\s*padding:\s*16px 0 28px;[^}]*gap:\s*8px;/);
     assert.match(styles, /body:has\(\.product-page \.product-reserve-panel\) \.store-footer \.footer-inner\s*\{\s*padding-bottom:\s*12px;/);
+    assert.match(styles, /body:has\(\.product-page\) \.store-footer \.footer-legal\s*\{\s*padding-bottom:\s*12px;/);
     assert.match(styles, /body:has\(\.product-page \.product-sticky-action\):not\(:has\(\.product-page \.product-reserve-panel\)\) \.store-footer \.footer-inner\s*\{\s*padding-bottom:\s*calc\(92px \+ env\(safe-area-inset-bottom\)\);/);
     assert.match(styles, /@media \(max-width: 767px\) \{\s*body:has\(\.product-page \.product-sticky-action\):not\(:has\(\.product-page \.product-reserve-panel\)\) \.store-footer \.footer-inner\s*\{\s*padding-bottom:\s*24px;/);
 });
@@ -91,42 +111,22 @@ test("mobile product footer has breathing room without a pale gap before Reserve
     assert.match(productStyles, /body:has\(\.product-page \.product-sticky-action\):has\(\.product-page \.product-reserve-panel\)\s*\{\s*padding-bottom:\s*calc\(76px \+ env\(safe-area-inset-bottom\)\);/);
 });
 
-test("mobile quick navigation has home, all plush, and category links", () => {
+test("fixed mobile footer navigation is not rendered or reserved", () => {
     const header = read("src/components/layout/site-header.tsx");
-    const styles = read("src/app/storefront.css") + read("src/app/theme-parity.css") + read("src/app/theme-parity-polish.css");
-    const navStart = header.indexOf('<nav className="mobile-tab-bar"');
-    const navEnd = header.indexOf("</nav>", navStart);
-    const nav = header.slice(navStart, navEnd);
-    assert.ok(navStart >= 0 && navEnd > navStart);
-    assert.deepEqual([...nav.matchAll(/<Link href="([^"]+)"/g)].map((match) => match[1]), ["/", "/collections/all", "/collections"]);
-    assert.match(nav, /t\("tabbar\.all", "All"\)/);
-    assert.match(nav, /<PonyoGlyph \/>/);
-    assert.doesNotMatch(nav, /new-arrivals|mobile-cart-tab|mobile-account-tab/);
-    assert.match(styles, /\.mobile-tab-bar\s*\{[^}]*grid-template-columns:\s*repeat\(3,/s);
-    const ponyoGlyph = header.slice(header.indexOf("function PonyoGlyph"), header.indexOf("function useWishlistCount"));
-    assert.match(ponyoGlyph, /fill="none"/);
-    assert.match(ponyoGlyph, /stroke="currentColor"/);
-    assert.match(ponyoGlyph, /strokeWidth="3"/);
-    assert.doesNotMatch(ponyoGlyph, /<circle|M22 29/);
-    assert.doesNotMatch(ponyoGlyph, /fill="#[a-f0-9]{3,}/i);
-    assert.match(styles, /\.mobile-tab-bar \.tab-icon--all\s*\{[^}]*color:\s*#a58551;/);
+    const cookieConsent = read("src/components/layout/cookie-consent-banner.tsx");
+    const storefrontStyles = read("src/app/storefront.css");
+    const collectionStyles = read("src/app/collection-theme.css");
+    const polishStyles = read("src/app/theme-parity-polish.css");
+    const productStyles = read("src/app/maker-reservation.css");
+    assert.doesNotMatch(header, /mobile-tab-bar/);
+    assert.doesNotMatch(cookieConsent, /mobile-tab-bar/);
+    assert.doesNotMatch(storefrontStyles, /body\s*\{\s*padding-bottom:\s*66px;/);
+    assert.doesNotMatch(collectionStyles, /padding-bottom:\s*calc\(84px \+ env\(safe-area-inset-bottom\)\)/);
+    assert.doesNotMatch(polishStyles, /padding-bottom:\s*calc\((?:60|67)px \+ env\(safe-area-inset-bottom\)\)/);
+    assert.doesNotMatch(productStyles, /padding-bottom:\s*calc\((?:67|134)px \+ env\(safe-area-inset-bottom\)\)/);
 });
 
-test("mobile navigation footer uses a consistent espresso-and-gold finish", () => {
-    const styles = read("src/app/theme-parity-polish.css");
-    const footer = styles.slice(styles.lastIndexOf(".mobile-tab-bar {"));
-    assert.match(footer, /border-top-color:\s*#d7c69d;/);
-    assert.match(footer, /background:\s*linear-gradient\(180deg,\s*#fffdfa,\s*#f8f3e8\);/);
-    assert.match(footer, /mobile-tab-bar a\[aria-current="page"\][\s\S]*?color:\s*#493726;/);
-    assert.match(footer, /background:\s*linear-gradient\(90deg,\s*#d6c18a,\s*#9d7c40\);/);
-});
-
-test("home icon is slightly larger than the other mobile navigation icons", () => {
-    const styles = read("src/app/theme-parity-polish.css");
-    assert.match(styles, /\.mobile-tab-bar a:first-child \.tab-icon\s*\{[^}]*width:\s*26px;[^}]*height:\s*26px;[^}]*font-size:\s*26px;/);
-});
-
-test("desktop and mobile navigation share the same eight destinations", () => {
+test("desktop and mobile menus share the same eight destinations", () => {
     const styles = read("src/app/theme-parity-polish.css");
     const navigationStyles = read("src/app/store-navigation.css");
     const header = read("src/components/layout/site-header.tsx");
@@ -149,9 +149,6 @@ test("desktop and mobile navigation share the same eight destinations", () => {
     assert.match(styles, /\.store-header-desktop-nav\s*\{[^}]*display:\s*flex;/);
     assert.match(header, /className="store-header-main"[\s\S]*className="store-icon-button menu-toggle"/);
     assert.doesNotMatch(header, /campaign-announcement|desktopMenuOpen/);
-    assert.match(styles, /body\s*\{[^}]*padding-bottom:\s*calc\(67px \+ env\(safe-area-inset-bottom\)\);/);
-    assert.match(styles, /\.mobile-tab-bar\s*\{[^}]*position:\s*fixed;[^}]*bottom:\s*0;[^}]*display:\s*grid;/);
-    assert.match(header, /\{pathname !== "\/" && <nav className="mobile-tab-bar"/);
     assert.match(navigationStyles, /@media \(max-width: 767px\)\s*\{\s*body:has\(\.store-home\)\s*\{\s*padding-bottom:\s*0;/);
     assert.match(navigationStyles, /grid-template-columns:\s*38px 36px minmax\(0, 1fr\) max-content;[^}]*grid-template-areas:\s*"menu search spacer actions";/);
     assert.match(navigationStyles, /@media \(max-width: 360px\)[\s\S]*?grid-template-columns:\s*34px 32px minmax\(0, 1fr\) max-content;/);

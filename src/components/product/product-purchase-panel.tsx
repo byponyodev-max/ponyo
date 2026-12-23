@@ -217,7 +217,10 @@ export function ProductPurchasePanel({ product }: { product: Product }) {
           </div>}
         <div className="product-first-screen-facts-wrap">
           <span className="product-first-screen-reader" aria-hidden="true">
-            <Image src="/images/ponyo-animation/details/reading-book.gif" alt="" width={38} height={34} unoptimized />
+            <picture>
+              <source media="(prefers-reduced-motion: reduce)" srcSet="/images/ponyo-animation/details/reading-book-still.png" />
+              <Image src="/images/ponyo-animation/details/reading-book.gif" alt="" width={38} height={34} unoptimized />
+            </picture>
           </span>
           <dl className="product-first-screen-facts">{firstScreenFacts.map((fact) => <div key={fact.key}><dt>{fact.label}</dt><dd title={fact.key === "size_cm" ? fact.value ?? undefined : undefined}>{fact.key === "size_cm" && fact.value ? formatCompactDimensions(fact.value) : fact.value ?? missingFact}</dd></div>)}</dl>
         </div>

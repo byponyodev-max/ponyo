@@ -85,19 +85,6 @@ function isOccasionGift(product: Product) {
   return (product.tags ?? []).some((tag) => /\b(gift|birthday|anniversary|holiday|new baby|housewarming|wedding|graduation|occasion)\b/i.test(tag));
 }
 
-const collectionImages: Record<string, string> = {
-  all: "/images/collection-headers/all.jpg",
-  plush: "/images/collection-headers/plush-header.jpg",
-  giant: "/images/collection-headers/giant-header.jpg",
-  home: "/images/collection-headers/home-header.jpg",
-  "new-arrivals": "/images/collection-headers/new-discoveries-header.jpg",
-};
-
-function collectionImage(category: string) {
-  const key = category === "new-arrival" ? "new-arrivals" : category;
-  return collectionImages[key] ?? collectionImages.all;
-}
-
 export default async function ShopPage({ searchParams, action = "/collections/all", showAllCollectionJellyfish = false }: { searchParams: Promise<Query>; action?: string; showAllCollectionJellyfish?: boolean }) {
   const t = await getTranslations();
   const [query, cookieStore, requestHeaders] = await Promise.all([searchParams, cookies(), headers()]);
@@ -120,9 +107,9 @@ export default async function ShopPage({ searchParams, action = "/collections/al
   const gift = first(query.gift) ?? "";
   const productType = (first(query.type) ?? "").trim();
   const requestedSize = first(query.size) ?? first(query["filter.p.m.ponyo.size_tier"]) ?? "";
-  const size = category === "giant" ? "" : requestedSize;
+  const size = requestedSize;
   const availability = first(query["filter.v.availability"]) ?? "";
-  const sort = first(query.sort_by) ?? (isNewArrivals ? "created-descending" : "best-selling");
+  const sort = first(query.sort_by) ?? (isNewArrivals ? "created-descending" : "featured");
   const productQuery = isNewArrivals
     ? "sort=newest&limit=100"
     : search ? new URLSearchParams({ q: search, limit: "100" }).toString() : "";
@@ -170,7 +157,6 @@ export default async function ShopPage({ searchParams, action = "/collections/al
     const params = new URLSearchParams();
     for (const [key, value] of Object.entries(query)) {
       if (removedKeys.includes(key) || key === "page") continue;
-      if (category === "giant" && ["size", "filter.p.m.ponyo.size_tier"].includes(key)) continue;
       const entry = first(value);
       if (entry !== undefined) params.set(key, entry);
     }
@@ -202,19 +188,6 @@ export default async function ShopPage({ searchParams, action = "/collections/al
     ...(minimum ? [{ label: t("shop.filter.price_from", { amount: `¥${minimum.toLocaleString("en-US")}` }), remove: filterUrl(["min", "filter.v.price.gte"]) }] : []),
     ...(Number.isFinite(maximum) ? [{ label: t("shop.filter.price_to", { amount: `¥${maximum.toLocaleString("en-US")}` }), remove: filterUrl(["max", "filter.v.price.lte"]) }] : []),
   ];
-  const categoryLabel = (item: (typeof categories)[number]) => {
-    const key = productCategoryTranslationKey(item.slug);
-    return t.has(key) ? t(key) : item.name;
-  };
-  const filterCategories = categories.map((item) => {
-    const parent = categories.find((candidate) => candidate.id === item.parentId);
-    return {
-      title: categoryLabel(item),
-      key: item.slug.replaceAll("-", "_"),
-      slug: item.slug,
-      parentTitle: parent ? categoryLabel(parent) : undefined,
-    };
-  });
   return (
     <SiteFrame className={`store-page collection-page${showAllCollectionJellyfish ? " collection-page--all-with-jellyfish" : ""}`}>
       {showAllCollectionJellyfish && <div className="collection-all-jellyfish-field" aria-hidden="true">
@@ -223,17 +196,25 @@ export default async function ShopPage({ searchParams, action = "/collections/al
         <span className="collection-all-jellyfish-floater collection-all-jellyfish-floater--three"><JellyfishArtwork id="collection-all-jellyfish-three" tone="cream" direction={1} /></span>
       </div>}
       <header className={`collection-heading collection-tone-${category || "all"}`}>
-        <span className="collection-heading-eyebrow"><span aria-hidden="true">✦</span>PONYO · {t("home.footer.explore")}</span>
+        <span className="collection-heading-mascot collection-heading-mascot--main" aria-hidden="true">
+          <Image src="/ponyo-jellyfish.svg" alt="" width={48} height={48} />
+        </span>
+        <span className="collection-heading-mascot collection-heading-mascot--friend" aria-hidden="true">
+          <Image src="/ponyo-jellyfish.svg" alt="" width={40} height={40} />
+        </span>
+        <span className="collection-heading-mascot collection-heading-mascot--tiny" aria-hidden="true">
+          <Image src="/ponyo-jellyfish.svg" alt="" width={32} height={32} />
+        </span>
         <div className="collection-heading-copy">
+          <span className="collection-heading-eyebrow"><span aria-hidden="true">✦</span>PONYO · {t("home.footer.explore")}</span>
           <h1>{heading}</h1>
           <p>{description}</p>
         </div>
-        <div className="collection-heading-image"><Image src={collectionImage(category)} alt="" fill sizes="(max-width: 700px) 100vw, 45vw" priority /><span className="collection-heading-image-stamp" aria-hidden="true"><span>✦</span><strong>PONYO</strong><small>{t("home.footer.explore")}</small></span></div>
       </header>
       <div className="collection-layout">
         <section className="collection-products" aria-label={t("shop.filter.products_aria")}>
           <div className="collection-toolbar">
-            <CatalogFilterPanel categories={filterCategories} category={category} animal={animal} size={size} minimum={minimum} maximum={maximum} availability={availability} preservedQuery={preservedQuery} clearHref={clearFiltersUrl} />
+            <CatalogFilterPanel category={category} animal={animal} size={size} minimum={minimum} maximum={maximum} preservedQuery={preservedQuery} clearHref={clearFiltersUrl} />
             <span className="collection-count">{t("shop.count.products", { count: sorted.length })}</span>
             <SortSelect value={sort} category={category} search={search} action={action} preservedFilters={{ ...(animal ? { animal } : {}), ...(productType ? { type: productType } : {}), ...(minimum ? { min: String(minimum) } : {}), ...(Number.isFinite(maximum) ? { max: String(maximum) } : {}), ...(size ? { size } : {}), ...(availability ? { "filter.v.availability": availability } : {}), ...(deliveryMode === "unavailable" ? { delivery: deliveryMode } : {}) }} />
           </div>

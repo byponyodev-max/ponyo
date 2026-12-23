@@ -17,7 +17,15 @@ test("shop sort options order products by price, title, date, and search relevan
 	assert.deepEqual(sortProductsByOption(products, "created-ascending", "", trending).map((product) => product.slug), ["a", "b", "c"]);
 	assert.deepEqual(sortProductsByOption(products, "created-descending", "", trending).map((product) => product.slug), ["c", "b", "a"]);
 	assert.deepEqual(sortProductsByOption(products, "best-selling", "", trending).map((product) => product.slug), ["c", "b", "a"]);
+	assert.deepEqual(sortProductsByOption(products, "featured", "", trending).map((product) => product.slug), ["a", "b", "c"]);
 	assert.deepEqual(sortProductsByOption(products, "relevance", "bunny", trending).map((product) => product.slug), ["b", "a", "c"]);
+});
+
+test("collection pages default to the Recommended sort", () => {
+	const shop = readFileSync(new URL("../src/app/shop/page.tsx", import.meta.url), "utf8");
+	const sortSelect = readFileSync(new URL("../src/components/product/sort-select.tsx", import.meta.url), "utf8");
+	assert.match(shop, /first\(query\.sort_by\) \?\? \(isNewArrivals \? "created-descending" : "featured"\)/);
+	assert.match(sortSelect, /value: "featured", key: "shop\.sort\.featured", label: "Recommended"/);
 });
 
 test("demo preview products receive distinct dates so date sorting changes their order", () => {
@@ -26,11 +34,8 @@ test("demo preview products receive distinct dates so date sorting changes their
 	assert.match(service, /const ageInDays = demoCatalogProductCount - catalogOrder - 1/);
 });
 
-test("Shop All banners include only the five active collections and preserve singular New Arrival routing", () => {
+test("Shop All omits intro artwork and still recognizes singular New Arrival routes", () => {
 	const shop = readFileSync(new URL("../src/app/shop/page.tsx", import.meta.url), "utf8");
-	const map = /const collectionImages: Record<string, string> = \{([\s\S]*?)\n\};/.exec(shop)?.[1];
-	assert.ok(map);
-	const keys = [...map.matchAll(/^\s*(?:"([^"]+)"|([a-z]+)):/gm)].map((match) => match[1] ?? match[2]);
-	assert.deepEqual(keys, ["all", "plush", "giant", "home", "new-arrivals"]);
-	assert.match(shop, /category === "new-arrival" \? "new-arrivals" : category/);
+	assert.doesNotMatch(shop, /collection-heading-image|collectionImages|collectionImage\(/);
+	assert.match(shop, /const isNewArrivals = \["new-arrival", "new-arrivals"\]\.includes\(requestedCategory\.toLowerCase\(\)\)/);
 });

@@ -59,9 +59,8 @@ test("desktop and mobile headers consume the same menu data and expose globe and
 	assert.match(header, /STORE_NAVIGATION\.map\(\(item\)/);
 	assert.match(header, /<LocalizationPicker compact \/>/);
 	assert.match(header, /href="\/wishlist"/);
-	assert.match(header, /mobile-tab-bar/);
-	assert.match(header, /href="\/collections\/all" className=\{isAllRoute/);
-	assert.match(header, /href="\/collections" className=\{isCategoryRoute/);
+	assert.match(header, /className="mobile-store-navigation"/);
+	assert.doesNotMatch(header, /mobile-tab-bar|isAllRoute|isCategoryRoute/);
 	assert.doesNotMatch(header, /className="mobile-menu-label"|className="mobile-help-links"/);
 	assert.doesNotMatch(header, /campaign-announcement|MenuPreferences|collections\/all\?view=wishlist/);
 });

@@ -39,10 +39,10 @@ export type FeaturedMaker = {
 };
 
 /**
- * Picks one maker to spotlight on the homepage: prefers makers tagged as featured, then the
- * maker with the most pieces, and always requires a story plus at least three distinct pieces.
+ * Picks one eligible maker to spotlight on the homepage. The selection rotates once per UTC day
+ * while preserving a stable ordering, and always requires a story plus at least three pieces.
  */
-export function selectFeaturedMaker(products: Product[]): FeaturedMaker | null {
+export function selectFeaturedMaker(products: Product[], date: Date = new Date()): FeaturedMaker | null {
   const makers = new Map<string, FeaturedMaker & { featured: boolean }>();
   for (const product of uniqueProducts(products)) {
     const slug = product.makerSlug?.trim();
@@ -67,7 +67,11 @@ export function selectFeaturedMaker(products: Product[]): FeaturedMaker | null {
   }
   const eligible = [...makers.values()].filter((maker) => maker.story && maker.products.length >= 3);
   eligible.sort((left, right) => Number(right.featured) - Number(left.featured) || right.products.length - left.products.length || left.name.localeCompare(right.name));
-  const chosen = eligible[0];
+  if (eligible.length === 0) return null;
+  const utcDay = Number.isFinite(date.getTime())
+    ? Math.floor(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()) / 86_400_000)
+    : 0;
+  const chosen = eligible[utcDay % eligible.length];
   if (!chosen) return null;
   return { slug: chosen.slug, name: chosen.name, story: chosen.story, location: chosen.location, products: chosen.products.slice(0, 3) };
 }

@@ -35,7 +35,7 @@ test("choosing a country closes the dialog and dismisses the shipping notice", (
     assert.doesNotMatch(selection, /await/);
 });
 
-test("delivery chooser is portaled above the fixed mobile navigation", () => {
+test("delivery chooser is portaled above page content", () => {
     const component = read("../src/components/layout/delivery-region-banner.tsx");
     const css = read("../src/app/theme-parity-polish.css");
     assert.match(component, /createPortal\([\s\S]*?delivery-location-backdrop[\s\S]*?document\.body/);

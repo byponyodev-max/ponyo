@@ -26,7 +26,7 @@ function load(path, modules = {}) {
 }
 const { regionName, currencyName } = load("../src/lib/localization-options.ts");
 const productCategories = load("../src/lib/product-categories.ts");
-const { uniqueProducts, selectDistinctHomepageShelves } = load(
+const { uniqueProducts, selectDistinctHomepageShelves, selectFeaturedMaker } = load(
 	"../src/lib/featured-products.ts",
 	{ "@/lib/product-categories": productCategories },
 );
@@ -110,6 +110,28 @@ test("homepage shelves use six distinct product picks without sales data", () =>
 	assert.equal(new Set(selectedIds).size, 18);
 	assert.ok(shelves.giantPlush.every((product) => productCategories.getProductCategorySlug(product) === "giant"));
 	assert.ok(shelves.newDiscoveries.every((product) => productCategories.getProductCategorySlug(product) !== "giant"));
+});
+
+test("homepage maker spotlight rotates once per UTC day", () => {
+	const makers = ["amber", "bluebell", "cloud"];
+	const products = makers.flatMap((maker) =>
+		Array.from({ length: 3 }, (_, index) => ({
+			id: `${maker}-${index}`,
+			slug: `${maker}-${index}`,
+			makerSlug: maker,
+			makerName: maker,
+			makerStory: `${maker} story`,
+			makerLocation: "Ponyo studio",
+		})),
+	);
+
+	const dayOne = selectFeaturedMaker(products, new Date("2026-12-23T00:00:00Z"));
+	const dayTwo = selectFeaturedMaker(products, new Date("2026-12-24T00:00:00Z"));
+	assert.ok(dayOne);
+	assert.ok(dayTwo);
+	assert.notEqual(dayOne.slug, dayTwo.slug);
+	assert.equal(dayOne.products.length, 3);
+	assert.equal(dayOne.story, `${dayOne.slug} story`);
 });
 
 test("delivery trigger has no country flag and reviewed translations outrank automation", () => {

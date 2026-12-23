@@ -311,7 +311,7 @@ export const appTranslations: AppTranslations = {
 		"shop.sort.label": "Sort by",
 		"shop.sort.current": "Sort by, currently {label}",
 		"shop.sort.options_aria": "Sort products",
-		"shop.sort.featured": "Featured",
+		"shop.sort.featured": "Recommended",
 		"shop.sort.relevance": "Most relevant",
 		"shop.sort.best_selling": "Best selling",
 		"shop.sort.title_ascending": "Alphabetically, A–Z",

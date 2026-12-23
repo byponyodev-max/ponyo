@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useLocalization } from "@/components/layout/localization-provider";
 
 type ConsentChoice = "necessary" | "all" | "custom";
@@ -17,37 +17,11 @@ export function CookieConsentBanner({ initialConsent, initialAnalyticsConsent = 
 	const [saveError, setSaveError] = useState(false);
 	const [analyticsEnabled, setAnalyticsEnabled] = useState(initialAnalyticsConsent);
 	const [marketingEnabled, setMarketingEnabled] = useState(initialMarketingConsent);
-	const bannerRef = useRef<HTMLElement>(null);
-
 	useEffect(() => {
 		if (initialConsent) return;
 		const revealTimer = window.setTimeout(() => setReadyToShow(true), 250);
 		return () => window.clearTimeout(revealTimer);
 	}, [initialConsent]);
-
-	useEffect(() => {
-		if (consent || isDismissed || !readyToShow) return;
-		const banner = bannerRef.current;
-		if (!banner) return;
-		const layer = banner.closest<HTMLElement>(".cookie-consent-layer");
-		const mobileTabBar = document.querySelector<HTMLElement>(".mobile-tab-bar");
-		const previousPaddingBottom = document.body.style.paddingBottom;
-		const previousLayerBottom = layer?.style.bottom ?? "";
-		const updateLayout = () => {
-			const tabBarHeight = mobileTabBar?.getBoundingClientRect().height ?? 0;
-			if (layer) layer.style.bottom = `${tabBarHeight}px`;
-			document.body.style.paddingBottom = `${banner.getBoundingClientRect().height + tabBarHeight}px`;
-		};
-		const resizeObserver = new ResizeObserver(updateLayout);
-		resizeObserver.observe(banner);
-		if (mobileTabBar) resizeObserver.observe(mobileTabBar);
-		updateLayout();
-		return () => {
-			resizeObserver.disconnect();
-			document.body.style.paddingBottom = previousPaddingBottom;
-			if (layer) layer.style.bottom = previousLayerBottom;
-		};
-	}, [consent, isDismissed, readyToShow]);
 
 	async function chooseConsent(choice: ConsentChoice, allowAnalytics = false, allowMarketing = false) {
 		setIsSaving(true);
@@ -77,7 +51,7 @@ export function CookieConsentBanner({ initialConsent, initialAnalyticsConsent = 
 
 	return (
 		<div className="cookie-consent-layer">
-			<aside ref={bannerRef} className={`cookie-consent-banner${isLeaving ? " is-leaving" : ""}`} role="region" aria-labelledby="cookie-consent-title" aria-describedby="cookie-consent-description" aria-live="polite">
+			<aside className={`cookie-consent-banner${isLeaving ? " is-leaving" : ""}`} role="region" aria-labelledby="cookie-consent-title" aria-describedby="cookie-consent-description" aria-live="polite">
 				<div className="cookie-consent-mark" aria-hidden="true">
 					<Image className="cookie-consent-mark-image" src="/ponyo-jellyfish.png" alt="" width={48} height={48} />
 				</div>

@@ -1557,10 +1557,6 @@
         bottom: max(10px, env(safe-area-inset-bottom));
     }
 
-    body:has(.mobile-tab-bar):not(:has(.product-page .mobile-sticky-purchase--reservation)) .ponyo-chat-trigger {
-        bottom: calc(67px + 6px);
-    }
-
     .ponyo-chat-panel {
         width: auto;
         height: min(620px, calc(100dvh - 24px));

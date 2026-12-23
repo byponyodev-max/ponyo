@@ -77,7 +77,7 @@ test("cookie notice is non-modal and its close button dismisses it", () => {
 	assert.ok(closeButton);
 	assert.equal(banner.props.children.props.role, "region");
 	assert.doesNotMatch(source, /aria-modal="true"|document\.body\.style\.overflow|trapTabKey/);
-	assert.match(source, /new ResizeObserver/);
+	assert.doesNotMatch(source, /document\.body\.style\.paddingBottom|ResizeObserver|mobileTabBar/);
 	closeButton.props.onClick();
 	stateIndex = 0;
 	assert.equal(context.exports.CookieConsentBanner({ initialConsent: null }), null);
@@ -92,6 +92,7 @@ test("cookie notice docks at the bottom without a backdrop or rounded corners", 
 	assert.match(dockStyles, /background:\s*linear-gradient\(110deg, #fff4ea, #fffaf5 72%, #ffede2\)/);
 	assert.match(dockStyles, /box-shadow:\s*0 -8px 24px/);
 	assert.match(dockStyles, /border-radius:\s*0/);
+	assert.doesNotMatch(source, /document\.body\.style\.paddingBottom/);
 	assert.match(dockStyles, /\.cookie-consent-actions button\s*\{[^}]*border-radius:\s*999px/s);
 	assert.match(dockStyles, /\.cookie-consent-actions button\s*\{[^}]*min-width:\s*96px;[^}]*min-height:\s*48px;/);
 	assert.match(dockStyles, /\.cookie-consent-copy\s*\{[^}]*padding-right:\s*52px;/);
@@ -103,5 +104,4 @@ test("cookie notice docks at the bottom without a backdrop or rounded corners", 
 	assert.match(dockStyles, /translateY\(100%\)/);
 	assert.match(source, /className="cookie-consent-mark"/);
 	assert.match(source, /src="\/ponyo-jellyfish\.png"/);
-	assert.match(source, /mobileTabBar\?\.getBoundingClientRect\(\)\.height/);
 });

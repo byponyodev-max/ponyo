@@ -6,7 +6,7 @@ import { useLocalization } from "@/components/layout/localization-provider";
 type SortOption = { value: string; label: string; key?: string };
 
 const sortOptions: SortOption[] = [
-  { value: "featured", key: "shop.sort.featured", label: "Featured" },
+  { value: "featured", key: "shop.sort.featured", label: "Recommended" },
   { value: "relevance", key: "shop.sort.relevance", label: "Most relevant" },
   { value: "best-selling", key: "shop.sort.best_selling", label: "Best selling" },
   { value: "title-ascending", key: "shop.sort.title_ascending", label: "Alphabetically, A–Z" },

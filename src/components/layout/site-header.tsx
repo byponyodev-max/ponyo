@@ -539,13 +539,6 @@ function HeartGlyph() {
 function PersonGlyph() {
   return <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="3.5" fill="none" stroke="currentColor" strokeWidth="1.7"/><path d="M4.5 20c1.5-4 4-6 7.5-6s6 2 7.5 6" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"/></svg>;
 }
-function CategoryGlyph() {
-  return <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2c2.1 0 3.2 2.4 1.8 4.1L12 9.5l-1.8-2.2C8.8 5.6 9.9 3.2 12 3.2ZM20.8 12c0 2.1-2.4 3.2-4.1 1.8L14.5 12l2.2-1.8c1.7-1.4 4.1-.3 4.1 1.8ZM12 20.8c-2.1 0-3.2-2.4-1.8-4.1L12 14.5l1.8 2.2c1.4 1.7.3 4.1-1.8 4.1ZM3.2 12c0-2.1 2.4-3.2 4.1-1.8l2.2 1.8-2.2 1.8C5.6 15.2 3.2 14.1 3.2 12Z" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="#fffaf6"/></svg>;
-}
-function PonyoGlyph() {
-  return <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M12 29C12 17 21 8 32 8C43 8 52 17 52 29C52 33.4 48.4 37 44 37H20C15.6 37 12 33.4 12 29Z" fill="none" stroke="currentColor" strokeWidth="3" strokeLinejoin="round"/><path d="M20 40c0 4-2 6-2 10M28 40c0 5 1 7 0 12M36 40c0 5-1 7 0 12M44 40c0 4 2 6 2 10" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/></svg>;
-}
-
 function useWishlistCount() {
   return useSyncExternalStore(
     (callback) => {
@@ -582,9 +575,6 @@ export function SiteHeader() {
   const [bagOpen, setBagOpen] = useState(false);
   const itemCount = cart.reduce((total, item) => total + item.qty, 0);
   const subtotal = cart.reduce((total, item) => total + item.price * item.qty, 0);
-  const isAllRoute = pathname.startsWith("/collections/") && pathname !== "/collections";
-  const isCategoryRoute = pathname === "/collections";
-
   useEffect(() => {
     const root = document.documentElement;
     const previousScrollBehavior = root.style.scrollBehavior;
@@ -757,12 +747,6 @@ export function SiteHeader() {
           </div>
         </div>
       </dialog>
-
-      {pathname !== "/" && <nav className="mobile-tab-bar" aria-label={t("tabbar.label", "Quick navigation")}>
-        <Link href="/" aria-current={pathname === "/" ? "page" : undefined}><span className="tab-icon">⌂</span><small>{t("tabbar.home", "Home")}</small></Link>
-        <Link href="/collections/all" className={isAllRoute ? "is-current" : ""} aria-current={isAllRoute ? "page" : undefined}><span className="tab-icon tab-icon--all"><PonyoGlyph /></span><small>{t("tabbar.all", "All")}</small></Link>
-        <Link href="/collections" className={isCategoryRoute ? "is-current" : ""} aria-current={isCategoryRoute ? "page" : undefined} aria-label={t("tabbar.categories", "Browse categories")}><span className="tab-icon"><CategoryGlyph /></span><small>{t("tabbar.categories", "Categories")}</small></Link>
-      </nav>}
 
       {storefrontFeatures.customerAccounts && <AccountDrawer />}
 

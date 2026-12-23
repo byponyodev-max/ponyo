@@ -58,23 +58,22 @@ test("catalog filters dismiss outside and with Escape without navigation", () =>
 	assert.match(source, /event\.currentTarget\.open = false/);
 });
 
-test("category collections hide redundant category and stock filters but preserve the category", () => {
+test("catalog filter panel exposes only animal, size, and price while preserving the category", () => {
 	const source = read("../src/components/product/catalog-filter-panel.tsx");
 	assert.match(source, /\{category && <input type="hidden" name="category" value=\{category\} \/>}/);
-	assert.match(source, /\{!category && <label htmlFor="catalog-category-filter">/);
-	assert.match(source, /\{!category && <label className="catalog-stock-filter">/);
 	assert.match(source, /<label htmlFor="catalog-animal-filter">/);
 	assert.match(source, /<label htmlFor="catalog-size-filter">/);
 	assert.match(source, /<legend>\{t\("shop\.filter\.price_range", "Price range"\)\}<\/legend>/);
+	assert.doesNotMatch(source, /catalog-category-filter|catalog-stock-filter|in_stock_only/);
 });
 
-test("the Giant collection hides the size filter", () => {
+test("the Giant collection keeps the XL size filter available", () => {
 	const source = read("../src/components/product/catalog-filter-panel.tsx");
 	const shopPage = read("../src/app/shop/page.tsx");
-	assert.match(source, /\{category !== "giant" && <label htmlFor="catalog-size-filter">/);
+	assert.match(source, /<label htmlFor="catalog-size-filter">/);
 	assert.match(source, /\["XL", "shop\.size\.xl"\]/);
 	assert.match(source, /\["Small", "shop\.size\.small"\][\s\S]*\["Medium", "shop\.size\.medium"\][\s\S]*\["Large", "shop\.size\.large"\][\s\S]*\["XL", "shop\.size\.xl"\]/);
-	assert.match(shopPage, /category === "giant" \? "" : requestedSize/);
+	assert.match(shopPage, /const size = requestedSize/);
 });
 
 test("size guide page maps decorative jellyfish tones and keeps the art non-interactive", () => {
