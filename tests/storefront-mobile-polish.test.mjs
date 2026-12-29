@@ -137,8 +137,10 @@ test("desktop and mobile menus share the same eight destinations", () => {
     assert.match(navigationStyles, /grid-template-areas:\s*"brand search spacer actions";/);
     assert.match(navigationStyles, /\.store-header \.store-header-main \.store-brand-group\s*\{\s*display:\s*contents;/);
     assert.match(navigationStyles, /\.store-header \.store-header-main \.store-logo\s*\{[^}]*left:\s*50%;[^}]*transform:\s*translate\(-50%, -50%\);/s);
-    assert.match(navigationStyles, /grid-template-columns:\s*38px 40px minmax\(0, 1fr\) max-content;/);
-    assert.match(navigationStyles, /\.store-header \.store-header-main \.store-search-trigger\s*\{[^}]*width:\s*40px;[^}]*height:\s*40px;/s);
+    assert.match(navigationStyles, /grid-template-columns:\s*38px 36px minmax\(0, 1fr\) max-content;/);
+    assert.match(navigationStyles, /\.store-header \.store-header-main \.store-search-trigger\s*\{[^}]*width:\s*36px;[^}]*height:\s*36px;/s);
+    assert.match(navigationStyles, /\.store-header \.store-header-main \.store-logo-mark\s*\{[^}]*width:\s*36px;[^}]*height:\s*36px;/s);
+    assert.match(navigationStyles, /\.store-header \.store-header-main \.store-search-trigger-icon\s*\{[^}]*width:\s*36px;[^}]*height:\s*36px;[^}]*flex:\s*0 0 36px;/s);
     assert.match(navigationStyles, /\.store-header \.store-header-main \.store-search-trigger > span:first-child\s*\{\s*display:\s*none;/);
     assert.match(navigationStyles, /\.store-header \.store-header-main \.store-search-trigger-icon\s*\{[^}]*background:\s*linear-gradient\(135deg,\s*#e1c47b,\s*#c59a4e\);/s);
     assert.match(navigationStyles, /\.store-header \.store-header-main \.store-actions\s*\{[^}]*display:\s*flex !important;/s);
@@ -156,6 +158,21 @@ test("desktop and mobile menus share the same eight destinations", () => {
     assert.doesNotMatch(navigationStyles, /data-search-open\] \.store-logo\s*\{[^}]*transform:/s);
     assert.match(navigationStyles, /data-search-open\] \.predictive-search-form\s*\{[^}]*padding:\s*0 12px 0 16px;/s);
     assert.match(navigationStyles, /\.store-header-desktop-nav \.desktop-site-navigation\s*\{\s*gap:\s*clamp\(22px, 2\.2vw, 38px\);/);
+});
+
+test("the mobile search submit button is smaller while the search overlay is open", () => {
+    const styles = read("src/app/theme-parity-polish.css");
+    assert.match(styles, /@media \(max-width: 767px\) \{[\s\S]*?\.store-search-root\.is-compact-search-open \.predictive-submit\s*\{\s*width:\s*36px;\s*height:\s*36px;\s*flex-basis:\s*36px;/);
+    assert.match(styles, /\.store-search-root\.is-compact-search-open \.predictive-submit svg\s*\{\s*width:\s*19px;\s*height:\s*19px;/);
+});
+
+test("Animals precedes Makers and storefront product cards have no outline", () => {
+    const navigation = read("src/lib/store-navigation.ts");
+    const editorial = read("src/app/home-editorial.css");
+    const domina = read("src/app/domina-responsive.css");
+    assert.match(navigation, /id: "soft-home"[\s\S]*?id: "animals"[\s\S]*?id: "makers"/);
+    assert.match(editorial, /\.store-main \.shop-product-card\s*\{\s*border:\s*0;\s*background:\s*transparent;/);
+    assert.match(domina, /\.domina-page \.domina-products \.shop-product-card\s*\{\s*border:\s*0;/);
 });
 
 test("header hover feedback is limited to hover-capable pointers", () => {
@@ -192,7 +209,7 @@ test("homepage section titles use modern type and generous spacing on desktop an
     assert.match(styles, /@media \(max-width: 767px\)[\s\S]*?\.store-home \.home-live-shelf#new-arrivals \.section-title,[\s\S]*?font-size:\s*clamp\(30px, 7\.5vw, 39px\);/);
     assert.match(styles, /@media \(max-width: 767px\)[\s\S]*?\.store-home \.home-live-shelf#new-arrivals \.view-all,[\s\S]*?margin-top:\s*8px;/);
     assert.match(styles, /@media \(max-width: 767px\)[\s\S]*?\.store-home #new-arrivals \.section-head\s*\{\s*margin-bottom:\s*20px;[^}]*\}\s*\.store-home #new-arrivals \.section-head \.eyebrow\s*\{\s*margin-bottom:\s*14px;[^}]*\}\s*\.store-home #new-arrivals \.section-sub\s*\{\s*margin-top:\s*16px;/);
-    assert.match(styles, /\.store-main \.shop-product-card\s*\{\s*border:\s*1\.5px solid #d5c5b9;\s*background:\s*transparent;/);
+    assert.match(styles, /\.store-main \.shop-product-card\s*\{\s*border:\s*0;\s*background:\s*transparent;/);
     assert.match(styles, /\.store-home > \.lifestyle-break\s*\{[^}]*min-height:\s*clamp\(340px, 34vw, 460px\);[^}]*margin-block:\s*clamp\(24px, 3vw, 42px\);/s);
     const dominaStyles = read("src/app/domina-responsive.css");
     assert.match(dominaStyles, /\.domina-page \.domina-products \.shop-product-card\s*\{[^}]*background:\s*transparent;/s);

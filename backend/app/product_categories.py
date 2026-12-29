@@ -13,7 +13,7 @@ class ProductCategoryDefinition:
 
 PRODUCT_CATEGORY_DEFINITIONS = (
     ProductCategoryDefinition("plush", "Plush"),
-    ProductCategoryDefinition("giant", "Giant"),
+    ProductCategoryDefinition("giant", "Ponyo XL"),
     ProductCategoryDefinition("home", "Home"),
 )
 

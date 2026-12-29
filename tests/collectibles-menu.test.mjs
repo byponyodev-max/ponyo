@@ -33,14 +33,15 @@ test("the mobile Categories directory follows the shared top-level menu order an
 	assert.match(navigation, /title: "Chairs & sofas"/);
 	assert.match(navigation, /title: "Wall pieces"/);
 	assert.match(navigation, /title: "Featured maker"/);
-	assert.match(navigation, /title: "Made to order"/);
+	assert.match(navigation, /title: "Maker services"/);
 	assert.match(navigation, /title: "By price"/);
 	assert.match(navigation, /title: "By occasion"/);
 	assert.doesNotMatch(navigation, /Accessories|Personalise/);
 });
 
 test("store navigation filters map subcategories and occasions to the canonical collection", () => {
-	assert.match(navigation, /href: "\/collections\/plush\?group=animals"/);
+	assert.match(navigation, /href: "\/collections\/all\?group=animals"/);
+	assert.match(navigation, /href: `\/collections\/all\?group=animals&animal=\$\{slug\}`/);
 	assert.match(navigation, /href: "\/collections\/plush\?group=characters"/);
 	assert.match(navigation, /href: "\/collections\/plush\?group=food-objects"/);
 	assert.match(navigation, /href: "\/collections\/home\?group=cushions"/);
@@ -52,6 +53,10 @@ test("store navigation filters map subcategories and occasions to the canonical 
 	assert.match(shop, /function matchesNavigationGroup/);
 	assert.match(shop, /const gift = first\(query\.gift\)/);
 	assert.match(shop, /group === "animals"/);
+	assert.match(shop, /group === "animals"\s*\?\s*t\("navigation\.store\.animals"\)/);
+	assert.match(shop, /group === "animals"\s*\?\s*t\("home\.aisles\.animal_sub"\)/);
+	assert.match(shop, /\.\.\.\(group \? \{ group \} : \{\}\)/);
+	assert.match(shop, /filterUrl\(\["animal", "group", "gift"/);
 	assert.match(shop, /group === "food-objects"/);
 	assert.match(shop, /gift !== "occasion" \|\| isOccasionGift\(product\)/);
 });

@@ -8,9 +8,9 @@ const steps = [
     number: "01",
     glyph: "✦",
     titleKey: "home.how.preorder_title",
-    title: "Pre-order",
+    title: "Order",
     bodyKey: "home.how.preorder_body",
-    body: "Pay now, the maker makes it, and it arrives by the date shown.",
+    body: "Payment is taken when you order. The estimated delivery date is shown before payment, and tracking is provided once the order ships.",
   },
   {
     id: "reserve",
@@ -19,7 +19,7 @@ const steps = [
     titleKey: "home.how.reserve_title",
     title: "Reserve",
     bodyKey: "home.how.reserve_body",
-    body: "Free, for pieces coming soon. You get first access when pre-orders open.",
+    body: "Free and non-binding — simply tell us which pieces you love.",
   },
 ] as const;
 
@@ -29,9 +29,9 @@ export function HomeHowItWorks() {
     <section className="home-how-it-works container" id="how-it-works" aria-labelledby="home-how-it-works-title">
       <div className="section-head">
         <div>
-          <p className="eyebrow">{t("home.how.eyebrow", "MADE TO ORDER, MADE WITH CARE")}</p>
+          <p className="eyebrow">{t("home.how.eyebrow", "A THOUGHTFUL WAY TO SHOP")}</p>
           <h2 className="section-title" id="home-how-it-works-title">{t("home.how.title", "How it works")}</h2>
-          <p className="section-sub">{t("home.how.sub", "Every Ponyo piece is made by an independent maker. Here’s how you bring one home.")}</p>
+          <p className="section-sub">{t("home.how.sub", "Clear details, an estimated delivery date, and thoughtful finds from independent makers.")}</p>
         </div>
       </div>
       <ol className="home-how-steps">

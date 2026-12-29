@@ -28,6 +28,7 @@ test("the product first screen includes maker, localized measurements, delivery 
 	assert.match(purchasePanel, /formatPrice\(price, currency\)/);
 	assert.match(purchasePanel, /product\.first_screen\.maker/);
 	assert.match(purchasePanel, /className="product-first-screen-facts"/);
+	assert.doesNotMatch(purchasePanel, /product-status-badges|product\.status\.(available|unavailable|coming_soon)/);
 	assert.match(purchasePanel, /product\.dimensions/);
 	assert.match(purchasePanel, /product\.weightGrams/);
 	assert.match(purchasePanel, /product\.estimatedDeliveryDate/);
@@ -65,6 +66,8 @@ test("the product first screen includes maker, localized measurements, delivery 
 			assert.ok(appTranslations[locale][key]?.trim(), `Missing ${locale}:${key}`);
 		}
 	}
+	assert.equal(appTranslations.en["product.first_screen.delivery_month"], "Estimated delivery month");
+	assert.equal(appTranslations.en["product.action.preorder"], "Order");
 });
 
 test("product pages omit the size guide link while maker attribution keeps its destination", () => {

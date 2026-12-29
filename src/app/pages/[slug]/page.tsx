@@ -16,7 +16,7 @@ const sizeRows = [
   ["small", "Small", "Under 25 cm", "/shop?filter.p.m.ponyo.size_tier=Small"],
   ["medium", "Medium", "25–45 cm", "/shop?filter.p.m.ponyo.size_tier=Medium"],
   ["large", "Large", "45–70 cm", "/shop?filter.p.m.ponyo.size_tier=Large"],
-  ["giant", "Giant", "70 cm +", "/collections/giant"],
+  ["giant", "Ponyo XL", "70 cm +", "/collections/giant"],
 ] as const;
 const legalDrafts: Record<string, { title: string; subtitle: string; sections: Array<{ heading: string; body: string }> }> = {
   "specified-commercial-transactions-act-disclosure": {

@@ -312,7 +312,7 @@ export function CheckoutPageClient({ buyNow = false }: { buyNow?: boolean }) {
         accepted = storageSnapshot();
         if (!refreshed.validation?.canCheckout) {
           setQuoteState(null);
-          setApiError(priceChanged ? t("checkout.error_prices_stock", "Prices or currencies changed. Review the updated order and try again. Stock issues must be resolved in your cart.") : t("checkout.error_stock", "Some items are unavailable, have insufficient stock, or use different source currencies. Review your cart before checkout."));
+          setApiError(priceChanged ? t("checkout.error_prices_stock", "Prices, currencies, or item details changed. Review the updated order and resolve any item issues in your cart.") : t("checkout.error_stock", "Some items need attention or use different source currencies. Review your cart before checkout."));
           return;
         }
         if (priceChanged) {

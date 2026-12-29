@@ -206,12 +206,12 @@ def _product(group: str, row: list, index: int) -> dict:
     supplier_kind = group
     if group in {"plush", "giant"}:
         source_name, kind, color = row[:3]
-        name = re.sub(r"\s+XL$", " Giant", source_name, flags=re.IGNORECASE)
+        name = re.sub(r"\s+(?:XL|Giant)$", " Ponyo XL", source_name, flags=re.IGNORECASE)
         size = row[3] if group == "plush" else "XL"
         raw_dimensions = row[4] if group == "plush" else row[3]
         category, product_type = (
             ("Collectible Plush", "Plush") if group == "plush"
-            else ("Giant Plush", "Giant Plush")
+            else ("Ponyo XL", "Ponyo XL Plush")
         )
         tags = ["demo", group, kind]
     else:
@@ -227,7 +227,7 @@ def _product(group: str, row: list, index: int) -> dict:
     if group == "plush":
         category = "Plush"
     elif group == "giant":
-        category = "Giant"
+        category = "Ponyo XL"
     image = f"/images/catalog/demo-seed/{slug}.webp"
     if group == "plush":
         alt = f"{name}, a {kind.replace('-', ' ')} plush shown on a white background."

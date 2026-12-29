@@ -193,13 +193,13 @@ function artToneFor(color: string): NonNullable<Product["artTone"]> {
 
 function previewProduct(group: DemoGroup, row: string[], index: number): Product {
 	const [sourceName = "", kind = "", color = "", rawSize = "", rawDimensions = ""] = row;
-	const name = sourceName.replace(/\s+XL$/i, " Giant");
+	const name = sourceName.replace(/\s+(?:XL|Giant)$/i, " Ponyo XL");
 	const size = group === "giant" ? "XL" : rawSize;
 	const rawMeasurement = group === "giant" ? rawSize : rawDimensions;
 	const dimensions = productDimensions(group, kind, name, rawMeasurement);
-	const categoryName = group === "plush" ? "Plush" : group === "giant" ? "Giant" : "Home";
+	const categoryName = group === "plush" ? "Plush" : group === "giant" ? "Ponyo XL" : "Home";
 	const productType =
-		group === "plush" ? "Plush" : group === "giant" ? "Giant Plush" : homeProductTypes[kind];
+		group === "plush" ? "Plush" : group === "giant" ? "Ponyo XL Plush" : homeProductTypes[kind];
 	const tags = ["demo", group, kind];
 	if (group === "home" && kind === "cushion") tags.push("character");
 	const productSlug = slugify(sourceName);

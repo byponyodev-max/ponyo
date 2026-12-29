@@ -113,6 +113,16 @@ test("desktop mega menu copy is translated for every app locale", () => {
 	}
 });
 
+test("order guidance uses a delivery estimate and avoids production-status wording", () => {
+	assert.equal(translations.en["home.how.preorder_title"], "Order");
+	assert.equal(
+		translations.en["home.how.preorder_body"],
+		"Payment is taken when you order. The estimated delivery date is shown before payment, and tracking is provided once the order ships.",
+	);
+	assert.doesNotMatch(translations.en["home.how.preorder_body"], /maker makes|made to order|pre-order/i);
+	assert.doesNotMatch(translations.en["shop.metadata.description"], /availability|in stock/i);
+});
+
 test("seasonal homepage CTA uses localized collection copy", () => {
 	const seasonalHero = readFileSync(new URL("../src/components/home/seasonal-campaign-hero.tsx", import.meta.url), "utf8");
 	assert.match(seasonalHero, /t\("home\.seasonal\.cta", "Discover the collection"\)/);
@@ -193,7 +203,7 @@ test("How it works and the maker spotlight are localized for every storefront lo
 	assert.match(spotlightStyles, /\.store-home \.home-maker-spotlight\s*\{[^}]*background:\s*transparent;[^}]*box-shadow:\s*none;/s);
 	assert.doesNotMatch(spotlightStyles, /\.store-home \.home-maker-spotlight::before/);
 	assert.match(spotlightStyles, /@media \(max-width: 640px\)[\s\S]*?\.home-maker-spotlight-products > \.product-grid\s*\{\s*display: contents;/);
-	assert.match(spotlightStyles, /@media \(max-width: 640px\)[\s\S]*?\.home-maker-spotlight-see-all\s*\{[^}]*display: flex;/);
+	assert.match(spotlightStyles, /@media \(max-width: 640px\)[\s\S]*?\.home-maker-spotlight-see-all\s*\{[^}]*border: 0;[^}]*display: flex;[^}]*background: transparent;/);
 	for (const language of ["en", "id", "ja", "ko", "zh-CN", "es"]) {
 		for (const key of ["home.hero.sentence", "home.how.title", "home.how.preorder_title", "home.how.preorder_body", "home.how.reserve_title", "home.how.reserve_body", "home.maker.eyebrow", "home.maker.cta", "home.maker.pieces_label"]) {
 			assert.ok(translations[language]?.[key]?.trim(), `${language} is missing ${key}`);
@@ -206,7 +216,7 @@ test("Ponyo brand copy keeps Home and future expansion centered on softness", ()
 	const english = JSON.parse(readFileSync(new URL("../src/locales/en.default.json", import.meta.url), "utf8"));
 	const appTranslations = readFileSync(new URL("../src/locales/app-translations.ts", import.meta.url), "utf8");
 	const homePage = readFileSync(new URL("../src/app/page.tsx", import.meta.url), "utf8");
-	assert.equal(english.mp.hero_heading, "Rare, Premium, and Giant Plush");
+	assert.equal(english.mp.hero_heading, "Rare, Premium, and Ponyo XL Plush");
 	assert.equal(english.mp.hero_heading_accent, "Found For You");
 	assert.equal(english.home.new_arrivals.title, "New Discoveries");
 	assert.match(english.mp.hero_body, /collectibles and cozy home accents/i);

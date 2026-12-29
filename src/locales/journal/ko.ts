@@ -131,7 +131,7 @@ export const articles: Record<string, JournalArticleTranslation> = {
 			},
 			{
 				heading: "커다란 친구를 맞이할 준비가 됐나요?",
-				paragraphs: ["Giant 컬렉션에서 대형 인형을 만나 보거나, 모든 봉제 인형을 둘러보며 나에게 맞는 크기를 찾아보세요. 어떤 친구를 고르든, 새로운 친구 하나를 위한 자리는 언제나 있기 마련이에요."],
+				paragraphs: ["Ponyo XL 컬렉션에서 대형 인형을 만나 보거나, 모든 봉제 인형을 둘러보며 나에게 맞는 크기를 찾아보세요. 어떤 친구를 고르든, 새로운 친구 하나를 위한 자리는 언제나 있기 마련이에요."],
 			},
 		],
 	},

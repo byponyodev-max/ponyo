@@ -23,7 +23,7 @@ export function HomeBudgetLinks() {
 				<i aria-hidden="true">→</i>
 			</Link>
 			<Link href={`/collections/all?filter.v.price.gte=${filter.overMin}`}>
-				<span><LocalizedText translationKey="home.budget.giant" fallback="Giant splurge" /></span>
+				<span><LocalizedText translationKey="home.budget.giant" fallback="Ponyo XL splurge" /></span>
 				<strong>{format(budget.overMin)} <LocalizedText translationKey="home.budget.over" fallback="and up" /></strong>
 				<i aria-hidden="true">→</i>
 			</Link>

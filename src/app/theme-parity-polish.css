@@ -1415,6 +1415,15 @@ body {
         background: transparent;
         box-shadow: none;
     }
+    .store-search-root.is-compact-search-open .predictive-submit {
+        width: 36px;
+        height: 36px;
+        flex-basis: 36px;
+    }
+    .store-search-root.is-compact-search-open .predictive-submit svg {
+        width: 19px;
+        height: 19px;
+    }
     .store-search-root.is-compact-search-open .predictive-search-popover .predictive-results {
         height: auto;
         max-height: none;
@@ -7971,28 +7980,30 @@ body {
     display: none;
     flex-direction: column;
     justify-content: space-between;
-    color: #2e211d;
+    background: transparent;
+    color: #4a3530;
     text-decoration: none;
 }
 
 .collection-page .catalog-promo-drops {
-    background: #dbe9f5;
-    color: #22384b;
+    color: #8a4d3b;
 }
 
-.collection-page .catalog-promo-domina {
-    background: #f6c453;
-    color: #2e211d;
+.collection-page .catalog-promo-domina,
+.collection-page .catalog-promo-giant {
+    color: #805d27;
+}
+
+.collection-page .catalog-promo-request {
+    color: #805342;
 }
 
 .collection-page .catalog-promo-all {
-    background: #e6efdf;
-    color: #2f4a2a;
+    color: #75633f;
 }
 
 .collection-page .catalog-promo-rare {
-    background: #2e211d;
-    color: #f6c453;
+    color: #9a6647;
 }
 
 .collection-page .catalog-promo-copy,

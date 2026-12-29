@@ -91,6 +91,8 @@ test("active supplemental UI keys have source evidence, including dynamic produc
         if (key.startsWith("journal.") || key.startsWith("home.pages.") || key.startsWith("home.size.")) continue;
         // The auth redesign uses a simple divider rather than an artificial "or" choice.
         if (key === "account.auth.or") continue;
+        // The mobile tab bar was removed; its translations remain unused in the catalog.
+        if (key.startsWith("tabbar.")) continue;
         assert.ok(uiText.includes(`"${key}"`), `${key} has no UI source reference`);
     }
     const promoSource = read("src/components/product/product-grid.tsx");
@@ -125,7 +127,7 @@ test("eight prepared size keys preserve measurements and localized XL labels", (
     assert.deepEqual(suffixes.slice(0, 4).map((key) => translations.ko[`home.size.${key}`]), ["소형", "중형", "대형", "XL"]);
 });
 
-test("Giant labels and current Giant product names use localized terminology", () => {
+test("Ponyo XL labels and product names use the customer-facing size name", () => {
     const giantSlugs = [
         "penguin-pal-giant",
         "clementine-fox-xl",
@@ -150,7 +152,8 @@ test("Giant labels and current Giant product names use localized terminology", (
         "cart.giant",
     ];
     for (const locale of ["ja", "ko"]) {
-        assert.ok(appTranslations[locale]["shop.category.giant_plush"]);
+        assert.equal(appTranslations[locale]["shop.category.giant_plush"], "Ponyo XL");
+        assert.equal(appTranslations[locale]["home.categories.giant"], "Ponyo XL");
         assert.ok(appTranslations[locale]["shop.size.giant"]);
         assert.ok(appTranslations[locale]["shop.size.xl"]);
         for (const value of Object.values(appTranslations[locale])) {
@@ -159,11 +162,20 @@ test("Giant labels and current Giant product names use localized terminology", (
         for (const slug of giantSlugs) {
             const name = appTranslations[locale][`product.names.${slug}`];
             assert.ok(name, `${locale}: product.names.${slug}`);
+            assert.ok(name.endsWith("Ponyo XL"), `${locale}: ${slug} should use the Ponyo XL label`);
             assert.doesNotMatch(name, /\bGiant\b/, `${locale}: ${slug}`);
         }
         for (const key of pageKeys) {
             assert.doesNotMatch(pagesTranslations[locale][key], /\bGiant\b/, `${locale}: ${key}`);
         }
+        assert.equal(pagesTranslations[locale]["pages.domina.catalog_title"], "Ponyo XL");
+        assert.equal(pagesTranslations[locale]["pages.domina.size_domina_giant"], "Ponyo XL");
+        assert.equal(pagesTranslations[locale]["cart.giant"], "Ponyo XL");
+    }
+    for (const locale of locales) {
+        assert.equal(translations[locale]["fill.giant_title"], "Ponyo XL");
+        assert.ok(translations[locale]["fill.giant_body"].includes("Ponyo XL"));
+        assert.ok(translations[locale]["fill.giant_cta"].includes("Ponyo XL"));
     }
 });
 

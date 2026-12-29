@@ -167,7 +167,7 @@ export function ProductWaitlistForm({ productId, productName }: { productId: str
     setMessage("");
     try {
       await ponyoApi.joinProductWaitlist(productId, { email: email.trim(), firstName: firstName.trim() });
-      setMessage(t("static.product.waitlist.success", "You’re on the {{product}} waitlist. We’ll email you when it’s available.", { product: productName }));
+      setMessage(t("static.product.waitlist.success", "You’re on the {{product}} update list. We’ll send you an update.", { product: productName }));
     } catch (submitError) {
       setError(submitError instanceof Error ? submitError.message : t("product.waitlist.error", "We couldn't save your waitlist request."));
     } finally {
@@ -180,7 +180,7 @@ export function ProductWaitlistForm({ productId, productName }: { productId: str
     <div className="product-waitlist-art" aria-hidden="true"><span>✦</span><span>♡</span></div>
     <p className="eyebrow">{t("product.waitlist.eyebrow", "A LITTLE HEADS-UP")}</p>
     <h2 id="product-waitlist-title">{t("product.waitlist.title", "Join the waitlist")}</h2>
-    <p>{t("product.waitlist.card_body", "Leave your details and we’ll save your spot for when {{product}} is ready.", { product: productName })}</p>
+    <p>{t("product.waitlist.card_body", "Leave your details and we’ll send an update about {{product}}.", { product: productName })}</p>
     <form onSubmit={joinWaitlist}>
       <label>{t("static.product.waitlist.name", "Your name")}<input value={firstName} onChange={(event) => setFirstName(event.target.value)} autoComplete="given-name" placeholder={t("static.product.waitlist.name_placeholder", "Your name")} maxLength={120} disabled={checkingAccount} /></label>
       <label>{t("product.waitlist.email", "Email address")}<input type="email" value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="email" placeholder={t("static.account.email_placeholder", "you@example.com")} required maxLength={320} disabled={checkingAccount} /></label>
@@ -559,9 +559,9 @@ function ProductReservationPanel({
           : t("product.reservation.people_other", "{{count}} people have reserved a spot", { count: reservationCount })}</span>
         {progress !== null && <><div className="product-reservation-progress" role="progressbar" aria-label={t("product.reservation.progress_label", "Reservation target progress")} aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100}><span style={{ width: `${progress}%` }} /></div><small>{t("product.reservation.progress", "{{progress}}% of the reservation target reached", { progress })}</small></>}
       </div>}
-    {productionStatus === "target_reached" && <p className="product-reservation-status">{t("product.reservation.status.target_reached", "The target has been reached. Ponyo is confirming production with the maker; this is not an order and no payment has been taken.")}</p>}
-    {productionStatus === "preorder_invited" && <p className="product-reservation-status">{t("product.reservation.status.preorder_invited", "Production has been approved. Priority updates were sent to people who reserved; paid preorders are not open yet.")}</p>}
-    {productionStatus === "target_missed" && <p className="product-reservation-status">{t("product.reservation.status.target_missed", "This reservation round closed before the target was reached. No order or payment was created.")}</p>}
+    {productionStatus === "target_reached" && <p className="product-reservation-status">{t("product.reservation.status.target_reached", "The interest target has been reached. Ponyo will share an update about next steps; this is not an order and no payment has been taken.")}</p>}
+    {productionStatus === "preorder_invited" && <p className="product-reservation-status">{t("product.reservation.status.preorder_invited", "An update has been sent to people who registered interest. This is not an order, and no payment has been taken.")}</p>}
+    {productionStatus === "target_missed" && <p className="product-reservation-status">{t("product.reservation.status.target_missed", "This interest round has closed. No order or payment was created.")}</p>}
     {open && deadline && <p className="product-reservation-deadline">{t("product.reservation.deadline", "Reserve by {{date}}", { date: new Intl.DateTimeFormat(language, { dateStyle: "medium" }).format(new Date(`${deadline}T12:00:00`)) })}</p>}
     {!open && productionStatus === "collecting" ? <p className="product-reservation-status">{t("product.reservation.closed", "Reservations are closed for this product.")}</p>
       : !PONYO_API_BASE_URL ? <p className="product-reservation-status" role="status">{t("product.reservation.service_unavailable", "The reservation service is not configured right now.")}</p>
@@ -629,7 +629,7 @@ function ProductInterestPanel({
         <h2 id="product-interest-title">{t("product.interest.title", "Register interest")}</h2>
       </div>
     </div>
-    <p>{t("product.interest.body", "Tell us where you would like this product shipped. This is separate from reserving an available item.")}</p>
+    <p>{t("product.interest.body", "Tell us where you would like this product shipped. This is separate from submitting a reserve request.")}</p>
     {!PONYO_API_BASE_URL
       ? <p className="product-reservation-status" role="status">{t("product.interest.service_unavailable", "The interest form is not available right now.")}</p>
       : interestCountries.length === 0

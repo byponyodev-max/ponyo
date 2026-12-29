@@ -185,7 +185,7 @@ async def link_demo_catalog(db: AsyncSession, *, allow_production: bool = False)
                 id=demo_id("supplier", supplier_code), code=supplier_code,
                 name={
                     "DEMO-PLUSH": "Demo Plush Wholesale",
-                    "DEMO-XL": "Demo Giant Plush Wholesale",
+                    "DEMO-XL": "Demo Ponyo XL Plush Wholesale",
                     "DEMO-HOME": "Demo Home Goods Wholesale",
                 }[supplier_code],
                 contact_email=f"{supplier_code.lower()}@suppliers.example.invalid",

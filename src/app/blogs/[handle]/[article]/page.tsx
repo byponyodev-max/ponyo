@@ -17,7 +17,7 @@ const collectionLinks: Record<string, string> = {
   "New Arrivals": "/collections/new-arrivals",
   "Premium Plush": "/collections/premium",
   "Rare Finds": "/collections/rare-finds",
-  "Giant plush collection": "/collections/giant",
+  "Ponyo XL": "/collections/giant",
   "all plush": "/collections/all",
 };
 

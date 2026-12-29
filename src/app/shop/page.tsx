@@ -141,6 +141,8 @@ export default async function ShopPage({ searchParams, action = "/collections/al
     ? t("collections.delivery_unavailable.title")
     : search
     ? t("shop.heading.search", { query: search })
+    : group === "animals"
+      ? t("navigation.store.animals")
     : selectedCategory
       ? (t.has(productCategoryTranslationKey(selectedCategory.slug))
         ? t(productCategoryTranslationKey(selectedCategory.slug))
@@ -152,7 +154,9 @@ export default async function ShopPage({ searchParams, action = "/collections/al
         : t("shop.heading.all");
   const description = deliveryMode === "unavailable" && !search && !category
     ? t("collections.delivery_unavailable.all_description")
-    : t(collectionDescriptionKeys[category || "all"] ?? "shop.description.default");
+    : group === "animals"
+      ? t("home.aisles.animal_sub")
+      : t(collectionDescriptionKeys[category || "all"] ?? "shop.description.default");
   const filterUrl = (removedKeys: string[] = []) => {
     const params = new URLSearchParams();
     for (const [key, value] of Object.entries(query)) {
@@ -184,7 +188,6 @@ export default async function ShopPage({ searchParams, action = "/collections/al
     }] : []),
     ...(productType ? [{ label: productType, remove: filterUrl(["type"]) }] : []),
     ...(size ? [{ label: t("shop.filter.size_value", { size: localizedSize(size) }), remove: filterUrl(["size", "filter.p.m.ponyo.size_tier"]) }] : []),
-    ...(availability ? [{ label: t("shop.filter.in_stock"), remove: filterUrl(["filter.v.availability"]) }] : []),
     ...(minimum ? [{ label: t("shop.filter.price_from", { amount: `¥${minimum.toLocaleString("en-US")}` }), remove: filterUrl(["min", "filter.v.price.gte"]) }] : []),
     ...(Number.isFinite(maximum) ? [{ label: t("shop.filter.price_to", { amount: `¥${maximum.toLocaleString("en-US")}` }), remove: filterUrl(["max", "filter.v.price.lte"]) }] : []),
   ];
@@ -216,7 +219,7 @@ export default async function ShopPage({ searchParams, action = "/collections/al
           <div className="collection-toolbar">
             <CatalogFilterPanel category={category} animal={animal} size={size} minimum={minimum} maximum={maximum} preservedQuery={preservedQuery} clearHref={clearFiltersUrl} />
             <span className="collection-count">{t("shop.count.products", { count: sorted.length })}</span>
-            <SortSelect value={sort} category={category} search={search} action={action} preservedFilters={{ ...(animal ? { animal } : {}), ...(productType ? { type: productType } : {}), ...(minimum ? { min: String(minimum) } : {}), ...(Number.isFinite(maximum) ? { max: String(maximum) } : {}), ...(size ? { size } : {}), ...(availability ? { "filter.v.availability": availability } : {}), ...(deliveryMode === "unavailable" ? { delivery: deliveryMode } : {}) }} />
+            <SortSelect value={sort} category={category} search={search} action={action} preservedFilters={{ ...(group ? { group } : {}), ...(animal ? { animal } : {}), ...(productType ? { type: productType } : {}), ...(minimum ? { min: String(minimum) } : {}), ...(Number.isFinite(maximum) ? { max: String(maximum) } : {}), ...(size ? { size } : {}), ...(availability ? { "filter.v.availability": availability } : {}), ...(deliveryMode === "unavailable" ? { delivery: deliveryMode } : {}) }} />
           </div>
           {activeFilters.length > 0 && <div className="active-filter-chips" aria-label={t("shop.filter.active_aria")}>{activeFilters.map((filter) => <Link href={filter.remove} key={filter.label} aria-label={t("shop.filter.remove", { label: filter.label })}>{filter.label}<span aria-hidden="true">×</span></Link>)}<Link href={clearFiltersUrl} className="clear-all-filters">{t("shop.filter.clear_all")}</Link></div>}
           <p className="mobile-product-count">{t("shop.count.products", { count: sorted.length })}</p>

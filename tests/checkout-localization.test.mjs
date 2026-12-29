@@ -156,7 +156,7 @@ test("visible JSX copy, accessible names and placeholders are wired; trademark S
     assert.equal(fallbacks["checkout.item_count"], "{{ count }} items");
     assert.equal(
         fallbacks["checkout.error_stock"],
-        "Some items are unavailable, have insufficient stock, or use different source currencies. Review your cart before checkout.",
+        "Some items need attention or use different source currencies. Review your cart before checkout.",
     );
     for (const locale of["ja", "ko"]) {
         for (const value of Object.values(translations[locale]))

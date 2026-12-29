@@ -41,6 +41,19 @@ export const STORE_NAVIGATION: StoreNavigationItem[] = [
 		],
 	},
 	{
+		id: "animals",
+		key: "navigation.store.animals",
+		title: "Animals",
+		href: "/collections/all?group=animals",
+		children: animalFilters.slice(1).map(({ name, key, slug, image }) => ({
+			id: slug,
+			key,
+			title: name,
+			href: `/collections/all?group=animals&animal=${slug}`,
+			image,
+		})),
+	},
+	{
 		id: "makers",
 		key: "navigation.store.makers",
 		title: "Makers",
@@ -48,7 +61,7 @@ export const STORE_NAVIGATION: StoreNavigationItem[] = [
 		children: [
 			{ id: "all-makers", key: "navigation.store.all_makers", title: "All makers", href: "/makers" },
 			{ id: "featured-maker", key: "navigation.store.featured_maker", title: "Featured maker", href: "/makers?featured=true" },
-			{ id: "made-to-order", key: "navigation.store.made_to_order", title: "Made to order", href: "/makers?made_to_order=true" },
+			{ id: "made-to-order", key: "navigation.store.made_to_order", title: "Maker services", href: "/makers?made_to_order=true" },
 		],
 	},
 	{
@@ -61,17 +74,47 @@ export const STORE_NAVIGATION: StoreNavigationItem[] = [
 			{ id: "by-occasion", key: "navigation.store.by_occasion", title: "By occasion", href: "/collections/all?gift=occasion" },
 		],
 	},
-	{
-		id: "animals",
-		key: "navigation.store.animals",
-		title: "Animals",
-		href: "/collections/plush?group=animals",
-		children: animalFilters.slice(1).map(({ name, key, slug, image }) => ({
-			id: slug,
-			key,
-			title: name,
-			href: `/collections/all?animal=${slug}`,
-			image,
-		})),
-	},
 ];
+
+function normalizeNavigationPath(path: string) {
+	return path === "/collections/new-arrival" ? "/collections/new-arrivals" : path;
+}
+
+function matchesNavigationTarget(href: string, pathname: string, currentSearch: URLSearchParams) {
+	const [targetPath, targetQuery = ""] = href.split("?", 2);
+	const normalizedTargetPath = normalizeNavigationPath(targetPath);
+	const normalizedPathname = normalizeNavigationPath(pathname);
+	if (
+		normalizedPathname !== normalizedTargetPath
+		&& !normalizedPathname.startsWith(`${normalizedTargetPath}/`)
+	) return false;
+
+	const expected = new URLSearchParams(targetQuery);
+	for (const [key, value] of expected) {
+		if (currentSearch.get(key) !== value) return false;
+	}
+	return true;
+}
+
+export function isStoreNavigationLinkCurrent(href: string, pathname: string, search: string) {
+	const currentSearch = new URLSearchParams(search);
+	if (!matchesNavigationTarget(href, pathname, currentSearch)) return false;
+	if (href.includes("?")) return true;
+
+	const hasMatchingSpecificLink = STORE_NAVIGATION.some((item) => (
+		[item, ...(item.children ?? [])].some((link) => (
+			link.href.includes("?")
+			&& matchesNavigationTarget(link.href, pathname, currentSearch)
+		))
+	));
+	return !hasMatchingSpecificLink;
+}
+
+export function isStoreNavigationItemCurrent(
+	item: { href: string; children?: readonly { href: string }[] },
+	pathname: string,
+	search: string,
+) {
+	return isStoreNavigationLinkCurrent(item.href, pathname, search)
+		|| (item.children ?? []).some((child) => isStoreNavigationLinkCurrent(child.href, pathname, search));
+}

@@ -22,8 +22,8 @@ from app.translations import _product_translation_entries, _set_nested, source_h
 from app.demo_products import DEMO_VARIANT_GROUPS, PRODUCTS, PRODUCT_COLORS, PRODUCT_STATUSES
 
 _DEMO_CATEGORY_TRANSLATIONS = {
-    "ja": {"Plush": "ぬいぐるみ", "Giant": "特大ぬいぐるみ", "Home": "ホーム雑貨"},
-    "ko": {"Plush": "봉제 인형", "Giant": "초대형 인형", "Home": "홈 데코"},
+    "ja": {"Plush": "ぬいぐるみ", "Giant": "Ponyo XL", "Ponyo XL": "Ponyo XL", "Home": "ホーム雑貨"},
+    "ko": {"Plush": "봉제 인형", "Giant": "Ponyo XL", "Ponyo XL": "Ponyo XL", "Home": "홈 데코"},
 }
 _DEMO_TYPE_TRANSLATIONS = {
     "ja": {"Home Decor": "ホーム雑貨", "Rug": "ラグ", "Wall Hanging": "壁飾り", "Throw Blanket": "ブランケット"},

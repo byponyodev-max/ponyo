@@ -34,7 +34,7 @@ export function CartPageClient() {
         }
         if (JSON.stringify(result.items) !== original) saveCart(result.items);
         const priceChanged = result.validation?.items.some((line) => line.priceChanged);
-        setCheck({ key: snapshotKey, retry, ready: Boolean(result.validation?.canCheckout), message: priceChanged ? t("cart.prices_changed", "Some prices have changed. Review your cart before continuing.") : result.validation?.canCheckout ? "" : t("cart.unavailable_items", "Some items are unavailable at the selected quantity.") });
+        setCheck({ key: snapshotKey, retry, ready: Boolean(result.validation?.canCheckout), message: priceChanged ? t("cart.prices_changed", "Some prices have changed. Review your cart before continuing.") : result.validation?.canCheckout ? "" : t("cart.unavailable_items", "Some items need attention. Review your cart before continuing.") });
       }).catch(() => {
         if (active) setCheck({ key: snapshotKey, retry, ready: false, message: t("cart.refresh_failed", "We couldn’t update your cart right now. Please try again.") });
       });
@@ -60,7 +60,7 @@ export function CartPageClient() {
         <h2>{t("cart.empty_title", "There’s room for something lovely.")}</h2>
         <p>{t("cart.empty_description", "Discover rare finds, premium favorites, and oversized companions picked with care.")}</p>
         <Link className="shop-button shop-button-orange" href="/collections/all">{t("cart.explore_collection", "Explore the collection")} <b>→</b></Link>
-        <nav className="cart-empty-links" aria-label={t("cart.explore_categories", "Explore plush categories")}><Link href="/collections/all">{t("cart.all_plush", "All")}</Link><Link href="/collections/plush">{t("cart.plush", "Plush")}</Link><Link href="/collections/giant">{t("cart.giant", "Giant")}</Link><Link href="/collections/home">{t("cart.home", "Home")}</Link></nav>
+        <nav className="cart-empty-links" aria-label={t("cart.explore_categories", "Explore plush categories")}><Link href="/collections/all">{t("cart.all_plush", "All")}</Link><Link href="/collections/plush">{t("cart.plush", "Plush")}</Link><Link href="/collections/giant">{t("cart.giant", "Ponyo XL")}</Link><Link href="/collections/home">{t("cart.home", "Home")}</Link></nav>
       </section> : <div className="cart-page-layout">
         <section className="cart-line-list" aria-label={t("cart.items_label", "Items in your cart")}>
           <div className="cart-items-heading"><span>{t("cart.picked", "Plush picked for you")}</span><span>{quantity} {t(quantity === 1 ? "cart.item_one" : "cart.item_other", quantity === 1 ? "item" : "items")}</span></div>
@@ -69,8 +69,8 @@ export function CartPageClient() {
             <div className="cart-line-info">
               <span className="cart-line-maker">{item.maker}</span>
               {item.catalogId ? <Link href={`/products/${item.catalogId}`} className="cart-line-name">{item.name}</Link> : <span className="cart-line-name">{item.name}</span>}
-              <span className="cart-line-ready"><i aria-hidden="true" /> {PONYO_API_BASE_URL ? checking ? t("cart.confirming", "Confirming availability…") : item.availability === "unavailable" ? t("cart.unavailable_quantity", "Unavailable for this quantity") : t("cart.ready_to_order", "Ready to order") : t("cart.ready", "Ready to be loved")}</span>
-              {PONYO_API_BASE_URL && item.validationIssue && <p role="alert">{item.validationIssue.includes("product_unavailable") ? t("cart.validation.product_unavailable", "This product is no longer available. Please remove it.") : item.validationIssue.includes("insufficient_stock") ? t("cart.validation.insufficient_stock", "Only {{count}} available. Reduce the quantity or remove this item.", { count: item.availableQuantity ?? 0 }) : item.validationIssue.includes("mixed_currency") ? t("cart.validation.mixed_currency", "These items have different source currencies and cannot be checked out together.") : t("cart.validation.price_changed", "Price or currency updated. Please review the current price.")}</p>}
+              <span className="cart-line-ready"><i aria-hidden="true" /> {PONYO_API_BASE_URL ? checking ? t("cart.confirming", "Reviewing your cart…") : item.availability === "unavailable" ? t("cart.unavailable_quantity", "Please review this quantity.") : t("cart.ready_to_order", "In your cart") : t("cart.ready", "Ready to be loved")}</span>
+              {PONYO_API_BASE_URL && item.validationIssue && <p role="alert">{item.validationIssue.includes("product_unavailable") ? t("cart.validation.product_unavailable", "This item needs to be removed before you can continue.") : item.validationIssue.includes("insufficient_stock") ? t("cart.validation.insufficient_stock", "The current quantity limit is {{count}}. Reduce the quantity or remove this item.", { count: item.availableQuantity ?? 0 }) : item.validationIssue.includes("mixed_currency") ? t("cart.validation.mixed_currency", "These items have different source currencies and cannot be checked out together.") : t("cart.validation.price_changed", "Price or currency updated. Please review the current price.")}</p>}
               <strong className="cart-line-unit-price">{formatPrice(item.price, item.currency)} <small>{t("cart.each", "each")}</small></strong>
               <div className="cart-line-controls" aria-label={t("cart.quantity_for", "Quantity for {{name}}", { name: item.name })}>
                 <button type="button" aria-label={t("cart.decrease", "Decrease {{name}} quantity", { name: item.name })} disabled={item.qty <= 1} onClick={() => update(items.map((entry) => entry.id === item.id ? { ...entry, qty: Math.max(1, entry.qty - 1) } : entry))}>−</button>

@@ -150,7 +150,7 @@ export const journalUI: Record<string, Record<JournalUIKey, string>> = {
 
 // Match the editorial translations literally; destinations remain language-independent.
 export const journalCollectionTerms: Record<string, readonly string[]> = {
-  en: ["New Arrivals", "Premium Plush", "Rare Finds", "Giant Plush collection", "all plush"],
+  en: ["New Arrivals", "Premium Plush", "Rare Finds", "Ponyo XL collection", "all plush"],
   es: ["novedades", "peluches prémium", "hallazgos difíciles de encontrar", "colección de peluches gigantes", "todos los peluches"],
   id: ["koleksi terbaru", "Boneka Plush Premium", "Temuan Langka", "koleksi boneka plush raksasa", "semua boneka plush"],
   ja: ["新着アイテム", "プレミアムぬいぐるみ", "レアなぬいぐるみ", "巨大ぬいぐるみコレクション", "すべてのぬいぐるみ"],

@@ -70,9 +70,27 @@ test("the detail page passes six-item selection to its recommendations grid usin
 		/className="related-products store-container"[\s\S]*<ProductGrid products=\{related\}/,
 	);
 	assert.match(homepageShelf, /<ProductGrid products=\{products\} rail=\{rail\} compact=\{compact\} \/>/);
-	assert.match(cardStyles, /\.store-main \.shop-product-card\s*\{\s*border: 1\.5px solid #d5c5b9;\s*background: transparent;/);
+	assert.match(cardStyles, /\.store-main \.shop-product-card\s*\{\s*border: 0;\s*background: transparent;/);
 	assert.match(cardStyles, /\.store-main \.shop-product-image\.is-transparent-cutout\s*\{\s*background: transparent;/);
 	assert.doesNotMatch(cardStyles, /\.store-main:not\(\.product-page\) \.shop-product-card/);
+});
+
+test("product cards use a warm diffuse glow on hover and keyboard focus", () => {
+	const styles = read("../src/app/home-editorial.css");
+	assert.match(styles, /@media \(hover: hover\) and \(prefers-reduced-motion: no-preference\)/);
+	assert.match(styles, /\.store-main \.shop-product-card:hover::before,\s*\.store-main \.shop-product-card:focus-within::before/);
+	assert.match(styles, /background: radial-gradient\(ellipse,/);
+	assert.match(styles, /\.shop-product-image\.is-transparent-cutout img[\s\S]*?filter: drop-shadow\(0 0 9px rgb\(222 170 82 \/ 70%\)\)/);
+});
+
+test("collection promo tiles stay transparent and distinguish themselves with warm text colors", () => {
+	const styles = read("../src/app/theme-parity-polish.css");
+	assert.match(styles, /\.collection-page \.catalog-promo-tile\s*\{[^}]*background:\s*transparent;/s);
+	for (const promo of ["drops", "all", "giant", "request"]) {
+		const rule = styles.match(new RegExp(`\\.collection-page \\.catalog-promo-${promo}\\s*\\{([^}]*)\\}`))?.[1] ?? "";
+		assert.match(rule, /color:\s*#[\da-f]{6};/i, `${promo} promo should have its own text color`);
+		assert.doesNotMatch(rule, /background:/, `${promo} promo should not have a colored card background`);
+	}
 });
 
 test("the detail page removes the proof section but keeps maker links and verified exclusivity", () => {
@@ -211,7 +229,7 @@ test("homepage product sections only use products deliverable to the selected de
 	assert.doesNotMatch(homePage, /const categoryProducts = products\.filter/);
 });
 
-test("category grids put unavailable products in a separately headed final group", () => {
+test("category grids do not label products with availability status", () => {
 	const jsx = (type, props) => ({ type, props });
 	const { ProductGrid } = load("../src/components/product/product-grid.tsx", {
 		"react/jsx-runtime": { jsx, jsxs: jsx },
@@ -221,12 +239,11 @@ test("category grids put unavailable products in a separately headed final group
 			useLocalization: () => ({ country: "JP", t: (_, fallback) => fallback }),
 		},
 		"@/lib/product-shipping": {
-			isProductUnavailableForCountry,
 			sortProductsByDelivery,
 		},
 	});
 	const tree = ProductGrid({
-		separateUnavailable: true,
+		preserveOrder: true,
 		products: [
 			{ id: "unconfirmed", availability: "available", shippingCountries: null },
 			{ id: "not-jp", availability: "available", shippingCountries: ["KR"] },
@@ -252,8 +269,8 @@ test("category grids put unavailable products in a separately headed final group
 	};
 	collectCards(tree);
 
-	assert.equal(unavailableSection.props["aria-label"], "Currently unavailable");
-	assert.deepEqual(cardIds, ["available", "unconfirmed", "sold-out", "not-jp"]);
+	assert.equal(unavailableSection, undefined);
+	assert.deepEqual(cardIds, ["unconfirmed", "not-jp", "sold-out", "available"]);
 });
 
 test("product cards show the current price without sale-price claims", () => {

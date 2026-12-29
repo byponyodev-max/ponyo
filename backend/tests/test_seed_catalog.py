@@ -78,19 +78,19 @@ def test_demo_translations_cover_every_live_catalog_color():
 
 def test_giant_demo_products_use_the_canonical_size_and_keep_asset_slugs():
     product = next(item for item in PRODUCTS if item["slug"] == "clementine-fox-xl")
-    assert product["name"] == "Clementine Fox Giant"
+    assert product["name"] == "Clementine Fox Ponyo XL"
     assert product["size"] == "XL"
-    assert product["type"] == "Giant Plush"
+    assert product["type"] == "Ponyo XL Plush"
     assert product["image"].endswith("/clementine-fox-xl.webp")
 
 
 def test_giant_demo_product_names_and_fallback_copy_translate_the_size_label():
     for product in PRODUCTS:
-        if product["catalog_group"] != "giant" or "Giant" not in product["name"]:
+        if product["catalog_group"] != "giant" or not product["name"].casefold().endswith(("giant", "xl")):
             continue
-        for locale, size_label in (("ja", "特大"), ("ko", "특대형")):
+        for locale in ("ja", "ko"):
             reviewed = DEMO_PRODUCT_TRANSLATIONS[locale][product["slug"]]
-            assert size_label in reviewed["name"]
+            assert "Ponyo XL" in reviewed["name"]
             assert "Giant" not in reviewed["name"]
             localized = seed._demo_translation_copy(SimpleNamespace(
                 slug=product["slug"],
@@ -99,6 +99,7 @@ def test_giant_demo_product_names_and_fallback_copy_translate_the_size_label():
                 category_name=product["category"],
                 variants=[],
             ), locale)
+            assert "Ponyo XL" in localized["name"]
             assert "Giant" not in localized["description"]
             assert "Giant" not in localized["image_alt"]
 

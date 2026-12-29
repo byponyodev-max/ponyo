@@ -35,7 +35,7 @@ export const metadata: Metadata = {
     default: "Ponyo — Soft Toys, Collectibles & Home",
     template: "%s | Ponyo",
   },
-  description: "Discover character soft toys from makers you love, from small plush companions to Giant plush, plus cozy accents for your space.",
+  description: "Discover character soft toys from makers you love, from small plush companions to Ponyo XL plush, plus cozy accents for your space.",
   icons: {
     icon: "/ponyo-jellyfish.png",
     shortcut: "/ponyo-jellyfish.png",

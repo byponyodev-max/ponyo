@@ -586,7 +586,7 @@ test("checkout price changes update review without creating a payment session", 
     assert.equal(page.items()[0].price, 1200);
     assert.equal(page.calls.create, 0);
     assert.equal(page.calls.preview, 0);
-    assert.match(page.states[8], /Prices or currencies changed/);
+    assert.match(page.states[8], /Prices, currencies, or item details changed/);
 });
 
 test("buy-now changes update only the buy-now snapshot and require review", async() => {

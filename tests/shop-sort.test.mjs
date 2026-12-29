@@ -28,6 +28,14 @@ test("collection pages default to the Recommended sort", () => {
 	assert.match(sortSelect, /value: "featured", key: "shop\.sort\.featured", label: "Recommended"/);
 });
 
+test("desktop navigation dropdowns stack above collection sort controls", () => {
+	const themeStyles = readFileSync(new URL("../src/app/theme-parity.css", import.meta.url), "utf8");
+	const collectionStyles = readFileSync(new URL("../src/app/collection-theme.css", import.meta.url), "utf8");
+	const headerZIndex = Number(/\.store-header\s*\{[^}]*z-index:\s*(\d+)/s.exec(themeStyles)?.[1]);
+	const sortZIndex = Number(/\.sort-select-form\s*\{[^}]*z-index:\s*(\d+)/s.exec(collectionStyles)?.[1]);
+	assert.ok(headerZIndex > sortZIndex, `header ${headerZIndex} must stack above sort controls ${sortZIndex}`);
+});
+
 test("demo preview products receive distinct dates so date sorting changes their order", () => {
 	const service = readFileSync(new URL("../src/services/product.service.ts", import.meta.url), "utf8");
 	assert.match(service, /publishedAt: previewPublishedAt\(group, index\)/);

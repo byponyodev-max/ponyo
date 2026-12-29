@@ -694,14 +694,14 @@
     .home-maker-spotlight-see-all {
         min-height: clamp(210px, 58vw, 248px);
         padding: 18px 12px;
-        border: 1px solid #e3ddd5;
+        border: 0;
         border-radius: 0;
         display: flex;
         flex-direction: column;
         align-items: center;
         justify-content: center;
         gap: 12px;
-        background: #f8f6f3;
+        background: transparent;
         box-shadow: none;
         color: #59483c;
         text-align: center;
@@ -800,8 +800,46 @@
 }
 
 .store-main .shop-product-card {
-    border: 1.5px solid #d5c5b9;
+    border: 0;
     background: transparent;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .store-main .shop-product-card {
+        isolation: isolate;
+        overflow: visible;
+    }
+
+    .store-main .shop-product-card::before {
+        content: "";
+        position: absolute;
+        z-index: -1;
+        inset: -18px -14px;
+        border-radius: 50%;
+        background: radial-gradient(ellipse, rgb(230 185 103 / 34%) 0%, rgb(246 215 160 / 20%) 42%, transparent 74%);
+        filter: blur(14px);
+        opacity: 0;
+        pointer-events: none;
+        transform: scale(.86);
+        transition: opacity .28s ease, transform .34s cubic-bezier(.2, .75, .25, 1);
+    }
+
+    .store-main .shop-product-card:hover,
+    .store-main .shop-product-card:focus-within {
+        z-index: 3;
+        box-shadow: 0 0 16px rgb(226 180 103 / 38%), 0 0 36px rgb(250 221 157 / 30%), 0 18px 34px rgb(46 33 29 / 14%);
+    }
+
+    .store-main .shop-product-card:hover::before,
+    .store-main .shop-product-card:focus-within::before {
+        opacity: 1;
+        transform: scale(1.08);
+    }
+
+    .store-main .shop-product-card:hover .shop-product-image.is-transparent-cutout img,
+    .store-main .shop-product-card:focus-within .shop-product-image.is-transparent-cutout img {
+        filter: drop-shadow(0 0 9px rgb(222 170 82 / 70%)) drop-shadow(0 0 20px rgb(248 210 132 / 42%)) saturate(1.1);
+    }
 }
 
 .store-main .shop-product-image.is-transparent-cutout {

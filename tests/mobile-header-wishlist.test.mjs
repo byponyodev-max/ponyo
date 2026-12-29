@@ -16,12 +16,15 @@ vm.runInNewContext(ts.transpileModule(navigationSource, {
 	compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
 }).outputText, {
 	...navigationContext,
+	URLSearchParams,
 	require: (specifier) => {
 		assert.equal(specifier, "@/lib/product-animals");
 		return animalsContext.exports;
 	},
 });
 const navigation = navigationContext.exports.STORE_NAVIGATION;
+const isStoreNavigationLinkCurrent = navigationContext.exports.isStoreNavigationLinkCurrent;
+const isStoreNavigationItemCurrent = navigationContext.exports.isStoreNavigationItemCurrent;
 
 test("the shared menu exposes the requested eight top-level destinations and subcategories", () => {
 	assert.deepEqual(
@@ -32,9 +35,9 @@ test("the shared menu exposes the requested eight top-level destinations and sub
 			["plush", "Plush"],
 			["ponyo-xl", "Ponyo XL"],
 			["soft-home", "Soft home"],
+			["animals", "Animals"],
 			["makers", "Makers"],
 			["gifts", "Gifts"],
-			["animals", "Animals"],
 		],
 	);
 	const children = (id) => Array.from(
@@ -44,7 +47,7 @@ test("the shared menu exposes the requested eight top-level destinations and sub
 	assert.deepEqual(children("plush"), ["Animals", "Characters", "Food & objects"]);
 	assert.ok(navigation.some((item) => item.id === "animals"), "Animals remains a highlighted top-level section");
 	assert.deepEqual(children("soft-home"), ["Cushions", "Chairs & sofas", "Beds", "Rugs", "Wall pieces"]);
-	assert.deepEqual(children("makers"), ["All makers", "Featured maker", "Made to order"]);
+	assert.deepEqual(children("makers"), ["All makers", "Featured maker", "Maker services"]);
 	assert.deepEqual(children("gifts"), ["By price", "By occasion"]);
 	const animalLinks = navigation.find((item) => item.id === "animals").children;
 	assert.deepEqual(Array.from(animalLinks, ({ title }) => title), ["Bears", "Bunnies", "Cats", "Dogs", "Foxes", "Pandas", "Penguins"]);
@@ -53,10 +56,63 @@ test("the shared menu exposes the requested eight top-level destinations and sub
 	)));
 });
 
+test("top-level menu highlights follow the current destination and its query filters", () => {
+	const scenarios = [
+		["/collections/new-arrivals", "", ["new"]],
+		["/collections/new-arrival", "", ["new"]],
+		["/collections/all", "", ["explore-all"]],
+		["/collections/plush", "", ["plush"]],
+		["/collections/giant", "", ["ponyo-xl"]],
+		["/collections/home", "", ["soft-home"]],
+		["/collections/plush", "group=animals", ["plush"]],
+		["/collections/plush", "group=characters", ["plush"]],
+		["/collections/home", "group=cushions", ["soft-home"]],
+		["/collections/all", "group=animals", ["animals"]],
+		["/collections/all", "group=animals&animal=cats", ["animals"]],
+		["/makers", "", ["makers"]],
+		["/makers", "featured=true", ["makers"]],
+		["/makers", "made_to_order=true", ["makers"]],
+		["/collections/all", "gift=occasion", ["gifts"]],
+		["/collections/all", "sort_by=price-ascending", ["gifts"]],
+	];
+	for (const [pathname, search, expected] of scenarios) {
+		const active = Array.from(navigation)
+			.filter((item) => isStoreNavigationItemCurrent(item, pathname, search))
+			.map((item) => item.id);
+		assert.deepEqual(active, expected, `${pathname}${search ? `?${search}` : ""}`);
+	}
+});
+
+test("every registered menu destination highlights only its owning top-level section", () => {
+	for (const item of navigation) {
+		for (const link of [item, ...(item.children ?? [])]) {
+			const url = new URL(link.href, "https://ponyo.test");
+			const active = Array.from(navigation)
+				.filter((candidate) => isStoreNavigationItemCurrent(candidate, url.pathname, url.searchParams.toString()))
+				.map((candidate) => candidate.id);
+			assert.deepEqual(active, [item.id], link.href);
+			assert.equal(isStoreNavigationLinkCurrent(link.href, url.pathname, url.searchParams.toString()), true);
+		}
+	}
+});
+
+test("submenu highlights require their own matching query values", () => {
+	const animalMenu = navigation.find((item) => item.id === "animals");
+	const cats = animalMenu.children.find((child) => child.id === "cats");
+	assert.equal(isStoreNavigationLinkCurrent(cats.href, "/collections/all", "group=animals&animal=cats&size=XL"), true);
+	assert.equal(isStoreNavigationLinkCurrent(cats.href, "/collections/all", "group=animals&animal=bears"), false);
+	const plushAnimals = navigation.find((item) => item.id === "plush").children.find((child) => child.id === "animals");
+	assert.equal(isStoreNavigationLinkCurrent(plushAnimals.href, "/collections/plush", "group=animals"), true);
+	assert.equal(isStoreNavigationLinkCurrent("/collections/all", "/collections/all", "group=animals"), false);
+});
+
 test("desktop and mobile headers consume the same menu data and expose globe and guest favorites", () => {
 	assert.match(header, /STORE_NAVIGATION\.map\(\(entry\)/);
 	assert.match(header, /<DesktopSiteNavigation/);
 	assert.match(header, /STORE_NAVIGATION\.map\(\(item\)/);
+	assert.match(header, /usePathname, useSearchParams/);
+	assert.match(header, /isStoreNavigationItemCurrent\(item, pathname, currentSearch\)/);
+	assert.match(header, /isStoreNavigationLinkCurrent\(child\.href, pathname, currentSearch\)/);
 	assert.match(header, /<LocalizationPicker compact \/>/);
 	assert.match(header, /href="\/wishlist"/);
 	assert.match(header, /className="mobile-store-navigation"/);

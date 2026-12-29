@@ -269,9 +269,6 @@ test("single product action respects shipment, open reservations, and disabled c
 	assert.match(source, /!storefrontFeatures\.productReservations && <p className=\{`product-destination-status/);
 	assert.doesNotMatch(source, /product-reservation-market|product\.shipping\.destination_currency/);
 	assert.doesNotMatch(source, /static\.product\.reservation_note/);
-	assert.match(source, /const hideOpenReservationStatus = storefrontFeatures\.productReservations && shippingStatus === "deliverable" && product\.reservationsOpen/);
-	assert.match(source, /const hideReserveRequestStatus = storefrontFeatures\.productReservations && shippingStatus !== "deliverable"/);
-	assert.match(source, /!hideOpenReservationStatus && !hideReserveRequestStatus/);
-	assert.doesNotMatch(source, /product\.status\.reserve_request_open|Reserve request open/);
+	assert.doesNotMatch(source, /t\("product\.status\.(?:available|coming_soon|waitlist|unavailable|reserve_request_open)/);
 	assert.match(source, /product\.reservation\.closed/);
 });

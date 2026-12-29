@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { AccountDrawer } from "@/components/account/account-drawer";
 import { saveCart, useCartItems } from "@/lib/cart";
@@ -11,7 +11,11 @@ import { LocalizationPicker } from "@/components/layout/localization-picker";
 import { useLocalization } from "@/components/layout/localization-provider";
 import { useCustomerSession } from "@/components/layout/customer-session-provider";
 import { storefrontFeatures } from "@/lib/storefront-features";
-import { STORE_NAVIGATION } from "@/lib/store-navigation";
+import {
+  isStoreNavigationItemCurrent,
+  isStoreNavigationLinkCurrent,
+  STORE_NAVIGATION,
+} from "@/lib/store-navigation";
 import {
   getProductCategorySlug,
   PRODUCT_CATEGORY_DEFINITIONS,
@@ -188,6 +192,7 @@ function DesktopMenuProductPreview({
 
 function DesktopSiteNavigation({
   pathname,
+  search,
   t,
   language,
   formatPrice,
@@ -197,6 +202,7 @@ function DesktopSiteNavigation({
   onOpenCart,
 }: {
   pathname: string;
+  search: string;
   t: MenuTranslate;
   language: string;
   formatPrice: MenuPriceFormatter;
@@ -258,7 +264,11 @@ function DesktopSiteNavigation({
   }, [activeGroup, language, shouldLoadPreviews]);
 
   function isCurrent(href: string) {
-    return pathname === href || (href !== "/" && pathname.startsWith(`${href}/`));
+    return isStoreNavigationLinkCurrent(href, pathname, search);
+  }
+
+  function isCurrentMenuItem(href: string, children: MenuLinkData[] = []) {
+    return isStoreNavigationItemCurrent({ href, children }, pathname, search);
   }
 
   function renderSubmenuLink(submenuItem: MenuLinkData) {
@@ -336,7 +346,7 @@ function DesktopSiteNavigation({
             <Link
               className="desktop-site-nav-trigger"
               href={item.href}
-              aria-current={id !== "accessories" && isCurrent(item.href) ? "page" : undefined}
+              aria-current={id !== "accessories" && isCurrentMenuItem(item.href, submenu) ? "page" : undefined}
               aria-haspopup={hasSubmenu ? "true" : undefined}
               aria-expanded={hasSubmenu ? isOpen : undefined}
               aria-controls={hasSubmenu ? submenuId : undefined}
@@ -563,6 +573,7 @@ function useWishlistCount() {
 
 export function SiteHeader() {
   const pathname = usePathname();
+  const currentSearch = useSearchParams().toString();
   const { t, formatPrice, language } = useLocalization();
   const { customer } = useCustomerSession();
   const localCart = useCartItems();
@@ -671,6 +682,7 @@ export function SiteHeader() {
         <div className="store-header-desktop-nav">
           <DesktopSiteNavigation
             pathname={pathname}
+            search={currentSearch}
             t={t}
             language={language}
             formatPrice={formatPrice}
@@ -700,7 +712,7 @@ export function SiteHeader() {
                     href={category.href}
                     key={category.id}
                     className={`mobile-menu-featured-figure mobile-menu-featured-figure--${category.artwork.variant}`}
-                    aria-current={pathname === category.href ? "page" : undefined}
+                    aria-current={isStoreNavigationLinkCurrent(category.href, pathname, currentSearch) ? "page" : undefined}
                     onClick={() => setMenuOpen(false)}
                   >
                     <span className="mobile-menu-featured-figure-art">
@@ -718,7 +730,7 @@ export function SiteHeader() {
                 return (
                   <section className="mobile-store-navigation-group" key={item.id}>
                     <div className="mobile-store-navigation-heading">
-                      <MenuNavLink item={topLink} current={pathname === item.href} onNavigate={() => setMenuOpen(false)} t={t} />
+                      <MenuNavLink item={topLink} current={isStoreNavigationItemCurrent(item, pathname, currentSearch)} onNavigate={() => setMenuOpen(false)} t={t} />
                       {item.children && <button
                         type="button"
                         aria-label={`${expanded ? t("general.collapse", "Collapse") : t("general.expand", "Expand")} ${t(item.key, item.title)}`}
@@ -729,7 +741,12 @@ export function SiteHeader() {
                     </div>
                     {item.children && <div className={`mobile-store-submenu${item.id === "animals" ? " mobile-store-submenu--animals" : ""}`} id={`mobile-submenu-${item.id}`} hidden={!expanded}>
                       {item.children.map((child) => (
-                        <Link href={child.href} key={child.id} onClick={() => setMenuOpen(false)}>
+                        <Link
+                          href={child.href}
+                          key={child.id}
+                          aria-current={isStoreNavigationLinkCurrent(child.href, pathname, currentSearch) ? "page" : undefined}
+                          onClick={() => setMenuOpen(false)}
+                        >
                           {child.image && <span className="mobile-store-submenu-image"><Image src={child.image} alt="" width={46} height={46} /></span>}
                           <span className="mobile-store-submenu-label">{t(child.key, child.title)}</span>
                           <span className="mobile-store-submenu-arrow" aria-hidden="true">→</span>
@@ -756,7 +773,7 @@ export function SiteHeader() {
           <div className="cart-empty">
             <span>♡</span>
             <p>{t("cart.empty", "Your cart is empty.")}</p>
-            <p>{t("home.cart.empty_body", "Find a rare, premium or giant plush friend to take home.")}</p>
+            <p>{t("home.cart.empty_body", "Find a rare, premium or Ponyo XL plush friend to take home.")}</p>
             <Link className="shop-button" href="/collections/all" onClick={() => setBagOpen(false)}>{t("cart.continue_shopping", "Continue shopping")}</Link>
             <div className="cart-empty-links">
               <span>{t("home.cart.popular", "Shop by type")}</span>

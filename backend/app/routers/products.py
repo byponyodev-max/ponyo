@@ -1,3 +1,4 @@
+import re
 from uuid import UUID
 from typing import Literal
 
@@ -66,8 +67,8 @@ def product_response(product: Product, translation: ProductTranslation | None = 
     translated_fields = translation.fields if translation and translation.fields else {}
     has_maker_profile = bool(product.brand and product.brand.maker_story)
     name = translation.name if translation else product.name
-    if product.size_tier and product.size_tier.casefold() == "giant" and name.casefold().endswith(" xl"):
-        name = f"{name[:-3]} Giant"
+    if product.size_tier and product.size_tier.casefold() in {"giant", "xl"}:
+        name = re.sub(r"\s+(?:giant|xl)$", " Ponyo XL", name, flags=re.IGNORECASE)
 
     def localized(path: tuple[str, ...], fallback):
         value = _get_nested(translated_fields, path)

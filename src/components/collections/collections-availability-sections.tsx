@@ -17,7 +17,7 @@ export function CollectionsAvailabilitySections({ products }: { products: Produc
 					<div className="collections-section-heading">
 						<div>
 							<p className="eyebrow">{t("collections.delivery_unavailable.eyebrow", "FOR YOUR DESTINATION")}</p>
-							<h2 id="collections-unavailable-title">{t("collections.delivery_unavailable.title", "Currently unavailable")}</h2>
+							<h2 id="collections-unavailable-title">{t("collections.delivery_unavailable.title", "Delivery may vary by destination")}</h2>
 							<p>{t("collections.delivery_unavailable.description", "These items can’t currently be delivered to your selected destination.")}</p>
 						</div>
 						<Link href="/collections/all?delivery=unavailable">

@@ -88,7 +88,7 @@ export function ProductCardAction({ product, productName }: ProductCardActionPro
     setMessage("");
     try {
       await ponyoApi.joinProductWaitlist(product.id, { email: emailAddress.trim(), firstName });
-      setMessage(t("product.waitlist.success", "You’re on the list! We’ll email you when it’s available."));
+      setMessage(t("product.waitlist.success", "You’re on the list! We’ll send you an update about this plush."));
       setDialogOpen(false);
     } catch (submitError) {
       setError(submitError instanceof Error ? submitError.message : t("product.waitlist.error", "We couldn’t save your request. Please try again."));
@@ -134,14 +134,14 @@ export function ProductCardAction({ product, productName }: ProductCardActionPro
           <span className="product-notify-sparkle" aria-hidden="true">✦</span>
           <p className="product-notify-eyebrow">{t("product.waitlist.eyebrow", "A little heads-up")}</p>
           <h2 id={`notify-title-${product.id}`}>{t("product.waitlist.title", "Be first to know")}</h2>
-          <p>{t("product.waitlist.card_body", `Leave your email and we’ll let you know when ${productName} is ready.`, { product: productName })}</p>
+          <p>{t("product.waitlist.card_body", `Leave your email and we’ll send an update about ${productName}.`, { product: productName })}</p>
           <form onSubmit={submitGuestEmail}>
             <label htmlFor={`notify-email-${product.id}`}>{t("product.waitlist.email", "Email address")}</label>
             <input id={`notify-email-${product.id}`} type="email" value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="email" placeholder={t("static.account.email_placeholder", "you@example.com")} required maxLength={320} autoFocus />
             {error && <p className="product-notify-error" role="alert">{error}</p>}
             <button type="submit" disabled={saving}>{saving ? t("product.waitlist.saving", "Saving…") : t("product.action.notify_me", "Notify me")} <span aria-hidden="true">→</span></button>
           </form>
-          <small>{t("product.waitlist.privacy", "We’ll only use your email for this product availability alert.")}</small>
+          <small>{t("product.waitlist.privacy", "We’ll only use your email to send updates about this product.")}</small>
         </section>
       </div>, document.body)}
     </div>

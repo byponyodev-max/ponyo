@@ -27,10 +27,6 @@ test("closed catalog filters explicitly remove the panel from layout", () => {
 		css.slice(touch),
 		/input\[type="number"\]\s*\{\s*font-size: 16px;/,
 	);
-	assert.match(
-		css,
-		/\.store-main\.collection-page\s*\{\s*padding-bottom: calc\(84px \+ env\(safe-area-inset-bottom\)\);/,
-	);
 });
 
 test("catalog filters dismiss outside and with Escape without navigation", () => {

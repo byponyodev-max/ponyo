@@ -119,7 +119,7 @@ async def test_root_category_filters_keep_plush_and_giant_separate(test_client):
     assert {row["id"] for row in plush} == {str(bunny), str(bear)}
     assert [row["id"] for row in giant_products] == [str(giant)]
     assert [row["id"] for row in giant_size_products] == [str(giant)]
-    assert giant_products[0]["name"] == "Clover Turtle XL"
+    assert giant_products[0]["name"] == "Clover Turtle Ponyo XL"
 
 
 async def test_size_filter_accepts_only_xl_for_the_fourth_tier(discovery_catalog):

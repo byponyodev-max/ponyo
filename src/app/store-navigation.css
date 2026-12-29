@@ -107,7 +107,7 @@
 
 @media (min-width: 1024px) {
     .store-header .store-header-main {
-        grid-template-columns: 38px 40px minmax(0, 1fr) max-content;
+        grid-template-columns: 38px 36px minmax(0, 1fr) max-content;
         grid-template-areas: "brand search spacer actions";
         justify-content: initial;
         column-gap: clamp(12px, 2vw, 28px);
@@ -139,14 +139,14 @@
 
     .store-header .store-header-main .store-search-root {
         grid-area: search;
-        width: 40px;
+        width: 36px;
         justify-self: start;
     }
 
     .store-header .store-header-main .store-search-trigger {
-        width: 40px;
-        min-width: 40px;
-        height: 40px;
+        width: 36px;
+        min-width: 36px;
+        height: 36px;
         padding: 0;
         border: 0;
         justify-content: center;
@@ -159,9 +159,9 @@
     }
 
     .store-header .store-header-main .store-search-trigger-icon {
-        width: 40px;
-        height: 40px;
-        flex: 0 0 40px;
+        width: 36px;
+        height: 36px;
+        flex: 0 0 36px;
         margin: 0;
         background: linear-gradient(135deg, #e1c47b, #c59a4e);
         color: #382519;

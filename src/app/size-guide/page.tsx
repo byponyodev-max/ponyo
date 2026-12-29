@@ -78,19 +78,19 @@ export default async function SizeGuidePage() {
           <header>
             <div className="domina-quote-marquee" aria-label={t("home.size.marquee_label")}>
               <div className="domina-quote-track" aria-hidden="true">
-                <span>GIANT PLUSH <i>✦</i> {t("home.size.marquee_big_hugs")} <i>✦</i> {t("home.size.marquee_up_to")} <i>✦</i> <LocalizedText translationKey="home.size.domina_quote" fallback="A little more room for wonder" /></span>
-                <span>GIANT PLUSH <i>✦</i> {t("home.size.marquee_big_hugs")} <i>✦</i> {t("home.size.marquee_up_to")} <i>✦</i> <LocalizedText translationKey="home.size.domina_quote" fallback="A little more room for wonder" /></span>
+                <span>PONYO XL <i>✦</i> {t("home.size.marquee_big_hugs")} <i>✦</i> {t("home.size.marquee_up_to")} <i>✦</i> <LocalizedText translationKey="home.size.domina_quote" fallback="A little more room for wonder" /></span>
+                <span>PONYO XL <i>✦</i> {t("home.size.marquee_big_hugs")} <i>✦</i> {t("home.size.marquee_up_to")} <i>✦</i> <LocalizedText translationKey="home.size.domina_quote" fallback="A little more room for wonder" /></span>
               </div>
             </div>
             <Link className="size-guide-promo" href="/collections/giant">
               <span className="size-guide-promo-mark" aria-hidden="true">✦</span>
-              <span className="size-guide-promo-copy"><strong><LocalizedText translationKey="home.size.domina_promo_title" fallback="Explore Giant Plush" /></strong><small><LocalizedText translationKey="home.size.domina_promo_body" fallback="Room-filling plush · up to 120 cm" /></small></span>
+              <span className="size-guide-promo-copy"><strong><LocalizedText translationKey="home.size.domina_promo_title" fallback="Explore Ponyo XL" /></strong><small><LocalizedText translationKey="home.size.domina_promo_body" fallback="Ponyo XL plush · up to 120 cm" /></small></span>
               <span className="size-guide-promo-link"><LocalizedText translationKey="home.size.domina_promo_link" fallback="Explore" /> <span aria-hidden="true">→</span></span>
             </Link>
             {sizeGuideJellyfish.map((jellyfish) => <span key={jellyfish.className} className={`size-guide-hero-jellyfish ${jellyfish.className}`} style={{ animationDelay: jellyfish.delay, animationDuration: jellyfish.duration }} aria-hidden="true"><JellyfishArtwork id={jellyfish.className.replaceAll(" ", "-")} tone={jellyfish.tone} direction={jellyfish.direction} /></span>)}
             <span className="size-guide-eyebrow"><LocalizedText translationKey="home.size.eyebrow" fallback="THE PONYO SIZE GUIDE" /></span>
             <h2><LocalizedText translationKey="home.size.title" fallback="How big is big?" /></h2>
-            <p><LocalizedText translationKey="home.size.sub" fallback="From pocket pals to room-filling giants. Tap a size to shop it." /></p>
+            <p><LocalizedText translationKey="home.size.sub" fallback="From pocket pals to Ponyo XL companions. Tap a size to shop it." /></p>
           </header>
           <div className="size-guide-tiles">
             <div className="size-guide-light" aria-hidden="true" />
